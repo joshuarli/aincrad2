@@ -1,0 +1,27 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 75 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "collinia-apothecary" {
+    stock "Savory Belly Tea" price=118500
+    stock "Spray Fern Binding" price=92500
+    stock "Dry-Palm Leaf" price=151500
+    stock "Fig Milk Salve" price=176500
+    stock "Esparto Smoke Jar" price=97500
+    stock "Plaited Cord Net" price=104500
+}
+
+shelf "collinia-armorer" {
+    stock "Sheepskin-Faced Sleeves" price=849000
+    stock "Esparto-Quilted Gaiters" price=903000
+}
+
+shelf "collinia-smith" {
+    stock "Blunted Games-Sword" price=252000
+    stock "Quarry Pick" price=258000
+    stock "Pit Fork" price=264000
+    stock "Kennel Sling" price=270000
+    stock "Wedge-Driver's Maul" price=276000
+}
+

@@ -1,0 +1,85 @@
+// Imported from content cards.
+// Niche Champion. A carved fighter in a niche of the Great Gate with a stone sword at its side and a stone shield on its arm, one of nine so alike that the wards tell them by the niche and not by the face. The shield comes off the niche wall with a grinding like a millstone.
+
+world {
+    monster "Niche Champion" {
+        level 88
+        col-min 418000
+        col-max 430000
+        drop "Niche Dust" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "niche-champion-shield-grinding-off-the-niche"
+    cue "niche-champion-sword-point-settling"
+
+    // The sword is brought level behind the shield and thrust straight at the breast, never faster or slower than the thrust before it.
+    ability "niche-champion-book-thrust" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce"
+        telegraph at=0 cue="niche-champion-shield-grinding-off-the-niche" specificity=2
+        telegraph at=9 cue="niche-champion-sword-point-settling" specificity=3
+        interrupt by="stagger"
+    }
+
+    // The edge of the stone shield is driven at the head in the same motion that draws the sword back, and the blow rings.
+    ability "niche-champion-rim-bash" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=40
+            }
+        }
+        telegraph at=0 cue="niche-champion-shield-grinding-off-the-niche" specificity=2
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    equipment "niche-champion-sword" slot="jaws" natural=#true {
+        weapon family="stone-blade" power=6 channel="slash" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "niche-champion-book-thrust"
+        grants "niche-champion-rim-bash"
+    }
+
+    equipment "niche-champion-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 7
+            protection "blunt" 2
+            protection "fire" 1
+        }
+    }
+
+    // The grinding of the shield is the tell, and the thrust follows it straight and level; the rim of the shield comes at the head when the sword is drawn back. Breaking the sword arm yields the sword and leaves its blows.
+    species "niche-champion" body="statue" doctrine="honorable" bulk=2000 tags="statue guardian" mirrors-monster="Niche Champion" {
+        attribute "might" 17
+        attribute "agility" 11
+        attribute "endurance" 18
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        natural "niche-champion-sword"
+        natural "niche-champion-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "niche-champion-shield-grinding-off-the-niche" "a stone shield coming off the niche wall with a grinding like a millstone"
+    term "cue" "niche-champion-sword-point-settling" "the stone sword's point settling level with the chest"
+    term "ability" "niche-champion-book-thrust" "thrust by the book"
+    term "ability" "niche-champion-rim-bash" "bash with the rim"
+    term "equipment" "niche-champion-sword" "stone sword"
+    term "species" "niche-champion" "niche champion" plural="niche champions"
+}

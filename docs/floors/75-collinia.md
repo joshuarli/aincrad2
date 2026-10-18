@@ -2,7 +2,7 @@
 
 One white bowl on a bare white plateau, a city lived in its arches, and a ledger cut on its inner wall in which every jar of the
 only water belongs to someone. Plain country, open to the eye and empty of anything that hunts, until a party steps onto the
-sand: the floor is a set of rules the arena keeps, and each of its nine creatures answers one thing a person does inside it.
+sand: the floor is a set of rules the arena keeps, and each of its eight creatures answers one thing a person does inside it.
 The third wall.
 
 This book comes before the floor's content: there is no directory for floor 75 in the tree and `content/pack.kdl` does not
@@ -88,8 +88,8 @@ column for the year before dark. Nobody leaves before the last notch. That night
 
 **Which it is.** Plain, and the third wall. Outside the bowl nothing on this floor hunts: the quarry road, the rim and the pockets
 are safe ground and the Esparto Hare and the Cliff Sheep are all there is to meet on them. Inside, every creature is a post that
-answers one act: standing first on the sand, drawing an edge on it, stepping in a ring, leaning to the cistern steps, falling
-in sight of a banner, stepping over a bone. A party that crosses the sand only when it means to, draws no blade it does not mean
+answers one act: standing first on the sand, drawing an edge on it, stepping in a ring, leaning to the cistern steps,
+stepping over a bone. A party that crosses the sand only when it means to, draws no blade it does not mean
 to use and steps over nothing is let alone by nearly all of it. But there is no way round: the only road to the next flight
 runs across the sand, under the Marshal, and up the Beast Stair, and the wards have let the sand to raids since the first raid came.
 
@@ -179,10 +179,10 @@ stone and salt boar.
 pavement where red soil has washed down, walled in white stone against the hares and watered from its household's standpost by
 hand-carried jar. They grow Pocket Barley, Pocket Bean and Pocket Onion, a fraction of the city's bread.
 
-**Waters.** Three are fished. **The Wells** are the seven shafts under the sand, black and cold, let down to on a line from the lids
+**Waters.** Three are fished. **The Well Shafts** are the seven shafts under the sand, black and cold, let down to on a line from the lids
 by a Keeper's child on the one day the Keepers allow: the Well Cavefish, pale and blind, lies on the bottom among the shed scale
-and takes a crumb of barley on a hook. **The Cisterns** are the stone tanks of the wall and the steps at the sand's rim, green and
-still under their lids, where the Cistern Carp is kept for the wards' tables and the Cistern Bleak shoals under the lamp; the
+and takes a crumb of barley on a hook. **The Wall Cisterns** are the stone tanks of the wall and the steps at the sand's rim, green and
+still under their lids, where the Ward Carp is kept for the wards' tables and the Cistern Bleak shoals under the lamp; the
 Cistern Weed is cut and fed back to the carp. **The Rim Trough** is the open gutter where the falls land, cold and bright and
 never still, where the Trough Minnow and the Trough Loach live, put there from the cisterns by the Keepers' children a generation
 back and breeding since. Only the carp are fished for the table.
@@ -234,9 +234,9 @@ Scorpion** eats the darkling and the jird pups that stray onto the sand. The **P
 and the **Husk Centipede** eats the roach, the jird that comes in for water and what falls into the cisterns. The **Arena Lion**
 eats salt boar, and so does the **Pit Hound**, with the bones. The **Skull Reaper** eats what the Husk Centipedes leave and what the
 pits lose, and a hound a year goes up the Beast Stair and is not seen again. Nothing hunts it. The Water Bearer, the Sand Raker,
-the Niche Champion, the Standard Keeper and the Marshal of the Pits eat nothing.
+the Niche Champion and the Marshal of the Pits eat nothing.
 
-In the water the **Well Cavefish** eats the white film on the shaft wall. In the cisterns the **Cistern Carp** eats the weed and the
+In the water the **Well Cavefish** eats the white film on the shaft wall. In the cisterns the **Ward Carp** eats the weed and the
 **Cistern Bleak** eats the carp's fry and the midges that settle; in the trough the **Trough Minnow** eats midge larvae and the
 **Trough Loach** turns the grit for them. Nothing hunts any of them but people. **The Drain Eel** and **The First Carp** eat as their
 kinds do, or are not known to.
@@ -250,8 +250,8 @@ no rail.
 
 Each family below is a lineage already in the castle ([CASTLE.md](../CASTLE.md) section 5), changed by this country. The wards
 live in the arches and keep the water; every creature answers an act and follows nobody out of the bowl. A party learns the floor by
-what it did last: the sand takes the first man, an edge wakes a niche, a ring catches the feet, the steps flood, a fall brings up a
-banner and a bone is a centipede.
+what it did last: the sand takes the first man, an edge wakes a niche, a ring catches the feet, the steps flood and a bone is a
+centipede.
 
 **Cats: the sand.** Floor 26's Scree Cat lies on a ledge and drops on the last of a file; floor 71's Teak Tiger opens on the first
 who lowers his guard and floor 73's Creek Tiger on the first who turns his back. The **Arena Lion** takes the first who stands on the
@@ -269,7 +269,7 @@ first stroke and rush the front rank, biting at the legs (hamstrung) as the dog 
 is the part: cut it and the neck is bare, and a dog with a bare neck gives up and runs for its kennel, as a baiter's dog does when
 its guard is gone. The tell is four collars ringing on the gate together, and then four dogs.
 
-**Statues and keepers: the sand, the jar, the niche and the banner.** The family begins on 61 in marble, is lead on 62, glass
+**Statues and keepers: the sand, the jar and the niche.** The family begins on 61 in marble, is lead on 62, glass
 on 63, hedge and bronze on 64, stone on 65, iron on 66 and clay on 70. Floor 5's Stone Pages still do a morning's work in the ruins,
 floor 64's Dial Keeper strikes along the line it stands on, and floor 74's Gate Warden, a carved keeper of white stone that
 strayed down from the gate of Collinia, wakes to a hand on a bar. None of these eats, and each answers one act and nothing else.
@@ -292,12 +292,6 @@ shield and sword, one to one, blow for blow, a pace back at each touch it takes,
 niche. The wards' three touches are the keeper's book, learned from it by the first wards at the price of the first champions. It
 fights nobody who is not on the sand and nobody who has not drawn an edge, and a blade ground flat does not wake it, which is why the
 games are fought with blunted arms. The tell is the stone shield coming off the niche wall with a grinding like a millstone.
-
-The **Standard Keeper** is a bronze figure with a long pole, kept at the head of every stair in the tiers and the tower, with a
-banner of undyed cloth furled round the pole's head that no ward has a thread of. When any keeper falls in its sight it raises the
-banner with a sound like a sheet shaken, and every keeper in sight is heartened (heartened). It fights with the pole's butt, slowly,
-as an old man would. The banner is the part, and the banner is to be brought down first: cut from its pole, the keeper is only a
-bronze with a pole. The tell is the cloth, hanging in a roll and quite still in a wind that moves everything else.
 
 **Scorpions, centipedes and beetles: the sand and the undercroft.** Floor 5's ash scorpion lies at the side of the white ossuary,
 and floor 62's Voussoir Scorpion keeps a stone balanced over its hole. The **Sand Scorpion** is pale as raked sand and sunk in it
@@ -380,13 +374,13 @@ Design reasons the content does not state:
   crust of salt, bean stewed with onion and savory, barley bread, and figs in every form. The drink is fig wine and the water,
   taken cold and measured. Medicine is spray fern bound on a bruise, fig milk on a wart and savory tea for the belly.
 - The keys that finish good gear come from fights read rightly: a lion's ruff, a collar spike, the Raker's rake-head, the Bearer's
-  jar, a banner's cloth, a champion's sword, a scorpion's sting, a husk's head-plate, a pitcher's lip, the Marshal's staff, the
+  jar, a champion's sword, a scorpion's sting, a husk's head-plate, a pitcher's lip, the Marshal's staff, the
   Skull Reaper's scythe, and the two fish of legend.
 
 **What the content is committed to.** Game, three, each stalked in an unsafe field near a town or village: the **Esparto Hare**
 (Field Hare), about all day and all year in the esparto by Barkam and the pocket walls; the **Arch Pigeon** (Game Bird), in the upper
 arches and fig trees of the outer wall, in the warm months only; and the **Cliff Sheep** (Venison, wants the Hunting Bow), at dawn
-and dusk at the Fall Rim, in the dry months only. Wood: scarce, Rim Juniper only. Fish of the three waters: Well Cavefish; Cistern
+and dusk at the Fall Rim, in the dry months only. Wood: scarce, Rim Juniper only. Fish of the three waters: Well Cavefish; Ward
 Carp and Cistern Bleak; Trough Minnow and Trough Loach; and the legends The Drain Eel and The First Carp. Look-alike: one, Pocket
 Corm, growing in the red earth of the pockets beside the Pocket Onion it is taken for. Gardens: Pocket Barley, Pocket Bean and
 Pocket Onion (Pocket Corm its stray), with Tier Fig as the tree crop and Rim Savory and Spray Cress gathered wild. Rows for
@@ -401,7 +395,7 @@ Pocket Onion (Pocket Corm its stray), with Tier Fig as the tree crop and Rim Sav
 | Pocket Corm | greens | poisonous-raw, poisoning, no preparation | the onion's double: an autumn corm, no taste when cut, the sickness a week late |
 | Rim Savory | spice | safe-raw | the resin herb of the rim stone |
 | Spray Cress | greens | dangerous-unless-prepared, food-poisoned, boil | the cress of the Fall Rim, carrying the fluke of the sheep that drink beside it |
-| Well Cavefish, Cistern Carp, Cistern Bleak, Trough Minnow, Trough Loach, The Drain Eel, The First Carp | fish | safe-raw | the general parasite caution only |
+| Well Cavefish, Ward Carp, Cistern Bleak, Trough Minnow, Trough Loach, The Drain Eel, The First Carp | fish | safe-raw | the general parasite caution only |
 
 ## The First Company
 
@@ -446,3 +440,32 @@ tried.
 - **Against the spine.** None. The torn pitchers that fall over the rim are the cups of the wet weeks, the sand that goes over is
   the Raker's last ring, the springs of the floor below are the Drain, and the tower shows the black puddles, the pitcher in the
   crack and the cloud as the spine has it.
+- **Against the content.** Each is a place where the engine, the card check or a name already taken in the tree would not take the
+  book as written.
+  - *Eight creatures, not nine.* The volume table asks for eight ordinary creatures on 71 to 80 and the card check counts them, so
+    the Standard Keeper, with its banner and its heartening, is not built, and the banner is out of the text above. If the count is
+    raised, the keeper comes back as a ninth card (`support`, `scarecrow-pole`, basic only) with the banner as its part.
+  - *Names the tree already holds.* The fish and dish the book calls Cistern Carp and the carp baked in a crust of salt are floor
+    69's; they are the Ward Carp and Ward Carp in Salt. The waters called the Wells and the Cisterns are floor 69's too; they are
+    the Well Shafts and the Wall Cisterns. Fig wine is floor 67's Fig Wine; the house drink is Tier Fig Wine. The recipe
+    `shape-juniper-haft` is floor 15's; floor 75's is `shape-rim-juniper-haft`.
+  - *Four open zones, none of them quiet.* The volume table gives 75 four open zones and the check gives each of them wandering
+    creatures, so the White Rim, the Outer Wall (the Great Gate and the Sweep with it), the Sand and the Cistern Steps are all
+    peopled and the quarry road is a hand edge of 180 minutes between Barkam and Collinia, not a zone. The rim meets hounds (they
+    lap the torn cups) and scorpions (they lie in the grit the wind blows back), and the book's "nothing hunts outside the bowl"
+    holds only of the road. The stair arrives at Barkam; Collinia is the hub.
+  - *The Marshal has two phases.* A field boss has two, so The First Gate brings the four hounds as its reinforcements and The
+    Second Gate holds both the lion and the husk centipedes, each summoned by its own stroke; "Last Gate" is a draft name the check
+    refuses, so the third gate is a stroke and not a phase.
+  - *What a card cannot say.* The lion does not choose the man who stood first, since `duelist` strikes the weakest in reach. The
+    hounds only bite (`wolf-pack` throws no move of its own, so no hamstring), and a hound hurt below half its life runs; the collar
+    is the head, which also carries the bite. The Raker's sweep sets the footing in no zone state, only off-balance and slowed, and
+    the unraked Margin is not safer ground. The Bearer's jar is her left arm and her pour goes on without it. The champion does not
+    yield at the third touch. The scorpion's climb is a neck sting thrown when ready and a claw hold, and the husk's helm is its head,
+    with no quicker centipede under it. The Reaper moults when it has lost two fifths of its life, not when its skull is struck.
+  - *Plain gear.* The smith sells a games sword, a quarry pick, a pit fork, a sling and a wedge-driver's maul, the check wanting one
+    weapon a type; the lord's reward is a billhook, the Reaper's Cast Scythe, and the Esparto Round Shield is a workshop model, since
+    the check lets a shop sell only arms and legs.
+  - *Game and the clock.* The pigeon is in season in spring and summer and the sheep in autumn and winter between the fourth hour
+    and the eighth, a game having one window and not two. Remedies: the grey leaf of the Margin is the Dry-Palm Leaf, a tonic, and
+    the fig milk, which the book puts on a wart, is also the Fig Milk Salve, the antidote the check wants a fourth kind for.

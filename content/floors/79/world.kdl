@@ -1,0 +1,233 @@
+pack "world"
+
+// Imported from content cards.
+
+// The rim of the floor, a belt of wind-bent Cliff Berry trees behind the broadest of them, the Cliff Tree, with the Fall at the north end and a turf that is red in the month the fruit drops. The first light comes in level under the roof and gilds the spray; at that hour the booming has stopped and the one sound is the water going over the Lip.
+location "The Berry Belt" {
+    kind "field"
+    safe #false
+    level-min 89
+    level-max 90
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Berry Belt"
+}
+
+// The middle of the floor, tree fern with the dead fronds hanging to the ground in a brown skirt and fruiting pines forty paces high going up into the cloud. There is no undergrowth, every green shoot below the height of a bird's neck being eaten, and the only roads are the bare tracks the birds have beaten from the fruiting trees to the bowls and the water.
+location "The Fern Flats" {
+    kind "field"
+    safe #false
+    level-min 89
+    level-max 90
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Fern Flats"
+}
+
+// A ring of forty bowls scraped in the moss to bare earth, each a pace and a half across and as deep as a man's knee, around the Wide Bowl, which has been scraped deeper every year. At the south end of the ring a slab as high as a man leaning over stands with a faint charcoal figure under its lip, where the rain does not reach.
+location "The Old Ground" {
+    kind "field"
+    safe #false
+    level-min 89
+    level-max 90
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Old Ground"
+}
+
+// The small cave mouths on the flank of the Rise, a dozen to the hillside, where pale beads hang in the dark of each opening in a slow beat. The roots of the tallest pines of the floor lie over the rock in a net, worn smooth where feet cross them, and the cloud comes down into the trunks so that a person sees thirty paces.
+location "The Star Mouths" {
+    kind "field"
+    safe #false
+    level-min 89
+    level-max 90
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Star Mouths"
+}
+
+// The domed cavern at the head of the Root Cave, under the roof stone, where the spring wells into a warm pool and the midges breed over it in millions. The ceiling hangs with lit threads like a sky, and black glass threads lie in the corners of the stair that comes up into it.
+location "The Lamp Dome" {
+    kind "boss"
+    safe #false
+    level-min 90
+    level-max 90
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A long cavern under the roots of the great pines, where roots as thick as a man hang from the ceiling in columns and stand in the Hall Water, black and still. Three stairs cut in root go up from it, and black glass threads lie in the corners of every tread.
+location "The Root Colonnade" {
+    kind "labyrinth"
+    safe #false
+    level-min 89
+    level-max 90
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Root Colonnade"
+}
+
+// A stair in a tunnel of root down which the spring runs, with a rail that is warm to the hand, the only warm wood on the floor, because the root drinks the water from the lava. A black lizard lies along the rail, and black glass threads dust the treads.
+location "The Warm Flight" {
+    kind "labyrinth"
+    safe #false
+    level-min 89
+    level-max 90
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Warm Flight"
+}
+
+// A stair climbing a chimney of rock and roots to the Dome, with a faint green light lying on the treads, thrown down the chimney from the beads above. A fighter who looks up the chimney at the beads loses his place on the stair.
+location "The Lamp Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 89
+    level-max 90
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Lamp Stair"
+}
+
+edge "floor-79-route-0" {
+    from "Ruhtara"
+    to "The Berry Belt"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-79-route-1" {
+    from "The Berry Belt"
+    to "The Old Ground"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-79-route-2" {
+    from "Ruhtara"
+    to "The Fern Flats"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-79-route-3" {
+    from "The Fern Flats"
+    to "The Old Ground"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-79-route-4" {
+    from "The Fern Flats"
+    to "The Star Mouths"
+    minutes 180
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-79-labyrinth-door" {
+    from "The Root Colonnade"
+    to "The Star Mouths"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-79-level-1-stair" {
+    from "The Root Colonnade"
+    to "The Warm Flight"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-79-level-2-stair" {
+    from "The Lamp Stair"
+    to "The Warm Flight"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-79-level-3-stair" {
+    from "The Lamp Dome"
+    to "The Lamp Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Berry Belt" {
+    group "Fern Runner" count=1 weight=20
+    group "Fern Runner" count=2 weight=13
+    group "Fern Runner" count=3 weight=6
+    group "Floor Bat" count=2 weight=20
+    group "Floor Bat" count=3 weight=13
+    group "Floor Bat" count=4 weight=6
+    group "Gaunt Strider" count=2 weight=20
+}
+
+encounter-table "The Fern Flats" {
+    group "Fern Runner" count=2 weight=15
+    group "Fern Runner" count=3 weight=10
+    group "Fern Runner" count=4 weight=5
+    group "Gaunt Strider" count=2 weight=20
+    group "Fern Falcon" count=1 weight=16
+    group "Fern Falcon" count=2 weight=8
+    group "Fern Tuatara" count=1 weight=25
+}
+
+encounter-table "The Old Ground" {
+    group "Boom Bird" count=1 weight=30
+    group "Boom Bird" count=2 weight=15
+    group "Gaunt Strider" count=2 weight=35
+    group "Fern Runner" count=2 weight=13
+    group "Fern Runner" count=3 weight=6
+}
+
+encounter-table "The Star Mouths" {
+    group "Glow Spider" count=1 weight=55
+    group "Floor Bat" count=3 weight=30
+    group "Floor Bat" count=4 weight=15
+}
+
+encounter-table "The Root Colonnade" {
+    group "Floor Bat" count=3 weight=23
+    group "Floor Bat" count=4 weight=11
+    group "Glow Spider" count=1 weight=25
+    group "Fern Tuatara" count=1 weight=40
+}
+
+encounter-table "The Warm Flight" {
+    group "Stair Iguana" count=1 weight=40
+    group "Glow Spider" count=1 weight=30
+    group "Floor Bat" count=3 weight=20
+    group "Floor Bat" count=4 weight=10
+}
+
+encounter-table "The Lamp Stair" {
+    group "Glow Spider" count=1 weight=40
+    group "Fern Tuatara" count=1 weight=30
+    group "Stair Iguana" count=1 weight=30
+}
+

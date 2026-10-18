@@ -1,0 +1,244 @@
+pack "world"
+
+item "Flask Midge Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4140
+    sell-price 1035
+}
+
+ingredient "Flask Midge Bait" {
+    group "bait"
+    from how="shop" id="umivo-general"
+}
+
+item "Tank Larva Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4140
+    sell-price 1035
+}
+
+ingredient "Tank Larva Bait" {
+    group "bait"
+    from how="shop" id="umivo-general"
+}
+
+recipe "snails-in-the-shell" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Snails in the Shell" qty=1
+    difficulty 470
+    minutes 90
+    ingredient "Crack Snail" 3
+    ingredient "Well Tamarind" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Buttress Board"
+}
+
+item "Roast Locust" {
+    rarity "common"
+    kind "food"
+    buy-price 54600
+    sell-price 13650
+}
+
+dish "Roast Locust" {
+    savour "red-meat"
+    price 54600
+}
+
+recipe "roast-locust" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roast Locust" qty=1
+    difficulty 466
+    minutes 40
+    ingredient "Thorn Locust" 4
+    ingredient "Salt" 1
+    ingredient "Well Tamarind" 1
+    servings 3
+    in-book "The Buttress Board"
+}
+
+item "Tenrec with Yam" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 189700
+    sell-price 47425
+}
+
+dish "Tenrec with Yam" {
+    savour "red-meat"
+    price 189700
+}
+
+recipe "tenrec-with-yam" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Tenrec with Yam" qty=1
+    difficulty 655
+    minutes 100
+    ingredient "Field Hare" 2
+    ingredient "Well Yam" 2
+    ingredient "Salt" 1
+    step "boil"
+    servings 3
+    in-book "The Buttress Board"
+}
+
+item "Hen Braised in Tamarind" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 184600
+    sell-price 46150
+}
+
+dish "Hen Braised in Tamarind" {
+    savour "red-meat"
+    price 184600
+}
+
+recipe "hen-braised-in-tamarind" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Hen Braised in Tamarind" qty=1
+    difficulty 650
+    minutes 100
+    ingredient "Game Bird" 2
+    ingredient "Well Tamarind" 2
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Buttress Board"
+}
+
+item "Well Bean Cakes" {
+    rarity "common"
+    kind "food"
+    buy-price 57000
+    sell-price 14250
+}
+
+dish "Well Bean Cakes" {
+    savour "grain"
+    price 57000
+}
+
+recipe "well-bean-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Well Bean Cakes" qty=1
+    difficulty 462
+    minutes 60
+    ingredient "Well Bean" 3
+    ingredient "Flour" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Buttress Board"
+}
+
+item "Millet Porridge with Pulp" {
+    rarity "common"
+    kind "food"
+    buy-price 56150
+    sell-price 14037
+}
+
+dish "Millet Porridge with Pulp" {
+    savour "grain"
+    price 56150
+}
+
+recipe "millet-porridge-with-pulp" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Millet Porridge with Pulp" qty=1
+    difficulty 466
+    minutes 70
+    ingredient "Well Millet" 3
+    ingredient "Baobab Pulp" 1
+    servings 4
+    in-book "The Buttress Board"
+}
+
+item "Yam in the Ashes" {
+    rarity "common"
+    kind "food"
+    buy-price 59650
+    sell-price 14912
+}
+
+dish "Yam in the Ashes" {
+    savour "grain"
+    price 59650
+}
+
+recipe "yam-in-the-ashes" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Yam in the Ashes" qty=1
+    difficulty 470
+    minutes 90
+    ingredient "Well Yam" 3
+    ingredient "Salt" 1
+    step "boil"
+    servings 3
+    in-book "The Buttress Board"
+}
+
+item "Dried Fish Strips" {
+    rarity "common"
+    kind "food"
+    buy-price 56150
+    sell-price 14037
+}
+
+dish "Dried Fish Strips" {
+    savour "fish"
+    price 56150
+    keeps #true
+}
+
+recipe "dried-fish-strips" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dried Fish Strips" qty=1
+    difficulty 466
+    minutes 70
+    ingredient "Bark Gudgeon" 3
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Buttress Board"
+}
+
+recipe "tamarind-beer" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Tamarind Beer" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Well Tamarind" 3
+    ingredient "Well Millet" 1
+    in-book "Pulp and Beer"
+}
+
+recipe "pulp-water" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Pulp Water" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Baobab Pulp" 2
+    in-book "Pulp and Beer"
+}

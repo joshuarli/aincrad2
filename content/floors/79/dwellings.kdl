@@ -1,0 +1,56 @@
+pack "world"
+
+dwelling "The Looms Lean-To" {
+    location "Ruhtara"
+    rung "let-room"
+    rent-weekly 316600
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room at the end of the row of lean-tos behind the Board Rooms, with a plank wall at the head of the bed that is thinner than the rest and a long bench along the other, worn pale where flax fibre has been combed."
+    drawback "The loom behind the wall is worked by daylight, and the lodger lies and hears the shuttle go across."
+}
+
+dwelling "The Retting Bank Room" {
+    location "Ruhtara"
+    rung "let-room"
+    rent-weekly 409000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room at the water end of a hut on the south bank, with its window onto the hollows dug in the bank where cut flax lies under stones, and the Run going by beyond them over black glass grit. The back wall is split tree-fern trunk banked with earth to the eaves, with one thin plank set at the bed's head."
+    drawback "The retting hollows are opened and stripped in the morning, and the smell of rotting leaf comes in at the window."
+}
+
+dwelling "The Flax Bed House" {
+    location "Ruhtara"
+    rung "lease"
+    rent-weekly 2154000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "A hut of the lane's upper end with a terrace of laid turf behind its door on the water side, kept in flax by the household that has the lease, and a kitchen with a hearth of flat stones. A cellar is dug into the bank under the floor, and the hut's boom board is the thin plank above the bed in each of its rooms."
+    drawback "The terrace is turf laid over the bank, and the flax on it wants tending the year round."
+}
+
+dwelling "The Landing Stone Hut" {
+    location "Ruhtara"
+    rung "deed"
+    price 221100000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The hut at the head of the lane, a few paces from the round well-head of laid stone where the stair comes up, with a window on the lane and the first track of the Flats beginning at the next corner. Its back wall is split fern trunk banked to the eaves with no door in it, and a cellar is cut into the bank beneath the kitchen."
+    drawback "The first flock of the morning crosses at the Landing Stone, and the hut is the first to hear it go by."
+}

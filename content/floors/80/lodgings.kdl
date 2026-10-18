@@ -1,0 +1,158 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 80 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Tube Well Step Room" {
+    location "Kamapar"
+    rung "let-room"
+    rent-weekly 340000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A walled-off corner of a Tube beside the steps down to the Tube Well, with a pallet of pad fibre and a ledge cut in the rock for a bucket. The air from the stream comes up the steps cool and a little warm at the bottom."
+    drawback "The bucket goes down on a rope of baobab cord at every hour of the day, and the rope runs over the sill of the room."
+}
+
+dwelling "Row End Tube" {
+    location "Kamapar"
+    rung "let-room"
+    rent-weekly 425000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "The last Tube along the cold flow, with a slit left in its clinker wall to look back down the row of black openings to the Glass Hole. A rib hangs across the mouth when the room is taken."
+    drawback "The bend in the path to this door is the longest on the row, and the walk to it is longer than the way looks."
+}
+
+dwelling "Dusk Fire Lean-To" {
+    location "Kamapar"
+    rung "let-room"
+    rent-weekly 520000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A lean-to of dry clinker laid up against the Cone's lee beside the ring of black stones, with a bench along the back wall worn smooth by the households who wait for the fire. It is warm after the fire has been lit."
+    drawback "It is a roof and not a Tube, and the air in it is not the same at noon as at midnight."
+}
+
+dwelling "Pad Rib Loft" {
+    location "Kamapar"
+    rung "let-room"
+    rent-weekly 640000
+    beds 3
+    comfort 4
+    feature "bench"
+    feature "view"
+    furnish-slots 5
+    describe "A loft framed in the pale, light lattice of Tree Pad rib above a Tube, with a bench by the window and a view across the Pad Wood. The ribs of the frame are stacked in the store below by stint."
+    drawback "The loft is warm in the afternoon, before the Cone's shadow reaches it, and cold when the shadow has passed."
+}
+
+dwelling "Long Tube House" {
+    location "Kamapar"
+    rung "lease"
+    rent-weekly 2050000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A long roofed length of old tube walled across with clinker at both ends, with a kitchen hearth of black stones at the mouth and a cellar where the tube runs deeper. A door of Tree Pad rib hangs on the mouth, and beyond it the rows of the Dung Beds."
+    drawback "The path to the door bends round the place where a tortoise once stood, and the bend is named for the household that first walked it."
+}
+
+dwelling "Rib Cutter's House" {
+    location "Kamapar"
+    rung "lease"
+    rent-weekly 2250000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 7
+    describe "The house of a household that cuts dead ribs from the Pad Wood by stint, with a store of ribs stacked to the roof of the Tube, a larder at the back and a rack hung from the vault for drying mullet and killifish."
+    drawback "The ribs are the camp's small money and fuel, and a store of them draws callers at every hour."
+}
+
+dwelling "Down Sack Room" {
+    location "Paruka"
+    rung "let-room"
+    rent-weekly 330000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room walled in clinker against the Brink Path with a row of sacks along the wall, and a pallet in the space beside them. A little grey down floats in the air of it all day."
+    drawback "The sacks are filled from the Path each morning, and the lodger is woken by the sweeping."
+}
+
+dwelling "Quill Bench Room" {
+    location "Paruka"
+    rung "let-room"
+    rent-weekly 410000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room with a bench under the window where the wing quills are sorted from the down and tied in bundles, and a view along the Brink Path to the rocks where the hawks sit. The bundles hang from a cord across the ceiling."
+    drawback "The wind that takes the feathers off the rim comes through the window with the light."
+}
+
+dwelling "Brink Wind Room" {
+    location "Paruka"
+    rung "let-room"
+    rent-weekly 505000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A long room laid up in clinker against the wind, with a bench along the lee wall and a hook for a broom at every bed. The door faces away from the rim."
+    drawback "The wind is on the other side of the wall all night, and it comes through the gap under the door on a blowing day."
+}
+
+dwelling "Lichen Loft" {
+    location "Paruka"
+    rung "let-room"
+    rent-weekly 620000
+    beds 3
+    comfort 4
+    feature "bench"
+    feature "view"
+    furnish-slots 5
+    describe "A loft under a roof of hide on rib, over the oldest ground of the Reach, with a bench by a window on the grey-green lichen and the tortoises that cross it. The beds are of pad fibre."
+    drawback "The lichen is wet in the fog and the loft is damp until the sun takes it."
+}
+
+dwelling "Windbreak House" {
+    location "Paruka"
+    rung "lease"
+    rent-weekly 2000000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house laid up in clinker behind the long windbreak, with a kitchen hearth of black stones, a cellar sunk into the lichen's old ground and a bench along the south wall. Sacks of down stand in the store at the back."
+    drawback "On a blowing day the down comes in at the door faster than it can be swept out."
+}
+
+dwelling "Sweepers' Long House" {
+    location "Paruka"
+    rung "lease"
+    rent-weekly 2200000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 7
+    describe "The long house of the households who keep the Brink Path swept, with a larder at the back, a rack under the roof where doves and mullet hang, and a kitchen hearth in the middle of the floor. Brooms stand by the door in a row."
+    drawback "The brooms are the household's, and the household sweeps in turn at first light."
+}
+

@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 75: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Savory Belly Tea" {
+        rarity "common"
+        kind "consumable"
+        buy-price 118500
+        sell-price 29625
+    }
+
+    remedy "Savory Belly Tea" {
+        kind "slow-draught"
+        heals 5430
+    }
+
+    item "Spray Fern Binding" {
+        rarity "common"
+        kind "consumable"
+        buy-price 92500
+        sell-price 23125
+    }
+
+    remedy "Spray Fern Binding" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Dry-Palm Leaf" {
+        rarity "uncommon"
+        kind "consumable"
+        buy-price 151500
+        sell-price 37875
+    }
+
+    remedy "Dry-Palm Leaf" {
+        kind "tonic"
+    }
+
+    item "Fig Milk Salve" {
+        rarity "common"
+        kind "consumable"
+        buy-price 176500
+        sell-price 44125
+    }
+
+    remedy "Fig Milk Salve" {
+        kind "antidote"
+    }
+
+    item "Esparto Smoke Jar" {
+        rarity "common"
+        kind "consumable"
+        buy-price 97500
+        sell-price 24375
+    }
+
+    remedy "Esparto Smoke Jar" {
+        kind "smoke-pot"
+    }
+
+    item "Plaited Cord Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 104500
+        sell-price 26125
+    }
+
+    remedy "Plaited Cord Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "savory-belly-tea" ability="drink-slow-draught" mirrors-item="Savory Belly Tea"
+    item "spray-fern-binding" ability="bind-wound" mirrors-item="Spray Fern Binding"
+    item "dry-palm-leaf" ability="drink-tonic" mirrors-item="Dry-Palm Leaf"
+    item "fig-milk-salve" ability="drink-antidote" mirrors-item="Fig Milk Salve"
+    item "esparto-smoke-jar" ability="throw-smoke" mirrors-item="Esparto Smoke Jar"
+    item "plaited-cord-net" ability="throw-net" mirrors-item="Plaited Cord Net"
+}

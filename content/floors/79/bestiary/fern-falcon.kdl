@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Fern Falcon. A small quick falcon, the only creature of the floor that hunts on the wing, bold only at its own nest. It nests in a Falcon Gap, a space in the canopy where a pine has come down, in a bunch of sticks on the splintered stub.
+
+world {
+    monster "Fern Falcon" {
+        level 90
+        col-min 507000
+        col-max 515000
+        drop "Falcon Wing-Feather" chance=560 quantity=1
+        drop "Falcon Talon-Sheath" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "fern-falcon-chatter-on-the-wing"
+    cue "fern-falcon-wings-folded-in-the-drop"
+
+    // The falcon folds its wings and drops on a fighter's head and shoulders out of the canopy, and the blow rings in his skull.
+    ability "fern-falcon-nest-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=90
+            }
+        }
+        telegraph at=0 cue="fern-falcon-chatter-on-the-wing" specificity=1
+        telegraph at=8 cue="fern-falcon-wings-folded-in-the-drop" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A low pass along the ground with the talons trailing, skidding through whatever is in reach and climbing away.
+    ability "fern-falcon-skidding-snatch" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=3 channel="pierce"
+        telegraph at=0 cue="fern-falcon-chatter-on-the-wing" specificity=1
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "fern-falcon-talons" slot="jaws" natural=#true {
+        weapon family="saker-talons" power=4 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "fern-falcon-nest-stoop"
+        grants "fern-falcon-skidding-snatch"
+    }
+
+    equipment "fern-falcon-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A white splash on the fronds under a stub of sticks is a nest, and a high fast chatter stops when a party is a hundred paces off. The stoop falls on whichever fighter is most hurt and dazes him, and the bird breaks off after each blow and comes in again. A broken leg gives up a talon whole.
+    species "fern-falcon" body="bird" doctrine="harry" bulk=25 tags="bird skirmisher" mirrors-monster="Fern Falcon" {
+        attribute "might" 11
+        attribute "agility" 19
+        attribute "endurance" 9
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fern-falcon-talons"
+        natural "fern-falcon-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fern-falcon-chatter-on-the-wing" "the high fast chatter overhead"
+    term "cue" "fern-falcon-wings-folded-in-the-drop" "the wings folded in the drop"
+    term "ability" "fern-falcon-nest-stoop" "nest stoop"
+    term "ability" "fern-falcon-skidding-snatch" "skidding snatch"
+    term "equipment" "fern-falcon-talons" "talons"
+    term "species" "fern-falcon" "fern falcon" plural="fern falcons"
+}

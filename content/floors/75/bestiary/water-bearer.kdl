@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Water Bearer. A marble woman in a short tunic with one hand raised to steady a jar on her left shoulder, standing on the top step of the stair to the first cistern, the jar sweating and the step beneath her black with wet. She strikes no harder than a child; what she does is pour.
+
+world {
+    monster "Water Bearer" {
+        level 88
+        col-min 416000
+        col-max 430000
+        drop "Wet Marble Chip" chance=600 quantity=1
+        drop "Jar Rim Sherd" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "water-bearer-jar-sweating-on-the-shoulder"
+    cue "water-bearer-jar-tipping-slowly"
+    cue "water-bearer-black-wet-step-underfoot"
+
+    // The jar is tilted off the shoulder by degrees and the whole of it is poured over the ground the party stands on, until the sand is slurry to the shin.
+    ability "water-bearer-pour-the-jar" tags="melee area blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=900 channel="blunt" {
+            on-hit {
+                effect "apply-status" "bogged" ticks=200
+            }
+        }
+        telegraph at=0 cue="water-bearer-jar-sweating-on-the-shoulder" specificity=1
+        telegraph at=14 cue="water-bearer-jar-tipping-slowly" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // She comes down the wet step with her shoulder forward and the jar's weight behind it, and the water slops over whoever is struck.
+    ability "water-bearer-spilled-step" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "soaked" ticks=72
+            }
+        }
+        telegraph at=0 cue="water-bearer-black-wet-step-underfoot" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "water-bearer-shoulder" slot="jaws" natural=#true {
+        weapon family="carter-shove" power=3 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "water-bearer-pour-the-jar"
+        grants "water-bearer-spilled-step"
+    }
+
+    equipment "water-bearer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 6
+            protection "blunt" 2
+            protection "fire" 1
+        }
+    }
+
+    // The jar tips slowly, and what follows is the footing: every fighter in reach is bogged and her own blows are slight. Breaking the arm that steadies the jar takes the handle and leaves her pour.
+    species "water-bearer" body="statue" doctrine="warden" bulk=1900 tags="statue guardian" mirrors-monster="Water Bearer" {
+        attribute "might" 13
+        attribute "agility" 7
+        attribute "endurance" 18
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "water-bearer-shoulder"
+        natural "water-bearer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "water-bearer-jar-sweating-on-the-shoulder" "the jar sweating on her shoulder"
+    term "cue" "water-bearer-jar-tipping-slowly" "the jar tipping slowly toward the party"
+    term "cue" "water-bearer-black-wet-step-underfoot" "the black wet of the step under her foot"
+    term "ability" "water-bearer-pour-the-jar" "pour the jar"
+    term "ability" "water-bearer-spilled-step" "spilled step"
+    term "equipment" "water-bearer-shoulder" "shoulder"
+    term "species" "water-bearer" "water bearer" plural="water bearers"
+}

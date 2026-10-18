@@ -1,0 +1,691 @@
+{
+ "part": "floor-79-places",
+ "cards": [
+  {
+   "card": "level",
+   "id": "the-root-colonnade",
+   "name": "The Root Colonnade",
+   "floor": 79,
+   "labyrinth": "the-root-colonnade",
+   "order": 1,
+   "level_min": 89,
+   "level_max": 90,
+   "stair_difficulty": 540,
+   "barred_by": "old-boomer",
+   "describe": "A long cavern under the roots of the great pines, where roots as thick as a man hang from the ceiling in columns and stand in the Hall Water, black and still. Three stairs cut in root go up from it, and black glass threads lie in the corners of every tread.",
+   "ground": [
+    "deep-water",
+    "dark"
+   ],
+   "encounters": [
+    {
+     "monster": "floor-bat",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 35
+    },
+    {
+     "monster": "glow-spider",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "fern-tuatara",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 40
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "the-root-colonnade-ringing-rail-box"
+   ],
+   "holds": "The way on is the stair whose rail rings: a pebble tapped along it makes a clear note like a struck cask, because that root runs whole from the forest above, while the rails of the other two are rotted hollow and answer dull."
+  },
+  {
+   "card": "level",
+   "id": "the-warm-flight",
+   "name": "The Warm Flight",
+   "floor": 79,
+   "labyrinth": "the-root-colonnade",
+   "order": 2,
+   "level_min": 89,
+   "level_max": 90,
+   "stair_difficulty": 580,
+   "barred_by": null,
+   "describe": "A stair in a tunnel of root down which the spring runs, with a rail that is warm to the hand, the only warm wood on the floor, because the root drinks the water from the lava. A black lizard lies along the rail, and black glass threads dust the treads.",
+   "ground": [
+    "narrow",
+    "dark"
+   ],
+   "encounters": [
+    {
+     "monster": "stair-iguana",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 40
+    },
+    {
+     "monster": "glow-spider",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    },
+    {
+     "monster": "floor-bat",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "the-warm-flight-rail-box"
+   ],
+   "holds": "The way on is the flight with the lizard on the rail: the true root is warm and the others are cold, and the iguana lies along the warm one."
+  },
+  {
+   "card": "level",
+   "id": "the-lamp-stair",
+   "name": "The Lamp Stair",
+   "floor": 79,
+   "labyrinth": "the-root-colonnade",
+   "order": 3,
+   "level_min": 89,
+   "level_max": 90,
+   "stair_difficulty": 620,
+   "barred_by": null,
+   "describe": "A stair climbing a chimney of rock and roots to the Dome, with a faint green light lying on the treads, thrown down the chimney from the beads above. A fighter who looks up the chimney at the beads loses his place on the stair.",
+   "ground": [
+    "narrow",
+    "heights"
+   ],
+   "encounters": [
+    {
+     "monster": "glow-spider",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 40
+    },
+    {
+     "monster": "fern-tuatara",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    },
+    {
+     "monster": "stair-iguana",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "the-lamp-stair-green-tread-box"
+   ],
+   "holds": "The way on is the flight with the green light on its treads; the false flights are dark, and the way is to look at the treads and not up the chimney."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-berry-belt",
+   "ground": [
+    "open",
+    "overlooked"
+   ],
+   "note": "The turf runs out between the wind-bent Cliff Berry trunks to the Lip with no cover but the trunks, and the ground is slick where the fruit has fallen and split; the open side of the floor lies behind every fighter, and a fall off the edge is a fall to the groves of 78."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-fern-flats",
+   "ground": [
+    "wooded",
+    "loose-footing"
+   ],
+   "note": "The moss is springy and quiet over a mat of fern, so that a heavy bird makes no sound on it, and the trunks of the tree ferns stand a pace or two apart with their dead fronds hanging to the ground; the tracks the birds have beaten are bare brown earth, pocked with three-toed prints."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-old-ground",
+   "ground": [
+    "open",
+    "loose-footing"
+   ],
+   "note": "The bowls are scraped to bare earth in a ragged ring, each as deep as a knee, and a fighter driven back across the ring steps into one; there is no cover on the Old Ground but the Charcoal Rock and the lip of the Wide Bowl, and the moss between the bowls is thick and springy."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-star-mouths",
+   "ground": [
+    "dark",
+    "narrow"
+   ],
+   "note": "The mouths are low, a stoop under roots as thick as a man laid over the rock in a net, with the beads hung in the dark of each opening; the cloud comes down into the trunks outside and a person sees thirty paces, and inside it is dark except for the lights."
+  },
+  {
+   "card": "creature-kinds",
+   "floor": 79,
+   "of": [
+    {
+     "creature": "fern-runner",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "boom-bird",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "gaunt-strider",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "fern-falcon",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "floor-bat",
+     "kinds": [
+      "bat"
+     ]
+    },
+    {
+     "creature": "glow-spider",
+     "kinds": [
+      "spider"
+     ]
+    },
+    {
+     "creature": "fern-tuatara",
+     "kinds": [
+      "lizard"
+     ]
+    },
+    {
+     "creature": "stair-iguana",
+     "kinds": [
+      "lizard"
+     ]
+    },
+    {
+     "creature": "old-boomer",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "the-lamp-mother",
+     "kinds": [
+      "spider"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "remedy",
+   "id": "flax-gel-pad",
+   "name": "Flax Gel Pad",
+   "floor": 79,
+   "rarity": "common",
+   "kind": "bandage",
+   "describe": "A square of flax cloth soaked in the slime of the retted leaf from the Retting Pools and bound over a burn or a torn palm with a strap of runner hide. It holds the edges of a cut together and stops the bleeding, and is no use against a poison or a break.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "bleeding",
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 106000,
+   "sold_by": [
+    "ruhtara-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 420,
+    "minutes": 45,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 6
+     },
+     {
+      "stock": "hide",
+      "amount": 2
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "rendered-fat-broth",
+   "name": "Rendered Fat Broth",
+   "floor": 79,
+   "rarity": "common",
+   "kind": "slow-draught",
+   "describe": "The clear broth poured off a jar of potted hen when the seal is broken, thinned with water from the Run and sipped warm over the length of a walk. It takes the soreness out of a body that has been kicked, a little at a time, and does nothing for a cut or a venom.",
+   "heals": 5710,
+   "over_ticks": 2400,
+   "treats": null,
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 124000,
+   "sold_by": [
+    "ruhtara-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 440,
+    "minutes": 80,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "fish",
+      "qty": 2
+     },
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "bone",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "pepper-leaf-steep",
+   "name": "Pepper Leaf Steep",
+   "floor": 79,
+   "rarity": "common",
+   "kind": "antidote",
+   "describe": "A handful of Bank Pepper leaves left to stand in hot water from the Run until the cup is green and sharp. Drunk down, it clears a bad berry out of the blood; it will not close a wound.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "poisoned",
+   "gives": null,
+   "lasts_ticks": 600,
+   "price": 164000,
+   "sold_by": [
+    "ruhtara-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "still",
+    "difficulty": 460,
+    "minutes": 60,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "spice",
+      "qty": 2
+     },
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "bone",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "pine-tip-tonic",
+   "name": "Pine-Tip Tonic",
+   "floor": 79,
+   "rarity": "common",
+   "kind": "tonic",
+   "describe": "The green tips of the Stalk Pine steeped strong with a pinch of Bank Pepper leaf and a spoon of stewed currant, drunk against the long walk from the Landing Stone to the Rise. It clears the wind and sets the breath for a long day among the ferns.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "winded",
+   "gives": "braced",
+   "lasts_ticks": 700,
+   "price": 140000,
+   "sold_by": [
+    "ruhtara-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 500,
+    "minutes": 70,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "spice",
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "fruit",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "bone",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "fat-lamp-smoke-pot",
+   "name": "Fat-Lamp Smoke Pot",
+   "floor": 79,
+   "rarity": "common",
+   "kind": "smoke-pot",
+   "describe": "A small clay pot of bird fat and flax tow pressed round a live coal, stopped with wet moss, such as the Render House uses to start a fire in a damp shed. Flung at a fighter it bursts and smoulders, and the black greasy smoke leaves him unable to see.",
+   "puts": "smoke-blind",
+   "lasts_ticks": 450,
+   "price": 113500,
+   "sold_by": [
+    "ruhtara-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 400,
+    "minutes": 40,
+    "makes_qty": 2,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 5
+     }
+    ],
+    "parts": [
+     {
+      "id": "pot",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "run-flax-throw-net",
+   "name": "Run Flax Throw Net",
+   "floor": 79,
+   "rarity": "common",
+   "kind": "net",
+   "describe": "Run Flax cord knotted into a round net with a stone from the Run's bed at every point of its rim, such as the snare-setters carry against a bird that has been hit and bolts. Thrown over a fighter it settles round his legs and he cannot lift them for a while.",
+   "puts": "netted",
+   "lasts_ticks": 220,
+   "price": 123500,
+   "sold_by": [
+    "ruhtara-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 420,
+    "minutes": 60,
+    "makes_qty": 1,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 10
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "dwelling",
+   "id": "ruhtara-lane-end-room",
+   "name": "Lane End Room",
+   "floor": 79,
+   "zone": "ruhtara",
+   "rung": "let-room",
+   "rent_weekly": 300000,
+   "price": null,
+   "beds": 2,
+   "comfort": 1,
+   "features": [],
+   "furnish_slots": 3,
+   "describe": "A room at the lane's lower end with a flax blanket and a fat lamp, floored in beaten earth, with the thin plank of the boom board set in the split-trunk wall at the head of the bed. The wall at the back has no door and no window in it.",
+   "drawback": "The pole goes across the inland end of the lane at dusk and a lamp is lit in every door, and the lodger lies and hears the hamlet shut itself in."
+  },
+  {
+   "card": "dwelling",
+   "id": "ruhtara-notch-board-loft",
+   "name": "Notch Board Loft",
+   "floor": 79,
+   "zone": "ruhtara",
+   "rung": "let-room",
+   "rent_weekly": 309000,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [],
+   "furnish_slots": 3,
+   "describe": "A loft under the eaves of the Cloak Loft's neighbour, with a ladder to the lane and the Notch Board's nails in the wall below the window, each with a household's feather hung from it. A boom board is set in the back wall at the bed's head.",
+   "drawback": "The Notch Board is the lane's ledger, and the lodger hears the household's notches cut under the window."
+  },
+  {
+   "card": "dwelling",
+   "id": "ruhtara-plucking-shed-loft",
+   "name": "Plucking Shed Loft",
+   "floor": 79,
+   "zone": "ruhtara",
+   "rung": "let-room",
+   "rent_weekly": 380000,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 3,
+   "describe": "A loft over the near end of the Plucking Shed, with a bench along the wall where the day's feathers are sorted, warm from the trough's stones below. The boards of the floor are the Shed's, and a boom board is set in the back wall.",
+   "drawback": "The Shed is full from dusk, and the loft hears the hamlet eat all through the first of the booming."
+  },
+  {
+   "card": "dwelling",
+   "id": "ruhtara-render-house-attic",
+   "name": "Render House Attic",
+   "floor": 79,
+   "zone": "ruhtara",
+   "rung": "let-room",
+   "rent_weekly": 392000,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 3,
+   "describe": "An attic under the roof of the Render House with a bench against the warm chimney wall and a row of clay jars with their red tear seals waiting to be filled. The smell of rendered fat has soaked the rafters.",
+   "drawback": "The three pots are lit in the cool of the morning, and the lodger wakes to the smell of rendering fat."
+  },
+  {
+   "card": "dwelling",
+   "id": "ruhtara-cloak-pole-room",
+   "name": "Cloak Pole Room",
+   "floor": 79,
+   "zone": "ruhtara",
+   "rung": "let-room",
+   "rent_weekly": 480000,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 4,
+   "describe": "A room over the Cloak Loft with a window on the lane and the pole where the cloaks hang to air, feathers out, a row of them in the wet light. The back wall is split tree-fern trunk banked with earth to the eaves.",
+   "drawback": "The pole is cleared and hung again at every buyer's visit, and the cloaks swing against the window."
+  },
+  {
+   "card": "dwelling",
+   "id": "ruhtara-run-bank-room",
+   "name": "Run Bank Room",
+   "floor": 79,
+   "zone": "ruhtara",
+   "rung": "let-room",
+   "rent_weekly": 497000,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 4,
+   "describe": "A room at the water end of a hut, with a bench along the wall and a window on the Run, broad and slow over its black glass grit, cooling as it goes. A thin plank is set into the back wall at the head of the bed.",
+   "drawback": "The retting pools lie upstream of the room, and the wind brings the smell of rotting leaf in at the window."
+  },
+  {
+   "card": "dwelling",
+   "id": "ruhtara-stair-well-room",
+   "name": "Stair Well Room",
+   "floor": 79,
+   "zone": "ruhtara",
+   "rung": "let-room",
+   "rent_weekly": 610000,
+   "price": null,
+   "beds": 3,
+   "comfort": 4,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 5,
+   "describe": "A room beside the Landing Stone with a window on the round well-head of laid stone where the stair comes up, and a view along the first track of the Flats beyond it. A boom board is set at the bed's head, and the wall behind it is split trunk to the eaves.",
+   "drawback": "Every party that comes up the stair is met at the Landing Stone, and the room has the first sound of them."
+  },
+  {
+   "card": "dwelling",
+   "id": "ruhtara-feather-nail-room",
+   "name": "Feather Nail Room",
+   "floor": 79,
+   "zone": "ruhtara",
+   "rung": "let-room",
+   "rent_weekly": 625000,
+   "price": null,
+   "beds": 3,
+   "comfort": 4,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 5,
+   "describe": "A room at the head of the lane with a bench along the wall and a row of nails on the beam, each with a household's feather hung from it, as the feathers hang under the Notch Board. A fat lamp hangs from a hook and the boom board is the thinnest plank of the wall.",
+   "drawback": "The household whose feathers hang there comes and goes through the room, and the lodger sleeps to their coming and going."
+  },
+  {
+   "card": "dwelling",
+   "id": "ruhtara-plucking-trough-house",
+   "name": "Plucking Trough House",
+   "floor": 79,
+   "zone": "ruhtara",
+   "rung": "lease",
+   "rent_weekly": 1900000,
+   "price": null,
+   "beds": 6,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "cellar",
+    "bench"
+   ],
+   "furnish_slots": 7,
+   "describe": "A hut of six rooms on the bank near the Plucking Shed, with a kitchen over a hearth of flat stones, a cellar dug into the bank and a long bench in the front room. Every room has its boom board, and the back wall is split tree-fern trunk banked to the eaves.",
+   "drawback": "The hut stands next to the Shed, and the lodgers are awake with the hamlet at dusk."
+  },
+  {
+   "card": "dwelling",
+   "id": "ruhtara-fat-jar-house",
+   "name": "Fat Jar House",
+   "floor": 79,
+   "zone": "ruhtara",
+   "rung": "lease",
+   "rent_weekly": 1960000,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "larder"
+   ],
+   "furnish_slots": 7,
+   "describe": "A hut next to the Render House with a kitchen and a larder cut into the cool side of the bank, where the sealed jars of potted hen keep a season. A red tear from Rahtala seals the lid of each.",
+   "drawback": "The house is downwind of the pots, and the larder smells of fat in every season."
+  },
+  {
+   "card": "dwelling",
+   "id": "ruhtara-hatchet-rack-house",
+   "name": "Hatchet Rack House",
+   "floor": 79,
+   "zone": "ruhtara",
+   "rung": "lease",
+   "rent_weekly": 2030000,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "bench"
+   ],
+   "furnish_slots": 7,
+   "describe": "A hut of five rooms with a rack by the door for hatchets and stop-spears, a kitchen with a hearth of flat stones and a bench worn smooth by whetting.",
+   "drawback": "The rack by the door is the lease's, and the whetting is done in the front room."
+  },
+  {
+   "card": "dwelling",
+   "id": "ruhtara-lane-head-house",
+   "name": "Lane Head House",
+   "floor": 79,
+   "zone": "ruhtara",
+   "rung": "lease",
+   "rent_weekly": 2110000,
+   "price": null,
+   "beds": 6,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "cellar",
+    "view"
+   ],
+   "furnish_slots": 8,
+   "describe": "The hut at the lane's head with a window up the lane to the Landing Stone, a kitchen and a cellar sunk in the bank behind it. The first flock crossing at the Landing Stone is watched from this window over the morning tea.",
+   "drawback": "The hut is the first to be reached by anything that comes up the stair, and its door is the one the lane knocks at."
+  }
+ ]
+}

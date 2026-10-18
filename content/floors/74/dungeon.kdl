@@ -1,0 +1,147 @@
+pack "world"
+
+trap "leaf-pit-hollow" {
+    location "The Beech Wood"
+    kind "pit"
+    difficulty 450
+    describe "A leaf pit off the Noon Cut where the boars have lain through a winter and moved on, its litter heaped level with the wood floor and hollowed beneath to the depth of a man's thigh. The coppery leaves lie as they do everywhere else, and only the lack of any mast crackling underfoot gives it away."
+}
+
+trap "sand-over-the-crack" {
+    location "The Lords' Seat"
+    kind "pit"
+    difficulty 500
+    describe "A drift of the pale combed sand lying in the lee of a rim rock, raked into clean ridges like every other drift, over a crack between two knuckles of limestone that runs down further than the light. The ridges curve round the rock as the rest do, and this one curves round nothing."
+}
+
+trap "gutter-slab" {
+    location "The Sun Clearings"
+    kind "snare"
+    difficulty 550
+    describe "A slab in the gutter of the Retainers' Road that has worn through to the stone below it and lies loose, so that it rings as the paving rings and slides under a boot into a gap the width of an ankle. Frost in the gutter hides the joint until noon."
+}
+
+trap "pavement-grike" {
+    location "The Sun Clearings"
+    kind "pit"
+    difficulty 600
+    describe "A grike in the grey pavement past the last bowl, a boot wide and a body deep, floored with moss that looks like the clint beside it. The draught of the Funnel pulls loose leaves along the stone toward the neck, and a boot that follows them goes down to the knee."
+}
+
+trap "mast-heap-hollow" {
+    location "The Mast Grove"
+    kind "snare"
+    difficulty 650
+    describe "A heap of mast a hand deep drifted over a hollow between two roots of the Old Beech, with the husks lying light on top of nothing. A foot that goes through is caught at the shin between the roots."
+}
+
+trap "scorch-dust-door" {
+    location "Foot Flight"
+    kind "gas"
+    difficulty 700
+    describe "A stone door at the back of a retainers' seat that opens on a gallery where the fire's draught has laid a century of scorch and soot in drifts. The door is no different from its neighbours, and the dust goes up in a black cloud into the face of whoever pulls it wide."
+}
+
+trap "dropped-door-notch" {
+    location "Warders' Flight"
+    kind "pit"
+    difficulty 750
+    describe "A stone door behind a seat whose notch is longer than the row below, so that it looks like every honest wrong door of the flight, hung over a short drop where the bearers once slid their stones down to a lower gallery. The sill is polished by the slide."
+}
+
+trap "clean-false-stair" {
+    location "Lords' Flight"
+    kind "pit"
+    difficulty 800
+    describe "A stair behind the top seats whose treads are swept clean of soot, though the galleries on either side are choked with it, and whose last flight stops at a drop into the gallery below. The clean treads carry no black crescents where a bearer would have rested a stone."
+}
+
+hidden-room "cold-mouth-warm-breath" {
+    location "The Mast Grove"
+    difficulty 1250
+    describe "The last of the line of low caves at the foot of the bluff, deeper than the others, where the dry draught that smells of wet stone comes out warm in winter and the stone of the floor is dry to sit on. Nobody has given the cave a name, and the gravel at its mouth holds the print of nothing."
+    quiet
+}
+
+hidden-room "rim-rock-lee" {
+    location "The Lords' Seat"
+    difficulty 1300
+    describe "A hollow in the lee of the biggest of the rim rocks, floored with the pale sand, raked into new ridges over old, that has drifted into it and lies out of the wind. A fir leans over the mouth of it and the sky is a strip of cloud at the edge of the world."
+    rest
+}
+
+chance-at "The Beech Wood" {
+    happens "cache" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Lords' Seat" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Sun Clearings" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Mast Grove" {
+    happens "spring" odds=40
+    happens "met-in-the-dark" odds=30
+}
+
+chance-at "Foot Flight" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Warders' Flight" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Lords' Flight" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=20
+}
+
+chest "mast-grove-heap-cache" {
+    location "The Mast Grove"
+    describe "A pouch of boar leather pushed under the mast heap at the foot of the Old Beech, closed with a cord that has a knot of red bast in it, left from the years when the retainers still drove the bears out of the Grove each autumn."
+    searching-min 820
+    book "Sling and Tusk"
+    col 31500
+}
+
+chest "lords-seat-sand-ridge-box" {
+    location "The Lords' Seat"
+    describe "A box of fir lashed in the lee of the nearest rim rock under a ridge of the combed sand, tied with a strip of grouse-feather cord and raked over, as the sand is, by a hand nobody has seen."
+    searching-min 700
+    book "Rim and Hood"
+    col 16500
+}
+
+chest "foot-flight-rope-peg-box" {
+    location "Foot Flight"
+    describe "Under the lowest row of retainers' seats, on the peg where the bast rope is hung, a box of beech pegged shut with a plug of the same wood, set behind the coil so that whoever takes the coil does not see it."
+    searching-min 900
+    key "Peg-Coil Bast Rope"
+    col 46500
+}
+
+chest "warders-flight-short-notch-box" {
+    location "Warders' Flight"
+    describe "In the thickness of the seat arm of the one seat whose notch is shorter than the row below it, a slot cut for a box of black slab that slides out along the arm, where a door-warden kept what he did not want his betters to see."
+    searching-min 1000
+    key "Short-Notch Seat Arm"
+    col 59500
+}
+
+chest "lords-flight-crescent-tread-box" {
+    location "Lords' Flight"
+    describe "On the tread of the true stair where the black crescents are thickest, a flat box of fired clay set into the stone and stopped with a plate of slab, warm to the hand from the bearers' stones that have rested on it."
+    searching-min 1100
+    key "Crescent-Tread Chip"
+    col 72500
+}

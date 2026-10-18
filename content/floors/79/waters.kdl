@@ -1,0 +1,302 @@
+pack "world"
+
+item "Run Smelt" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 16300
+    sell-price 16300
+}
+
+fish "Run Smelt" {
+}
+
+item "Run Bully" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 17100
+    sell-price 17100
+}
+
+fish "Run Bully" {
+}
+
+item "Mouth Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 16900
+    sell-price 16900
+}
+
+fish "Mouth Minnow" {
+}
+
+item "Mouth Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 65200
+    sell-price 65200
+}
+
+fish "Mouth Eel" {
+    raw-risk "violent-sickness"
+}
+
+item "Cave Whitefin" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 17400
+    sell-price 17400
+}
+
+fish "Cave Whitefin" {
+}
+
+item "Cave Dace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 16600
+    sell-price 16600
+}
+
+fish "Cave Dace" {
+}
+
+item "The Gold Smelt" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1896300
+    sell-price 1896300
+}
+
+fish "The Gold Smelt" {
+    named #true
+    strength 950
+    lore "Said at Ruhtara to be a smelt the colour of snare-gold, seen the morning after the east wind with a thread in its gill; nobody has landed it."
+}
+
+item "The Lamp Whitefin" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1896300
+    sell-price 1896300
+}
+
+fish "The Lamp Whitefin" {
+    named #true
+    strength 950
+    lore "Said by the one family that goes into the Hall Water to be a whitefin that carries a light in its mouth and lives in the warm pool of the Lamp Dome; nobody has landed it."
+}
+
+water "The Fall Run" {
+    location "Ruhtara"
+    describe "The Run above the hamlet, fished from the stones above the Retting Pools with a thread line and a bit of cooked root, broad and slow over black glass grit and cooling as it goes. The smelt shoals at the surface where the midges come down, and the bully lies under the stones in the larvae."
+    stock-per-day 110
+    named-fish "The Gold Smelt"
+    catch "Run Smelt" weight=540 min-proficiency=0
+    catch "Run Bully" weight=459 min-proficiency=400
+    catch "The Gold Smelt" weight=1 min-proficiency=950 from-hour=5 to-hour=8 weather="wind" bait="Cooked Root Bait"
+}
+
+water "The Welling Pool" {
+    location "The Star Mouths"
+    describe "The tepid pool under the low arch of the Welling Mouth at the foot of the Rise, where the Run begins, fished from the lip with a line and a midge grub. The minnow feeds on the midges that come down from the cave, and the long grey eel lies under the lip and takes the minnow."
+    stock-per-day 70
+    catch "Mouth Minnow" weight=600 min-proficiency=0
+    catch "Mouth Eel" weight=400 min-proficiency=450 bait="Midge Grub Bait"
+}
+
+water "The Hall Water" {
+    location "The Root Colonnade"
+    describe "The river as it lies in the lowest hall of the Root Cave, black and still between the hanging root columns, fished with a lantern by the one family that goes in. The whitefin comes up to the light for the midges, and the dace lives on the crickets that fall in from the roots."
+    stock-per-day 60
+    named-fish "The Lamp Whitefin"
+    catch "Cave Whitefin" weight=520 min-proficiency=0
+    catch "Cave Dace" weight=479 min-proficiency=400
+    catch "The Lamp Whitefin" weight=1 min-proficiency=950 from-hour=21 to-hour=23 weather="overcast" bait="Midge Grub Bait"
+}
+
+battle {
+
+    cue "gold-smelt-takes-the-root-under-the-surface"
+    status "work-the-gold-smelt-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-gold-smelt-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="gold-smelt-takes-the-root-under-the-surface" specificity=1
+        telegraph at=12 cue="gold-smelt-takes-the-root-under-the-surface" specificity=2
+        telegraph at=24 cue="gold-smelt-takes-the-root-under-the-surface" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-gold-smelt-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+
+    cue "gold-smelt-runs-the-stones-above-the-pools"
+    status "work-the-gold-smelt-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-gold-smelt-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="gold-smelt-runs-the-stones-above-the-pools" specificity=1
+        telegraph at=12 cue="gold-smelt-runs-the-stones-above-the-pools" specificity=2
+        telegraph at=24 cue="gold-smelt-runs-the-stones-above-the-pools" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-gold-smelt-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+
+    cue "gold-smelt-rolls-with-a-thread-in-its-gill"
+    status "work-the-gold-smelt-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-gold-smelt-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="gold-smelt-rolls-with-a-thread-in-its-gill" specificity=1
+        telegraph at=12 cue="gold-smelt-rolls-with-a-thread-in-its-gill" specificity=2
+        telegraph at=24 cue="gold-smelt-rolls-with-a-thread-in-its-gill" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-gold-smelt-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+
+    species "work-the-gold-smelt" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-gold-smelt-phase-1"
+        ability "work-the-gold-smelt-phase-2"
+        ability "work-the-gold-smelt-phase-3"
+    }
+    work-bout "work-the-gold-smelt" kind="line" title="The Gold Smelt" worker="work-worker" challenge="work-the-gold-smelt" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Gold Smelt" {
+        grades 30 50 70 90
+
+        phase "the smelt mouthing the cooked root under the surface of the Run" ability="work-the-gold-smelt-phase-1" response="work-give-line" cue="gold-smelt-takes-the-root-under-the-surface" mishap="work-the-gold-smelt-line-fouled"
+
+        phase "a gold-backed fish running the stones above the Retting Pools" ability="work-the-gold-smelt-phase-2" response="work-turn-the-fish" cue="gold-smelt-runs-the-stones-above-the-pools" mishap="work-the-gold-smelt-line-snagged"
+
+        phase "the smelt rolling at the surface with a thread in its gill" ability="work-the-gold-smelt-phase-3" response="work-strike" cue="gold-smelt-rolls-with-a-thread-in-its-gill" mishap="work-the-gold-smelt-hook-slipped"
+
+    }
+
+
+    cue "lamp-whitefin-takes-the-grub-at-the-lantern-edge"
+    status "work-the-lamp-whitefin-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lamp-whitefin-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lamp-whitefin-takes-the-grub-at-the-lantern-edge" specificity=1
+        telegraph at=12 cue="lamp-whitefin-takes-the-grub-at-the-lantern-edge" specificity=2
+        telegraph at=24 cue="lamp-whitefin-takes-the-grub-at-the-lantern-edge" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lamp-whitefin-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+
+    cue "lamp-whitefin-light-moving-under-the-black-water"
+    status "work-the-lamp-whitefin-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lamp-whitefin-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lamp-whitefin-light-moving-under-the-black-water" specificity=1
+        telegraph at=12 cue="lamp-whitefin-light-moving-under-the-black-water" specificity=2
+        telegraph at=24 cue="lamp-whitefin-light-moving-under-the-black-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lamp-whitefin-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+
+    cue "lamp-whitefin-rises-with-its-light-in-its-mouth"
+    status "work-the-lamp-whitefin-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lamp-whitefin-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lamp-whitefin-rises-with-its-light-in-its-mouth" specificity=1
+        telegraph at=12 cue="lamp-whitefin-rises-with-its-light-in-its-mouth" specificity=2
+        telegraph at=24 cue="lamp-whitefin-rises-with-its-light-in-its-mouth" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lamp-whitefin-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+
+    species "work-the-lamp-whitefin" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-lamp-whitefin-phase-1"
+        ability "work-the-lamp-whitefin-phase-2"
+        ability "work-the-lamp-whitefin-phase-3"
+    }
+    work-bout "work-the-lamp-whitefin" kind="line" title="The Lamp Whitefin" worker="work-worker" challenge="work-the-lamp-whitefin" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Lamp Whitefin" {
+        grades 30 50 70 90
+
+        phase "the whitefin mouthing the grub at the edge of the lantern's light" ability="work-the-lamp-whitefin-phase-1" response="work-give-line" cue="lamp-whitefin-takes-the-grub-at-the-lantern-edge" mishap="work-the-lamp-whitefin-line-fouled"
+
+        phase "a small light moving under the black water of the hall" ability="work-the-lamp-whitefin-phase-2" response="work-turn-the-fish" cue="lamp-whitefin-light-moving-under-the-black-water" mishap="work-the-lamp-whitefin-line-snagged"
+
+        phase "the whitefin rising to the lantern with its own light in its mouth" ability="work-the-lamp-whitefin-phase-3" response="work-strike" cue="lamp-whitefin-rises-with-its-light-in-its-mouth" mishap="work-the-lamp-whitefin-hook-slipped"
+
+    }
+
+
+}

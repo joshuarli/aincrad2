@@ -1,0 +1,189 @@
+// Imported from content cards.
+// The weapons and armor of floor 75: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // The sword of the seven sets in the Armoury, ground flat along the edge and capped in lead at the point so that it can be fought to three touches and counted back at night, with a juniper grip worn dark by the champions' palms.
+    item "Blunted Games-Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 252000
+        sell-price 84000
+    }
+
+    // The quarrymen's pick of black-sand steel on a juniper haft, with a single point drawn out long and a flat poll for driving the wedges, that goes into limestone as it goes into anything else and comes out again.
+    item "Quarry Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 258000
+        sell-price 86000
+    }
+
+    // A long juniper pole with a forked iron head, the length of two men, made to hold a hound off the body by the neck and the chest at once, and shod at the butt with a lead cap against the stone of the kennel floor.
+    item "Pit Fork" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 264000
+        sell-price 88000
+    }
+
+    // A sling plaited of esparto cord with a pouch of sheepskin, of the kind the boys of the Brown Ward carry on the tiers to send a pebble down at a hound, whose cord is whitened with lime against the damp of the cisterns.
+    item "Kennel Sling" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sling"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 270000
+        sell-price 90000
+    }
+
+    // The short-hafted maul of the quarry that drives the iron wedges along a line of drilled holes until the stone parts, a head of black-sand steel on a juniper haft bound at the neck with wet esparto that dries and holds.
+    item "Wedge-Driver's Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "maul"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 276000
+        sell-price 92000
+    }
+
+    // A pale hooked blade, which is a scythe-leg shed by the Skull Reaper with an old skin and lashed to a juniper pole, so light for its length that it seems hollow and so hard that it will not take a nick.
+    item "Reaper's Cast Scythe" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 380
+        buy-price 0
+        sell-price 520000
+    }
+
+    // A long coat of sheepskin quilted in esparto and faced with the white lime of the White Ward, cut to the length of a games-master's, that hangs from the shoulders to the shin and is heavy with the dust of the Podium.
+    item "Pit-Marshal's Long Coat" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 27
+        durability 440
+        buy-price 0
+        sell-price 240000
+    }
+
+    // Sleeves of quilted esparto with the skin of the cliff sheep, tanned in fig bark, sewn over the outer arm and laced at the wrist with esparto cord, stiff and grey, worn by the champions of the wards under their blunted arms.
+    item "Sheepskin-Faced Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 849000
+        sell-price 283000
+    }
+
+    // Gaiters of esparto quilted in rows over hare skin and strapped under the knee, grey as the pavement they are worn on and thick enough to take the edge of a crack in the stone as a boot goes in.
+    item "Esparto-Quilted Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 903000
+        sell-price 301000
+    }
+
+}
+
+battle {
+    equipment "blunted-games-sword" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Blunted Games-Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=100 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "quarry-pick" slot="main-hand" integrity=364 encumbrance=8 tags="able-to-parry" mirrors-item="Quarry Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=260 reach=0 hands=1 block=7
+    }
+
+    equipment "pit-fork" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Pit Fork" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "kennel-sling" slot="main-hand" integrity=346 encumbrance=2 tags="able-to-parry" mirrors-item="Kennel Sling" {
+        weapon family="sling" power=30 channel="blunt" penetration=70 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "wedge-drivers-maul" slot="main-hand" integrity=372 encumbrance=9 tags="able-to-parry" mirrors-item="Wedge-Driver's Maul" {
+        weapon family="maul" power=33 channel="blunt" penetration=160 reach=0 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "reapers-cast-scythe" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Reaper's Cast Scythe" {
+        weapon family="billhook" power=32 channel="slash" penetration=280 reach=0 hands=1 block=4
+    }
+
+    equipment "pit-marshals-long-coat" slot="torso" integrity=440 encumbrance=6 mirrors-item="Pit-Marshal's Long Coat" {
+        armor layer=1 {
+            covers "torso" 800
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "sheepskin-faced-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Sheepskin-Faced Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "esparto-quilted-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Esparto-Quilted Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "blunted-games-sword" "Blunted Games-Sword"
+    term "equipment" "quarry-pick" "Quarry Pick"
+    term "equipment" "pit-fork" "Pit Fork"
+    term "equipment" "kennel-sling" "Kennel Sling"
+    term "equipment" "wedge-drivers-maul" "Wedge-Driver's Maul"
+    term "equipment" "reapers-cast-scythe" "Reaper's Cast Scythe"
+    term "equipment" "pit-marshals-long-coat" "Pit-Marshal's Long Coat"
+    term "equipment" "sheepskin-faced-sleeves" "Sheepskin-Faced Sleeves"
+    term "equipment" "esparto-quilted-gaiters" "Esparto-Quilted Gaiters"
+}
