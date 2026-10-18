@@ -1,7 +1,7 @@
 #![cfg(unix)]
 
 use a2_server::bridge::{BridgeErrorCategory, BridgeIdentity, BridgePayload, JoinReceipt, JoinRefusal};
-use a2_server::{Event, ReceiptState, RealmWriter, Store};
+use a2_server::{Event, PublicationPayload, ReceiptState, RealmWriter, Store};
 use a2_gateway::GatewayCommand;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -1398,7 +1398,7 @@ struct PollingCase {
     width: usize,
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
 struct O1Receipt {
     request_id: String,
     state: ReceiptState,
@@ -1407,7 +1407,7 @@ struct O1Receipt {
     lifecycle_completed: bool,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 struct O1WriterReport {
     digest: String,
     final_minute: u32,
