@@ -1,0 +1,269 @@
+pack "world"
+
+item "Basin Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9000
+    sell-price 9000
+}
+
+fish "Basin Chub" {
+}
+
+item "Basin Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9500
+    sell-price 9500
+}
+
+fish "Basin Loach" {
+}
+
+item "Leat Trout" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 10400
+    sell-price 10400
+}
+
+fish "Leat Trout" {
+}
+
+item "Swallow Crab" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 10900
+    sell-price 10900
+}
+
+fish "Swallow Crab" {
+    raw-risk "food-poisoned" chance=600
+}
+
+item "Swallow Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 39500
+    sell-price 39500
+}
+
+fish "Swallow Eel" {
+    raw-risk "food-poisoned" chance=400
+}
+
+item "The Crowner's Trout" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1108800
+    sell-price 1108800
+}
+
+fish "The Crowner's Trout" {
+    named #true
+    strength 950
+    lore "Said in the Hollow to lie under the Slab in the Cleft's cold stream, spotted red like the paint and as long as a goat's leg, and to have come over the rim as a fry; nobody has landed it, and the children name it when they see a shadow turn in the pool."
+}
+
+item "The Doorkeeper's Eel" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1108800
+    sell-price 1108800
+}
+
+fish "The Doorkeeper's Eel" {
+    named #true
+    strength 950
+    lore "Said in the Hollow to live in the Swallow, white and as old as the seats, and to have come through the stone; the fishers at the lip say it takes the lamp-lit crab off the line before the line has gone slack, and has never been seen."
+}
+
+water "The Basin" {
+    location "The Top Row"
+    describe "The bowl of dressed stone on the crest, fished with a hand-line from its lip between the gusts of the spray that the wind tears off the fall. The chub come to the line in the first hour, and the loach lie in the moss on the bottom where the water is stillest."
+    stock-per-day 110
+    catch "Basin Chub" weight=520 min-proficiency=0
+    catch "Basin Loach" weight=480 min-proficiency=350
+}
+
+water "Cleft Leat" {
+    location "Stage Cleft"
+    describe "The stream in the floor of the Cleft between its stone banks, fished at the sluices with a basket trap the width of the stone, one trap to a step, and the trout come in small and spotted with the cold of the culvert on them."
+    stock-per-day 90
+    named-fish "The Crowner's Trout"
+    catch "Leat Trout" weight=999 min-proficiency=0
+    catch "The Crowner's Trout" weight=1 min-proficiency=950 from-hour=5 to-hour=10 weather="overcast"
+}
+
+water "Swallow Pit" {
+    location "The Foldmaster's Steps"
+    describe "The round pit at the foot of the lowest step where the Leat goes down through the rock, fished from its lip with a weighted line, and in the dry months by night with a lamp held out over the water for the crab. The line goes down a long way before it finds anything."
+    stock-per-day 70
+    named-fish "The Doorkeeper's Eel"
+    catch "Swallow Crab" weight=599 min-proficiency=300
+    catch "Swallow Eel" weight=400 min-proficiency=480
+    catch "The Doorkeeper's Eel" weight=1 min-proficiency=950 from-hour=21 to-hour=3 weather="fog"
+}
+
+battle {
+    cue "crowners-trout-holds-under-the-slab"
+    status "work-the-crowners-trout-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-crowners-trout-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="crowners-trout-holds-under-the-slab" specificity=1
+        telegraph at=12 cue="crowners-trout-holds-under-the-slab" specificity=2
+        telegraph at=24 cue="crowners-trout-holds-under-the-slab" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-crowners-trout-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "crowners-trout-sounds-in-the-cold-stream"
+    status "work-the-crowners-trout-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-crowners-trout-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="crowners-trout-sounds-in-the-cold-stream" specificity=1
+        telegraph at=12 cue="crowners-trout-sounds-in-the-cold-stream" specificity=2
+        telegraph at=24 cue="crowners-trout-sounds-in-the-cold-stream" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-crowners-trout-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "crowners-trout-turns-red-in-the-pool"
+    status "work-the-crowners-trout-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-crowners-trout-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="crowners-trout-turns-red-in-the-pool" specificity=1
+        telegraph at=12 cue="crowners-trout-turns-red-in-the-pool" specificity=2
+        telegraph at=24 cue="crowners-trout-turns-red-in-the-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-crowners-trout-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-crowners-trout" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-crowners-trout-phase-1"
+        ability "work-the-crowners-trout-phase-2"
+        ability "work-the-crowners-trout-phase-3"
+    }
+    work-bout "work-the-crowners-trout" kind="line" title="The Crowner's Trout" worker="work-worker" challenge="work-the-crowners-trout" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Crowner's Trout" {
+        grades 30 50 70 90
+        phase "the trout holding under the Slab" ability="work-the-crowners-trout-phase-1" response="work-give-line" cue="crowners-trout-holds-under-the-slab" mishap="work-the-crowners-trout-line-fouled"
+        phase "the trout sounding in the cold stream" ability="work-the-crowners-trout-phase-2" response="work-turn-the-fish" cue="crowners-trout-sounds-in-the-cold-stream" mishap="work-the-crowners-trout-line-snagged"
+        phase "the red flank turning in the pool" ability="work-the-crowners-trout-phase-3" response="work-strike" cue="crowners-trout-turns-red-in-the-pool" mishap="work-the-crowners-trout-hook-slipped"
+    }
+
+    cue "doorkeepers-eel-mouths-the-lit-crab"
+    status "work-the-doorkeepers-eel-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-doorkeepers-eel-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="doorkeepers-eel-mouths-the-lit-crab" specificity=1
+        telegraph at=12 cue="doorkeepers-eel-mouths-the-lit-crab" specificity=2
+        telegraph at=24 cue="doorkeepers-eel-mouths-the-lit-crab" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-doorkeepers-eel-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "doorkeepers-eel-hauls-for-the-hole"
+    status "work-the-doorkeepers-eel-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-doorkeepers-eel-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="doorkeepers-eel-hauls-for-the-hole" specificity=1
+        telegraph at=12 cue="doorkeepers-eel-hauls-for-the-hole" specificity=2
+        telegraph at=24 cue="doorkeepers-eel-hauls-for-the-hole" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-doorkeepers-eel-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "doorkeepers-eel-shows-white-in-the-lamp"
+    status "work-the-doorkeepers-eel-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-doorkeepers-eel-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="doorkeepers-eel-shows-white-in-the-lamp" specificity=1
+        telegraph at=12 cue="doorkeepers-eel-shows-white-in-the-lamp" specificity=2
+        telegraph at=24 cue="doorkeepers-eel-shows-white-in-the-lamp" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-doorkeepers-eel-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-doorkeepers-eel" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-doorkeepers-eel-phase-1"
+        ability "work-the-doorkeepers-eel-phase-2"
+        ability "work-the-doorkeepers-eel-phase-3"
+    }
+    work-bout "work-the-doorkeepers-eel" kind="line" title="The Doorkeeper's Eel" worker="work-worker" challenge="work-the-doorkeepers-eel" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Doorkeeper's Eel" {
+        grades 30 50 70 90
+        phase "the eel mouthing the lit crab" ability="work-the-doorkeepers-eel-phase-1" response="work-give-line" cue="doorkeepers-eel-mouths-the-lit-crab" mishap="work-the-doorkeepers-eel-line-fouled"
+        phase "the eel hauling for the hole in the rock" ability="work-the-doorkeepers-eel-phase-2" response="work-turn-the-fish" cue="doorkeepers-eel-hauls-for-the-hole" mishap="work-the-doorkeepers-eel-line-snagged"
+        phase "the white flank showing in the lamp" ability="work-the-doorkeepers-eel-phase-3" response="work-strike" cue="doorkeepers-eel-shows-white-in-the-lamp" mishap="work-the-doorkeepers-eel-hook-slipped"
+    }
+
+}

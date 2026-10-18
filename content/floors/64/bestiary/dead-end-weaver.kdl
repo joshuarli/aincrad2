@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Dead-End Weaver. A garden spider as big as a hat in the corner of a dead end of the maze, with a web furled against the hedge-top over it. It ignores everyone who passes the mouth.
+
+world {
+    monster "Dead-End Weaver" {
+        level 75
+        col-min 255000
+        col-max 259000
+        drop "Maze Web Silk" chance=600 quantity=1
+        drop "Dead-End Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "dead-end-weaver-furled-web-unhooking-from-the-hedge-top"
+    cue "dead-end-weaver-web-falling-across-the-way-out"
+    cue "dead-end-weaver-spider-coming-down-the-web"
+
+    // The web that hung furled against the hedge-top comes down across the way out of the dead end, and the spider comes down it.
+    ability "dead-end-weaver-web-across-the-way-out" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "netted" ticks=144
+            }
+        }
+        telegraph at=0 cue="dead-end-weaver-furled-web-unhooking-from-the-hedge-top" specificity=2
+        telegraph at=13 cue="dead-end-weaver-web-falling-across-the-way-out" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A bite from the spider as it comes down the web onto the fighter it has netted.
+    ability "dead-end-weaver-descending-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=64
+            }
+        }
+        telegraph at=0 cue="dead-end-weaver-spider-coming-down-the-web" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "dead-end-weaver-fangs" slot="jaws" natural=#true {
+        weapon family="raft-spider-fangs" power=5 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "dead-end-weaver-web-across-the-way-out"
+        grants "dead-end-weaver-descending-bite"
+    }
+
+    equipment "dead-end-weaver-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A dead end with a web in its top corner is the Weaver's, and a clean one is only a dead end. It fights only a fighter who turns round in it; one who cuts through the side wall and goes on has not been fought. Cut the two anchor lines at the hedge-top and the web falls slack and the way out is clear. The spinneret, if the spinnerets are broken, comes away whole.
+    species "dead-end-weaver" body="spider" doctrine="lurk" bulk=150 tags="spider ambusher" mirrors-monster="Dead-End Weaver" {
+        attribute "might" 12
+        attribute "agility" 15
+        attribute "endurance" 10
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "dead-end-weaver-fangs"
+        natural "dead-end-weaver-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "dead-end-weaver-furled-web-unhooking-from-the-hedge-top" "the furled web unhooking from the hedge-top"
+    term "cue" "dead-end-weaver-web-falling-across-the-way-out" "the web coming down across the way out"
+    term "cue" "dead-end-weaver-spider-coming-down-the-web" "the spider coming down the web"
+    term "ability" "dead-end-weaver-web-across-the-way-out" "web across the way out"
+    term "ability" "dead-end-weaver-descending-bite" "descending bite"
+    term "equipment" "dead-end-weaver-fangs" "fangs"
+    term "species" "dead-end-weaver" "dead-end weaver" plural="dead-end weavers"
+}

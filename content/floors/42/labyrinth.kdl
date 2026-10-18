@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 42 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Skirt Galleries" {
+    entrance "floor-42-labyrinth-door"
+    level "Skirt Galleries" stair="floor-42-level-1-stair" difficulty=540 barred-by="The Ochre Warden" {
+        describe "Low galleries of clay round the foot of the Cathedral, floored in loose pellets and warm as a kitchen, ringing with the rustle of the nation in the walls; the old brick stair shows through where the plaster has fallen."
+        holds "The way on is behind the one length of wall that is warm to the palm at any hour; the rest are as cool as a cellar."
+    }
+    level "Flute Hall" stair="floor-42-level-2-stair" difficulty=580 {
+        describe "The buttress ridges of the Cathedral seen from inside, pipes of clay as tall as trees that hum on the draught from the vent, each on its own note, with the stair climbing between them."
+        holds "The way on is the one flute that hums lower than the rest, stopped at its foot by a plug of fresh clay."
+    }
+    level "Brood Floors" stair="floor-42-level-3-stair" difficulty=620 {
+        describe "Nursery galleries in tiers of small round chambers with the old stair bare in the middle, the brick dry where everything below is plaster and the floors littered with long white thorns drifted by the draught from above."
+        holds "The way on is where the white thorns lie thickest, drifted against the foot of the door at the top."
+    }
+}
+
+ground "The Tallest Mound" {
+    is "open"
+    is "heights"
+    note "The clay stair climbs the landward side to a flat crown with no parapet, and a fighter driven back across it goes over the lip; at the foot the eagle sees the whole of a party in the open."
+}
+
+ground "Combed Rings" {
+    is "open"
+    is "loose-footing"
+    note "The combed stubble is bare red crumb that takes the heel and slides at the skirts of the mounds, and there is nothing to stand behind from one ring to the next."
+}
+
+ground "Wedge Rows" {
+    is "narrow"
+    is "overlooked"
+    note "The lanes between the wedges are a cart wide with a wall two storeys high on each hand, and whatever stands on a wall or a mound's shoulder sees every fighter in the lane below it."
+}
+
+ground "The Ridge" {
+    is "open"
+    is "dark"
+    note "The crust is hard and loud underfoot and gives up the day's heat within the hour after dusk, and under the bitterbark the litter lies deep enough to hide a snake beside a step that is warm from the sun."
+}
+
+ground "Long Pools" {
+    is "deep-water"
+    is "loose-footing"
+    note "In the dry the lanes between the pools are cracked plates that rock under a heel, and in the wet they are knee-deep clay that holds a boot, with a pool beside the path deep enough to take a man."
+}
+
+ground "The Court" {
+    is "open"
+    is "wooded"
+    note "The gravel rise is open ground under the wall of the Cathedral, ringed by the paperbark of the old swales, with the plastered door in the foot of the wall the one place to stand with a back to the clay."
+}
+
+ground "Skirt Galleries" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Flute Hall" {
+    is "open"
+    is "overlooked"
+}
+
+ground "Brood Floors" {
+    is "narrow"
+    is "loose-footing"
+}
+

@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Channel Bat. A bat of the dry channels above, roosting over the arch of a stair door. Its cousin above drops only under a keystone, and this one cannot tell one arch from another.
+
+world {
+    monster "Channel Bat" {
+        level 72
+        col-min 209600
+        col-max 213900
+        drop "Channel Bat Wing-Skin" chance=600 quantity=1
+        drop "Channel Bat Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "channel-bat-wings-unfolding-over-the-arch"
+    cue "channel-bat-claws-letting-go-of-the-stone"
+    cue "channel-bat-mouth-gaping-in-the-dust"
+
+    // The drop from the roost over the arch of the stair door onto whoever has stopped beneath it, with the fangs first.
+    ability "channel-bat-arch-drop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="channel-bat-wings-unfolding-over-the-arch" specificity=2
+        telegraph at=11 cue="channel-bat-claws-letting-go-of-the-stone" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A shriek out of the dry dust of the channel at the face of whoever it fell on, and a bite behind it.
+    ability "channel-bat-dust-shriek" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=60
+            }
+        }
+        telegraph at=0 cue="channel-bat-mouth-gaping-in-the-dust" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    equipment "channel-bat-fangs" slot="jaws" natural=#true {
+        weapon family="gallery-bat-fangs" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "channel-bat-arch-drop"
+        grants "channel-bat-dust-shriek"
+    }
+
+    equipment "channel-bat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The wings unfolding from the keystone are the warning, and the drop that follows is heavy and bleeds. It is slow to recover from it, and the long cooldown after leaves the party a clear stretch. Its hide is thin. A broken wing may yield the wing-skin.
+    species "channel-bat" body="bat" doctrine="lurk" bulk=40 tags="bat ambusher" mirrors-monster="Channel Bat" {
+        attribute "might" 9
+        attribute "agility" 17
+        attribute "endurance" 10
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "channel-bat-fangs"
+        natural "channel-bat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "channel-bat-wings-unfolding-over-the-arch" "the wings unfolding from the keystone of the arch"
+    term "cue" "channel-bat-claws-letting-go-of-the-stone" "the claws letting go of the stone"
+    term "cue" "channel-bat-mouth-gaping-in-the-dust" "the mouth gaping in the dust of the channel"
+    term "ability" "channel-bat-arch-drop" "arch drop"
+    term "ability" "channel-bat-dust-shriek" "dust shriek"
+    term "equipment" "channel-bat-fangs" "fangs"
+    term "species" "channel-bat" "channel bat" plural="channel bats"
+}

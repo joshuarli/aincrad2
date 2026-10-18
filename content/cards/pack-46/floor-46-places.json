@@ -1,0 +1,739 @@
+{
+  "part": "floor-46-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-nursery",
+      "name": "The Nursery",
+      "floor": 46,
+      "labyrinth": "the-nursery",
+      "order": 1,
+      "level_min": 53,
+      "level_max": 54,
+      "stair_difficulty": 540,
+      "barred_by": "ant-bridge",
+      "describe": "Rows of round chambers in tiers cut into the soft stone, with the brood laid out white in them and the nurses between, climbing on the castle's own cut stair with galleries of the ants opening off every side. One gallery has no brood in it, and its floor is black, soft underfoot and sweet with rot.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "leaf-bearer",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "undertaker",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "ant-guest",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "trail-scout",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the gallery with no brood in it, whose black floor is the Undertakers' way out to the heaps."
+    },
+    {
+      "card": "level",
+      "id": "the-gardens",
+      "name": "The Gardens",
+      "floor": 46,
+      "labyrinth": "the-nursery",
+      "order": 2,
+      "level_min": 53,
+      "level_max": 54,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "Halls hung with grey-white combs of fungus, with galleries opening off them on every side and the castle's own stair cutting across between them, black beams set in it where the rock failed. One hall is shut by a plug of fresh clay, and no ant goes near it.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "garden-tender",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "cutter-major",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "undertaker",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "ant-mimic-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is through the hall shut by the plug of fresh clay, the garden that the colony has walled off because it is sick, with the stair beyond."
+    },
+    {
+      "card": "level",
+      "id": "the-petal-stair",
+      "name": "The Petal Stair",
+      "floor": 46,
+      "labyrinth": "the-nursery",
+      "order": 3,
+      "level_min": 53,
+      "level_max": 54,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The last flights between the Gardens and the Chamber, black beams set in the stair where the rock failed, the one wood in the Hill, with a draught coming down the shaft yellow with pollen and petals drifted in the angles of the treads. Pale flowers no bigger than a thumb grow out of the cracks of the wall wherever seep from above reaches it.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "crack-lily",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "beam-bee",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "leaf-bearer",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the flight where the draught comes down yellow and petals lie drifted in the angles of the stair, under a black beam with a row of round holes bored in it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-spouts",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The lip is a bare strip with the rim on one side and the plain on the other, and a notch of the rim every second road; a fighter driven back across it goes toward the edge, and nothing on it is cover from the roads that end at it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-first-road",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The road itself is packed and glazed and gives nothing, but the crust beyond the kerb is a lid over runnels and galleries, and a fighter who steps off the road to dodge may put a foot through it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-barn-plazas",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The plaza is bare red dust a bowshot across with a skin of it over sand, where a footprint fills at once and nothing offers cover; the funnels lie at its edge and the mouths of the barn look down on all of it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-black-heaps",
+      "ground": [
+        "loose-footing",
+        "overlooked"
+      ],
+      "note": "The soil is black, light and sweet and gives under a boot to the ankle, and the heaps stand round the way so that anything coming down the flank has the party in view."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "yellowfall",
+      "ground": [
+        "open",
+        "deep-water"
+      ],
+      "note": "The ground is wet clay under a fine rain that never stops, slick under the foot and cut across with square ditches of the colony's water, so that a fighter driven back goes toward the basin."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-tower-road",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "note": "The road runs between the ditch and the verge to a lip with a sheer drop of three men's height at the end of it, and the bridge across is a body wide at every step."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 46,
+      "of": [
+        {
+          "creature": "leaf-bearer",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "cutter-major",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "trail-scout",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "garden-tender",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "undertaker",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "nuptial-queen",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "funnel-digger",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "ant-mimic-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "road-viper",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "ant-guest",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "crack-lily",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "beam-bee",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "ant-bridge",
+          "kinds": [
+            "insect",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "hill-mother",
+          "kinds": [
+            "insect"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "palm-frond-dressing",
+      "name": "Palm Frond Dressing",
+      "floor": 46,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A strip of ditch-palm frond, the one leaf the ants leave on the floor, scraped soft with a shell and bound over a cut with a silk hank. It stops the bleeding and keeps the grit of the crust out, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 23500,
+      "sold_by": [
+        "redwalk-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "heap-gourd-broth",
+      "name": "Heap Gourd Broth",
+      "floor": 46,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "A heap gourd boiled to a pulp with a handful of grain and ladled warm into the bowl of a guide who has just been hauled out of a gallery. It builds a body back slowly after a fall or a mauling; poison and open cuts want other remedies.",
+      "heals": 3400,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 24000,
+      "sold_by": [
+        "redwalk-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "grain",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "palm-fruit-antidote",
+      "name": "Palm Fruit Antidote",
+      "floor": 46,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "The orange fruit of the ditch palm pressed in a cloth and stirred into a cup with a pinch of crushed sour ant, drunk at once by a guide who has been bitten by something on a road. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 35300,
+      "sold_by": [
+        "redwalk-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "gritty-road-tonic",
+      "name": "Gritty Road Tonic",
+      "floor": 46,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Crushed sour ant steeped in boiled ditch water with a spoon of meal and drunk in a gulp at the head of a long road. It quiets the wind and sets the feet for the length of it.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 29900,
+      "sold_by": [
+        "redwalk-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "grain",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "elbowwood-smoke-jar",
+      "name": "Elbowwood Smoke Jar",
+      "floor": 46,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay jar packed with chips of elbowwood round a live coal and stopped with a wad of palm fibre, of the kind a guide carries on a night walk. Thrown, it breaks and smoulders, and its grey smoke blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 22600,
+      "sold_by": [
+        "redwalk-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "frond-throw-net",
+      "name": "Frond Throw Net",
+      "floor": 46,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net plaited of ditch-palm frond and weighted at the knots with ironstone pebbles from the Shoulder, of the kind a guide carries over his pole. It wraps the legs of whatever it is thrown on and holds them for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 24700,
+      "sold_by": [
+        "redwalk-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "redwalk-lamp-niche-room",
+      "name": "Lamp Niche Room",
+      "floor": 46,
+      "zone": "redwalk",
+      "rung": "let-room",
+      "rent_weekly": 61000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room cut back into the Shoulder with a niche in the wall for the lamp and a crack over the door sized for a petal, plain, close and dry.",
+      "drawback": "The lamp is the only light and the crack over the door lets the hiss of the road in, so the lodger sleeps to it."
+    },
+    {
+      "card": "dwelling",
+      "id": "redwalk-road-gate-room",
+      "name": "Road Gate Room",
+      "floor": 46,
+      "zone": "redwalk",
+      "rung": "let-room",
+      "rent_weekly": 70800,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room in the wall by the Road Gate with a slit on the shelf's lip, where the first guide out and the last guide home go by under the window.",
+      "drawback": "The gate is shut at dusk with a clap of the bar, and the lodger learns the hour by it."
+    },
+    {
+      "card": "dwelling",
+      "id": "redwalk-peg-stone-room",
+      "name": "Peg Stone Room",
+      "floor": 46,
+      "zone": "redwalk",
+      "rung": "let-room",
+      "rent_weekly": 92000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room over the Peg Stone with a window on the plain, where the red and black clay pegs are set in the holes at dawn and the twelve roads can be counted in the evening.",
+      "drawback": "The pegs are set before light, and the lodger is told the news of every road before he has dressed."
+    },
+    {
+      "card": "dwelling",
+      "id": "redwalk-stair-cut-room",
+      "name": "Stair Cut Room",
+      "floor": 46,
+      "zone": "redwalk",
+      "rung": "let-room",
+      "rent_weekly": 112500,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room cut into the wall of the Stair Cut where the stair from Whiteleaf comes up in its slot of rock, with a bench worn by the boots of those who have just come up.",
+      "drawback": "The stair brings its draught into the room, and the lodger hears every party that comes up it."
+    },
+    {
+      "card": "dwelling",
+      "id": "redwalk-pole-clerks-house",
+      "name": "Pole Clerks' House",
+      "floor": 46,
+      "zone": "redwalk",
+      "rung": "lease",
+      "rent_weekly": 366000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house of laid ironstone held by a household of the Pole Clerks, with a kitchen under a slab hood, a cellar cut into the Shoulder for the jars and a bench along the wall where the ledger is copied out.",
+      "drawback": "The household copies the day's crossings aloud every evening, and the house is never quiet before the lamps are out."
+    },
+    {
+      "card": "dwelling",
+      "id": "redwalk-sour-cup-house",
+      "name": "Sour Cup House",
+      "floor": 46,
+      "zone": "redwalk",
+      "rung": "lease",
+      "rent_weekly": 398000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house at the corner of the Sour Cup's porch, with a hatch to the shelf where fried queens and relish are sold by the bowl, a larder cut into the rock and a rack under the eaves for the fried queens in tallow.",
+      "drawback": "The sour ants for the relish are crushed by the bowl at the hatch, and the house smells of them from the first light."
+    },
+    {
+      "card": "dwelling",
+      "id": "sourpost-yard-bench-room",
+      "name": "Yard Bench Room",
+      "floor": 46,
+      "zone": "sourpost",
+      "rung": "let-room",
+      "rent_weekly": 60200,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room off the post-house yard with a plank bed and a bench in the doorway where the carriers sit to wait for the loads hall to open.",
+      "drawback": "The carts come in from first light, and the yard is never quiet after it."
+    },
+    {
+      "card": "dwelling",
+      "id": "sourpost-tank-side-room",
+      "name": "Tank Side Room",
+      "floor": 46,
+      "zone": "sourpost",
+      "rung": "let-room",
+      "rent_weekly": 70000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A cool room cut into the outcrop beside the tank where the Head Ditch ends, with the sound of the water coming through the rock and a jar on the sill that is never opened.",
+      "drawback": "The pipe takes the flow on under the Last Ditch with a knock, and the lodger hears every stoppage."
+    },
+    {
+      "card": "dwelling",
+      "id": "sourpost-pipe-mouth-room",
+      "name": "Pipe Mouth Room",
+      "floor": 46,
+      "zone": "sourpost",
+      "rung": "let-room",
+      "rent_weekly": 99000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the end of the outcrop with a window over the Last Ditch and the Hill on the skyline, from which the tank's pipe can be seen running down into the dark.",
+      "drawback": "The ants hold the crossing, and the lodger is shown by lamp where nobody may walk."
+    },
+    {
+      "card": "dwelling",
+      "id": "sourpost-jar-keepers-room",
+      "name": "Jar Keepers' Room",
+      "floor": 46,
+      "zone": "sourpost",
+      "rung": "let-room",
+      "rent_weekly": 111200,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room beside the jar-store with a bench worn by the stoppering, warm and dry, and the clay smell of the racks coming through the wall.",
+      "drawback": "The jars are turned in the night and the keeper looks in with a lamp."
+    },
+    {
+      "card": "dwelling",
+      "id": "sourpost-load-hall-house",
+      "name": "Load Hall House",
+      "floor": 46,
+      "zone": "sourpost",
+      "rung": "lease",
+      "rent_weekly": 372000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the load-clerks beside the hall for loads, with a kitchen cooking on the yard hearth, a cellar cut in the outcrop for the jars of the year and a bench in the yard wall.",
+      "drawback": "The hall opens at first light and the house keeps the hours of the carts."
+    },
+    {
+      "card": "dwelling",
+      "id": "sourpost-keepers-house",
+      "name": "Post Keeper's Lodge",
+      "floor": 46,
+      "zone": "sourpost",
+      "rung": "lease",
+      "rent_weekly": 391000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A low ironstone house round a small yard behind the post-house, with a larder cut into the rock, a curing rack under the eaves and a kitchen whose smoke goes out by a slit in the slab.",
+      "drawback": "The Post Keeper's bell rings from the yard at dawn and at dusk, and the house gets up by it."
+    }
+  ]
+}

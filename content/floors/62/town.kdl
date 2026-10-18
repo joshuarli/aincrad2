@@ -1,0 +1,139 @@
+pack "world"
+
+floor-life "62" {
+    weather "clear" 420
+    weather "wind" 300
+    weather "overcast" 130
+    weather "heat" 90
+    weather "rain" 60
+    weather-note "The sky is a roof of dressed stone a hundred metres up and the only weather is the wind that crosses it: clear and still through the dry mornings, hard from noon, when every vent on the line gives its note, and gusting out of the Gulf at dusk. Rain falls in one place, over the Receiver's Basin on the south rim, where the Spill breaks to drizzle, and the heat is the pale tufa giving back the morning in the afternoon."
+    scarce "wood"
+}
+
+location "Overseer's Cistern" {
+    kind "town"
+    safe #true
+    level-min 72
+    level-max 72
+    inn-price 21720
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Leveller's Row" {
+    kind "village"
+    safe #true
+    level-min 72
+    level-max 72
+    inn-price 21720
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-62-stair" {
+    from "Sealing Room"
+    to "Overseer's Cistern"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-62-line-road" {
+    from "Overseer's Cistern"
+    to "Leveller's Row"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+town "Overseer's Cistern" {
+    tavern "The Tap House"
+    describe "A vaulted bay on the Cistern's paved roof with a counter of sinter and a lead spigot behind it, where the cup is filled from the line and the wine goes in after it, one part to three; the regulars call a cup cut right by the colour, and whoever pours it neat pays for the round."
+    house-dish "Eel in the Dregs"
+    house-drink "Cut Wine"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+}
+
+town "Leveller's Row" {
+    tavern "The Sieve Pole"
+    describe "A reed-roofed room lime-washed inside and out at the last house of the ring, with the long poles the children sift the Basin shallows with racked along one wall, each with a sieve on its end, and a stone jar of the Spill's water on the board that any cup is dipped in."
+    house-dish "Silt-Baked Mullet"
+    house-drink "Spill Water"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+}
+
+vendor "cistern-tavern" {
+    location "Overseer's Cistern"
+    smith #false
+    stock "Small Beer" price=33
+    stock "Cut Wine" price=4330
+}
+
+vendor "cistern-grocer" {
+    location "Overseer's Cistern"
+    smith #false
+    stock "Flour" price=135
+    stock "Salt" price=140
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "cistern-smith" {
+    location "Overseer's Cistern"
+    smith #true
+}
+
+vendor "cistern-armorer" {
+    location "Overseer's Cistern"
+    smith #false
+}
+
+vendor "cistern-general" {
+    location "Overseer's Cistern"
+    smith #false
+    stock "Pipe Water Draught" price=65160
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "cistern-apothecary" {
+    location "Overseer's Cistern"
+    smith #false
+}
+
+vendor "row-tavern" {
+    location "Leveller's Row"
+    smith #false
+    stock "Small Beer" price=34
+    stock "Spill Water" price=700
+}
+
+vendor "row-grocer" {
+    location "Leveller's Row"
+    smith #false
+    stock "Flour" price=140
+    stock "Salt" price=146
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

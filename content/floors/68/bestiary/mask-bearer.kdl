@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Mask Bearer. A bronze figure that holds a mask on a stick in each hand, one weeping and one laughing, at the left of the stage. It eats nothing, is held together by one pin at the nape, and holds up one mask or the other before the party and changes it every few counts.
+
+world {
+    monster "Mask Bearer" {
+        level 80
+        col-min 297500
+        col-max 304000
+        drop "Mask-Stick Bronze" chance=600 quantity=1
+        drop "Mask Stick Laurel" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "mask-bearer-weight-settling-on-the-left-foot"
+    cue "mask-bearer-weeping-mask-lifted-on-its-stick"
+    cue "mask-bearer-weight-settling-on-the-right-foot"
+    cue "mask-bearer-laughing-mask-lifted-on-its-stick"
+
+    // The left hand lifts the weeping mask on its stick and thrusts the stick forward, and the blow comes with the sight of the grieving face and takes the heart out of the one it lands on.
+    ability "mask-bearer-weeping-mask" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=128
+            }
+        }
+        telegraph at=0 cue="mask-bearer-weight-settling-on-the-left-foot" specificity=2
+        telegraph at=8 cue="mask-bearer-weeping-mask-lifted-on-its-stick" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The right hand lifts the laughing mask on its stick and jabs it forward, and the open smile leaves the one it lands on staring at it when the fighter ought to be getting clear.
+    ability "mask-bearer-laughing-mask" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=98
+            }
+        }
+        telegraph at=0 cue="mask-bearer-weight-settling-on-the-right-foot" specificity=2
+        telegraph at=8 cue="mask-bearer-laughing-mask-lifted-on-its-stick" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "mask-bearer-mask-stick" slot="jaws" natural=#true {
+        weapon family="scarecrow-pole" power=5 channel="blunt" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "mask-bearer-weeping-mask"
+        grants "mask-bearer-laughing-mask"
+    }
+
+    equipment "mask-bearer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 3
+        }
+    }
+
+    // Watch the feet: the weight goes onto the left foot before the weeping mask, which shakes the nerve of whoever it lands on, and onto the right before the laughing one, which leaves the one it lands on dazed. Each mask is ready again as the other is spent. The Row's children read the feet and not the faces, and a weeping mask taken from a broken arm is kept.
+    species "mask-bearer" body="statue" doctrine="warden" bulk=1350 tags="statue guardian" mirrors-monster="Mask Bearer" {
+        attribute "might" 15
+        attribute "agility" 13
+        attribute "endurance" 17
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        natural "mask-bearer-mask-stick"
+        natural "mask-bearer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "mask-bearer-weight-settling-on-the-left-foot" "the weight settling onto the left foot"
+    term "cue" "mask-bearer-weeping-mask-lifted-on-its-stick" "the weeping mask lifted on its stick before the party"
+    term "cue" "mask-bearer-weight-settling-on-the-right-foot" "the weight settling onto the right foot"
+    term "cue" "mask-bearer-laughing-mask-lifted-on-its-stick" "the laughing mask lifted on its stick before the party"
+    term "ability" "mask-bearer-weeping-mask" "weeping mask"
+    term "ability" "mask-bearer-laughing-mask" "laughing mask"
+    term "equipment" "mask-bearer-mask-stick" "mask stick"
+    term "species" "mask-bearer" "mask bearer" plural="mask bearers"
+}

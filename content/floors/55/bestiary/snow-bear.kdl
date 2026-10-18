@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Snow Bear. A white bear with a black foot, the coal of the Measures on its paws, that lies in a scoured hollow of wind-packed snow on the Snowfield or, in winter, in the drifts of the Foot. It rises under the first walker to pass.
+
+world {
+    monster "Snow Bear" {
+        level 65
+        col-min 159000
+        col-max 165200
+        drop "Snow Bear Fur" chance=550 quantity=1
+    }
+}
+
+battle {
+    cue "snow-bear-breath-holes-rimed-white"
+    cue "snow-bear-crust-heaving-underfoot"
+    cue "snow-bear-forepaw-lifting"
+
+    // The bear rises out of its hollow under the first walker to pass, and its first blow throws one fighter a band away from the rest.
+    ability "snow-bear-drift-rise" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "staggered" ticks=40
+            }
+        }
+        telegraph at=0 cue="snow-bear-breath-holes-rimed-white" specificity=1
+        telegraph at=16 cue="snow-bear-crust-heaving-underfoot" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // Once it is up the bear is a slow ordinary bear, and it swats at the nearest fighter with a black-footed paw.
+    ability "snow-bear-slow-swat" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt"
+        telegraph at=0 cue="snow-bear-forepaw-lifting" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "snow-bear-paws" slot="jaws" natural=#true {
+        weapon family="bear-paws" power=6 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "snow-bear-drift-rise"
+        grants "snow-bear-slow-swat"
+    }
+
+    equipment "snow-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // A pair of breath holes a hand apart, melted through the crust and rimed white, is the tell, and a pole probed into the crust makes a bear rise early and waste its blow on air. The first blow throws one fighter a band from the party; after it the bear is slow.
+    species "snow-bear" body="quadruped" doctrine="lurk" bulk=3000 tags="quadruped ambusher" mirrors-monster="Snow Bear" {
+        attribute "might" 18
+        attribute "agility" 9
+        attribute "endurance" 17
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "snow-bear-paws"
+        natural "snow-bear-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "snow-bear-breath-holes-rimed-white" "a pair of breath holes a hand apart in the crust, rimed white"
+    term "cue" "snow-bear-crust-heaving-underfoot" "the crust heaving underfoot"
+    term "cue" "snow-bear-forepaw-lifting" "the black-footed forepaw lifting"
+    term "ability" "snow-bear-drift-rise" "rise under the walker"
+    term "ability" "snow-bear-slow-swat" "slow swat"
+    term "equipment" "snow-bear-paws" "paws"
+    term "species" "snow-bear" "snow bear" plural="snow bears"
+}

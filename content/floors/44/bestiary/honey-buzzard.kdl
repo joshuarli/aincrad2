@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Honey Buzzard. A pale-faced raptor in a mask of scaled feathers that no sting finds a way through, which lives on grubs stripped from the paper comb of the hornets and the wax comb of the bees. It will take a vole, a lizard or a bee-eater when it can.
+
+world {
+    monster "Honey Buzzard" {
+        level 50
+        col-min 93000
+        col-max 95500
+        drop "Honey Buzzard Feather" chance=600 quantity=1
+        drop "Honey Buzzard Talon" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "honey-buzzard-rising-with-a-grey-comb"
+    cue "honey-buzzard-comb-held-over-the-party"
+    cue "honey-buzzard-leaving-the-perch"
+
+    // The buzzard lets go of the cut paper comb over the party and the hornets still on it come down among the fighters.
+    ability "honey-buzzard-hornet-comb-drop" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=2 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "beset" ticks=200
+            }
+        }
+        telegraph at=0 cue="honey-buzzard-rising-with-a-grey-comb" specificity=2
+        telegraph at=18 cue="honey-buzzard-comb-held-over-the-party" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // A stoop from the perch at a fighter who is still beset, with the wings half shut.
+    ability "honey-buzzard-perch-stoop" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=6 channel="pierce"
+        telegraph at=0 cue="honey-buzzard-leaving-the-perch" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "honey-buzzard-talons" slot="jaws" natural=#true {
+        weapon family="goshawk-talons" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "honey-buzzard-hornet-comb-drop"
+        grants "honey-buzzard-perch-stoop"
+    }
+
+    equipment "honey-buzzard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 6
+            protection "blunt" 2
+        }
+    }
+
+    // Its scaled feathers turn stings but not steel. Near its perch it drops the cut comb among the party, with the hornets still clinging to it, and the stoop follows before the party has shaken them off, so a fighter hit by the comb is the fighter it stoops on. Keep clear of the perch, or take it before the comb is dropped. A wing broken on it brings off a scaled feather whole.
+    species "honey-buzzard" body="bird" doctrine="harry" bulk=280 tags="bird skirmisher" mirrors-monster="Honey Buzzard" {
+        attribute "might" 10
+        attribute "agility" 17
+        attribute "endurance" 11
+        attribute "perception" 19
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "honey-buzzard-talons"
+        natural "honey-buzzard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "honey-buzzard-rising-with-a-grey-comb" "the buzzard rising with a grey paper comb in its feet"
+    term "cue" "honey-buzzard-comb-held-over-the-party" "the comb held out over the party"
+    term "cue" "honey-buzzard-leaving-the-perch" "the buzzard leaving its perch with the wings half shut"
+    term "ability" "honey-buzzard-hornet-comb-drop" "hornet comb drop"
+    term "ability" "honey-buzzard-perch-stoop" "perch stoop"
+    term "equipment" "honey-buzzard-talons" "talons"
+    term "species" "honey-buzzard" "honey buzzard" plural="honey buzzards"
+}

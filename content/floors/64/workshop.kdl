@@ -1,0 +1,255 @@
+world {
+    material "Briar Thorn" {
+        stock "bone"
+        worth 130
+    }
+
+    material "Ivy Bast" {
+        stock "fibre"
+        worth 132
+    }
+
+    material "Yew Clipping" {
+        stock "fibre"
+        worth 134
+    }
+
+    material "Peacock Feather" {
+        stock "fibre"
+        worth 136
+    }
+
+    material "Nymph Marble Chip" {
+        stock "bone"
+        worth 138
+    }
+
+    material "Apron Canvas" {
+        stock "fibre"
+        worth 140
+    }
+
+    material "Bronze Filing" {
+        stock "metal"
+        worth 142
+    }
+
+    material "Maze Web Silk" {
+        stock "fibre"
+        worth 144
+    }
+
+    material "Whelp Hide" {
+        stock "hide"
+        worth 146
+    }
+
+    material "Skull Silk" {
+        stock "fibre"
+        worth 148
+    }
+
+    material "Yew Heartwood Billet" {
+        stock "wood"
+        worth 230
+    }
+
+    material "Peacock Eye-Plume" {
+        stock "fibre"
+        worth 246
+    }
+
+    material "Urn Sherd" {
+        stock "bone"
+        worth 262
+    }
+
+    material "Billhook Iron" {
+        stock "metal"
+        worth 278
+    }
+
+    material "Gnomon Bronze" {
+        stock "metal"
+        worth 294
+    }
+
+    material "Dead-End Fang" {
+        stock "bone"
+        worth 310
+    }
+
+    material "Whelp Fang" {
+        stock "bone"
+        worth 326
+    }
+
+    item "Limewood Lopping Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Boxwood Pruning Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Yew Self Bow" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "bow"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Box-Haft Billhook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pipe-Menders' Mallet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Quilted Garden Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Limed Hare-Skin Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bast-Stuffed Sleeves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Brocade-Faced Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+}
+
+battle {
+    equipment "limewood-lopping-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Limewood Lopping Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "boxwood-pruning-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Boxwood Pruning Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "yew-self-bow" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Yew Self Bow" {
+        weapon family="bow" power=32 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "box-haft-billhook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Box-Haft Billhook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "pipe-menders-mallet" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Pipe-Menders' Mallet" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "quilted-garden-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Quilted Garden Coat" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "limed-hare-skin-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Limed Hare-Skin Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "bast-stuffed-sleeves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Bast-Stuffed Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "brocade-faced-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Brocade-Faced Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "limewood-lopping-pole" "Limewood Lopping Pole"
+    term "equipment" "boxwood-pruning-knife" "Boxwood Pruning Knife"
+    term "equipment" "yew-self-bow" "Yew Self Bow"
+    term "equipment" "box-haft-billhook" "Box-Haft Billhook"
+    term "equipment" "pipe-menders-mallet" "Pipe-Menders' Mallet"
+    term "equipment" "quilted-garden-coat" "Quilted Garden Coat"
+    term "equipment" "limed-hare-skin-hood" "Limed Hare-Skin Hood"
+    term "equipment" "bast-stuffed-sleeves" "Bast-Stuffed Sleeves"
+    term "equipment" "brocade-faced-cap" "Brocade-Faced Cap"
+}

@@ -1,0 +1,156 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 53 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Tap Jar Room" {
+    location "Iceharvest"
+    rung "let-room"
+    rent-weekly 86400
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "The room kept for the stranger who is told on his first night to leave his water to stand, with a stone jar on the sill and its tap at half height, a pair of bunks of midden beech and a felt blanket, let by the week to a stranger who has stopped being one."
+    drawback "The water in the jar must stand a night before it is drunk, and a lodger who forgets learns from it why a stranger is told."
+}
+
+dwelling "Rake Room" {
+    location "Iceharvest"
+    rung "let-room"
+    rent-weekly 103400
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room at the back of a cobble house dug into the bank, where the cakers' rakes and baskets are hung from the rafters on pegs, with a bed built into the wall behind the stacked cakes and the warmth of them coming through the stone."
+    drawback "The household's pair goes out to the middens before light, and the lodger is woken by the rakes coming down off their pegs."
+}
+
+dwelling "Snout Shore Room" {
+    location "Iceharvest"
+    rung "let-room"
+    rent-weekly 142300
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room on the lee shore with a window on the snout lake, looking over the milky water and the line of holes the Gauger has bored, and on the far side the pale wedge of the glacier under the blue of the roof."
+    drawback "The ice cracks from shore to shore in long reports after dark, and the glass in the window answers every one."
+}
+
+dwelling "Hearth Wall Bay" {
+    location "Iceharvest"
+    rung "let-room"
+    rent-weekly 176500
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A bay at the back of the Drying Barn between the last racks, by the hearth wall where the town's cakes dry for a season, with a bench along the wall and the warmest beds in the town."
+    drawback "The cakes on the racks are the town's, and whoever comes to turn them comes through the lodger's bay."
+}
+
+dwelling "Cobble Bank House" {
+    location "Iceharvest"
+    rung "lease"
+    rent-weekly 610000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house of fitted cobble dug half into the bank, roofed in turf on rafters of midden beech, with a kitchen on cake coals, a cellar cut in the cobble for the ice, a long bench for the work of a household and the windward wall stacked to the eaves with cakes."
+    drawback "The house smells of grass smoke in every room and in every coat, and the cellar sweats on the days the ice in it is turned."
+}
+
+dwelling "Frame Shed House" {
+    location "Iceharvest"
+    rung "lease"
+    rent-weekly 662000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The house beside the press sheds where the trodden frames are stacked, with a hatch at the front opened on the lane for the sale of dried fish and cakes, a rack under the eaves and a larder cut deep into the bank behind the hearth."
+    drawback "The frames go past the hatch on the way to the racks from first light and the hatch is shut against the dung dust."
+}
+
+dwelling "Bell Room" {
+    location "Tong Landing"
+    rung "let-room"
+    rent-weekly 87100
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room at the shore end of the first shed with the sledge bells of the cutters hung on a rail inside the door, each on its peg until the sledge is in, and a pair of bunks of midden beech under a felt blanket."
+    drawback "The bells ring as each sledge is counted in at dusk, and the lodger lies awake until the last peg is filled."
+}
+
+dwelling "Straw Bay Room" {
+    location "Tong Landing"
+    rung "let-room"
+    rent-weekly 104800
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A bay between two packing sheds, walled in sawdust and lined with grey straw, with a bed under the rafters and the cold of the packed blocks held off by a foot of dry sawdust all round."
+    drawback "Sawdust drifts through every crack onto the blanket, and the straw has the smell of cold stored for a season."
+}
+
+dwelling "Apron Rail Room" {
+    location "Tong Landing"
+    rung "let-room"
+    rent-weekly 148900
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room above the stone apron with a window on the water, where the iron rings are set in the stone below and the blocks come ashore on the tongs, and the glacier shows as a pale wedge at the far end of the lake."
+    drawback "The tongs ring on the apron at every block, and the iron rings are struck by the sledge shafts all day long."
+}
+
+dwelling "Tong Shed Room" {
+    location "Tong Landing"
+    rung "let-room"
+    rent-weekly 171600
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room under the eaves of the first shed beside the long rack of tongs, with a bench along the wall where the jaws are whetted before they go back on their hooks, and the hooks like beaks above the lodger's head."
+    drawback "The room is entered through the shed at the first sledge of the morning, and the whetting begins on the bench before it is light."
+}
+
+dwelling "Packer's House" {
+    location "Tong Landing"
+    rung "lease"
+    rent-weekly 585000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house of stone and turf behind the packing sheds, held by a household of packers, with a kitchen on cake coals, a cellar cut in the foot of the moraine under turf like the new pits, and a bench for the layers of straw to be made up."
+    drawback "The house is packed to the roof with sawdust on the walls that face the sheds, and anything left in it for a season comes out cold."
+}
+
+dwelling "Pit Rim House" {
+    location "Tong Landing"
+    rung "lease"
+    rent-weekly 648000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The house at the rim of the new pits where the year's ice is kept, with a hatch on the apron for the sale of iced fish, a rack under the eaves and a larder cut in the moraine behind, as cold as the pits themselves."
+    drawback "The larder opens onto the pit's draught, and the hatch is opened only when the pit lids are down."
+}
+

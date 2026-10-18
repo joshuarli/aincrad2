@@ -344,7 +344,7 @@
         "defense": 0
       },
       "lore": "A thick coiler that lies in the black water among the cypress knees like a log, rubbed bare of the green skin that everything else in the water wears. It needs no anchor but the water, and it takes under whoever wades or steps from a hull.",
-      "tell": "A log with no moss on it, lying across a lane that was clear yesterday, is the python: everything still in the water wears a skin of green, and the python is rubbed bare by moving. A fighter on a plank or a hull is no ground for it, and one it takes under cannot act while the hold lasts and is drained by it.",
+      "tell": "A log with no moss on it, lying across a lane that was clear yesterday, is the python: everything still in the water wears a skin of green, and the python is rubbed bare by moving. A fighter on a plank or a hull is no ground for it, and one it takes under is drained, slowed and open to every blow for as long as the hold lasts.",
       "verbs": [
         "coiled",
         "wrapped",
@@ -595,8 +595,8 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "Small and grey as wet slate, it rises off the open water at dusk in a column that leans with the wind like smoke. It drinks blood and carries the swamp's fever, which the pole-men count as a shaking tiredness that comes on the second day, and the frogs are loud at dusk because it is their chief food.",
-      "tell": "The water dimples like rain under a clear sky a quarter of an hour before the cloud, and a blow takes little of a cloud: a boat goes through it at speed, with cedar oil on every face and a veil. Its bites swell the eyes shut and wind the breath, and it drains the stamina of whoever it settles on.",
+      "lore": "Small and grey as wet slate, it rises off the open water at dusk in a column that leans with the wind like smoke. It drinks blood, and the frogs are loud at dusk because it is their chief food.",
+      "tell": "The water dimples like rain under a clear sky a quarter of an hour before the cloud, and a blow takes little of a cloud: a boat goes through it at speed, with cedar oil on every face and a veil. Its bites dull the eyes and the aim and wind the breath, and it drains the stamina of whoever it settles on.",
       "verbs": [
         "swarmed",
         "bit",
@@ -3056,7 +3056,7 @@
         "tore at",
         "took under"
       ],
-      "description": "She comes down into the rising water and rolls, and whoever is in her jaws goes over with her, under the surface and out of the fight."
+      "description": "She comes down into the rising water and rolls, and whoever is in her jaws goes over with her, under the surface, bleeding and soaked and off his feet."
     },
     {
       "card": "move",

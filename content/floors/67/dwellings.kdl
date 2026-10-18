@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Hatch Loft" {
+    location "Bailiff's Hall"
+    rung "let-room"
+    rent-weekly 215794
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over the Cellarer's Hatch, floored with planks laid across the jar-tops and reached by a ladder from behind the counter, so that the lodger sleeps over the cellar's wine and hears the stoppers drawn."
+    drawback "The counter opens before the Hall is up, and the lodger is woken by the first pour and the first number of the day through the same boards."
+}
+
+dwelling "The Rope-Walk Gallery Room" {
+    location "Bailiff's Hall"
+    rung "let-room"
+    rent-weekly 291210
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A bay of the gallery over the rope-walk in Doorward's Court, walled in bast cloth on teak poles, with the long twisting-frames below and a view across the open court to the arch of the Gate."
+    drawback "The twisters begin at first light and the frames shake the floor, and the room smells of wet bast until the middle of the morning."
+}
+
+dwelling "The Bean-Bed House" {
+    location "Bailiff's Hall"
+    rung "lease"
+    rent-weekly 1466506
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A house of the Hall's sheds on the open side of Doorward's Court, with a kitchen under a stone hood, a rack for cured pork under the eaves, a bench on the sunny wall and a bed of raked leaf at the door, the only ground in the halls that the sun reaches."
+    drawback "The leaf from the court's fall is raked against the walls of the house for a week every year, and the rooms smell of its rot until the bed has taken it."
+}
+
+dwelling "The Great Door House" {
+    location "Bailiff's Hall"
+    rung "deed"
+    price 130820719
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "A house built into the angle of the great door's porch, with a gallery that looks down the length of the axis to the Open Hall and a cellar cut under the paving, a kitchen with a stone hood, a bench in the window of the porch and a trough of raked leaf along the gallery rail where the roots have been trained away from the sill."
+    drawback "The great door is shut and barred at dusk by the whole Hall, and the house is told the hour by the bar."
+}
+
+dwelling "The Oven-Wall Cell" {
+    location "Pantler's Court"
+    rung "let-room"
+    rent-weekly 185553
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A cell in the back wall of the sixth oven, lined with laterite that has been warm for a hundred years and floored with swept clay, where a person sleeps on a shelf with the oven's heat coming through the wall at the head of the bed."
+    drawback "The ovens are fed before dawn and the heat goes up the wall by the bed, and the lodger is awake before the Court is."
+}
+
+dwelling "The Seventh Oven House" {
+    location "Pantler's Court"
+    rung "lease"
+    rent-weekly 1248471
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of a baker of the seventh dome, a lean-to of laterite against the old kitchens with a kitchen that cooks off the oven's flue, a cellar cut down into the court's footing for the figs and a bench by the door where the loaves are cooled."
+    drawback "The seventh oven draws badly in a still week, and the house is smoked out at the door before the dome is warm."
+}

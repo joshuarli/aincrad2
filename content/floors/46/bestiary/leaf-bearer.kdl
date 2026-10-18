@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Leaf Bearer. A worker as long as a forearm, one of a column that comes down a road with a disc of green leaf held upright over its back and the sour ants of the column riding on the leaf. A column left alone goes on to its barn and fights nothing.
+
+world {
+    monster "Leaf Bearer" {
+        level 53
+        col-min 100400
+        col-max 102200
+        drop "Cutter Leaf Disc" chance=640 quantity=1
+        drop "Bearer Mandible" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "leaf-bearer-discs-tilting-toward-the-blow"
+    cue "leaf-bearer-leaf-edge-swung-forward"
+    cue "leaf-bearer-jaws-opening-under-the-disc"
+
+    // The ant drops its shoulder and brings the disc round edge-first into whoever struck the file, and the weight of the leaf behind it takes a fighter's feet.
+    ability "leaf-bearer-disc-tilt" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=38
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="leaf-bearer-discs-tilting-toward-the-blow" specificity=2
+        telegraph at=12 cue="leaf-bearer-leaf-edge-swung-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A snip with the jaws from beneath the rim of the leaf, quick and low, at a hand or an ankle in reach.
+    ability "leaf-bearer-rim-clip" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="slash"
+        telegraph at=0 cue="leaf-bearer-jaws-opening-under-the-disc" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "leaf-bearer-mandibles" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=2 channel="slash" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "leaf-bearer-disc-tilt"
+        grants "leaf-bearer-rim-clip"
+    }
+
+    equipment "leaf-bearer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 1
+        }
+    }
+
+    // Strike one and the file halts and tilts its discs together toward the blow. The leaf turns the cut and the thrust and does little against a weight, so the hammer and the mace go in first and the light blades behind; the disc stands on the thorax, and a struck thorax is where it comes off.
+    species "leaf-bearer" body="crawler" doctrine="warden" bulk=25 tags="insect crawler fodder" mirrors-monster="Leaf Bearer" {
+        attribute "might" 8
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "leaf-bearer-mandibles"
+        natural "leaf-bearer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "leaf-bearer-discs-tilting-toward-the-blow" "the discs of the file tilting together toward the blow"
+    term "cue" "leaf-bearer-leaf-edge-swung-forward" "the leaf edge swinging forward off the back"
+    term "cue" "leaf-bearer-jaws-opening-under-the-disc" "the jaws opening under the rim of the disc"
+    term "ability" "leaf-bearer-disc-tilt" "disc tilt"
+    term "ability" "leaf-bearer-rim-clip" "rim clip"
+    term "equipment" "leaf-bearer-mandibles" "mandibles"
+    term "species" "leaf-bearer" "leaf bearer" plural="leaf bearers"
+}

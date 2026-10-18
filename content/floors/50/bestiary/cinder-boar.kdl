@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Cinder Boar. A boar of the cut woods above, grey to the shoulder with cinder, that came down the stair after the charcoal and stayed to root in what was swept off it. It has never seen a wall that was not a stair.
+
+world {
+    monster "Cinder Boar" {
+        level 59
+        col-min 124500
+        col-max 127400
+        drop "Cinder Boar Bristle" chance=620 quantity=1
+        drop "Cinder Boar Tusk" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "cinder-boar-head-down-in-the-cinders"
+    cue "cinder-boar-grit-sheeting-off-the-forefeet"
+    cue "cinder-boar-tusks-dropping-to-the-flags"
+    cue "cinder-boar-shoulder-heaving-up"
+
+    // The boar goes down the flight at a run, and the grit of the cinders goes across the band in front of it.
+    ability "cinder-boar-cinder-charge" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=128
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="cinder-boar-head-down-in-the-cinders" specificity=1
+        telegraph at=14 cue="cinder-boar-grit-sheeting-off-the-forefeet" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A short upward heave of the head that takes the fighter off the step.
+    ability "cinder-boar-tusk-toss" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="cinder-boar-tusks-dropping-to-the-flags" specificity=2
+        telegraph at=9 cue="cinder-boar-shoulder-heaving-up" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "cinder-boar-tusks" slot="jaws" natural=#true {
+        weapon family="boar-tusk" power=6 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cinder-boar-cinder-charge"
+        grants "cinder-boar-tusk-toss"
+    }
+
+    equipment "cinder-boar-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+
+    // Its charge throws the grit of the cinders across the whole band and leaves the fighters in front of it choking, and its hide is as thick as a house door.
+    species "cinder-boar" body="boar" doctrine="mob" bulk=1100 tags="beast boar bruiser" mirrors-monster="Cinder Boar" {
+        attribute "might" 17
+        attribute "agility" 10
+        attribute "endurance" 16
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cinder-boar-tusks"
+        natural "cinder-boar-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cinder-boar-head-down-in-the-cinders" "the head down in the cinders"
+    term "cue" "cinder-boar-grit-sheeting-off-the-forefeet" "grit sheeting off the forefeet"
+    term "cue" "cinder-boar-tusks-dropping-to-the-flags" "the tusks dropping to the flags"
+    term "cue" "cinder-boar-shoulder-heaving-up" "the shoulder heaving up"
+    term "ability" "cinder-boar-cinder-charge" "cinder charge"
+    term "ability" "cinder-boar-tusk-toss" "tusk toss"
+    term "equipment" "cinder-boar-tusks" "tusks"
+    term "species" "cinder-boar" "cinder boar" plural="cinder boars"
+}

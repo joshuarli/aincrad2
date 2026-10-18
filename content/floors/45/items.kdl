@@ -1,0 +1,221 @@
+world {
+    item "Silkworm Floss" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11372
+    }
+
+    item "Horn Worm Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11769
+    }
+
+    item "Week Moth Scale" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12166
+    }
+
+    item "Egg Moth Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12563
+    }
+
+    item "Chain Worm Hair" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12960
+    }
+
+    item "Bolas Spider Thread" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 13357
+    }
+
+    item "Dyke Orb Thread" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 13754
+    }
+
+    item "Silver Spider Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 14151
+    }
+
+    item "Chorus Frog Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 14548
+    }
+
+    item "Dyke Toad Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 14945
+    }
+
+    item "Bearer Leaf Disc" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 15342
+    }
+
+    item "Column Spider Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 15739
+    }
+
+    item "Horn Worm Horn" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 18017
+    }
+
+    item "Week Moth Wing" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 18678
+    }
+
+    item "Bolas Spider Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 19339
+    }
+
+    item "Dyke Orb Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 20000
+    }
+
+    item "Silver Spider Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 20661
+    }
+
+    item "Stair Bearer Jaw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 21322
+    }
+
+    item "Column Spider Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 21983
+    }
+
+    item "Grove Eater's Silk Glands" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 76170
+    }
+
+    item "Moon Moth's Wing Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 142140
+    }
+
+    item "Silver Spider's Bell" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Dyke Orb's Web" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Mulberry Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 28428
+        sell-price 9476
+    }
+    remedy "Mulberry Draught" {
+        kind "quick-draught"
+        heals 1665
+    }
+
+    item "Carp in Pupa Oil" {
+        rarity "common"
+        kind "food"
+        buy-price 12900
+        sell-price 3225
+    }
+    dish "Carp in Pupa Oil" {
+        savour "fish"
+        price 12900
+    }
+
+    item "Soybeans in Mustard" {
+        rarity "common"
+        kind "food"
+        buy-price 12600
+        sell-price 3150
+    }
+    dish "Soybeans in Mustard" {
+        savour "greens"
+        price 12600
+    }
+
+    item "Mulberry Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 1890
+        sell-price 472
+    }
+    drink "Mulberry Wine" {
+        kind "wine"
+        strength 200
+    }
+
+    item "Mulberry-Leaf Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 306
+        sell-price 76
+    }
+    drink "Mulberry-Leaf Tea" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "mulberry-draught" ability="drink-draught" mirrors-item="Mulberry Draught"
+}

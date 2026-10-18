@@ -1,0 +1,96 @@
+pack "world"
+
+plot "The Fever Smoke House" {
+    dwelling "The Fever Smoke House"
+    area 3
+    soil "loam"
+}
+
+plot "The Windward House" {
+    dwelling "The Windward House"
+    area 4
+    soil "loam"
+}
+
+plot "Yellowbark allotment 1" {
+    location "Yellowbark"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Yellowbark allotment 2" {
+    location "Yellowbark"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Yellowbark allotment 3" {
+    location "Yellowbark"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Saffron Well allotment 1" {
+    location "Saffron Well"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Saffron Well allotment 2" {
+    location "Saffron Well"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Saffron Well allotment 3" {
+    location "Saffron Well"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Nightshade Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Rain Melon Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+crop "Dung Nightshade" {
+    seed "Nightshade Seed"
+    days 40
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    season "winter" yield=300
+    hardy #true
+    thirst 3
+    blight 5
+    stray "Dung Apple" chance=120
+}
+
+crop "Rain Melon" {
+    seed "Rain Melon Seed"
+    days 65
+    yield 3
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 2
+    blight 4
+    stray "Rain Gourd" chance=120
+}

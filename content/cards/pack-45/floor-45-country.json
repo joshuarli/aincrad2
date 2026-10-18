@@ -1,0 +1,551 @@
+{
+  "part": "floor-45-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-dyke-end",
+      "name": "The Dyke End",
+      "floor": 45,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 52,
+      "level_max": 53,
+      "description": "The rim, where the last rows of ponds and mulberries run out to the lip in the wind. The trees are low and thick-leaved and flush first, the pond edges are reed, and the last dyke ends in the Lip Sluice, two black posts of mulberry heartwood with a slot between them for four boards and a bench of white stone beside.",
+      "connects": [
+        {
+          "to": "the-milk-ponds",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "week-moth",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "bolas-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "egg-moth",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "dyke-toad",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-milk-ponds",
+      "name": "The Milk Ponds",
+      "floor": 45,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 52,
+      "level_max": 53,
+      "description": "The last twelve ponds of the chain, below the boiling rooms of Palebank, white-green with gum and warm to the hand. Pupa waste goes into them and the households keep ducks on them; the last lies under the Dyke End, and the largest fish lie under the outfalls.",
+      "connects": [
+        {
+          "to": "palebank",
+          "minutes": 20
+        },
+        {
+          "to": "the-dyke-end",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "chorus-frog",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "silver-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "dyke-toad",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-rustwater",
+      "name": "The Rustwater",
+      "floor": 45,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 52,
+      "level_max": 53,
+      "description": "The six head ponds on the outer belt where the threads from the floor above fall, and the rows that run in from them: wide rust-brown water over grey-blue clay, the dyke clay stained red under each fall and leaf discs lying thick on the skins. Few households work the groves round them, because the water is cold and runs and the ground is soft.",
+      "connects": [
+        {
+          "to": "palebank",
+          "minutes": 45
+        },
+        {
+          "to": "the-south-rows",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "silkworm",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "chain-worm",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "silver-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "egg-moth",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-south-rows",
+      "name": "The South Rows",
+      "floor": 45,
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 52,
+      "level_max": 53,
+      "description": "The pond rows in the south behind Sweetmud, with reed in their dry corners and a broken sill that nobody has put back. The ground between the ponds is soft clay that takes a boot to the knee, and the deer lie in the reed.",
+      "connects": [
+        {
+          "to": "sweetmud",
+          "minutes": 20
+        },
+        {
+          "to": "the-rustwater",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "silkworm",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "chain-worm",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        },
+        {
+          "monster": "bolas-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "dyke-orb",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-long-dyke",
+      "name": "The Long Dyke",
+      "floor": 45,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 52,
+      "level_max": 53,
+      "description": "A mile and a half of dyke from the inner end of Palebank into the core, as straight as the pond rows allow, with black cold ponds on both sides and no house on it. The trees along it grow tall and thin and carry leaves as big as a face and as thin as paper, and at night the webs are strung across it at the height of the face.",
+      "connects": [
+        {
+          "to": "palebank",
+          "minutes": 25
+        },
+        {
+          "to": "hoarbank",
+          "minutes": 60
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "horn-worm",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "dyke-orb",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "week-moth",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "dyke-toad",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "hoarbank",
+      "name": "Hoarbank",
+      "floor": 45,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 52,
+      "level_max": 53,
+      "description": "The oldest bank on the floor at the end of the Long Dyke, a double row of mulberries never cut back and bigger round than a barrel, grey with lichen, their leaf pale and thin as paper and their boughs too high to reach. Behind the bank on a swell of marl that stays dry stands the Reeling House, and the sound of rain is the feeding of whatever is in the trees.",
+      "connects": [
+        {
+          "to": "the-long-dyke",
+          "minutes": 60
+        },
+        {
+          "to": "stifling-floor",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "horn-worm",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "egg-moth",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "chain-worm",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "beam-hall",
+      "name": "Beam Hall",
+      "floor": 45,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 53,
+      "level_max": 53,
+      "description": "The open top of the Reeling House: a walk round the head of the boiling shaft, a drop to the vats on the inside, the great tie-beam across and wing scale lying on the flags like flour. Six split cocoons hang in the roof beams behind the beam, and the stair out climbs inside the wall.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "pollard-stave",
+      "name": "Pollard Stave",
+      "type": "staff",
+      "floor": 45,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 346,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 57000,
+      "sell_price": 19000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "palebank-smith"
+        }
+      ],
+      "flavor": "A pole cut from the whips of a pollard, seasoned in the rafters of a drying loft and shod at the foot with a ring of iron, that a picker plants in the dyke clay to cross a sluice plank and swings at what comes along the bank toward him."
+    },
+    {
+      "card": "weapon",
+      "id": "pruning-hook",
+      "name": "Pruning Hook",
+      "type": "billhook",
+      "floor": 45,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 58500,
+      "sell_price": 19500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "palebank-smith"
+        }
+      ],
+      "flavor": "The hooked blade the dykers cut the crown of whips from a pollard head with, ground on the inside curve and hafted in yellow mulberry wood, that takes a stalk or a limb in the one stroke and is kept in the oil the whole year."
+    },
+    {
+      "card": "weapon",
+      "id": "hooked-leaf-knife",
+      "name": "Hooked Leaf Knife",
+      "type": "knife",
+      "floor": 45,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 60000,
+      "sell_price": 20000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "palebank-smith"
+        }
+      ],
+      "flavor": "The picker's leaf knife, short and straight with a hook at the end of the back, that cuts a stalk of leaf from the bough and parts a tangle of thread with the hooked end."
+    },
+    {
+      "card": "weapon",
+      "id": "iron-pointed-reed-spear",
+      "name": "Iron-Pointed Reed Spear",
+      "type": "spear",
+      "floor": 45,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 354,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 62100,
+      "sell_price": 20700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "palebank-smith"
+        }
+      ],
+      "flavor": "A shaft of dried reed bound in a cord of waste silk with a leaf-shaped point of iron lashed on, light enough to be thrown into a reed bed from the dyke and to be swung one-handed along a dyke path one body wide."
+    },
+    {
+      "card": "weapon",
+      "id": "palebank-beater",
+      "name": "Palebank Beater",
+      "type": "beater",
+      "floor": 45,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 360,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 64500,
+      "sell_price": 21500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "palebank-smith"
+        }
+      ],
+      "flavor": "A paddle of leather and wire on a short pole, the kind that comes up the stairs from Ashgreen for beating out a fire; here it is bought for the sweep, which takes a crowd of small bodies in one swing and does little to each."
+    },
+    {
+      "card": "weapon",
+      "id": "upstair-short-sword",
+      "name": "Upstair Short Sword",
+      "type": "sword",
+      "floor": 45,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 150,
+      "durability": 368,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 69000,
+      "sell_price": 23000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "palebank-smith"
+        }
+      ],
+      "flavor": "A plain straight blade of iron that came up the stairs from below, because the floor makes none; it is dear for the plainness of it, set in a grip of mulberry wood and wound round with silk cord."
+    },
+    {
+      "card": "weapon",
+      "id": "table-cutting-hatchet",
+      "name": "Table-Cutting Hatchet",
+      "type": "hand-axe",
+      "floor": 45,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 66900,
+      "sell_price": 22300,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "palebank-smith"
+        }
+      ],
+      "flavor": "The short hatchet the dykers take the knuckled head of an old pollard down to a flat table with, its head thin and its poll flat, kept on a peg by the door of the drying loft."
+    },
+    {
+      "card": "weapon",
+      "id": "card-pin-rapier",
+      "name": "Card-Pin Rapier",
+      "type": "rapier",
+      "floor": 45,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 280,
+      "durability": 372,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 127600,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "moon-moth"
+        }
+      ],
+      "flavor": "A thin blade drawn from the pale-green quill of a Moon Moth's wing and mounted in white steel from the floor below, as long as the pins that fix a female moth to her card and as stiff, that goes in at a hair's breadth and is lighter in the hand than the grip it is bound to."
+    },
+    {
+      "card": "armor",
+      "id": "quilted-silk-sleeves",
+      "name": "Quilted Silk Sleeves",
+      "floor": 45,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 3,
+      "durability": 396,
+      "buy_price": 205800,
+      "sell_price": 68600,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "palebank-armorer"
+        }
+      ],
+      "flavor": "Sleeves of waste silk quilted between two layers and stitched in diamonds from the wrist to the elbow, that turn a spit and a sting and a glancing thrust and not much more; the reelers wear them at the kettle against the spatter."
+    },
+    {
+      "card": "armor",
+      "id": "mulberry-wood-clogs",
+      "name": "Mulberry Wood Clogs",
+      "floor": 45,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 760,
+      "encumbrance": 5,
+      "durability": 402,
+      "buy_price": 219600,
+      "sell_price": 73200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "palebank-armorer"
+        }
+      ],
+      "flavor": "Clogs cut from a block of yellow mulberry with a strap of leather over the instep and a gaiter of leather to the knee, that keep the foot out of the mud of a dyke edge and the water of a sluice plank, and ring on the flat stones of a path down to water."
+    }
+  ]
+}

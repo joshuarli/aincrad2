@@ -1,0 +1,225 @@
+// Imported from content cards.
+// The weapons and armor of floor 44: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A staff of run cane, the one wood the cliff has, cut to the height of the man who will lean on it and shod at the foot in a ring of hard steel from Holdweir, that a hunter plants on a ledge a stride wide and swings at whatever comes along the ledge toward him.
+    item "Iron-Shod Cane Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 54150
+        sell-price 18050
+    }
+
+    // A narrow hooked blade with a bone grip that cuts the drone fringe off a comb in one stroke and is whetted on the first morning of the Descent; the hunters wear it on a cord at the wrist so that it stays with them on a ladder.
+    item "Drone-Fringe Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 55530
+        sell-price 18510
+    }
+
+    // A cane shaft with an iron fork at the head, the two tines a hand apart, made to take a bear by the throat on a ledge too narrow to turn a spear in and carried by every hunter who works the Reach without a ladder to climb back by.
+    item "Bear-Fork Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 57000
+        sell-price 19000
+    }
+
+    // A square-faced hammer of Holdweir steel on a haft of cane, with a notch in the claw that takes the staple of an iron ring; the warden of the Platform drives with it the rings that the five oldest ladders hang from, and the town sets the rungs of the rest.
+    item "Ring-Setting Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 58650
+        sell-price 19550
+    }
+
+    // A short curved sword of the kind that comes up the stair from the floors below and is scarce on the cliff, its grip wrapped in waxed thong and its scabbard slung under the arm out of the way of a rope; it is kept for the bear on a ledge and for nothing else.
+    item "Brightwax Hanger" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 60450
+        sell-price 20150
+    }
+
+    // The cane pole that carries a smoke pot over a comb, capped at the head with a knob of iron so that the pole can be swung as well as lifted, and blackened to the grip by the smoke of a thousand Descents.
+    item "Pot-Pole Mace" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 63000
+        sell-price 21000
+    }
+
+    // A short hatchet with a thin bit that cuts a rung from the cane of the brake in two strokes and a lashing in one, hung from the belt of every ladder-maker in Brightwax and used on a bear only when the bear is on the ladder.
+    item "Rung-Cutting Hatchet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 67650
+        sell-price 22550
+    }
+
+    // A hand-axe whose bit is edged with a tip of the great bear's broken claw, set in a head forged of Kemble bar iron and bound to a cane haft in thong stained dark red by the honey of the Garnet Hall, that splits a set comb along its cells and rings when it is struck on stone.
+    item "Claw-Edged Comb Axe" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 121551
+    }
+
+    // A hood of goral hide tanned in smokewort smoke, with the grey paper of the Greypaper bank pressed into leaf-thin layers over the crown and sealed down with wax, that no sting finds the seam of and that shows the whole bank's weather in the grain of its grey.
+    item "Marshal's Paper Cowl" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 27
+        durability 420
+        buy-price 0
+        sell-price 72546
+    }
+
+    // Sleeves of bark cloth from Skyless sewn to the wrist and waxed twice inside and out, so that rain slides off them and the hornet's sting finds a layer to stop in before the third; the hunters tie them over the shirt on the morning of the Descent.
+    item "Wax-Sealed Bark Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 398
+        buy-price 178330
+        sell-price 59443
+    }
+
+    // Leggings of goral hide tanned in the smoke of smokewort and rubbed with wax, pale yellow and stiff as a board for a week, that a hunter wears down the face with the rope between his knees and up it again with the same two stripes worn bright where the rope ran.
+    item "Smokewort-Tanned Goral Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 213240
+        sell-price 71080
+    }
+
+}
+
+battle {
+    equipment "iron-shod-cane-staff" slot="main-hand" integrity=346 encumbrance=6 tags="able-to-parry" mirrors-item="Iron-Shod Cane Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "drone-fringe-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Drone-Fringe Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "bear-fork-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Bear-Fork Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "ring-setting-hammer" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Ring-Setting Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "brightwax-hanger" slot="main-hand" integrity=352 encumbrance=4 tags="able-to-parry" mirrors-item="Brightwax Hanger" {
+        weapon family="sword" power=31 channel="slash" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "pot-pole-mace" slot="main-hand" integrity=366 encumbrance=7 tags="able-to-parry" mirrors-item="Pot-Pole Mace" {
+        weapon family="mace" power=31 channel="blunt" penetration=140 reach=0 hands=1 block=4
+    }
+
+    equipment "rung-cutting-hatchet" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Rung-Cutting Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "claw-edged-comb-axe" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Claw-Edged Comb Axe" {
+        weapon family="hand-axe" power=33 channel="slash" penetration=260 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "marshals-paper-cowl" slot="head" integrity=420 encumbrance=5 mirrors-item="Marshal's Paper Cowl" {
+        armor layer=1 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 9
+            protection "blunt" 9
+        }
+    }
+
+    equipment "wax-sealed-bark-sleeves" slot="arms" integrity=398 encumbrance=5 mirrors-item="Wax-Sealed Bark Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "smokewort-goral-leggings" slot="legs" integrity=396 encumbrance=5 mirrors-item="Smokewort-Tanned Goral Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "iron-shod-cane-staff" "Iron-Shod Cane Staff"
+    term "equipment" "drone-fringe-knife" "Drone-Fringe Knife"
+    term "equipment" "bear-fork-spear" "Bear-Fork Spear"
+    term "equipment" "ring-setting-hammer" "Ring-Setting Hammer"
+    term "equipment" "brightwax-hanger" "Brightwax Hanger"
+    term "equipment" "pot-pole-mace" "Pot-Pole Mace"
+    term "equipment" "rung-cutting-hatchet" "Rung-Cutting Hatchet"
+    term "equipment" "claw-edged-comb-axe" "Claw-Edged Comb Axe"
+    term "equipment" "marshals-paper-cowl" "Marshal's Paper Cowl"
+    term "equipment" "wax-sealed-bark-sleeves" "Wax-Sealed Bark Sleeves"
+    term "equipment" "smokewort-goral-leggings" "Smokewort-Tanned Goral Leggings"
+}

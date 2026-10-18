@@ -1,0 +1,225 @@
+// Imported from content cards.
+// The weapons and armor of floor 50: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A pole of Myujen bamboo shod at the foot in a cap of neem wood bound with a ring of brass, that a porter plants in the drain channel of a lane to take the weight of a load and swings at a dog that does not give way.
+    item "Neem-Shod Bamboo Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 73300
+        sell-price 24433
+    }
+
+    // A curved single-edged sword with a blade of Hammerpond steel and a hilt of cast brass, carried by the weighmen's guards in the Long Street and drawn most often to clear a doorway.
+    item "Brass-Hilted Lane Sabre" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 354
+        buy-price 75300
+        sell-price 25100
+    }
+
+    // A narrow knife with a spike at the back and a handle of neem, worn at the belt of every porter in the lanes, that cuts a load's cord and goes to the throat of a rat on a stair with the same turn of the wrist.
+    item "Porter's Lane Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 77700
+        sell-price 25900
+    }
+
+    // A square-faced hammer with a head of brass-banded iron and a handle of neem, that breaks the white nodules out of the silt for the kilns and does the work again on whatever comes up behind the burner in the pit.
+    item "Lime-Burner's Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 80300
+        sell-price 26766
+    }
+
+    // A mace made from the end of a rotted balance beam capped in lead at the head, such as the weighmen of the Rows kept to settle an argument over a scale, and still heavy enough to settle one.
+    item "Weigh-Beam Mace" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 82600
+        sell-price 27533
+    }
+
+    // A long bamboo pole of the kind that holds up a kite in the lofts, with a leaf head of steel lashed to the tip with lacquered cord, light enough to be swung from a roof and thrown at a bird that will not come within reach.
+    item "Kite-Pole Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 85500
+        sell-price 28500
+    }
+
+    // A sling plaited of dyed hemp with a pouch of vat-cloth, the loft-keeper's against the kite and the crow, that sends a pebble of lime over a gap of roofs and is whirled on the parapet in the half-hour before the flight.
+    item "Loft-Keeper's Sling" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sling"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 87900
+        sell-price 29300
+    }
+
+    // A halberd whose long head is a hook of black iron forged from the hoisting hook of the Counting Tower's crane beam, set on a shaft of neem as long as a lane is wide, that was used to lift sacks out of the street to the weighing room and now lifts nothing.
+    item "Crane-Beam Halberd" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 162800
+    }
+
+    // A harness of goat leather cut for the barrel of a langur, quilted with lac and hung in rows with the brass bells that the Hired Langur wore at his collar, trimmed down for a man's chest; the bells ring at a step, and the armourers of Lac Row say a fighter in it is heard from three roofs off.
+    item "Keeper's Bell Harness" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 97215
+    }
+
+    // Bracers of goat leather dyed in the vat and laid with coat after coat of lac until they ring, laced up the forearm and set at the wrist with a ridge of the red lacquer, such as the armourers of Lac Row make for the front rank of the climb.
+    item "Lacquered Leather Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 266300
+        sell-price 88766
+    }
+
+    // Gaiters of goat leather dipped in the indigo vat until they are black-blue to the stitch, wrapped at the shin with flat bands of lacquered leather and laced at the side, that a porter wears up and down the stairs of the Rows and a dye-worker in the wet of the courtyards.
+    item "Vat-Dyed Goat Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 286300
+        sell-price 95433
+    }
+
+}
+
+battle {
+    equipment "neem-shod-bamboo-staff" slot="main-hand" integrity=346 encumbrance=6 tags="able-to-parry" mirrors-item="Neem-Shod Bamboo Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "brass-hilted-lane-sabre" slot="main-hand" integrity=354 encumbrance=5 tags="able-to-parry" mirrors-item="Brass-Hilted Lane Sabre" {
+        weapon family="curved-sword" power=30 channel="slash" penetration=240 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "porters-lane-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Porter's Lane Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "lime-burners-hammer" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Lime-Burner's Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "weigh-beam-mace" slot="main-hand" integrity=366 encumbrance=7 tags="able-to-parry" mirrors-item="Weigh-Beam Mace" {
+        weapon family="mace" power=31 channel="blunt" penetration=140 reach=0 hands=1 block=4
+    }
+
+    equipment "kite-pole-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Kite-Pole Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "loft-keepers-sling" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Loft-Keeper's Sling" {
+        weapon family="sling" power=30 channel="blunt" penetration=70 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "crane-beam-halberd" slot="main-hand" integrity=372 encumbrance=9 tags="able-to-parry" mirrors-item="Crane-Beam Halberd" {
+        weapon family="halberd" power=34 channel="slash" penetration=240 reach=1 hands=2 block=5
+    }
+
+    equipment "keepers-bell-harness" slot="torso" integrity=440 encumbrance=7 mirrors-item="Keeper's Bell Harness" {
+        armor layer=1 {
+            covers "torso" 760
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "lacquered-leather-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Lacquered Leather Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "vat-dyed-goat-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Vat-Dyed Goat Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "neem-shod-bamboo-staff" "Neem-Shod Bamboo Staff"
+    term "equipment" "brass-hilted-lane-sabre" "Brass-Hilted Lane Sabre"
+    term "equipment" "porters-lane-knife" "Porter's Lane Knife"
+    term "equipment" "lime-burners-hammer" "Lime-Burner's Hammer"
+    term "equipment" "weigh-beam-mace" "Weigh-Beam Mace"
+    term "equipment" "kite-pole-spear" "Kite-Pole Spear"
+    term "equipment" "loft-keepers-sling" "Loft-Keeper's Sling"
+    term "equipment" "crane-beam-halberd" "Crane-Beam Halberd"
+    term "equipment" "keepers-bell-harness" "Keeper's Bell Harness"
+    term "equipment" "lacquered-leather-bracers" "Lacquered Leather Bracers"
+    term "equipment" "vat-dyed-goat-gaiters" "Vat-Dyed Goat Gaiters"
+}

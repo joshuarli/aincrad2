@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Harness Hound. A feral dog of the ice trade's teams, scarred still across the chest and the withers where the harness sat, that lies up in the fallen kennels of the Kennel Ring by day and runs the flats in a pack by night. It makes no sound but the click of its claws on the cobble.
+
+world {
+    monster "Harness Hound" {
+        level 62
+        col-min 143800
+        col-max 155100
+        drop "Harness Hound Pelt" chance=550 quantity=1
+        drop "Harness Hound Fang" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "harness-hound-claws-clicking-round-the-party"
+    cue "harness-hound-head-turning-in"
+    cue "harness-hound-leader-shortening-its-stride"
+    cue "harness-hound-quarters-gathering"
+
+    // A dog turns out of the ring, nips at the nearest and is gone again before it can be struck.
+    ability "harness-hound-turn-and-nip" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce"
+        telegraph at=0 cue="harness-hound-claws-clicking-round-the-party" specificity=1
+        telegraph at=8 cue="harness-hound-head-turning-in" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The dog that has gained a body on the one before it leaves the ring in a single spring and takes the weakest of the party by the shoulder.
+    ability "harness-hound-ring-spring" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="harness-hound-claws-clicking-round-the-party" specificity=1
+        telegraph at=8 cue="harness-hound-leader-shortening-its-stride" specificity=2
+        telegraph at=16 cue="harness-hound-quarters-gathering" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "harness-hound-teeth" slot="jaws" natural=#true {
+        weapon family="fold-dog-teeth" power=5 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "harness-hound-turn-and-nip"
+        grants "harness-hound-ring-spring"
+    }
+
+    equipment "harness-hound-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // The dogs run a ring round the party and the clicking of claws round it is the warning. One shortens its stride, leaves the ring and comes in, and the next is already gaining on the place it left: a fighter who turns to meet one has turned his back on another. Their hides are thin and turn little, and a broken jaw may yield a fang.
+    species "harness-hound" body="quadruped" doctrine="harry" bulk=700 tags="beast quadruped packhunter" mirrors-monster="Harness Hound" {
+        attribute "might" 14
+        attribute "agility" 16
+        attribute "endurance" 12
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "harness-hound-teeth"
+        natural "harness-hound-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "harness-hound-claws-clicking-round-the-party" "claws clicking on the cobble in a ring round the party"
+    term "cue" "harness-hound-head-turning-in" "a head turning in from the ring"
+    term "cue" "harness-hound-leader-shortening-its-stride" "the leading dog shortening its stride"
+    term "cue" "harness-hound-quarters-gathering" "the quarters gathering under it"
+    term "ability" "harness-hound-turn-and-nip" "turn and nip"
+    term "ability" "harness-hound-ring-spring" "ring spring"
+    term "equipment" "harness-hound-teeth" "teeth"
+    term "species" "harness-hound" "harness hound" plural="harness hounds"
+}

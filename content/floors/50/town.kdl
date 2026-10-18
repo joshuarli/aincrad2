@@ -1,0 +1,141 @@
+pack "world"
+
+floor-life "50" {
+    weather "clear" 420
+    weather "wind" 200
+    weather "overcast" 180
+    weather "rain" 200
+    weather-note "The roofs are white at noon and the light throws back off the lime so hard that the roof-sleepers go indoors and the pigeons fly low; under the awnings it is the colour of the cloth above, and a lane in the wet months runs a hand deep down its drain channel with water the colour of weak tea. A wind that has blown in over the rim since spring drops for a morning in the hot weeks and comes back the other way, and the lofts open at first light and shut at dusk whatever the weather."
+    scarce "wood"
+}
+
+location "Algade" {
+    kind "town"
+    safe #true
+    level-min 58
+    level-max 58
+    inn-price 12094
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 600 690
+    tavern-session 1080 1200
+    tavern-session 1200 1380
+}
+
+location "Greenwall" {
+    kind "village"
+    safe #true
+    level-min 58
+    level-max 58
+    inn-price 12094
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 1260 1380
+    tavern-session 120 240
+}
+
+edge "floor-50-stair" {
+    from "The Twelfth Oven"
+    to "Algade"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-50-long-street" {
+    from "Algade"
+    to "Greenwall"
+    minutes 75
+    hidden #false
+    encounter-rate 0
+}
+
+town "Algade" {
+    tavern "The Slip House"
+    describe "The long loft room over Pepper Row's first warehouse, with a hatch in the wall where the birds come in and a bowl under it for the slips they carry, and a runner who reads each slip aloud to the room for a coin. The room drinks to a good price, and cheers the runner when the slip is a high one."
+    house-dish "Pepper-Fried Squab"
+    house-drink "Pepper Tea"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+}
+
+town "Greenwall" {
+    tavern "The Cart Lamp"
+    describe "A room beside the cart yard at the end of the canals, kept open from the third hour of the dark with a lamp on a pole over the door and a long table where the carters eat before the loading. The kitchen is cold by the afternoon, when the whole of Greenwall is asleep, and what is set on the table at night is stewed and cut with lime."
+    house-dish "Gourd and Lotus Stew"
+    house-drink "Lime Water"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+}
+
+vendor "algade-tavern" {
+    location "Algade"
+    smith #false
+    stock "Small Beer" price=18
+    stock "Table Wine" price=212
+    stock "Pepper Tea" price=2420
+}
+
+vendor "algade-grocer" {
+    location "Algade"
+    smith #false
+    stock "Flour" price=75
+    stock "Salt" price=620
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "algade-smith" {
+    location "Algade"
+    smith #true
+}
+
+vendor "algade-armorer" {
+    location "Algade"
+    smith #false
+}
+
+vendor "algade-general" {
+    location "Algade"
+    smith #false
+    stock "Lime and Ginger Draught" price=36282
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Boar Spear" price=160
+}
+
+vendor "algade-apothecary" {
+    location "Algade"
+    smith #false
+}
+
+vendor "greenwall-tavern" {
+    location "Greenwall"
+    smith #false
+    stock "Small Beer" price=20
+    stock "Table Wine" price=222
+    stock "Lime Water" price=390
+}
+
+vendor "greenwall-grocer" {
+    location "Greenwall"
+    smith #false
+    stock "Flour" price=78
+    stock "Salt" price=640
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

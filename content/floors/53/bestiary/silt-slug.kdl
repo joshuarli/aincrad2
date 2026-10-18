@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Silt Slug. A slug the colour of skimmed milk and as long as a sledge, that crawls the flour of the flats eating it and leaves the silt finer and a milky film behind it where it has crossed. Its bite is no worse than a dog's nip, and the film is the danger.
+
+world {
+    monster "Silt Slug" {
+        level 61
+        col-min 141200
+        col-max 153800
+        drop "Silt Slug Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "silt-slug-head-circling-slowly"
+    cue "silt-slug-milk-welling-from-the-foot"
+    cue "silt-slug-head-lifting-from-the-flour"
+
+    // The slug lays its slime round itself in a spiral, wet and milky, over every boot that stands within the turns.
+    ability "silt-slug-slime-spiral" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=126
+                effect "apply-status" "slowed" ticks=40
+            }
+        }
+        telegraph at=0 cue="silt-slug-head-circling-slowly" specificity=2
+        telegraph at=12 cue="silt-slug-milk-welling-from-the-foot" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A short bite no worse than a dog's, thrown at whoever stands nearest the head.
+    ability "silt-slug-dog-nip" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce"
+        telegraph at=0 cue="silt-slug-head-lifting-from-the-flour" specificity=1
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    equipment "silt-slug-mouth" slot="natural" natural=#true {
+        weapon family="grit-mouth" power=2 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "silt-slug-slime-spiral"
+        grants "silt-slug-dog-nip"
+    }
+
+    equipment "silt-slug-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // Its head swings in a slow circle, and the milk wells from its foot as the circle closes and lays the slime in a spiral: a fighter who takes the slime on his feet is thrown off his balance. The slime is wet and dark when new and dries matte in about a quarter of an hour. Its soft skin turns an edge a little and a weight not at all.
+    species "silt-slug" body="ooze" doctrine="warden" bulk=2000 tags="ooze guardian" mirrors-monster="Silt Slug" {
+        attribute "might" 13
+        attribute "agility" 5
+        attribute "endurance" 17
+        attribute "perception" 6
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "silt-slug-mouth"
+        natural "silt-slug-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "silt-slug-head-circling-slowly" "the head swinging in a slow circle"
+    term "cue" "silt-slug-milk-welling-from-the-foot" "milk welling from under the foot"
+    term "cue" "silt-slug-head-lifting-from-the-flour" "the head lifting from the flour"
+    term "ability" "silt-slug-slime-spiral" "slime spiral"
+    term "ability" "silt-slug-dog-nip" "dog nip"
+    term "equipment" "silt-slug-mouth" "mouth"
+    term "species" "silt-slug" "silt slug" plural="silt slugs"
+}

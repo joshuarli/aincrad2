@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Snow Lid. A flat animal with the crust of a snow bridge for a back, lying over the mouth of a slot a stride wide. A real bridge sags in the middle and has a rounded edge; the Lid is flat to its edge, and the edge is sharp.
+
+world {
+    monster "Snow Lid" {
+        level 62
+        col-min 150800
+        col-max 153200
+        drop "Snow Lid Crust" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "snow-lid-crust-flat-to-its-edge"
+    cue "snow-lid-edge-lifting-under-the-boot"
+    cue "snow-lid-crust-closing-over-the-gap"
+
+    // The lid folds under the first heavy foot and the front rank goes down a level with it, struck by its edge as it drops.
+    ability "snow-lid-fold-under-the-first-foot" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=28 resolve=3 recovery=38
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=162
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="snow-lid-crust-flat-to-its-edge" specificity=2
+        telegraph at=13 cue="snow-lid-edge-lifting-under-the-boot" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The crust closes over the gap it has opened, on whoever landed in it.
+    ability "snow-lid-close-on-the-fallen" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=105
+            }
+        }
+        telegraph at=0 cue="snow-lid-crust-flat-to-its-edge" specificity=2
+        telegraph at=14 cue="snow-lid-crust-closing-over-the-gap" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    equipment "snow-lid-crust" slot="natural" natural=#true {
+        weapon family="toad-bodies" power=5 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "snow-lid-fold-under-the-first-foot"
+        grants "snow-lid-close-on-the-fallen"
+    }
+
+    equipment "snow-lid-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // Put the shaft of an ice-axe into the snow first: into a real bridge it goes a hand's length and meets nothing, and into a Lid it goes a finger's and meets something that gives. It folds under the first heavy foot, so the front rank goes down a level, and it closes on what lands.
+    species "snow-lid" body="ooze" doctrine="lurk" bulk=1800 tags="ooze ambusher" mirrors-monster="Snow Lid" {
+        attribute "might" 16
+        attribute "agility" 4
+        attribute "endurance" 17
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "snow-lid-crust"
+        natural "snow-lid-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "snow-lid-crust-flat-to-its-edge" "a crust flat to its edge"
+    term "cue" "snow-lid-edge-lifting-under-the-boot" "the sharp edge lifting under the boot"
+    term "cue" "snow-lid-crust-closing-over-the-gap" "the crust closing over the gap"
+    term "ability" "snow-lid-fold-under-the-first-foot" "fold under the first foot"
+    term "ability" "snow-lid-close-on-the-fallen" "close on the fallen"
+    term "equipment" "snow-lid-crust" "crust"
+    term "species" "snow-lid" "snow lid" plural="snow lids"
+}

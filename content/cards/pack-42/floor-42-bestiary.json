@@ -1,0 +1,3152 @@
+{
+  "part": "floor-42-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "wood-chewer",
+      "name": "Wood Chewer",
+      "plural": "Wood Chewers",
+      "floor": 42,
+      "zones": [
+        "wedge-rows",
+        "long-pools"
+      ],
+      "level": 48,
+      "role": "fodder",
+      "body": "crawler",
+      "bulk": 90,
+      "attributes": {
+        "might": 6,
+        "agility": 13,
+        "endurance": 7,
+        "perception": 10,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "wood-chewer-mandibles",
+          "name": "mandibles",
+          "type": "mandible-grind",
+          "power": 3,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "wood-chewer-haft-gnaw",
+        "wood-chewer-rim-gnaw"
+      ],
+      "behavior": {
+        "doctrine": "pile-on",
+        "boldness": 900,
+        "retreat_below": 500,
+        "focus": "weakest",
+        "notes": "Comes on in a knot of three or four at the lowest of the party and goes back into the dome when too few of the knot are left."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "chewer-carton",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "chewer-jaw-plate",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 82503,
+      "col_max": 83700,
+      "world": {
+        "hp": 2304,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale worker of the wood nation, no longer than a thumbnail, with square jaws made for timber and a body that cannot bear the light. They leave the domes at dusk in knots of three and four and turn on whoever in the party is hurt worst.",
+      "tell": "A knot of them goes for whoever is lowest on his feet, so keep the hurt out of the front rank. Cut the knot down and the last of it goes back into the dome.",
+      "verbs": [
+        "nipped",
+        "gnawed",
+        "clipped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "glue-soldier",
+      "name": "Glue Soldier",
+      "plural": "Glue Soldiers",
+      "floor": 42,
+      "zones": [
+        "wedge-rows",
+        "the-court",
+        "skirt-galleries"
+      ],
+      "level": 49,
+      "role": "skirmisher",
+      "body": "crawler",
+      "bulk": 140,
+      "attributes": {
+        "might": 8,
+        "agility": 14,
+        "endurance": 9,
+        "perception": 16,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "glue-soldier-snout",
+          "name": "snout",
+          "type": "spit",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "glue-soldier-resin-thread",
+        "glue-soldier-snout-flick"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 400,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Keeps to the wall at the mouth of a run, fires the resin thread first and the flick of its snout after, and leaves when it is hurt."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "soldier-resin-cake",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 85000,
+      "col_max": 86200,
+      "world": {
+        "hp": 2352,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A soldier of the grass nation with no jaws to speak of, a long snout set where they should be and a gland behind it full of amber resin. It stands on a mound wall at the mouth of a run and fires the resin at any fighter who comes near the breach.",
+      "tell": "Watch the snout lift: the bead at its tip is the thread that nets a fighter where he stands. It throws from where it is and waits for the party to come to it, and a soldier whose head is broken has nothing left to throw.",
+      "verbs": [
+        "spat on",
+        "glued",
+        "daubed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rain-alate",
+      "name": "Rain Alate",
+      "plural": "Rain Alates",
+      "floor": 42,
+      "zones": [
+        "tallest-mound",
+        "long-pools",
+        "the-court",
+        "skirt-galleries"
+      ],
+      "level": 49,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 60,
+      "attributes": {
+        "might": 5,
+        "agility": 15,
+        "endurance": 6,
+        "perception": 12,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "rain-alate-wings",
+          "name": "wings",
+          "type": "wing-buffet",
+          "power": 2,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "rain-alate-wing-cloud",
+        "rain-alate-wing-drop"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 300,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Rises as a cloud over the whole of the party and holds where it is; it comes no nearer and takes up nothing."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "alate-wing",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 83800,
+      "col_max": 84900,
+      "world": {
+        "hp": 2352,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A winged reproductive of the grass nation, brown and heavy-bodied with four long wings, that lifts out of the vents of the towers in the days after the first rain. It has no jaws to bite with, and a cloud of them in the face is all the harm they do.",
+      "tell": "It does not bite. Its cloud blinds every fighter in reach for a breath, and the shed wings that follow daze the one in front; hold the line through both and strike what stands in front of you.",
+      "verbs": [
+        "buffeted",
+        "swarmed",
+        "dusted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "clay-builder",
+      "name": "Clay Builder",
+      "plural": "Clay Builders",
+      "floor": 42,
+      "zones": [
+        "tallest-mound",
+        "wedge-rows",
+        "the-court",
+        "skirt-galleries"
+      ],
+      "level": 48,
+      "role": "guardian",
+      "body": "crawler",
+      "bulk": 130,
+      "attributes": {
+        "might": 12,
+        "agility": 9,
+        "endurance": 14,
+        "perception": 11,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "clay-builder-mandibles",
+          "name": "mandibles",
+          "type": "mandible-grind",
+          "power": 4,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "clay-builder-mortar-slap",
+        "clay-builder-screen-raise"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Holds its ground and strikes whatever comes within reach with the heaviest blow it has, then braces behind a screen of clay; it does not follow."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "builder-screen-shard",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "builder-mandible",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 86000,
+      "col_max": 87200,
+      "world": {
+        "hp": 2304,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A worker of the grass nation grown big for its work, with a blunt head and forelegs like trowels, that walls a breach with pellets of wet clay carried up from the deep ground. It is slow, plastered grey-red from mandible to abdomen, and does not run.",
+      "tell": "A builder rolling a pellet is about to slap it or about to wall itself in, and the first cue is the same for both; the slap comes as the forelegs rise over the ball. The wall is a braced stance it takes whenever it is ready, so strike while it rolls.",
+      "verbs": [
+        "slapped",
+        "plastered",
+        "butted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "meat-ant",
+      "name": "Meat Ant",
+      "plural": "Meat Ants",
+      "floor": 42,
+      "zones": [
+        "combed-rings",
+        "the-ridge",
+        "skirt-galleries"
+      ],
+      "level": 48,
+      "role": "fodder",
+      "body": "crawler",
+      "bulk": 70,
+      "attributes": {
+        "might": 6,
+        "agility": 14,
+        "endurance": 6,
+        "perception": 11,
+        "will": 5,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "meat-ant-bite",
+          "name": "bite",
+          "type": "crowd-bites",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "meat-ant-blood-scent-bite",
+        "meat-ant-wound-swarm"
+      ],
+      "behavior": {
+        "doctrine": "pile-on",
+        "boldness": 900,
+        "retreat_below": 400,
+        "focus": "weakest",
+        "notes": "Runs in a stream of three or four straight at the worst hurt of the party, each bite leaving a mark of the crowd, and breaks for the nest when too few are left."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ant-gaster-plate",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "ant-pincer",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 82700,
+      "col_max": 83900,
+      "world": {
+        "hp": 2304,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A black ant the length of a finger, red at the head, that nests in heaps of gravel at the foot of the Ridge and eats termites, alates, carrion and anything sweet. It comes in a stream of three or four to a wound and does its harm in small bites, many times over.",
+      "tell": "A stream goes for the fighter with the least left in him, each bite leaving him beset a little worse, so keep the hurt behind the line and the stream bites whoever stands nearest instead. Cut it down and the rest turn for the gravel nest.",
+      "verbs": [
+        "bit",
+        "pinched",
+        "swarmed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "frill-lizard",
+      "name": "Frill Lizard",
+      "plural": "Frill Lizards",
+      "floor": 42,
+      "zones": [
+        "tallest-mound",
+        "combed-rings",
+        "the-ridge"
+      ],
+      "level": 48,
+      "role": "skirmisher",
+      "body": "lizard",
+      "bulk": 400,
+      "attributes": {
+        "might": 9,
+        "agility": 15,
+        "endurance": 9,
+        "perception": 14,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "frill-lizard-hind-feet",
+          "name": "hind feet",
+          "type": "jerboa-feet",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 4,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "frill-lizard-low-tail-whip",
+        "frill-lizard-bluff-rear"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 400,
+        "retreat_below": 700,
+        "focus": "weakest",
+        "notes": "Rears and bluffs, spends its tail on the front rank's legs, breaks off after each blow it lands and leaves the fight as soon as it is hurt."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "frill-lizard-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "frill-spine-ray",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 84600,
+      "col_max": 85800,
+      "world": {
+        "hp": 2304,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey-brown lizard as long as a man's leg that rears on its hind legs and spreads a frill the colour of rust to make itself look larger. It is a plain animal with no kin among the readers, and it runs from the first good blow it takes.",
+      "tell": "The frill is the bluff and the tail is the blow, and the first cue is the same for both; the one that comes in low across the legs hamstrings. Hit it hard once and it leaves.",
+      "verbs": [
+        "whipped",
+        "reared at",
+        "lashed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "pot-thrower",
+      "name": "Pot Thrower",
+      "plural": "Pot Throwers",
+      "floor": 42,
+      "zones": [
+        "wedge-rows",
+        "the-court",
+        "skirt-galleries"
+      ],
+      "level": 49,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 11,
+        "agility": 12,
+        "endurance": 10,
+        "perception": 12,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "pot-thrower-sling-arm",
+          "name": "sling arm",
+          "type": "cairn-boulders",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "pot-thrower-termite-pot",
+        "pot-thrower-short-spear"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 400,
+        "retreat_below": 250,
+        "focus": "threat",
+        "notes": "Keeps where he stands and throws the pot first and the short spear second, taking up the sling's plain lob between them; he leaves when badly hurt."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "thrower-sling-cord",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "termite-pot-shard",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 85400,
+      "col_max": 86600,
+      "world": {
+        "hp": 2352,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A mound-reader of the Cathedral's galleries, upright and narrow in the shoulder, with a short crest of spines that stands when he is warm and a sling of clay pots at his hip. Each pot is full of biting termites and bursts in a band.",
+      "tell": "The sling goes round once before the pot leaves it, and the pot bursts over everyone in reach; the bites outlast the blow. He stays where he is, so go to him, and take the short spear on a guard.",
+      "verbs": [
+        "lobbed at",
+        "burst over",
+        "pricked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "spine-roller",
+      "name": "Spine Roller",
+      "plural": "Spine Rollers",
+      "floor": 42,
+      "zones": [
+        "combed-rings",
+        "the-ridge"
+      ],
+      "level": 49,
+      "role": "guardian",
+      "body": "burrower",
+      "bulk": 600,
+      "attributes": {
+        "might": 12,
+        "agility": 9,
+        "endurance": 16,
+        "perception": 11,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "spine-roller-claws",
+          "name": "claws",
+          "type": "mole-claws",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 3,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 7,
+        "pierce": 7,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "spine-roller-spined-roll",
+        "spine-roller-ball-curl"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Holds the skirt it is digging and strikes only what comes within its reach; the curl is a guarding stance it takes between its rolls."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "roller-underhide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "roller-quill",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 86800,
+      "col_max": 88000,
+      "world": {
+        "hp": 2352,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A digger of mounds the size of a hound, brown and bristling, that opens the skirts for the nations inside and rolls into a ball of spines when it is struck. The spines stand long as knitting needles over every inch of its back.",
+      "tell": "A blade is wasted on it, and its hide holds against a point; a blunt weapon gets through. The curl is a parry it takes whenever it is ready, so wait the curl out and hit it as it unrolls.",
+      "verbs": [
+        "raked",
+        "rolled over",
+        "clawed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "wedge-eagle",
+      "name": "Wedge Eagle",
+      "plural": "Wedge Eagles",
+      "floor": 42,
+      "zones": [
+        "tallest-mound",
+        "combed-rings",
+        "long-pools"
+      ],
+      "level": 49,
+      "role": "elite",
+      "body": "bird",
+      "bulk": 220,
+      "attributes": {
+        "might": 14,
+        "agility": 16,
+        "endurance": 13,
+        "perception": 18,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "wedge-eagle-talons",
+          "name": "talons",
+          "type": "raptor-talon",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "wedge-eagle-feet-seizure",
+        "wedge-eagle-wedge-stoop"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Waits on the spire or a high mound and drops on a single fighter with its heaviest blow; the same dive serves for a stoop that only cuts."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "wedge-eagle-pinion",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "eagle-hind-talon",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 89000,
+      "col_max": 95500,
+      "world": {
+        "hp": 3528,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A great brown eagle with a long wedge of a tail, that nests on the spire of the Tallest Mound in a stack of bitterbark sticks, the only wood on any mound. It watches the whole rim from there and takes hares, young wallabies and the adders that lie out.",
+      "tell": "It leaves the spire with the tail folded and spreads it to brake, and the feet drop open over one fighter. The seizure pins him; the dive that begins the same way only cuts, so read the feet and not the wings. A wing struck off yields its flight feather.",
+      "verbs": [
+        "stooped at",
+        "seized",
+        "raked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "death-adder",
+      "name": "Death Adder",
+      "plural": "Death Adders",
+      "floor": 42,
+      "zones": [
+        "the-ridge",
+        "long-pools"
+      ],
+      "level": 48,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 120,
+      "attributes": {
+        "might": 9,
+        "agility": 16,
+        "endurance": 9,
+        "perception": 15,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "death-adder-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "death-adder-grub-twitch",
+        "death-adder-bent-neck-strike"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 550,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in the litter and twitches the tip of its tail at the nearest of the party, then strikes whoever has been drawn; it neither advances nor retreats."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "death-adder-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "death-adder-fang",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 87400,
+      "col_max": 88600,
+      "world": {
+        "hp": 2304,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A short, thick, pale-banded snake that buries itself in the litter under the bitterbark with only the tip of its tail showing, twitching like a grub. It lies out on the Ridge after dusk, warm from the day, and Redwash buries a few of its people to it every year.",
+      "tell": "The tail twitches to bring the nearest fighter bending, and the strike comes at whoever bends. A party that watches the tail and does not stoop finds the snake lying in plain sight; a drawn fighter is slow and open for the strike.",
+      "verbs": [
+        "struck",
+        "bit",
+        "lanced"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stair-dikdik",
+      "name": "Stair Dikdik",
+      "plural": "Stair Dikdiks",
+      "floor": 42,
+      "zones": [
+        "skirt-galleries"
+      ],
+      "level": 48,
+      "role": "fodder",
+      "body": "quadruped",
+      "bulk": 150,
+      "attributes": {
+        "might": 6,
+        "agility": 16,
+        "endurance": 6,
+        "perception": 15,
+        "will": 5,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stair-dikdik-hooves",
+          "name": "forehooves",
+          "type": "cow-elk-hooves",
+          "power": 3,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "stair-dikdik-double-kick",
+        "stair-dikdik-cornered-kick"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 300,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "A pair that holds together, kicks the one who struck it and runs up the stair when its mate falls; cornered, it kicks with all its weight."
+      },
+      "group_min": 2,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "dikdik-hide",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 82900,
+      "col_max": 84100,
+      "world": {
+        "hp": 2304,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small grey-brown antelope no higher than a hound, with a long mobile nose and big dark eyes, that browses the thorn litter on the upper landings of the tower. They live badly on the fallen twigs, and nobody has seen them come down.",
+      "tell": "They do not seek a fight, but the one that is struck kicks twice, and when its mate falls the other goes up the stair. A dikdik left alone with nowhere to go kicks hard.",
+      "verbs": [
+        "kicked",
+        "drummed",
+        "stamped on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "gall-cluster",
+      "name": "Gall Cluster",
+      "plural": "Gall Clusters",
+      "floor": 42,
+      "zones": [
+        "skirt-galleries"
+      ],
+      "level": 49,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 200,
+      "attributes": {
+        "might": 7,
+        "agility": 16,
+        "endurance": 8,
+        "perception": 12,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "gall-cluster-stings",
+          "name": "stings",
+          "type": "crowd-bites",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "gall-cluster-six-stings",
+        "gall-cluster-nectar-sting"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Leaves the gall together and stings the front fighter as one body, venom after venom, and does not give ground or follow past the landing."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "gall-wasp-wing",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 84200,
+      "col_max": 85300,
+      "world": {
+        "hp": 2352,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Six gall wasps in the grey gall that hangs from one bough of the thorn tree at the top of the tower, living as grubs in the gall and as wasps on the tree's nectar. They fly out together at a knock on the gall and sting as one body.",
+      "tell": "A hum rises from the gall before they come, and then all six are on one fighter at once. A smoke pot thrown among them blinds them like anything else that breathes it.",
+      "verbs": [
+        "stung",
+        "swarmed",
+        "pricked"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-ochre-warden",
+      "title": "The Ochre Warden",
+      "floor": 42,
+      "room": "the-court",
+      "creature": {
+        "id": "the-ochre-warden",
+        "name": "The Ochre Warden",
+        "plural": "Ochre Wardens",
+        "floor": 42,
+        "zones": [
+          "the-court"
+        ],
+        "level": 48,
+        "role": "field-boss",
+        "body": "humanoid",
+        "bulk": 2000,
+        "attributes": {
+          "might": 17,
+          "agility": 15,
+          "endurance": 17,
+          "perception": 14,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-ochre-warden-hooked-pole",
+            "name": "hooked pole",
+            "type": "loop-pole",
+            "power": 7,
+            "channel": "blunt",
+            "accuracy": 2,
+            "penetration": 120
+          },
+          {
+            "id": "the-ochre-warden-short-spear",
+            "name": "short spear",
+            "type": "spear",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 5,
+          "blunt": 6,
+          "fire": 0
+        },
+        "moves": [
+          "the-ochre-warden-wet-hook-pull",
+          "the-ochre-warden-clay-quick-jab",
+          "the-ochre-warden-baked-pole-sweep",
+          "the-ochre-warden-cracked-slab-slam",
+          "the-ochre-warden-stiff-dawn-lunge"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Fights at the door of the Cathedral with the pole first and the spear between its strokes; below half his life the clay stiffens on him, he slows and he guards harder."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-arm",
+            "drop": "ochre-warden-s-coat-slab",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 8064,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The reader who keeps the door of the Cathedral Mound, plastered from crest to foot in wet ochre clay that he draws from the sweating wall every dawn, with a long hooked pole in one hand and a short spear in the other. He sleeps in the Cathedral's own wall, where the heat of the whole brood keeps him quick.",
+        "tell": "In the wet coat he is quick on the pole, and a hard blow cracks the clay; below half his life the coat bakes, his strokes come late and his guard is harder to get through. Break the right arm and the slab of plaster on that shoulder comes away whole.",
+        "verbs": [
+          "hooked",
+          "swept",
+          "jabbed"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Wet Coat",
+          "moves": [
+            "the-ochre-warden-wet-hook-pull",
+            "the-ochre-warden-clay-quick-jab"
+          ],
+          "adds": {
+            "monster": "pot-thrower",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": "hasted",
+          "behavior": "Quick in the wet clay, he works the hooked pole at the front rank and darts in with the spear between strokes, while a thrower out of the Cathedral's galleries lobs pots from the doorway."
+        },
+        {
+          "below": 450,
+          "pattern": "Baked Coat",
+          "moves": [
+            "the-ochre-warden-baked-pole-sweep",
+            "the-ochre-warden-cracked-slab-slam"
+          ],
+          "adds": null,
+          "status": "braced",
+          "behavior": "The clay has dried and stiffened on him: he is slow now, the pole sweeps flat and late at the knee and the cracked slab on his shoulder is thrown into whoever stands nearest, but the coat guards him harder than it did."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Stiff Dawn",
+        "moves": [
+          "the-ochre-warden-stiff-dawn-lunge"
+        ]
+      },
+      "reward": "wardens-wet-clay-cloak",
+      "recommended_party": 8,
+      "recommended_level": 49
+    },
+    {
+      "card": "boss",
+      "id": "the-cathedral-python",
+      "title": "The Cathedral Python",
+      "floor": 42,
+      "room": "the-chimney",
+      "creature": {
+        "id": "the-cathedral-python",
+        "name": "The Cathedral Python",
+        "plural": "Cathedral Pythons",
+        "floor": 42,
+        "zones": [
+          "the-chimney"
+        ],
+        "level": 49,
+        "role": "field-boss",
+        "body": "serpent",
+        "bulk": 9500,
+        "attributes": {
+          "might": 19,
+          "agility": 12,
+          "endurance": 19,
+          "perception": 14,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-cathedral-python-jaws",
+            "name": "jaws",
+            "type": "bite",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 160
+          },
+          {
+            "id": "the-cathedral-python-coils",
+            "name": "coils",
+            "type": "snake-coil",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 40
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 6,
+          "fire": 0
+        },
+        "moves": [
+          "the-cathedral-python-ring-drop-bite",
+          "the-cathedral-python-stair-lash",
+          "the-cathedral-python-barrel-coil",
+          "the-cathedral-python-throat-squeeze",
+          "the-cathedral-python-loop-sweep",
+          "the-cathedral-python-bare-clutch-lunge",
+          "the-cathedral-python-shiver-snap",
+          "the-cathedral-python-wall-rush",
+          "the-cathedral-python-fed-slump"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Hangs from the ring of the vent and strikes down the stair, comes down to coil one fighter at a time, and when a length of wall falls and the clutch lies bare she is quicker than she has been."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "cathedral-python-s-jaw",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 21168,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A brooding python as thick as a barrel, coiled round a clutch in the hollow at the foot of the Cathedral's central chimney, where the wall holds the heat she wants. She has eaten nothing since she laid, and she takes whatever comes near the eggs.",
+        "tell": "The swelling in her body is her coil round the clutch, and she is warming it by shivering, so she is quick and not slow. Her jaw is the part to break: break the head and her biting moves go with it, and the jaw comes away whole.",
+        "verbs": [
+          "bit",
+          "coiled",
+          "lunged at"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Chimney",
+          "moves": [
+            "the-cathedral-python-ring-drop-bite",
+            "the-cathedral-python-stair-lash"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Hangs from the vent's ring with her coils round the shaft and strikes down the stair at the front rank, biting and holding the fighter she takes."
+        },
+        {
+          "below": 650,
+          "pattern": "The Gallery",
+          "moves": [
+            "the-cathedral-python-barrel-coil",
+            "the-cathedral-python-throat-squeeze",
+            "the-cathedral-python-loop-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Comes down the stair into the gallery and takes one fighter at a time in the loops of her body, with the tail sweeping the floor for whoever is not held."
+        },
+        {
+          "below": 300,
+          "pattern": "The Broken Wall",
+          "moves": [
+            "the-cathedral-python-bare-clutch-lunge",
+            "the-cathedral-python-shiver-snap",
+            "the-cathedral-python-wall-rush"
+          ],
+          "adds": {
+            "monster": "glue-soldier",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": "hasted",
+          "behavior": "A length of the wall falls in and the clutch lies bare in the light; she is quicker over it than she has been, and the grass nation sends its soldiers to the breach."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Full Belly",
+        "moves": [
+          "the-cathedral-python-fed-slump"
+        ]
+      },
+      "reward": "brooders-fang-rapier",
+      "recommended_party": 20,
+      "recommended_level": 49
+    },
+    {
+      "card": "armor",
+      "id": "wardens-wet-clay-cloak",
+      "name": "Warden's Wet-Clay Cloak",
+      "floor": 42,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 840,
+      "encumbrance": 7,
+      "durability": 440,
+      "buy_price": null,
+      "sell_price": 71000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-ochre-warden"
+        }
+      ],
+      "flavor": "A cloak of bark-tanned hide from Bluestem that has taken the coat of wet ochre off the Warden's back and dried on the same peg as the clay, stiff and red to the hem; it hangs like a plank on the shoulders, and the clay that has dried into the hide gives under a blow and mends itself in the damp of a night."
+    },
+    {
+      "card": "move",
+      "id": "wood-chewer-haft-gnaw",
+      "name": "haft gnaw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wood-chewer-file-on-the-haft",
+          "looks_like": "a pale file running up the haft toward the hand",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gnawed through",
+        "chewed at",
+        "worried"
+      ],
+      "description": "A worker runs up the haft in a fighter's hand and gnaws at the grain until the shaft gives under him and throws him off his stroke."
+    },
+    {
+      "card": "move",
+      "id": "wood-chewer-rim-gnaw",
+      "name": "rim gnaw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 150
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wood-chewer-knot-at-the-rim",
+          "looks_like": "the knot gathering on the rim of the shield",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gnawed",
+        "chewed at",
+        "shook"
+      ],
+      "description": "The knot closes on the rim of a shield and chews at it until the arm behind it is tired of the shaking."
+    },
+    {
+      "card": "move",
+      "id": "glue-soldier-resin-thread",
+      "name": "resin thread",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 220,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "glue-soldier-snout-lifting",
+          "looks_like": "the long snout lifting toward the fighter",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "glue-soldier-bead-swelling",
+          "looks_like": "a bead of amber swelling at the snout's tip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "glued",
+        "bound",
+        "netted"
+      ],
+      "description": "A thread of amber resin fired from the snout across the gap, which wraps a fighter's legs and sets hard within a breath."
+    },
+    {
+      "card": "move",
+      "id": "glue-soldier-snout-flick",
+      "name": "snout flick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "glue-soldier-snout-lifting",
+          "looks_like": "the long snout lifting toward the fighter",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "glue-soldier-snout-whipping",
+          "looks_like": "the snout whipping sideways",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "glue-soldier-resin-thread",
+      "verbs": [
+        "flicked",
+        "daubed",
+        "struck"
+      ],
+      "description": "A whip of the snout that flicks a bead of resin into a fighter's eyes."
+    },
+    {
+      "card": "move",
+      "id": "rain-alate-wing-cloud",
+      "name": "wing cloud",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 900,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 3,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 220,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rain-alate-vents-opening",
+          "looks_like": "the vents of the tower opening at the crown",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "rain-alate-cloud-rising",
+          "looks_like": "a brown cloud lifting off the clay",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swarmed",
+        "buffeted",
+        "blinded"
+      ],
+      "description": "The whole cloud rises at once and beats through the party, wings in every face and the light gone brown for a breath."
+    },
+    {
+      "card": "move",
+      "id": "rain-alate-wing-drop",
+      "name": "wing drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rain-alate-wings-loosening",
+          "looks_like": "wings coming loose and drifting down",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "fell on",
+        "dusted",
+        "buffeted"
+      ],
+      "description": "A fall of shed wings across the face of the front fighter, light as ash and everywhere at once."
+    },
+    {
+      "card": "move",
+      "id": "clay-builder-mortar-slap",
+      "name": "mortar slap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "clay-builder-pellet-rolling",
+          "looks_like": "a ball of wet clay rolling between the mandibles",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "clay-builder-forelegs-rising",
+          "looks_like": "the forelegs rising over the ball",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slapped",
+        "plastered",
+        "daubed"
+      ],
+      "description": "A ball of wet clay slapped across a fighter's guard from the forelegs, heavy as a thrown loaf and clinging where it lands."
+    },
+    {
+      "card": "move",
+      "id": "clay-builder-screen-raise",
+      "name": "screen raise",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 160,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "clay-builder-pellet-rolling",
+          "looks_like": "a ball of wet clay rolling between the mandibles",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "clay-builder-pellet-smoothing",
+          "looks_like": "the pellet smoothed over the builder's own head",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "clay-builder-mortar-slap",
+      "verbs": [
+        "walled",
+        "plastered",
+        "smoothed"
+      ],
+      "description": "The builder rolls a pellet up in front of itself and smooths it over its head and sides until it stands behind a thin wall of clay."
+    },
+    {
+      "card": "move",
+      "id": "meat-ant-blood-scent-bite",
+      "name": "blood-scent bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 9,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 7,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "meat-ant-antennae-sweeping",
+          "looks_like": "the antennae sweeping over a wound",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "pinched",
+        "tore at"
+      ],
+      "description": "An ant that has found the wound bites into the edge of it and holds, drawing it open."
+    },
+    {
+      "card": "move",
+      "id": "meat-ant-wound-swarm",
+      "name": "wound swarm",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 11,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "meat-ant-antennae-sweeping",
+          "looks_like": "the antennae sweeping over a wound",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "meat-ant-file-closing",
+          "looks_like": "the file closing on the worst-hurt fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swarmed",
+        "bit",
+        "ran over"
+      ],
+      "description": "The stream runs up the leg of the worst-hurt fighter and every ant of it bites at once."
+    },
+    {
+      "card": "move",
+      "id": "frill-lizard-low-tail-whip",
+      "name": "low tail whip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "frill-lizard-frill-spreading",
+          "looks_like": "the frill spreading wide on the rearing body",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "frill-lizard-tail-swinging-low",
+          "looks_like": "the tail swinging back low across the grass",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "whipped",
+        "swept",
+        "lashed"
+      ],
+      "description": "The tail comes round low and fast across the legs of the front rank and takes the feet from under them."
+    },
+    {
+      "card": "move",
+      "id": "frill-lizard-bluff-rear",
+      "name": "bluff rear",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "frill-lizard-frill-spreading",
+          "looks_like": "the frill spreading wide on the rearing body",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "frill-lizard-mouth-gaping",
+          "looks_like": "the mouth gaping in a hiss",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "frill-lizard-low-tail-whip",
+      "verbs": [
+        "reared at",
+        "hissed at",
+        "struck"
+      ],
+      "description": "The lizard rears with the frill spread and the mouth gaped, and the fighter who steps back from it gives it the ground."
+    },
+    {
+      "card": "move",
+      "id": "pot-thrower-termite-pot",
+      "name": "termite pot",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pot-thrower-sling-swinging",
+          "looks_like": "the sling swinging round the thrower's head",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "pot-thrower-pot-humming",
+          "looks_like": "a clay pot humming in the sling",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst over",
+        "smashed",
+        "swarmed"
+      ],
+      "description": "A clay pot of biting termites swung once round the head and thrown to burst over the band, leaving every fighter in it beset by small bites."
+    },
+    {
+      "card": "move",
+      "id": "pot-thrower-short-spear",
+      "name": "short spear",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pot-thrower-sling-dropping",
+          "looks_like": "the sling dropped and a short spear taken up",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust at",
+        "pricked",
+        "stabbed"
+      ],
+      "description": "A plain thrust at the nearest with the short spear and the whole shoulder behind it."
+    },
+    {
+      "card": "move",
+      "id": "spine-roller-spined-roll",
+      "name": "spined roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spine-roller-back-arching",
+          "looks_like": "the back arching and the spines lifting",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "spine-roller-ball-tightening",
+          "looks_like": "the body tightening to a ball",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled over",
+        "raked",
+        "spined"
+      ],
+      "description": "The roller tucks and rolls into the fighter in a ball of spines, which opens a dozen small wounds along the front of him."
+    },
+    {
+      "card": "move",
+      "id": "spine-roller-ball-curl",
+      "name": "ball curl",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "parrying",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spine-roller-back-arching",
+          "looks_like": "the back arching and the spines lifting",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "spine-roller-spined-roll",
+      "verbs": [
+        "curled",
+        "bristled",
+        "tucked"
+      ],
+      "description": "The roller tucks its snout under its belly and draws the spines down over its back, a ball that turns a blow aside."
+    },
+    {
+      "card": "move",
+      "id": "wedge-eagle-feet-seizure",
+      "name": "feet seizure",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 4,
+      "startup": 28,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 850
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wedge-eagle-spire-launch",
+          "looks_like": "the eagle leaving its spire with the wedge of its tail folded",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "wedge-eagle-tail-spreading",
+          "looks_like": "the wedge tail spreading to brake",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "wedge-eagle-feet-dropping",
+          "looks_like": "both feet dropping open over one fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "seized",
+        "gripped",
+        "lifted"
+      ],
+      "description": "The eagle drops out of the sky with both feet open and takes one fighter by the shoulders, and the hold that follows lifts him off the ground."
+    },
+    {
+      "card": "move",
+      "id": "wedge-eagle-wedge-stoop",
+      "name": "wedge stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wedge-eagle-spire-launch",
+          "looks_like": "the eagle leaving its spire with the wedge of its tail folded",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "wedge-eagle-wings-folding",
+          "looks_like": "the wings folding flat for a dive",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "wedge-eagle-feet-seizure",
+      "verbs": [
+        "stooped at",
+        "raked",
+        "cut"
+      ],
+      "description": "The same dive, closed at the last instant into a stoop that rakes the back of a fighter with one foot."
+    },
+    {
+      "card": "move",
+      "id": "death-adder-grub-twitch",
+      "name": "grub twitch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "drawn",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "death-adder-tail-tip-twitching",
+          "looks_like": "the tip of a tail twitching in the litter like a grub",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lured",
+        "twitched at",
+        "drew"
+      ],
+      "description": "The tip of the tail twitches in the litter like a grub, and the nearest fighter finds himself bending to it."
+    },
+    {
+      "card": "move",
+      "id": "death-adder-bent-neck-strike",
+      "name": "bent-neck strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 6,
+      "startup": 8,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "death-adder-tail-tip-twitching",
+          "looks_like": "the tip of a tail twitching in the litter like a grub",
+          "specificity": 2
+        },
+        {
+          "at": 4,
+          "cue": "death-adder-litter-stirring",
+          "looks_like": "the litter stirring under the twitching tip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "bit",
+        "lanced"
+      ],
+      "description": "The snake comes up out of the litter in a single bent-necked strike at whoever has stooped to the tail."
+    },
+    {
+      "card": "move",
+      "id": "stair-dikdik-double-kick",
+      "name": "double kick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-dikdik-forehoof-lifting",
+          "looks_like": "a forehoof lifting, and lifting again",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kicked",
+        "drummed",
+        "stamped on"
+      ],
+      "description": "Two quick kicks with the forehoof, the second before the first has been answered."
+    },
+    {
+      "card": "move",
+      "id": "stair-dikdik-cornered-kick",
+      "name": "cornered kick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-dikdik-forehoof-lifting",
+          "looks_like": "a forehoof lifting, and lifting again",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "stair-dikdik-haunches-bunching",
+          "looks_like": "the haunches bunching to bolt",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "stair-dikdik-double-kick",
+      "verbs": [
+        "kicked",
+        "bucked at",
+        "struck"
+      ],
+      "description": "A kick with the whole weight of the haunches behind it, from a dikdik that has nowhere left to run."
+    },
+    {
+      "card": "move",
+      "id": "gall-cluster-six-stings",
+      "name": "six stings",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 4,
+      "startup": 16,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 950
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gall-cluster-gall-humming",
+          "looks_like": "a thin hum rising from the gall",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "gall-cluster-six-bodies-streaming",
+          "looks_like": "six bodies streaming out of the gall holes",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "swarmed",
+        "pricked"
+      ],
+      "description": "All six come out of the gall together and sting the front fighter at once, each leaving him a little worse for it."
+    },
+    {
+      "card": "move",
+      "id": "gall-cluster-nectar-sting",
+      "name": "nectar sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "wasp-venom",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gall-cluster-gall-humming",
+          "looks_like": "a thin hum rising from the gall",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "gall-cluster-stings-bending",
+          "looks_like": "the stings bending down together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "pricked",
+        "envenomed"
+      ],
+      "description": "The six come in low with their stings bent down and drive them home together, with the venom they make out of the tree's nectar."
+    },
+    {
+      "card": "move",
+      "id": "the-ochre-warden-wet-hook-pull",
+      "name": "wet hook pull",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ochre-warden-pole-lifted-high",
+          "looks_like": "the hooked pole lifted high over the coat",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "ochre-warden-hook-turning",
+          "looks_like": "the hook turning toward a fighter's near leg",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "dragged",
+        "swept"
+      ],
+      "description": "The hook of the long pole comes down on the near leg of the front fighter and hauls it out from under him."
+    },
+    {
+      "card": "move",
+      "id": "the-ochre-warden-clay-quick-jab",
+      "name": "clay quick jab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 8,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ochre-warden-spear-low",
+          "looks_like": "the short spear held low at the hip",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jabbed",
+        "pricked",
+        "stabbed"
+      ],
+      "description": "A short jab of the spear from the hip, taken between two strokes of the pole before the clay has had time to crack."
+    },
+    {
+      "card": "move",
+      "id": "the-ochre-warden-baked-pole-sweep",
+      "name": "baked pole sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ochre-warden-pole-lifted-high",
+          "looks_like": "the hooked pole lifted high over the coat",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "ochre-warden-coat-creaking",
+          "looks_like": "the baked coat creaking across the shoulders",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "ochre-warden-pole-sweeping-flat",
+          "looks_like": "the pole coming round flat at the knee",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-ochre-warden-wet-hook-pull",
+      "verbs": [
+        "swept",
+        "flailed",
+        "crashed into"
+      ],
+      "description": "The pole comes round flat and late at the knee of every fighter in the line, slow as a gate swinging, and carries the whole weight of the stiffened coat."
+    },
+    {
+      "card": "move",
+      "id": "the-ochre-warden-cracked-slab-slam",
+      "name": "cracked slab slam",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1800,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 200
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ochre-warden-shoulder-turning",
+          "looks_like": "the plastered shoulder turning in",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "ochre-warden-slab-lifting",
+          "looks_like": "the cracked slab lifting off the arm",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slammed",
+        "shouldered",
+        "crushed"
+      ],
+      "description": "He turns the plastered shoulder in and throws it into whoever stands nearest, a slab of dry clay on a driving arm."
+    },
+    {
+      "card": "move",
+      "id": "the-ochre-warden-stiff-dawn-lunge",
+      "name": "stiff dawn lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 2,
+      "recovery": 42,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ochre-warden-pole-lifted-high",
+          "looks_like": "the hooked pole lifted high over the coat",
+          "specificity": 1
+        },
+        {
+          "at": 20,
+          "cue": "ochre-warden-stiff-leg-dragging",
+          "looks_like": "a cold leg dragging behind the thrust",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "the-ochre-warden-wet-hook-pull",
+      "verbs": [
+        "lunged",
+        "thrust",
+        "stabbed"
+      ],
+      "description": "The slow, stiff thrust off a cold leg that a raid at first light expects, and that the Warden never makes."
+    },
+    {
+      "card": "move",
+      "id": "the-cathedral-python-ring-drop-bite",
+      "name": "ring drop bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 32,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 850
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "python-ring-swaying",
+          "looks_like": "the body swaying on the vent's ring",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "python-head-dropping",
+          "looks_like": "the head dropping down the stair",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "python-jaws-opening",
+          "looks_like": "the jaws opening over the front rank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "seized",
+        "dropped on"
+      ],
+      "description": "She lets go of the ring with the front half of her body and comes down the stair onto the front rank, biting and holding on."
+    },
+    {
+      "card": "move",
+      "id": "the-cathedral-python-stair-lash",
+      "name": "stair lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "python-ring-swaying",
+          "looks_like": "the body swaying on the vent's ring",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "python-tail-flicking",
+          "looks_like": "the tail flicking down the stair",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-cathedral-python-ring-drop-bite",
+      "verbs": [
+        "lashed",
+        "flicked",
+        "struck"
+      ],
+      "description": "The loose end of her tail comes down the stair in a lash across the legs of the front rank."
+    },
+    {
+      "card": "move",
+      "id": "the-cathedral-python-barrel-coil",
+      "name": "barrel coil",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "python-coils-loosening",
+          "looks_like": "the coils loosening from the ring",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "python-body-sliding-down",
+          "looks_like": "the thick body sliding down the stair",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "python-loop-closing",
+          "looks_like": "a loop closing round one fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "coiled",
+        "crushed",
+        "wrapped"
+      ],
+      "description": "Her whole length comes down off the ring and round one fighter, a loop and a second loop, and draws tight."
+    },
+    {
+      "card": "move",
+      "id": "the-cathedral-python-throat-squeeze",
+      "name": "throat squeeze",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 200
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "python-loop-tightening",
+          "looks_like": "the loop tightening on the held fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "squeezed",
+        "tightened on",
+        "crushed"
+      ],
+      "description": "She draws the loop in on the fighter she holds until the breath goes out of him in a single push."
+    },
+    {
+      "card": "move",
+      "id": "the-cathedral-python-loop-sweep",
+      "name": "loop sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "python-coils-loosening",
+          "looks_like": "the coils loosening from the ring",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "python-tail-whipping-round",
+          "looks_like": "the tail whipping round the gallery floor",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-cathedral-python-barrel-coil",
+      "verbs": [
+        "swept",
+        "whipped",
+        "flung"
+      ],
+      "description": "The tail goes round the floor of the gallery in a flat sweep, and everyone not held in her coils is swept with it."
+    },
+    {
+      "card": "move",
+      "id": "the-cathedral-python-bare-clutch-lunge",
+      "name": "bare clutch lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "python-shivering-over-clutch",
+          "looks_like": "the body shivering over the bare clutch",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "python-neck-drawing-back",
+          "looks_like": "the neck drawing back in an S",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged at",
+        "seized",
+        "bit"
+      ],
+      "description": "From over the clutch she lunges the length of her neck at whoever has come nearest to it, and has him before the neck has fully straightened."
+    },
+    {
+      "card": "move",
+      "id": "the-cathedral-python-shiver-snap",
+      "name": "shiver snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 4,
+      "startup": 8,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "python-shivering-over-clutch",
+          "looks_like": "the body shivering over the bare clutch",
+          "specificity": 1
+        },
+        {
+          "at": 4,
+          "cue": "python-jaws-gaping",
+          "looks_like": "the jaws gaping low over the eggs",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "bit",
+        "tore at"
+      ],
+      "description": "A snap out of the shivering, too quick to see begin, at the hand that comes within a length of the eggs."
+    },
+    {
+      "card": "move",
+      "id": "the-cathedral-python-wall-rush",
+      "name": "wall rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "python-shivering-over-clutch",
+          "looks_like": "the body shivering over the bare clutch",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "python-body-surging",
+          "looks_like": "the body surging along the broken wall",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rushed",
+        "ran down",
+        "struck"
+      ],
+      "description": "She surges along the line of the fallen wall and bears into the nearest of the raid with her shoulders."
+    },
+    {
+      "card": "move",
+      "id": "the-cathedral-python-fed-slump",
+      "name": "fed slump",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "python-ring-swaying",
+          "looks_like": "the body swaying on the vent's ring",
+          "specificity": 1
+        },
+        {
+          "at": 20,
+          "cue": "python-belly-sagging",
+          "looks_like": "the swollen belly sagging heavy on the ring",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "the-cathedral-python-ring-drop-bite",
+      "verbs": [
+        "slumped on",
+        "dropped on",
+        "sagged onto"
+      ],
+      "description": "The slow, sagging drop of a snake that has eaten and lies down to it, which she never makes."
+    }
+  ]
+}

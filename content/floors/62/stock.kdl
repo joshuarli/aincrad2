@@ -1,0 +1,28 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 62 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "cistern-apothecary" {
+    stock "Lead Plaster Dressing" price=52000
+    stock "Sinter Lime-Water" price=68000
+    stock "Pellitory Tea" price=74000
+    stock "Arcade Walk Tonic" price=61000
+    stock "Lentisk Smoke Jar" price=49000
+    stock "Basin Sieve Net" price=57000
+}
+
+shelf "cistern-armorer" {
+    stock "Dyed Wool Sleeves" price=480000
+    stock "Quilted Wool Leggings" price=522000
+}
+
+shelf "cistern-smith" {
+    stock "Sounding Hammer" price=145800
+    stock "Mason's Pick" price=150000
+    stock "Plumb Flail" price=138000
+    stock "Shod Levelling Staff" price=131100
+    stock "Salvage Sword" price=162000
+    stock "Pipe-Cutter's Knife" price=140400
+}
+

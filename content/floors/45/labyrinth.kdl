@@ -1,0 +1,74 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 45 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Stifling Floor" {
+    entrance "floor-45-labyrinth-door"
+    level "Stifling Floor" stair="floor-45-level-1-stair" difficulty=540 barred-by="Grove Eater" {
+        describe "A wide cold hall of racks and straw mounts, white with moth dust, where the cocoons were stifled before they went to the kettle. The boiling room's wall is the one wall in it that is warm to the hand, and the stair runs along it."
+        holds "The way on is the warm wall of the boiling room, along which the stair climbs."
+    }
+    level "Reeling Floor" stair="floor-45-level-2-stair" difficulty=580 {
+        describe "Long rows of reels with a basin at each, all dry and rimed with scale but for the one nearest the stair hatch, which holds a hand of water from a drip. The hall is the shape of the shaft that the stair goes round, and the silence in it is so complete that it is loud."
+        holds "The way on is the hatch beside the one basin that holds water."
+    }
+    level "Cocoon Loft" stair="floor-45-level-3-stair" difficulty=620 {
+        describe "A loft under the roof knee-deep in empty cocoons, with a ladder going up through the beams and, against the foot of the ladder, a drift of round green discs cut clean with a scalloped bite. A column of ants goes over the discs in file along a path of bare red earth worn through the white dust."
+        holds "The way on is the ladder at whose foot the round green discs lie."
+    }
+}
+
+ground "The Dyke End" {
+    is "open"
+    is "deep-water"
+    note "The last dyke runs out to the lip with water on both sides and the wind blowing from the open side, and a fighter driven off the dyke goes into the last pond or over the lip into the cloud; nothing stands on it higher than a reed."
+}
+
+ground "The Milk Ponds" {
+    is "deep-water"
+    is "loose-footing"
+    note "The banks between the Milk Ponds are slick with gum from the outfalls and the water is waist-deep over mud, warm, white-green and opaque, so that a fighter who goes in cannot see the bottom he is standing on."
+}
+
+ground "The Rustwater" {
+    is "wooded"
+    is "deep-water"
+    note "The groves round the head ponds close in over the dyke tops and the ground between the rows is soft; the water is cold and runs, and a fighter in it is carried toward the next sill."
+}
+
+ground "The South Rows" {
+    is "loose-footing"
+    is "wooded"
+    note "Between the south ponds the clay is greased and takes a boot to the knee, the reed stands to the shoulder in the dry corners, and a broken sill leaves a bed of cracked plates that rock underfoot."
+}
+
+ground "The Long Dyke" {
+    is "narrow"
+    is "dark"
+    note "The dyke is one body wide with black water on both sides and no rail, the light under the tall trees is green and weak, and the webs are strung across it at the height of the face from dusk."
+}
+
+ground "Hoarbank" {
+    is "wooded"
+    is "dark"
+    is "overlooked"
+    note "The trunks are bigger round than a barrel and the boughs are out of reach, with a double row of them overhead; whatever hangs in the crowns above the bank has the whole bank in sight."
+}
+
+ground "Stifling Floor" {
+    is "dark"
+    is "narrow"
+}
+
+ground "Reeling Floor" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "Cocoon Loft" {
+    is "loose-footing"
+    is "dark"
+}
+

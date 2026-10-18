@@ -1,0 +1,67 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 68 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Footing Cells" {
+    entrance "floor-68-labyrinth-door"
+    level "Footing Cells" stair="floor-68-level-1-stair" difficulty=540 barred-by="Cleft Billy" {
+        describe "The ground storey of the Tripod Tower's pedestal, four cells round a square shaft with seats cut in the first steps and goat pellets drifted in the corners, entered past the Slab by a door on the cleft's far side. The air in the cells is cool and close, and what is said in them comes back off the shaft above."
+        holds "The way on is the cell where a clap comes back from the shaft above doubled and long; in the other three it falls flat."
+    }
+    level "Frieze Stair" stair="floor-68-level-2-stair" difficulty=580 {
+        describe "A flight that switches back and forth inside the upper pedestal, the whole of its wall a frieze of the chorus carrying the tripod, one carved figure to a step. The steps are worn to dishes at their middles, and on the landings the figures face both ways."
+        holds "The way on is the flight that is climbed with the faces of the frieze; a flight climbed against them ends on a landing and a bricked door."
+    }
+    level "Tripod Stair" stair="floor-68-level-3-stair" difficulty=620 {
+        describe "A round stair that turns about an open shaft inside the drum, its steps lying under a drift of fine red sand that thickens as it climbs. At the head of it a door is framed by a lintel of red stone cut with a row of horned heads under a stepped crown, and the sand has blown in at the sill."
+        holds "The way on is up the turns where the drift lies deepest, to the door under the red lintel."
+    }
+}
+
+ground "The Top Row" {
+    is "heights"
+    is "overlooked"
+    note "The rows are wet shelves of stone under a drift of spray, with the last row along a lip that has nothing behind it, and a fighter who is shoved from it goes over the rim into the cloud; whatever stoops from the eagles' ledges above has the whole of the crest in view."
+}
+
+ground "The Orchestra" {
+    is "open"
+    is "overlooked"
+    note "The white flags are bare and level to the kerb, with the rows climbing on three sides and the stage on the fourth, so that nothing in the round is out of sight of the rest and the eagles stoop on it from above."
+}
+
+ground "The Sacred Way" {
+    is "narrow"
+    is "loose-footing"
+    note "Each reach is a straight paved road between plinths and kermes scrub, walled on the downhill side, with the stone worn smooth as soap on the inner bends and a dust of red paint that rolls under a heel; there is no room beside the paving to leave a charge that is coming down it."
+}
+
+ground "The Foldmaster's Steps" {
+    is "open"
+    is "loose-footing"
+    note "The steps are long grass-and-lentil terraces behind knee-high dry-stone walls, wide enough to fight on and slick with paint on the stone of the walls, and the Leat runs in a stone channel along their foot, with the Swallow at the lowest."
+}
+
+ground "Stage Cleft" {
+    is "narrow"
+    is "dark"
+    note "The bed of the gorge is clean pebble between wet walls and the gas lies in it knee deep in the cool, so that the air is still and the shimmer stands at the stage's back; the apron before the Slab is a bare plate of rock at the gorge's edge, and a fighter driven off it falls to the Leat below."
+}
+
+ground "Footing Cells" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Frieze Stair" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "Tripod Stair" {
+    is "loose-footing"
+    is "dark"
+}
+

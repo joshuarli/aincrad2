@@ -1,0 +1,228 @@
+world {
+    item "Glass Slug Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 19450
+    }
+
+    item "Roof Grub Husk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 20128
+    }
+
+    item "Rain Moss Fringe" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 20807
+    }
+
+    item "Warm Mouth Glaze" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 21486
+    }
+
+    item "Crust Burrower Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 22165
+    }
+
+    item "Vent Worm Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 22844
+    }
+
+    item "Lash Worm Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 23523
+    }
+
+    item "Root Weaver Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 24202
+    }
+
+    item "Tube Runner Bristle" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 24881
+    }
+
+    item "Lava Bat Wing-Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 25560
+    }
+
+    item "Lichen Moth Wing" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 26238
+    }
+
+    item "Glass Slug Rasp" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 30816
+    }
+
+    item "Roof Grub Gnaw-Tooth" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 31947
+    }
+
+    item "Crust Burrower Head-Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 33077
+    }
+
+    item "Vent Worm Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 34208
+    }
+
+    item "Root Weaver Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 35339
+    }
+
+    item "Tube Runner Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 36470
+    }
+
+    item "Lava Bat Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 37600
+    }
+
+    item "Tube Maker's Tooth" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 130285
+    }
+
+    item "Coil of Tube Silk" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 243120
+    }
+
+    item "Glass Slug's Shed Shell" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Roof Grub's Jaw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lash Worm's Gut" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tube Runner's Spring Leg" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Beet Syrup Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 48625
+        sell-price 16208
+    }
+    remedy "Beet Syrup Draught" {
+        kind "quick-draught"
+        heals 2610
+    }
+
+    item "Vent Lamb and Beet" {
+        rarity "common"
+        kind "food"
+        buy-price 22050
+        sell-price 5512
+    }
+    dish "Vent Lamb and Beet" {
+        savour "red-meat"
+        price 22050
+    }
+
+    item "Hare in a Clay Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 21500
+        sell-price 5375
+    }
+    dish "Hare in a Clay Pot" {
+        savour "red-meat"
+        price 21500
+    }
+
+    item "Sap Beer" {
+        rarity "common"
+        kind "drink"
+        buy-price 3230
+        sell-price 807
+    }
+    drink "Sap Beer" {
+        kind "ale"
+        strength 70
+    }
+
+    item "Ewe Milk" {
+        rarity "common"
+        kind "drink"
+        buy-price 520
+        sell-price 130
+    }
+    drink "Ewe Milk" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "beet-syrup-draught" ability="drink-draught" mirrors-item="Beet Syrup Draught"
+}

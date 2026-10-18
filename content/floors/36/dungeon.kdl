@@ -11,7 +11,7 @@ trap "leaf-wall-air" {
     location "Lower Tunnels"
     kind "pit"
     difficulty 500
-    describe "A place in the wall where the leaf has grown close and flat over a gap, as sound to the eye as any stretch of the wall, and takes a boot to the knee and a body after it into the ravine behind. The wall a pace on is a hand's depth of leaf and rock."
+    describe "A place in the wall where the leaf has grown close and flat over a gap, as sound to the eye as any stretch of the wall, and gives under the boot, and lets a man through to the ravine behind it. The wall a pace on is a hand's depth of leaf and rock."
 }
 
 trap "slab-edge-cord" {
@@ -158,7 +158,7 @@ chest "curl-rooms-sheet-box" {
 
 chest "door-reach-wren-cache" {
     location "Door Reach"
-    describe "A cache under the last stem before the door, in a hollow of the rock the wrens have kept clear of leaf, closed by a flat stone with a ring of bark cord through it, where a company of keepers laid what it could not carry up the tower."
+    describe "A cache under the last stem before the door, in a hollow of the rock the wrens have kept clear of leaf, closed by a flat stone with a ring of bark cord through it, where a party of keepers laid what it could not carry up the tower."
     searching-min 1100
     gear "Coil-Hide Cap"
     col 55200

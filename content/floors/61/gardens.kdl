@@ -1,0 +1,55 @@
+pack "world"
+
+plot "The Walnut Terrace House" {
+    dwelling "The Walnut Terrace House"
+    area 3
+    soil "loam"
+}
+
+plot "The Provost's Walk House" {
+    dwelling "The Provost's Walk House"
+    area 3
+    soil "loam"
+}
+
+plot "Selmburg allotment 1" {
+    location "Selmburg"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Selmburg allotment 2" {
+    location "Selmburg"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Selmburg allotment 3" {
+    location "Selmburg"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Landing allotment 1" {
+    location "Almoner's Landing"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Landing allotment 2" {
+    location "Almoner's Landing"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Landing allotment 3" {
+    location "Almoner's Landing"
+    rent 9
+    area 3
+    soil "loam"
+}

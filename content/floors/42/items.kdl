@@ -1,0 +1,233 @@
+world {
+    item "Chewer Carton" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9834
+    }
+
+    item "Soldier Resin Cake" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10176
+    }
+
+    item "Alate Wing" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10518
+    }
+
+    item "Builder Screen Shard" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 10860
+    }
+
+    item "Ant Gaster Plate" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11202
+    }
+
+    item "Frill Lizard Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11544
+    }
+
+    item "Thrower Sling Cord" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 11886
+    }
+
+    item "Roller Underhide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12228
+    }
+
+    item "Wedge Eagle Pinion" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12570
+    }
+
+    item "Death Adder Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 12912
+    }
+
+    item "Dikdik Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 13254
+    }
+
+    item "Gall Wasp Wing" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 13596
+    }
+
+    item "Chewer Jaw Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 15560
+    }
+
+    item "Builder Mandible" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 16049
+    }
+
+    item "Ant Pincer" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 16538
+    }
+
+    item "Frill Spine Ray" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 17027
+    }
+
+    item "Termite Pot Shard" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 17516
+    }
+
+    item "Roller Quill" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 18005
+    }
+
+    item "Eagle Hind Talon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 18494
+    }
+
+    item "Death Adder Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 18983
+    }
+
+    item "Ochre Warden's Coat Slab" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 65800
+    }
+
+    item "Cathedral Python's Jaw" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 122790
+    }
+
+    item "Glue Soldier's Snout" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Wedge Eagle's Flight Feather" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lemon Reed Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 24558
+        sell-price 8186
+    }
+
+    remedy "Lemon Reed Draught" {
+        kind "quick-draught"
+        heals 1560
+    }
+
+    item "Griddle Damper" {
+        rarity "common"
+        kind "food"
+        buy-price 11100
+        sell-price 2775
+    }
+
+    dish "Griddle Damper" {
+        savour "grain"
+        price 11100
+    }
+
+    item "Clay Shell Bream" {
+        rarity "common"
+        kind "food"
+        buy-price 10850
+        sell-price 2712
+    }
+
+    dish "Clay Shell Bream" {
+        savour "fish"
+        price 10850
+    }
+
+    item "Blossom Beer" {
+        rarity "common"
+        kind "drink"
+        buy-price 1200
+        sell-price 300
+    }
+
+    drink "Blossom Beer" {
+        kind "ale"
+        strength 280
+    }
+
+    item "Lemon Reed Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 700
+        sell-price 175
+    }
+
+    drink "Lemon Reed Water" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "lemon-reed-draught" ability="drink-draught" mirrors-item="Lemon Reed Draught"
+}

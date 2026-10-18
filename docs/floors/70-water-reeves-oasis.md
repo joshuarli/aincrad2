@@ -445,3 +445,24 @@ which and call them the bearer and the cutter, and say twins only to children.
 - **Against the spine.** None. The teak leaves that fall over the rim are those of the forest above, the date stones that go over are
   the stoners' and the squirrels', the water goes by the Tail Gate and the conduit as the spine has it, and the tower's rain is the leak
   of the five falls.
+- **In the content, where the cards and the compiler cannot say what the book says.** The ladder asks ten ordinary
+  creatures and five open zones for floor 70; the book has nine creatures. The tenth is the **Shaft Gerbil**, the
+  book's own gerbil of the shaft mounds (a creature that holds a mound, as the Cover Snake holds a cover): a pale colony
+  that comes up out of the spoil together. The tower's second stray is the **Lintel Leech**, not the Rain Leech: floor 71's
+  book names its own native the Rain Leech and calls this animal on a dry stair the Lintel Leech. The five open zones
+  are the Sinker's Line (the shaft mounds), the Garden Walls (the walls and crowns of the gardens, the bed margins and
+  the thorn of the plain by the Row), the Channel, the Orchard Wall (with the Tail Pool and the plain by it) and the
+  Mother Well, where the Old Porcupine bars the door of the tower. The Mouth and the Stair Well are part of the
+  Boardkeeper's Garden; the Reeve's Garden and the Dry Gallery are hidden rooms, and the tower's three levels are the
+  Cooling Hall, the Falls Stair and the Louver Gallery below the Turn Room. The boss rooms and the creatures are held
+  to what the engine does. A statue's weapon is mounted on its head, so no keeper loses a blow by losing an arm: the
+  Bowl Keeper's bowl, the Channel Keeper's pole-shoe, the Louver Keeper's cords and the Water-Reeve's rod come away
+  whole with a broken arm, and the fight is the same. Only the head takes every blow away. The Old Porcupine's tail is
+  its weapon's mount, so breaking it does take every blow from it. No card can strike by the order the raid came into
+  the room, so the Water-Reeve's three phases differ in what they throw (a heavy tap on a drip of the master bowl, a
+  sweep of the ring, a harder last tap), and his rod strikes the fighter he has marked and not the first or the last in.
+  No card can make a fighter on the bank safe from a skimmer or a fighter in the open safe from a hornet, so those
+  sentences of the book are in the codex as what the creatures do and not as where they cannot reach. A boss needs one
+  phase of reinforcements: two Wall Hornets come for the weeping gum in the Old Porcupine's second phase and two
+  Channel Keepers lift their boards in the Water-Reeve's second, and the book names neither. The stair into the floor
+  starts from the Counting Court, the boss room of floor 69's Treasury.

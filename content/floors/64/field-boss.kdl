@@ -1,0 +1,206 @@
+// Imported from content cards.
+// The Pleached Gate, the field boss of floor 64, whose fall opens the way into its labyrinth. Two hornbeams trained to meet over the end of the Great Avenue, plaited at the crown and grown into one living arch the width of a carriage road and the height of a house, so that the Gardener-Royal's avenue should end in a gate with no hinge. The iron hoops it was trained over have grown into the wood, and a blade that finds one rings.
+
+world {
+    pattern "The Closing Arch" {
+    }
+
+    pattern "The Walking Arch" {
+    }
+
+    pattern "The Trained Bough" {
+    }
+
+    boss "The Pleached Gate" {
+        location "The Great Avenue"
+        sentinel "Garden Shearman"
+        reward "Hoop-Ringed Hornbeam Cowl"
+        recommended-power 12000
+        xp 8970100
+        col 642280
+        raid-min-level 74
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Closing Arch" hp=2136
+        phase 2 below-hp=450 pattern="The Walking Arch" hp=1748
+    }
+}
+
+battle {
+    cue "pleached-gate-both-boughs-leaning-in-over-the-front-rank"
+    cue "pleached-gate-roots-lifting-under-the-feet"
+    cue "pleached-gate-plait-shivering-at-the-crown"
+    cue "pleached-gate-gravel-raked-in-two-arcs-outside-the-arch"
+    cue "pleached-gate-one-foot-of-root-lifting"
+    cue "pleached-gate-boughs-drawing-back-wide"
+    cue "pleached-gate-boughs-swinging-out-at-the-sides"
+    cue "pleached-gate-boughs-bending-in-to-the-line"
+
+    // Both boughs come down together on the front rank and the roots take the feet.
+    ability "pleached-gate-boughs-closing" tags="melee heavy blunt natural the-closing-arch" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=126
+            }
+        }
+        telegraph at=0 cue="pleached-gate-both-boughs-leaning-in-over-the-front-rank" specificity=2
+        telegraph at=15 cue="pleached-gate-roots-lifting-under-the-feet" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A short swing of one bough from the crown between the closings, at the nearest of the raid.
+    ability "pleached-gate-plait-lash" tags="melee skill blunt natural the-closing-arch" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="pleached-gate-plait-shivering-at-the-crown" specificity=2
+        interrupt by="stagger"
+    }
+
+    // One pace forward by the whole arch, one foot of root lifted and then the other, and the ground shaken under the front rank.
+    ability "pleached-gate-arch-step" tags="melee area blunt natural the-walking-arch" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="pleached-gate-gravel-raked-in-two-arcs-outside-the-arch" specificity=2
+        telegraph at=11 cue="pleached-gate-one-foot-of-root-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A bough swings out as easily as in, and the sides of the arch are where it sweeps.
+    ability "pleached-gate-bough-sweep" tags="melee heavy blunt natural the-walking-arch" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=50
+            }
+        }
+        telegraph at=0 cue="pleached-gate-boughs-drawing-back-wide" specificity=2
+        telegraph at=15 cue="pleached-gate-boughs-swinging-out-at-the-sides" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The bend the raid believes in: the boughs drawn in to the line they were trained to, and nothing swung out to the sides.
+    ability "pleached-gate-inward-only-bend" tags="melee heavy blunt natural the-trained-bough" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=50
+            }
+        }
+        telegraph at=0 cue="pleached-gate-boughs-drawing-back-wide" specificity=2
+        telegraph at=15 cue="pleached-gate-boughs-bending-in-to-the-line" specificity=3
+        cooldown 340
+    }
+
+    equipment "pleached-gate-boughs" slot="torso" natural=#true {
+        weapon family="slam" power=7 channel="blunt" penetration=230 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "pleached-gate-boughs-closing"
+        grants "pleached-gate-plait-lash"
+        grants "pleached-gate-arch-step"
+        grants "pleached-gate-bough-sweep"
+        grants "pleached-gate-inward-only-bend"
+    }
+
+    equipment "pleached-gate-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 6
+        }
+    }
+
+    // The tell is the gravel, raked in two arcs on the outside of the arch, one to a bough, where nothing else has been. The arch closes: both boughs come down together on the front rank and the roots take the feet. Then the whole arch walks forward a pace at a time, and the boughs swing out as easily as in, so the sides are where it sweeps. The plait, where the two met, is the part, and the plait, if it is broken, comes away whole.
+    species "pleached-gate" body="plant" doctrine="bold" bulk=5400 tags="plant boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 9
+        attribute "endurance" 19
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "pleached-gate-boughs"
+        natural "pleached-gate-hide"
+        ability "advance"
+    }
+
+    // Stands across the Gate Court and brings both boughs down together on the front rank so that the roots take their feet, while a shearman of the court's box wall walks in to the cut.
+    doctrine "pleached-gate-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="pleached-gate-boughs-closing" target="highest(threat)"
+        rule do="pleached-gate-plait-lash" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Walks the whole arch forward a pace at a time, lifting one foot of root and then the other, with the boughs swinging out at the sides.
+    doctrine "pleached-gate-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="pleached-gate-bough-sweep" target="highest(threat)"
+        rule do="pleached-gate-arch-step" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Pleached Gate" species="pleached-gate" sentinel="garden-shearman" {
+        phase below=1000 doctrine="pleached-gate-phase-1" adds=1
+        phase below=450 doctrine="pleached-gate-phase-2"
+        pattern "The Closing Arch" tag="the-closing-arch"
+        pattern "The Walking Arch" tag="the-walking-arch"
+        pattern "The Trained Bough" tag="the-trained-bough"
+        drop part="bulb" item="Gate's Plait"
+    }
+}
+
+text {
+    term "cue" "pleached-gate-both-boughs-leaning-in-over-the-front-rank" "both boughs leaning in over the front rank"
+    term "cue" "pleached-gate-roots-lifting-under-the-feet" "the roots lifting at the feet of the front rank"
+    term "cue" "pleached-gate-plait-shivering-at-the-crown" "the plait shivering at the crown of the arch"
+    term "cue" "pleached-gate-gravel-raked-in-two-arcs-outside-the-arch" "the gravel raked in two arcs outside the arch, one to a bough"
+    term "cue" "pleached-gate-one-foot-of-root-lifting" "one foot of root lifting from the gravel"
+    term "cue" "pleached-gate-boughs-drawing-back-wide" "the boughs drawing back wide of the arch"
+    term "cue" "pleached-gate-boughs-swinging-out-at-the-sides" "the boughs swinging out at the sides of the arch"
+    term "cue" "pleached-gate-boughs-bending-in-to-the-line" "the boughs bending in to the line they were trained to"
+    term "ability" "pleached-gate-boughs-closing" "boughs closing"
+    term "ability" "pleached-gate-plait-lash" "plait lash"
+    term "ability" "pleached-gate-arch-step" "arch step"
+    term "ability" "pleached-gate-bough-sweep" "bough sweep"
+    term "ability" "pleached-gate-inward-only-bend" "inward-only bend"
+    term "equipment" "pleached-gate-boughs" "boughs"
+    term "species" "pleached-gate" "the pleached gate" plural="pleached gates"
+}
