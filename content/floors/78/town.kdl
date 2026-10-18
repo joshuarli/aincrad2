@@ -40,7 +40,7 @@ location "Mashkama" {
 }
 
 edge "floor-78-stair" {
-    from "The Nest Bowl"
+    from "Crown Rim"
     to "Rahtala"
     minutes 10
     hidden #false

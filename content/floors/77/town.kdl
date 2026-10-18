@@ -27,7 +27,7 @@ location "Umivo" {
 }
 
 edge "floor-77-stair" {
-    from "Round"
+    from "The Round"
     to "Umivo"
     minutes 10
     hidden #false
