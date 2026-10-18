@@ -1,0 +1,205 @@
+pack "world"
+
+moment "Three in file toward the water" {
+    title "Three in file toward the water"
+    describe "In the floor of the Gate wing, at the foot of the Laver door, three figures walk in file toward the lake laid in pebbles of the lake bed on a white ground, one with a staff, one with a pack and the middle one with a small triangular blade at his belt. Their faces are plain grey stone, rubbed to a polish by every foot that has crossed the wing since."
+    location "Lake Gate Quay"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 20
+    days 0 65535
+    notice 450
+}
+
+moment "Shavings in the quay joints" {
+    title "Shavings in the quay joints"
+    describe "Along the joints of the Fish Landing the quay is white with flakes curled like shaved bark, a finger long and thin as a wafer, drifted into the cracks by the wind that ran down the lake in the night. They smell of wet stone and break at a touch, and the sweepers are already at the far end of the quay with their brooms."
+    location "Lake Gate Quay"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 9
+    days 0 65535
+    notice 450
+    weather "wind"
+    keepsake "Quay shaving"
+}
+
+item "Quay shaving" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The bowl and the long third" {
+    title "The bowl and the long third"
+    describe "In the Bell-House a copper bowl with a hole in its base sinks in its jar and touches the floor with one small bright note, and the Bellman answers with two light strokes and a long third that the water carries to every shore. Six heartbeats later the almonry bell on the far side gives one stroke a note higher, and the quay holds still for the length of it."
+    location "Lake Gate Quay"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 22
+    days 0 65535
+    notice 350
+}
+
+moment "Otters at the offal" {
+    title "Otters at the offal"
+    describe "As the lamps come on the otters come out of the nine holts at the water line and work along the foot of the Fish Landing wall in the lamplight, fat and quick and shining wet, to the offal left on the gutting tables. The egrets standing among the marble figures on the plinths do not move until a small fish rises to the light."
+    location "Lake Gate Quay"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 18 22
+    days 0 65535
+    notice 400
+}
+
+moment "A wet pole beside a dry stair" {
+    title "A wet pole beside a dry stair"
+    describe "At the foot of the Water-Stairs a marble boatman stands with a pole that is wet to the hand, though the stair beside it is dry and the lake is a step below. One of his hands is held out for a fare, and in it lies the day's first coin, set there by the ferry boatmen, green with the damp."
+    location "Lake Gate Quay"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 20
+    days 0 65535
+    notice 400
+}
+
+moment "Lamps coming up the Walk" {
+    title "Lamps coming up the Walk"
+    describe "The lamps of the Walk come on one after another up the hill from the quay, a little faster than a man walks, each a small yellow flame in a glass at the head of a lamp-post under its own lime. The lake behind goes slate and the east shore rose."
+    location "Provost's Walk"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 21
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Lime flowers on the Walk" {
+    title "Lime flowers on the Walk"
+    describe "The Walk is deep in pale clusters of lime flower hung from long narrow bracts that spin down like seeds, drifted against the kerbs and into the doorsteps and left lying by the sweepers. The scent is so heavy in the still air under the trees that it can be tasted, and bees work the flowers overhead in a low steady hum."
+    location "Provost's Walk"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 18
+    days 0 65535
+    notice 400
+    keepsake "Lime bract"
+}
+
+item "Lime bract" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Ripples on the roof" {
+    title "Ripples on the roof"
+    describe "Across the water the white city climbs its hill under a roof of net-work light, the ripples thrown up off the lake moving all day on the underside of the floor above, quick where the wind has the water and slow where it has not. The city's fronts throw them back, so that the whole shore seems to have a second sun."
+    location "Landing Shore"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 10 16
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "The egret that moves" {
+    title "The egret that moves"
+    describe "Twelve marble figures in gowns stand on their plinths along the wall of the Cut with their faces weathered smooth, and a thirteenth among them is as white and as still as they are. It is not until a small fish rises in the channel below that the neck unfolds, and the bird stabs, and folds again."
+    location "Cut Quay"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 19
+    days 0 65535
+    notice 450
+}
+
+moment "Petitions on the second step" {
+    title "Petitions on the second step"
+    describe "On the second of the broad white steps of the Petitioners' Stair lie a few rolled papers, each weighted with a pebble. On the third a lion of marble lies with its head on its paws, one foreleg worn pale, and the pigeons that roost on the castle roofs come down one at a time to the second step, take a paper and go."
+    location "Castle Hill"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 18
+    days 0 65535
+    notice 350
+}
+
+moment "The bar of light" {
+    title "The bar of light"
+    describe "The lanes between the leaning towers of ledgers are dark, every spine lettered with its year, and the only light in the room is a single bar laid on the floor from a slit in the north wall above the stair landing. It lies along the boards for the length of the room and ends on the stair door, and the lanes on either side are black."
+    location "The Ledgers"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 0 23
+    days 0 65535
+    notice 450
+}
+
+moment "The wall that sings" {
+    title "The wall that sings"
+    describe "The wind finds the pigeonholes in the high walls and the whole wall hums with it, each hole a pipe stopped with a rolled petition, in a low sound that fills the hall. One bay sings alone, a note higher than the rest, and the sound of it is clearer than the others because its holes are open at the back."
+    location "The Petitions"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 450
+    weather "wind"
+}
+
+moment "Red wax on the steps" {
+    title "Red wax on the steps"
+    describe "On some of the steps and on the rail the red wax has run and set in drops and long tears, where a clerk carrying a sealed roll up under a taper let it fall. The flights between are bare and white with dust, and the dry channel in the wall at hip height runs along beside the waxed steps the whole length of the stair."
+    location "The Writs"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 0 23
+    days 0 65535
+    notice 450
+    keepsake "Wax drop"
+}
+
+item "Wax drop" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A green bell in the paving" {
+    title "A green bell in the paving"
+    describe "In the lowest joints of the quay beside the Water-Stairs, where the lake wash reaches twice a day, a creeper of round glossy leaves like coins strung on a thread lies flat on the wet stone. From the thread hangs a single pale green bell on a stalk as fine as hair, opening as the lamps are lit."
+    location "Lake Gate Quay"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 21
+    days 0 65535
+    notice 500
+    keepsake "Hair-stalk bell"
+}
+
+item "Hair-stalk bell" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
