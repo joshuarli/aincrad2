@@ -478,6 +478,8 @@ Append one line per phase with passed commands, failed/parked gates, and remaini
 2026-10-18: execution launched on `campaign/sdk-server` from `d692a51b`; baseline and protocol lanes
 use `.work/wt/sdk-server-baseline` and `.work/wt/sdk-server-protocol`, respectively. Integration tree
 is `/home/josh/d/aincrad2`. Each lane has its corresponding `campaign/sdk-server-<lane>` branch.
+2026-10-18: latest Bun release is 1.4.3. Installed its GitHub musl build at
+`.work/tools/bun/bun-linux-x64-musl/bun` because the host uses musl. No system install was changed.
 
 ## For the owner afterwards
 
