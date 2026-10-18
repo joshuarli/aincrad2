@@ -1,0 +1,55 @@
+pack "world"
+
+plot "The Riser House" {
+    dwelling "The Riser House"
+    area 3
+    soil "clay"
+}
+
+plot "The Dry-Step House" {
+    dwelling "The Dry-Step House"
+    area 3
+    soil "clay"
+}
+
+plot "Tidewaiter's Stair allotment 1" {
+    location "Tidewaiter's Stair"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Tidewaiter's Stair allotment 2" {
+    location "Tidewaiter's Stair"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Tidewaiter's Stair allotment 3" {
+    location "Tidewaiter's Stair"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+plot "Pilot's Roost allotment 1" {
+    location "Pilot's Roost"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Pilot's Roost allotment 2" {
+    location "Pilot's Roost"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Pilot's Roost allotment 3" {
+    location "Pilot's Roost"
+    rent 9
+    area 3
+    soil "clay"
+}

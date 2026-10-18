@@ -1,0 +1,208 @@
+// Imported from content cards.
+// The weapons and armor of floor 63: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // The long iron hook that every water-gate keeps for fending a hull off a wall and hauling a drifting skiff in by its rail, on a handle of Pile Alder. It will take a fighter by the belt as readily as a boat, and the tip is ground for a wet wall.
+    item "Reach Boathook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 138000
+        sell-price 46000
+    }
+
+    // A three-pronged iron fish-spear for the Door Eel in the dark of a drain, the barbs filed back so that the eel can be pulled off and not left on. The shaft is Gutter Box, thumb-thick and bound in three places, and it flies true over the length of a lane.
+    item "Drain Leister" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 356
+        buy-price 142500
+        sell-price 47500
+    }
+
+    // A round-headed mallet of iron on a box handle, with which the Ribs' boatwrights drive oakum into a seam, and a Reach household its door-stops. Its face is worn dished from hulls that were ribs before anyone now living came.
+    item "Caulking Mallet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 147000
+        sell-price 49000
+    }
+
+    // A short broad blade with a hooked heel, as sharp on the back as on the edge, that the Smoke Lofts use to open eels and the Quay to open mullet. The handle is Gutter Box and has gone black with fish oil.
+    item "Gutting Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 151500
+        sell-price 50500
+    }
+
+    // The pilots' flail for beating the seed out of cut reed on the Flats, two arms of box wood joined by an eel-hide hinge. Swung at a man it behaves the same, and the hinge gives it a reach round a shield.
+    item "Reed-Cutter's Flail" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "flail"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 156000
+        sell-price 52000
+    }
+
+    // A spike of iron with a handle of box billet, with which the Ropewalk opens the strands of a rope to splice it. It goes through a seam or a mail ring with the same short push.
+    item "Rope-Maker's Fid" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 163500
+        sell-price 54500
+    }
+
+    // A mace whose head is a link of the harbour chain's heavy end, hooked and ground to a point at the bend, on a handle wound with the oiled cloth of a pilot's coat. It was shaped in the Tide Room from the end of the chain that was cast, and it keeps the weight.
+    item "Anchor-Head Mace" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 307100
+    }
+
+    // A hood cut from the long scale-skin the Roof Serpent leaves on the tie-beams when it sheds, grey-green and lapped like roof tiles, lined with sailcloth against the cold of the neck. It is worn on the planks by the roof-menders, who say it is the only cap on the Reach that a slate cannot dent.
+    item "Tile-Scale Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 183300
+    }
+
+    // Gauntlets of eel hide, oiled and laced to the elbow, that a wader draws on before he takes a gutter or a drain with his hands. The skin is slick and tough, and the oil must be worked in again after every wet week.
+    item "Eel-Skin Gauntlets" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 504000
+        sell-price 168000
+    }
+
+    // Boots of eel hide that come to the thigh, oiled and laced from the ankle up, as every wader in the Reach wears them. The silt is gritty with glass, and a boot that has been through a lane can be known by the scoring on the sole.
+    item "Eel-Skin Boots" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 400
+        buy-price 540000
+        sell-price 180000
+    }
+
+}
+
+battle {
+    equipment "reach-boathook" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Reach Boathook" {
+        weapon family="billhook" power=30 channel="slash" penetration=140 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "drain-leister" slot="main-hand" integrity=356 encumbrance=5 tags="able-to-parry" mirrors-item="Drain Leister" {
+        weapon family="harpoon" power=32 channel="pierce" penetration=150 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "caulking-mallet" slot="main-hand" integrity=362 encumbrance=6 tags="able-to-parry" mirrors-item="Caulking Mallet" {
+        weapon family="hammer" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "gutting-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Gutting Knife" {
+        weapon family="knife" power=31 channel="slash" penetration=100 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "reed-cutters-flail" slot="main-hand" integrity=364 encumbrance=7 tags="able-to-parry" mirrors-item="Reed-Cutter's Flail" {
+        weapon family="flail" power=33 channel="blunt" penetration=120 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "rope-makers-fid" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Rope-Maker's Fid" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "anchor-head-mace" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Anchor-Head Mace" {
+        weapon family="mace" power=33 channel="blunt" penetration=260 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "tile-scale-hood" slot="head" integrity=420 encumbrance=5 mirrors-item="Tile-Scale Hood" {
+        armor layer=1 {
+            covers "head" 820
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "eel-skin-gauntlets" slot="arms" integrity=400 encumbrance=4 mirrors-item="Eel-Skin Gauntlets" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "eel-skin-boots" slot="legs" integrity=400 encumbrance=5 mirrors-item="Eel-Skin Boots" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "reach-boathook" "Reach Boathook"
+    term "equipment" "drain-leister" "Drain Leister"
+    term "equipment" "caulking-mallet" "Caulking Mallet"
+    term "equipment" "gutting-knife" "Gutting Knife"
+    term "equipment" "reed-cutters-flail" "Reed-Cutter's Flail"
+    term "equipment" "rope-makers-fid" "Rope-Maker's Fid"
+    term "equipment" "anchor-head-mace" "Anchor-Head Mace"
+    term "equipment" "tile-scale-hood" "Tile-Scale Hood"
+    term "equipment" "eel-skin-gauntlets" "Eel-Skin Gauntlets"
+    term "equipment" "eel-skin-boots" "Eel-Skin Boots"
+}
