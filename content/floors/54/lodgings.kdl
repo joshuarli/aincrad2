@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 54 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Lamp Row Tier Room" {
+    location "Cutters' Fall"
+    rung "let-room"
+    rent-weekly 92000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room in the Lamp Row, the eight huts joined by a lit passage, with its beds in two tiers against the wall and a lantern on its cord from the beam, let by the week to a traveller who has stopped being one."
+    drawback "The passage is lit all night and the whole row hears every cord run, and the lodger sleeps in a room that is never dark."
+}
+
+dwelling "Pipe-Shed Back Room" {
+    location "Cutters' Fall"
+    rung "let-room"
+    rent-weekly 118000
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "The room behind the pipe-shed, floored in Fall Timber and warm from the Pipesmith's lamp, with a bench along the wall where the points and plates wait for their rivets and a bed built over the tool rack."
+    drawback "The Pipesmith sets and tempers from first light, and the lodger is woken by the hammer and goes to sleep to the smell of hot iron on tallow."
+}
+
+dwelling "Rock Door Lodge" {
+    location "Cutters' Fall"
+    rung "let-room"
+    rent-weekly 152000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A lodge built against the rock beside the Rock Door at the back of the Level, with a window of scraped ibex horn that looks out over the huts to the Blue Wall and a bed under it, three to a bed as the camp has it."
+    drawback "Everyone who comes up the stair comes by the door, and the lodger hears the first word of every arrival through the leaf of Fall Timber."
+}
+
+dwelling "Basket Rack Room" {
+    location "Cutters' Fall"
+    rung "let-room"
+    rent-weekly 204000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A long room beside the Saw House where the baskets for the blocks hang on a rack of Fall Timber, forty to a basket, with a bench for the fleeces they are wrapped in and a bed at the warm end."
+    drawback "The baskets are taken down at the first Pull and hung again at dusk, and the lodger lives in the noise of both."
+}
+
+dwelling "Turf-Roof Hut" {
+    location "Cutters' Fall"
+    rung "lease"
+    rent-weekly 646000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "One of the forty huts of the Level, squared Level stone with its door turned from the fall and its roof of sedge turf over a ridge-pole of Fall Timber, with a shelf of lamps under a stone hood, an ice cellar cut down into the rock and a bench along the wall for the household's sawing."
+    drawback "The ridge-pole is handed down and the household hangs nothing from it, and the lodger learns the weight of the pole by being told to leave it alone."
+}
+
+dwelling "Sill-Lamp House" {
+    location "Cutters' Fall"
+    rung "lease"
+    rent-weekly 772000
+    beds 5
+    comfort 3
+    feature "bench"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A hut at the edge of the Level with a stone sill in front of the door where a lamp is set on the nights the camp sits up, a rack under the roof for ibex dried in strips, and a bench by the lamp shelf."
+    drawback "The sill is the household's, and on the nights when it is lit every hut on the Level can see whether this one is awake."
+}
+
+dwelling "Wand Rack Room" {
+    location "Rope House"
+    rung "let-room"
+    rent-weekly 96000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room off the front room of the guides' hut, with a bed against the wall that the rack of hazel wands is nailed to, so that the red wool of the wands hangs a hand from the pillow."
+    drawback "The wands are taken down at dawn and put back at dusk, and the lodger wakes to the rattle of each one."
+}
+
+dwelling "Terrace Rail Room" {
+    location "Rope House"
+    rung "let-room"
+    rent-weekly 126000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room on the outer side of the first terrace with a slit window along the rail, from which the Terrace Way can be watched going away along the foot of the Buttress and the lines of the day being tried one by one."
+    drawback "The rail is the guides' lookout, and the lodger shares a window with whoever is watching the lines."
+}
+
+dwelling "Flag Store Room" {
+    location "Rope House"
+    rung "let-room"
+    rent-weekly 168000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A dry room cut into the rock behind the hut where the red wool flags are kept on pegs between dusk and dawn, with a bench for tying and a bed against the warm wall."
+    drawback "A flag is tied on a line that has been tried and taken off at dusk, and the lodger is asked to keep his hands off the pegs."
+}
+
+dwelling "Stake View Room" {
+    location "Rope House"
+    rung "let-room"
+    rent-weekly 219000
+    beds 3
+    comfort 4
+    feature "view"
+    feature "bench"
+    furnish-slots 5
+    describe "A room at the end of the terrace with a window on the Near Slot and the four iron stakes across it, a bench under the window and beds against the inner wall away from the draught."
+    drawback "The ice booms through the rock of the room at night, and the lodger learns to tell the ring of a slot opening from the thud of one shutting."
+}
+
+dwelling "Terrace Stone House" {
+    location "Rope House"
+    rung "lease"
+    rent-weekly 684000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house of Buttress stone on the first terrace, one of the few that stand on rock, with a lamp shelf under a stone hood, a cellar cut into the ledge for the ice and a bench by the door where the day's flags are tied."
+    drawback "The house is on the way to every line of the day, and its door is knocked on by every party that has lost its guide."
+}
+
+dwelling "Wardens' Lee House" {
+    location "Rope House"
+    rung "lease"
+    rent-weekly 804000
+    beds 5
+    comfort 3
+    feature "bench"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A low house in the lee of the Rope House, stone below and turf above, with a rack for ibex hung in the roof, a bench for splicing line and a bed in the loft over the lamp shelf."
+    drawback "The Rope Wardens' house is a wall away, and what is said in the one is not kept from the other."
+}
+

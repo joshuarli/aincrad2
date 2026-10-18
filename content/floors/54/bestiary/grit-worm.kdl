@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Grit Worm. A pale blue worm as long as a sledge and as thick as a cask, soft all through, that eats the banded ice and sits in the narrows of the tunnel it bored behind it. Nobody working the Blue Wall has killed one on purpose, because its tunnel is the Wall's best ice.
+
+world {
+    monster "Grit Worm" {
+        level 62
+        col-min 151600
+        col-max 154000
+        drop "Grit Worm Skin" chance=650 quantity=1
+        drop "Grit Worm Mouth-Ring" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "grit-worm-rasp-gone-quiet"
+    cue "grit-worm-bulk-swelling-in-the-narrow"
+
+    // The worm swells to fill the bore, and every fighter in the narrow with it is pressed against the wall by the whole length of its body.
+    ability "grit-worm-narrow-swell" tags="melee area blunt natural" {
+        intent "damage" "control" "area"
+        phases startup=30 resolve=3 recovery=40
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=84
+            }
+        }
+        telegraph at=0 cue="grit-worm-rasp-gone-quiet" specificity=2
+        telegraph at=14 cue="grit-worm-bulk-swelling-in-the-narrow" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The soft side of the worm is leaned into the fighter nearest the wall, a slow weight that the wall will not let him step out of.
+    ability "grit-worm-wall-press" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=50
+            }
+        }
+        telegraph at=0 cue="grit-worm-rasp-gone-quiet" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "grit-worm-maw" slot="jaws" natural=#true {
+        weapon family="worm-maw" power=4 channel="pierce" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "grit-worm-narrow-swell"
+        grants "grit-worm-wall-press"
+    }
+
+    equipment "grit-worm-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "blunt" 2
+        }
+    }
+
+    // A worm that is grinding is moving on, and one gone quiet in a narrow has stopped to plug it. Stay clear of the sides as it swells, for the one beside it is pressed against the wall, and cut it through where it is soft; it bleeds grit like meal.
+    species "grit-worm" body="burrower" doctrine="warden" bulk=3000 tags="burrower guardian" mirrors-monster="Grit Worm" {
+        attribute "might" 15
+        attribute "agility" 4
+        attribute "endurance" 19
+        attribute "perception" 6
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "grit-worm-maw"
+        natural "grit-worm-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "grit-worm-rasp-gone-quiet" "the grinding rasp gone quiet in the bore"
+    term "cue" "grit-worm-bulk-swelling-in-the-narrow" "the pale bulk swelling to fill the narrow"
+    term "ability" "grit-worm-narrow-swell" "narrow swell"
+    term "ability" "grit-worm-wall-press" "wall press"
+    term "equipment" "grit-worm-maw" "maw"
+    term "species" "grit-worm" "grit worm" plural="grit worms"
+}
