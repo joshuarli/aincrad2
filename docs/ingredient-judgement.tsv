@@ -1414,3 +1414,35 @@ Conduit Dace	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond
 Well Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Weighed Carp	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Heavy Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Hung Stockfish	fish	58	safe-raw				Safe raw; analogue: stockfish
+Cod Tongue	fish	58	safe-raw				Safe raw; analogue: cod tongue
+Cod Liver	spice	58	safe-raw				Safe raw; analogue: cod liver oil
+Salt Cod	fish	58	safe-raw				Safe raw; analogue: salt cod
+Seal Oil	spice	58	safe-raw				Safe raw; analogue: rendered seal oil
+Crab Meat	fish	58	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw crab meat carries gut germs and must be cooked through.
+Herring Strip Bait	bait	58	safe-raw				Safe raw; analogue: salted herring
+Blubber Bait	bait	58	dangerous-unless-prepared	food-poisoned		cook-through	Raw blubber carries gut germs and rot and is not eaten uncooked.
+Dried Cod Cheek	fish	58	safe-raw				Safe raw; analogue: dried cod cheek
+Wall Dulse	greens	58	safe-raw				Safe raw; analogue: dulse
+Line Kelp	greens	58	safe-raw				Safe raw; analogue: kelp
+Ledge Cowberry	fruit	58	safe-raw				Safe raw; analogue: lingonberry
+Ledge Daphne	fruit	58	poisonous-raw	poisoning		none	Ledge daphne is a look-alike of the ledge cowberry whose red berries sit along the stem and not in the cluster, and it poisons whoever eats it, raw or cooked.
+Skerry Mussel	fish	58	dangerous-unless-prepared	food-poisoned		boil	A raw skerry mussel sickens the gut and must be boiled through.
+Slack Mussel	fish	58	poisonous-raw	poisoning		none	Slack mussel is a look-alike of the skerry mussel, the same black shell grown in the still water of the Arm on the bloom there, and it poisons whoever eats it, raw or boiled.
+Gull Egg	fowl	58	dangerous-unless-prepared	food-poisoned		boil	A raw gull egg carries gut germs from the ledges and must be boiled hard.
+Shingle Kale	greens	58	safe-raw				Safe raw; analogue: sea kale
+Strand Orache	greens	58	safe-raw				Safe raw; analogue: orache
+Strand Henbane	greens	58	poisonous-raw	violent-sickness		none	Strand henbane is a look-alike of the strand orache, a sticky grey leaf that turns the gut violently whether it is eaten raw or cooked.
+Strand Scurvygrass	greens	58	safe-raw				Safe raw; analogue: scurvy grass
+Sweethead	sweet	58	safe-raw				Safe raw; analogue: red clover
+Sweet Smelt	fish	58	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Skin Char	fish	58	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Thread Trout	fish	58	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Line Herring	fish	58	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Line Pollack	fish	58	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Line Cod	fish	58	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Lantern Fish	fish	58	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Deep Ling	fish	58	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Ringed Cod	fish	58	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Deep Lamp	fish	58	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Brine Skate	fish	58	dangerous-unless-prepared	food-poisoned		soak	Skate flesh holds urea and sours the gut unless it is soaked.

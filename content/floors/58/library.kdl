@@ -1,0 +1,190 @@
+pack "world"
+
+item "Birch and Pole" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 52560
+    sell-price 13140
+}
+
+book "Birch and Pole" {
+    craft "carpentry"
+    teaches "shape-cliff-birch-haft"
+    teaches "make-birch-sounding-pole"
+    teaches "make-iron-tipped-fish-spear"
+    teaches "make-hull-plank-table"
+    teaches "make-birch-jig-rod"
+    min-proficiency 0
+    from how="shop" id="stockfish-general"
+    price 52560
+}
+
+item "Iron and Oil" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 75050
+    sell-price 18762
+}
+
+book "Iron and Oil" {
+    craft "smithing"
+    teaches "fit-sound-iron-fittings"
+    teaches "make-rack-peg-hammer"
+    teaches "make-hooked-ice-pick"
+    teaches "make-seal-oil-dish-lamp"
+    min-proficiency 0
+    from how="shop" id="stockfish-general"
+    price 75050
+}
+
+item "Sealskin and Wool" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 52560
+    sell-price 13140
+}
+
+book "Sealskin and Wool" {
+    craft "tailoring"
+    teaches "make-sealskin-sling"
+    teaches "make-oiled-sealskin-coat"
+    teaches "make-sealskin-cap"
+    teaches "make-cod-liver-leather-mitts"
+    teaches "make-iron-rimmed-sound-cap"
+    min-proficiency 0
+    from how="shop" id="stockfish-general"
+    price 52560
+}
+
+item "The Rack Row Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 44980
+    sell-price 11245
+}
+
+book "The Rack Row Board" {
+    craft "cooking"
+    teaches "stockfish-in-cod-liver"
+    teaches "salt-cod-and-kale"
+    teaches "cod-tongues-in-seal-oil"
+    teaches "dried-smelt"
+    teaches "barrel-herring"
+    teaches "char-and-trout-fry"
+    teaches "pollack-with-kale"
+    teaches "barley-bread"
+    teaches "hare-with-cowberry"
+    teaches "ptarmigan-with-cowberry"
+    teaches "mussel-and-crab-pot"
+    teaches "dulse-in-a-broth"
+    teaches "soaked-skate-and-kale"
+    teaches "ling-boiled-in-its-liver"
+    teaches "the-run-supper"
+    min-proficiency 0
+    from how="shop" id="stockfish-general"
+    price 44980
+}
+
+item "Steeps and Skin Ale" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 52560
+    sell-price 13140
+}
+
+book "Steeps and Skin Ale" {
+    craft "mixing"
+    teaches "sweethead-tea"
+    teaches "skin-ale"
+    teaches "make-iron-ring-salve"
+    min-proficiency 0
+    from how="shop" id="stockfish-general"
+    price 52560
+}
+
+item "The Sound and the Line" {
+    rarity "common"
+    kind "book"
+    buy-price 30070
+    sell-price 7517
+}
+
+book "The Sound and the Line" {
+    fact "The Sweet Skin is in Stockfish and begins a fresh day with one hundred and ten catches."
+    fact "Sweet smelt school along the walls, and skin char is taken only by an angler who knows the water."
+    fact "The Line is in Stockfish and begins a fresh day with ninety catches."
+    fact "Line herring shoal over the Sift, and line pollack is taken only by an angler who knows the water."
+    fact "The Ringed Cod takes herring strip bait under an overcast sky between hours 5 and 9."
+    fact "The Deep is in Salters' Strand and begins a fresh day with seventy catches."
+    fact "Lantern fish hang in the black, and brine skate is taken only by an angler who knows the water."
+    fact "The Deep Lamp takes blubber bait in a fog between hours 20 and 23."
+    fact "Neither The Ringed Cod nor The Deep Lamp can be held on any rod but the Deep Line Rod."
+    fact "Cliff hare lies out on Cliff Heath all year, and cliff ptarmigan keeps to the heath in winter."
+    min-proficiency 0
+    from how="shop" id="stockfish-general"
+    price 30070
+}
+
+item "Under the Claw" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Under the Claw" {
+    craft "smithing"
+    teaches "make-foreflipper-claw-maul"
+    teaches "make-climbers-hook-pick"
+    teaches "make-cod-splitters-knife"
+    teaches "make-fish-lantern-lamp"
+    min-proficiency 760
+    from how="chest" id="the-gull-ledges-nest-cache"
+    copies 2
+}
+
+item "Slate and Feather" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Slate and Feather" {
+    craft "tailoring"
+    teaches "make-slate-feather-cloak"
+    min-proficiency 760
+    from how="chest" id="the-cliff-heath-cowberry-sack"
+    copies 1
+}
+
+item "The Deep Line" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Deep Line" {
+    craft "carpentry"
+    teaches "make-deep-line-rod"
+    teaches "make-pole-yard-brand-board"
+    teaches "make-tally-peg-shelf"
+    min-proficiency 760
+    from how="quest" id="hooks-for-the-racks"
+}
+
+item "The Hulk Harpoon" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Hulk Harpoon" {
+    craft "smithing"
+    teaches "make-hulk-keel-harpoon"
+    min-proficiency 890
+    from how="find" id="The Ways"
+    copies 1
+}
