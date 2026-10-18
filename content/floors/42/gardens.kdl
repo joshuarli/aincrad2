@@ -1,0 +1,126 @@
+pack "world"
+
+plot "The Tile House" {
+    dwelling "The Tile House"
+    area 4
+    soil "clay"
+}
+
+plot "Redwash allotment 1" {
+    location "Redwash"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Redwash allotment 2" {
+    location "Redwash"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Redwash allotment 3" {
+    location "Redwash"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+plot "Dunwatch allotment 1" {
+    location "Dunwatch"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Dunwatch allotment 2" {
+    location "Dunwatch"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Dunwatch allotment 3" {
+    location "Dunwatch"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+item "Sowing Millet" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Swale Yam Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Purslane Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Reed Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+crop "Mound Millet" {
+    seed "Sowing Millet"
+    days 75
+    yield 3
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "spring" yield=500
+    thirst 2
+    blight 4
+    stray "Tare Millet" chance=120
+}
+
+crop "Swale Yam" {
+    seed "Swale Yam Sets"
+    days 80
+    yield 3
+    season "summer" yield=900
+    season "autumn" yield=1000
+    season "winter" yield=300
+    hardy #true
+    thirst 2
+    blight 4
+    stray "Air Yam" chance=120
+}
+
+crop "Mound Purslane" {
+    seed "Purslane Seed"
+    days 45
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=500
+    hardy #true
+    thirst 1
+    blight 3
+}
+
+crop "Lemon Reed" {
+    seed "Reed Cuttings"
+    days 60
+    yield 3
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "spring" yield=600
+    thirst 4
+    blight 4
+}
