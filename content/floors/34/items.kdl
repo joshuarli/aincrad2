@@ -1,0 +1,235 @@
+world {
+    item "Conk Shaving" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6653
+    }
+
+    item "Puffball Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6885
+    }
+
+    item "Horn Stalk Pith" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7117
+    }
+
+    item "Bootlace Cord" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7349
+    }
+
+    item "Glowrot Punk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7581
+    }
+
+    item "Borer Grub Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7813
+    }
+
+    item "Tusker Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8045
+    }
+
+    item "Boar Bristle" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8277
+    }
+
+    item "Windfall Wolf Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8509
+    }
+
+    item "Hollow Bat Wing" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8741
+    }
+
+    item "Cone Ape Fur" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 8973
+    }
+
+    item "Stair Wolf Ruff" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 9205
+    }
+
+    item "Bracket Shard" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 10533
+    }
+
+    item "Puffball Spore Sac" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 10919
+    }
+
+    item "Bootlace Core" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 11305
+    }
+
+    item "Worn Tusker Tusk" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 11691
+    }
+
+    item "Digging Tusk" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 12077
+    }
+
+    item "Windfall Wolf Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 12463
+    }
+
+    item "Hollow Bat Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 12849
+    }
+
+    item "Borer Jaw Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 13235
+    }
+
+    item "Great Borer's Jaw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 44540
+    }
+
+    item "Armund's Cord" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 83100
+    }
+
+    item "Shelf Conk's Bracket" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Windfall Wolf's Tooth" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Log Borer's Jaw Block" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Amber Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 16619
+        sell-price 5540
+    }
+    remedy "Amber Draught" {
+        kind "quick-draught"
+        heals 1280
+    }
+
+    item "Fried Caps with Moss Garlic" {
+        rarity "common"
+        kind "food"
+        buy-price 7540
+        sell-price 1885
+    }
+    dish "Fried Caps with Moss Garlic" {
+        savour "greens"
+        price 7540
+    }
+
+    item "Table Cap Soup" {
+        rarity "common"
+        kind "food"
+        buy-price 7360
+        sell-price 1840
+    }
+    dish "Table Cap Soup" {
+        savour "greens"
+        price 7360
+    }
+
+    item "Gap Cordial" {
+        rarity "common"
+        kind "drink"
+        buy-price 1390
+        sell-price 347
+    }
+    drink "Gap Cordial" {
+        kind "wine"
+        strength 240
+    }
+
+    item "Pickers' Roast" {
+        rarity "common"
+        kind "drink"
+        buy-price 780
+        sell-price 195
+    }
+    drink "Pickers' Roast" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "amber-draught" ability="drink-draught" mirrors-item="Amber Draught"
+}

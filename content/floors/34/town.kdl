@@ -1,0 +1,143 @@
+pack "world"
+
+floor-life "34" {
+    weather "overcast" 300
+    weather "rain" 260
+    weather "fog" 190
+    weather "clear" 140
+    weather "wind" 110
+    weather-note "No rain falls on this floor; the weather is what the roof lets through. In the dry weeks the seep off the cedar floor above comes in a slow amber drip from every crack, and in the wet weeks it comes in strings, so that the logs shine and the litter gives under a boot like a wrung sponge; the fog is the logs breathing out at dawn, and the wind is only felt on the rim and down the Noon Lane."
+    scarce "wood"
+}
+
+location "Sunless" {
+    kind "town"
+    safe #true
+    level-min 38
+    level-max 38
+    inn-price 5540
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Crownless" {
+    kind "village"
+    safe #true
+    level-min 38
+    level-max 38
+    inn-price 5540
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 750
+    tavern-session 1140 1320
+}
+
+edge "floor-34-stair" {
+    from "The Bore"
+    to "Sunless"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-34-trunk-way" {
+    from "Sunless"
+    to "Crownless"
+    minutes 150
+    hidden #false
+    encounter-rate 0
+}
+
+town "Sunless" {
+    tavern "The Tinder Hand"
+    describe "A hall built at the lip of the Cistern beside the Strike-Stone, with a bar of pool oak and a pan of the Cistern's water on it, where the day's tinder is graded of an evening: the keeper strikes one spark onto a sample and the grade is the breaths it holds before it is drowned in the pan. The cordial is ladled cold, there is no hearth, and the benches face the pan."
+    house-dish "Fried Caps with Moss Garlic"
+    house-drink "Gap Cordial"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Crownless" {
+    tavern "The Strung Caps"
+    describe "The ground room of the stump, hung from the first strut to the last with strings of table cap slices drying pale and curled in the draught of the groves, so that a drinker sits under a ceiling of them and brushes them with his head. The roast is poured from a clay pot kept warm in a bed of rotting punk, and the soup of the drying is boiled in a pot over the Pan, the stump's one dish of charcoal, which is lit from a coal carried up the road from the Oven House."
+    house-dish "Table Cap Soup"
+    house-drink "Pickers' Roast"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "sunless-tavern" {
+    location "Sunless"
+    smith #false
+    stock "Small Beer" price=11
+    stock "Table Wine" price=106
+    stock "Gap Cordial" price=1390
+}
+
+vendor "sunless-grocer" {
+    location "Sunless"
+    smith #false
+    stock "Flour" price=46
+    stock "Salt" price=54
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "sunless-smith" {
+    location "Sunless"
+    smith #true
+}
+
+vendor "sunless-armorer" {
+    location "Sunless"
+    smith #false
+}
+
+vendor "sunless-general" {
+    location "Sunless"
+    smith #false
+    stock "Amber Draught" price=16619
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "sunless-apothecary" {
+    location "Sunless"
+    smith #false
+}
+
+vendor "crownless-tavern" {
+    location "Crownless"
+    smith #false
+    stock "Small Beer" price=12
+    stock "Table Wine" price=110
+    stock "Pickers' Roast" price=780
+}
+
+vendor "crownless-grocer" {
+    location "Crownless"
+    smith #false
+    stock "Flour" price=48
+    stock "Salt" price=56
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
