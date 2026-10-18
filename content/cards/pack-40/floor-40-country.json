@@ -399,8 +399,8 @@
     },
     {
       "card": "weapon",
-      "id": "peg-hammer",
-      "name": "Peg Hammer",
+      "id": "hook-setting-hammer",
+      "name": "Hook-Setting Hammer",
       "type": "hammer",
       "floor": 40,
       "rarity": "common",

@@ -1268,7 +1268,7 @@
       "phases": [
         {
           "below": 1000,
-          "pattern": "The Hold",
+          "pattern": "The Held Ground",
           "moves": [
             "ghorran-the-pillar-ram-outward-shove",
             "ghorran-the-pillar-ram-nearest-butt"

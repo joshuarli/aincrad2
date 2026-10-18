@@ -120,11 +120,11 @@ recipe "make-goat-hair-sling" {
     in-book "Crack Pine Work"
 }
 
-recipe "make-peg-hammer" {
+recipe "make-hook-setting-hammer" {
     craft "carpentry"
     station "bench"
     tier "common"
-    makes "Peg Hammer" qty=1
+    makes "Hook-Setting Hammer" qty=1
     difficulty 460
     minutes 110
     fuel "wood" 649
@@ -205,7 +205,7 @@ pages "Crack Pine Work" {
     teaches "make-steel-shod-ledge-staff"
     teaches "make-gantry-cut-axe"
     teaches "make-goat-hair-sling"
-    teaches "make-peg-hammer"
+    teaches "make-hook-setting-hammer"
     teaches "make-splicing-knife"
     teaches "make-ledge-spear"
     teaches "make-windlass-bar-mace"

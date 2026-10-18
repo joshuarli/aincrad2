@@ -43,7 +43,7 @@ world {
     }
 
     // A square-faced hammer with a head of Holdweir steel and a haft of Crack Pine, that sets a hook in a cliff a hand at a time and is carried on the belt of every rope-layer who works a face.
-    item "Peg Hammer" {
+    item "Hook-Setting Hammer" {
         rarity "common"
         kind "weapon"
         weapon-type "hammer"
@@ -158,7 +158,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "peg-hammer" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Peg Hammer" {
+    equipment "hook-setting-hammer" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Hook-Setting Hammer" {
         weapon family="hammer" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=7
     }
 
@@ -214,7 +214,7 @@ text {
     term "equipment" "steel-shod-ledge-staff" "Steel-Shod Ledge Staff"
     term "equipment" "gantry-cut-axe" "Gantry Cut-Axe"
     term "equipment" "goat-hair-sling" "Goat-Hair Sling"
-    term "equipment" "peg-hammer" "Peg Hammer"
+    term "equipment" "hook-setting-hammer" "Hook-Setting Hammer"
     term "equipment" "splicing-knife" "Splicing Knife"
     term "equipment" "ledge-spear" "Ledge Spear"
     term "equipment" "windlass-bar-mace" "Windlass-Bar Mace"

@@ -343,7 +343,7 @@ drops ahead of the mover's step, and a still fighter beneath the ledge is safe.
 **Ghorran The Pillar Ram.** The old ram that stands apart on the crown of the Great Pillar, in the Footless Hall,
 where the floor is the top of the pillar and the edge is all round. He needs a real raid. He fights by the edge: his
 butts go toward it, and a fall is a fall to the ring ledge below, out of the fight until the fighter has climbed back
-by the goat-steps worn in the rim. He is fought in three phases. In **The Hold** he holds the middle of the hall and
+by the goat-steps worn in the rim. He is fought in three phases. In **The Held Ground** he holds the middle of the hall and
 butts outward, a shove at whoever is nearest, and the raid is driven to the edge by its own ranks. In **The Run** he
 backs the length of the hall, knocks his horn on the stone twice, and runs it end to end at the raid, and everyone in
 the line goes over the opposite edge unless he is out of it. In **The Leap** he goes to the rim and leaps to the twin
@@ -496,7 +496,7 @@ Hoist, and nobody in Jaileum tells of a pillar that was climbed before there wer
   of a creature, so breaking the horns of Ghorran or the talons of the Stone Dropper takes the fight from them,
   and a part that carries no weapon (the pinion's wing, the hoof's foreleg) takes none. A boss needs one phase of
   reinforcements: two Rope Crows come down for the marrow in the Stone Dropper's Bones, and two Ledge Rams cross
-  behind Ghorran in the Leap, and the book names neither. Ghorran's first phase is The Hold, not The Stand, because
-  floor 23's boss holds the name The Stand. The shop's
+  behind Ghorran in the Leap, and the book names neither. Ghorran's first phase is The Held Ground, not The Stand, because
+  floor 23's boss holds the name The Stand. The shop's hammer is the Hook-Setting Hammer, since floor 37 holds the Peg Hammer. The shop's
   seventh weapon, the windlass-bar mace, is the walkers' bar; the book names no bar. The stair into the floor
   starts from Crown Hall, the top hall of floor 39's Great Lodge.
