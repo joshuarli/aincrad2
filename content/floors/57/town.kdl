@@ -39,7 +39,7 @@ location "Cellarside" {
 }
 
 edge "floor-57-stair" {
-    from "The Last Chamber"
+    from "The Spring Chamber"
     to "Marten"
     minutes 10
     hidden #false
