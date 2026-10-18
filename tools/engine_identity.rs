@@ -65,32 +65,56 @@ fn record_target(files: &mut BTreeMap<String, Vec<u8>>, target: &str) {
     assert!(!target.is_empty(), "Cargo target identity cannot be empty");
     assert!(files.insert("@target/v1".into(), target.as_bytes().to_vec()).is_none(), "duplicate Cargo target identity");
 }
+pub fn workspace_root_from_manifest_dir(manifest_dir: &Path) -> PathBuf {
+    manifest_dir.parent().and_then(Path::parent).expect("release workspace root").to_path_buf()
+}
 fn git(root: &Path, arguments: &[&str]) -> Option<String> {
     let output = std::process::Command::new("git").args(arguments).current_dir(root).output().ok()?;
     if !output.status.success() { return None; }
     Some(String::from_utf8(output.stdout).expect("Git metadata is UTF-8").trim().into())
 }
 
+fn causal_sources(root: &Path) -> BTreeMap<String, Vec<u8>> {
+    let mut causal = BTreeMap::new();
+    for name in CAUSAL_CRATES { collect(root, &root.join("crates").join(name), &mut causal); }
+    for path in ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "docs/NUMERIC-ENVELOPE.md", "tools/engine_identity.rs"] { insert(root, &root.join(path), &mut causal); }
+    let cargo_config = root.join(".cargo/config.toml");
+    if cargo_config.is_file() { insert(root, &cargo_config, &mut causal); }
+    causal.insert("@causal-features/v1".into(), b"[]".to_vec());
+    causal
+}
+
+fn add_compiler_inputs(causal: &mut BTreeMap<String, Vec<u8>>, toolchain: &str, flags: &str, target: &str) {
+    causal.insert("@rustc/v1".into(), toolchain.as_bytes().to_vec());
+    causal.insert("@rustc-flags/v1".into(), flags.as_bytes().to_vec());
+    record_target(causal, target);
+}
+
+#[cfg(test)]
+fn source_identity_from_manifest_dir(manifest_dir: &Path) -> String {
+    let root = workspace_root_from_manifest_dir(manifest_dir).canonicalize().expect("workspace root");
+    let mut causal = causal_sources(&root);
+    add_compiler_inputs(&mut causal, "rustc-test", "", "test-target");
+    digest(&causal, b"aincrad2-engine-source-v1\0")
+}
+
 // Feature selection is empty while the only optional simulation features count
 // allocations and memory. A future causal feature must enter both this identity
 // input and the runtime descriptor before a release can require it.
-pub fn emit(workspace_root: &Path) {
+pub fn emit_from_manifest_dir(manifest_dir: &Path) {
+    emit(&workspace_root_from_manifest_dir(manifest_dir));
+}
+
+fn emit(workspace_root: &Path) {
     let root: PathBuf = workspace_root.canonicalize().expect("workspace root");
-    let mut causal = BTreeMap::new();
-    for name in CAUSAL_CRATES { collect(&root, &root.join("crates").join(name), &mut causal); }
-    for path in ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "docs/NUMERIC-ENVELOPE.md", "tools/engine_identity.rs"] { insert(&root, &root.join(path), &mut causal); }
-    let cargo_config = root.join(".cargo/config.toml");
-    if cargo_config.is_file() { insert(&root, &cargo_config, &mut causal); }
-    causal.insert("@causal-features/v1".into(), b"[]".to_vec());
+    let mut causal = causal_sources(&root);
     let rustc = std::env::var_os("RUSTC").expect("Cargo rustc path");
     let compiler = std::process::Command::new(rustc).arg("--version").output().expect("rustc identity");
     assert!(compiler.status.success(), "rustc identity failed");
     let toolchain = String::from_utf8(compiler.stdout).expect("rustc version UTF-8").trim().to_owned();
-    causal.insert("@rustc/v1".into(), toolchain.as_bytes().to_vec());
     println!("cargo:rerun-if-env-changed=CARGO_ENCODED_RUSTFLAGS");
     let flags = std::env::var("CARGO_ENCODED_RUSTFLAGS").unwrap_or_default();
-    causal.insert("@rustc-flags/v1".into(), flags.as_bytes().to_vec());
-    record_target(&mut causal, &std::env::var("TARGET").expect("Cargo target triple"));
+    add_compiler_inputs(&mut causal, &toolchain, &flags, &std::env::var("TARGET").expect("Cargo target triple"));
     println!("cargo:rustc-env=A2_SEMANTICS_SOURCE_ID={}", digest(&causal, b"aincrad2-engine-source-v1\0"));
     let mut producer = causal;
     for name in PRODUCER_CRATES { collect(&root, &root.join("crates").join(name), &mut producer); }
@@ -160,6 +184,33 @@ mod tests {
         assert_ne!(changed, identity(&right, target));
         std::fs::remove_file(right.join("crates/sim/src/extra.rs")).unwrap(); assert_eq!(changed, identity(&right, target));
         std::fs::remove_dir_all(&scratch).unwrap();
+    }
+
+    #[test]
+    fn invocation_manifest_directory_selects_source_identity() {
+        let repository = Path::new(env!("CARGO_MANIFEST_DIR")).parent().and_then(Path::parent).unwrap();
+        let scratch = repository.join(".work/tmp").join(format!("a2-engine-invocation-root-{}", std::process::id()));
+        std::fs::create_dir_all(&scratch).unwrap();
+        let left = scratch.join("left");
+        let right = scratch.join("right");
+        for (root, source) in [(&left, b"pub const RULE:u32=1;\n".as_slice()), (&right, b"pub const RULE:u32=2;\n".as_slice())] {
+            for name in CAUSAL_CRATES {
+                let source_directory = root.join("crates").join(name).join("src");
+                std::fs::create_dir_all(&source_directory).unwrap();
+                let bytes = if *name == "sim" { source } else { b"pub const RULE:u32=1;\n".as_slice() };
+                std::fs::write(source_directory.join("lib.rs"), bytes).unwrap();
+            }
+            for path in ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "docs/NUMERIC-ENVELOPE.md", "tools/engine_identity.rs"] {
+                let file = root.join(path);
+                std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+                std::fs::write(file, b"identity input\n").unwrap();
+            }
+            std::fs::create_dir_all(root.join("crates/release")).unwrap();
+        }
+        let left_identity = source_identity_from_manifest_dir(&left.join("crates/release"));
+        let right_identity = source_identity_from_manifest_dir(&right.join("crates/release"));
+        assert_ne!(left_identity, right_identity);
+        std::fs::remove_dir_all(scratch).unwrap();
     }
 
     #[cfg(unix)]
