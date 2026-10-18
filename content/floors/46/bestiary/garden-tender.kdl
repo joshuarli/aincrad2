@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Garden Tender. A pale, small-headed ant that stands in the rim of spent grey fungus round a garden mouth, a crumb of comb in its jaws, and never closes them. It sprays spores at the front rank.
+
+world {
+    monster "Garden Tender" {
+        level 53
+        col-min 100600
+        col-max 102400
+        drop "Spent Comb Crumb" chance=620 quantity=1
+        drop "Tender Spore Sac" chance=210 quantity=1
+    }
+}
+
+battle {
+    cue "garden-tender-crumb-of-comb-lifted"
+    cue "garden-tender-grey-cloud-from-the-jaws"
+    cue "garden-tender-head-snapping-forward"
+
+    // A burst of grey spore from the jaws over the front rank, that settles on the straps and the stitching and eats at them.
+    ability "garden-tender-spore-spray" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=216
+            }
+        }
+        telegraph at=0 cue="garden-tender-crumb-of-comb-lifted" specificity=2
+        telegraph at=12 cue="garden-tender-grey-cloud-from-the-jaws" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A crumb of the comb flicked at the face, dry and grey, that bursts into a puff of spore.
+    ability "garden-tender-comb-crumb-flick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=50
+            }
+        }
+        telegraph at=0 cue="garden-tender-head-snapping-forward" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "garden-tender-jaws" slot="jaws" natural=#true {
+        weapon family="spit" power=3 channel="blunt" penetration=30 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "garden-tender-spore-spray"
+        grants "garden-tender-comb-crumb-flick"
+    }
+
+    equipment "garden-tender-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // The spray rots leather, quilting and plate alike and leaves the armour cracked, and it is thrown across a distance and not in a jaw's reach. Keep out of the spray and the Tender does little; the jaws and the spore sac are on the head.
+    species "garden-tender" body="crawler" doctrine="thrower" bulk=30 tags="insect crawler guardian" mirrors-monster="Garden Tender" {
+        attribute "might" 6
+        attribute "agility" 9
+        attribute "endurance" 10
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "garden-tender-jaws"
+        natural "garden-tender-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "garden-tender-crumb-of-comb-lifted" "the crumb of comb lifted in the jaws"
+    term "cue" "garden-tender-grey-cloud-from-the-jaws" "a grey cloud puffing from the jaws"
+    term "cue" "garden-tender-head-snapping-forward" "the head snapping forward over the crumb"
+    term "ability" "garden-tender-spore-spray" "spore spray"
+    term "ability" "garden-tender-comb-crumb-flick" "comb crumb flick"
+    term "equipment" "garden-tender-jaws" "jaws"
+    term "species" "garden-tender" "garden tender" plural="garden tenders"
+}

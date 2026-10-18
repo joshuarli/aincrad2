@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Share Hall Garret" {
+    location "Granzam"
+    rung "let-room"
+    rent-weekly 118000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A garret under the slates of a house on the High Tier, floored with granite flags warmed by the chimney that climbs through it, so that the lodger hears the Race running in its cut under the window and the clatter of the Whim Wheel drawing the Incline's rope."
+    drawback "The chimney is the house's, and the stove below is stoked at the changing of every shift, so the garret is hot at the hours the lodger wants it cool."
+}
+
+dwelling "The Wheel Stair Room" {
+    location "Granzam"
+    rung "let-room"
+    rent-weekly 160000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room built on a landing of the Wheel Stair where a bridge crosses the Race, with a window on the water and a coal stove with a black pipe through the wall, and the Tiers going down in steps below it to the glow of the furnaces."
+    drawback "Every barrow that goes up or down the Stair passes the door, and the iron-shod wheels grind on the granite from first light."
+}
+
+dwelling "The Slitter's House" {
+    location "Granzam"
+    rung "lease"
+    rent-weekly 802700
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A house of grey granite under steep slate in the lee of the slitting shed on the Furnace Tier, with a coal range in the kitchen and a rack of hide along the warm wall of the chimney, a bench by the door where the rods are cut to length, and a bed of carted soil under a glass frame against the south wall."
+    drawback "The slitting shed behind the wall hums at one note through the working day, and the hum comes through the bed."
+}
+
+dwelling "The Old Gate House" {
+    location "Granzam"
+    rung "deed"
+    price 72840000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The house of a share-holding family on the High Tier beside the Old Gate, built of dressed granite with a cellar cut into the rock of the shelf for the cheese and the stockfish, a coal range under a hood of beaten iron, a bench in the window that looks down the length of the Race, and a frame of Granzam glass over beds of carted soil on the roof."
+    drawback "The arch beside it carries every barrow of the High Tier, and the house is woken before light by the first wheel under the keystone."
+}
+
+dwelling "The Lamp Hall Loft" {
+    location "Shaftfoot"
+    rung "let-room"
+    rent-weekly 100000
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A plank bed in the loft over the Lamp Hall at the mouth of the Incline, with a slit that looks along the rails to the check board, where the lodger is woken by the lamps being trimmed at the changing of the shift."
+    drawback "The loft smells of tallow smoke from the first lamp to the last, and the check board below clatters as the brass is hung and taken at every changing of the shift."
+}
+
+dwelling "The Bear-Door House" {
+    location "Shaftfoot"
+    rung "lease"
+    rent-weekly 670000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "A low house of slab dug into the slope above the Portals with a plank shutter on the door that bars from inside, a coal stove and a kitchen shelf cut back into the hillside, a cellar scooped out of the scree behind it, and a bench outside the door where the lamps are cleaned."
+    drawback "The midden on its spit of scree lies to the north, and the Adit Bears that come to it in the night pass the shutter."
+}

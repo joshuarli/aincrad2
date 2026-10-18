@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 59 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "danac-apothecary" {
+    stock "Red Clover Tea" price=45230
+    stock "Mutton-Fat Dressing" price=39420
+    stock "Sulphur Salve" price=66710
+    stock "Clover Syrup Tonic" price=56350
+    stock "Hurdle Throw Net" price=42700
+    stock "Yellow Dust Pot" price=46490
+}
+
+shelf "danac-armorer" {
+    stock "Tawed Lambskin Bracers" price=413100
+    stock "Shearling Leggings" price=444210
+}
+
+shelf "danac-smith" {
+    stock "Run-Alder Crook" price=113700
+    stock "Flock Shears" price=116820
+    stock "Hurdle Billhook" price=120540
+    stock "Plaited Hill Sling" price=124620
+    stock "Greased Stair Sword" price=128100
+    stock "Hoop Hammer" price=132660
+    stock "Alder-Hafted Spear" price=136440
+}
+

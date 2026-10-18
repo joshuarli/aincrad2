@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 58 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Boat Loft Bay" {
+    location "Stockfish"
+    rung "let-room"
+    rent-weekly 112000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "One bay of the three upturned hulls lashed side by side that make the inn, with a sleeping platform along the strake, the ribs bare overhead and a seal-oil lamp of its own, taken by the week by a boatman whose hull is out for the season."
+    drawback "The lamp is a share, and a bay is never dark enough to sleep in until the lamp is put out by whoever is nearest, who is not always the lodger."
+}
+
+dwelling "Quay Roller Room" {
+    location "Stockfish"
+    rung "let-room"
+    rent-weekly 138000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A stone room at the back of the Quay where the rollers for drawing up the boats are stored, with a bed against the wall and a hatch on the water, and the smell of tarred rope and red ochre from the hulls hauled up outside."
+    drawback "The boats are drawn up at all hours by the tide of the catch, and the lodger wakes to the rumble of the rollers on the stones whatever the hour."
+}
+
+dwelling "Cull House Loft" {
+    location "Stockfish"
+    rung "let-room"
+    rent-weekly 176000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A loft above the Cull House under its hide roof, with a bench along the wall where the dry fish are laid out for grading, three beds on a floor of birch poles and the knock of knuckles on stockfish coming up through the boards all day."
+    drawback "The cullers grade by ear, and the lodger sleeps over the knuckles; what rings is cut with three notches, and the ring of it comes up through the floor."
+}
+
+dwelling "Pole Yard Gate Room" {
+    location "Stockfish"
+    rung "let-room"
+    rent-weekly 232000
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "The room over the gate of the Pole Yard where the spruce poles are counted in and out, with a window on the stacks and the Rack Rows beyond them and a tally board on the wall scored with the marks of every household's poles."
+    drawback "The gate is counted at dawn and again at dusk, and the lodger is woken by both and asked to witness the second."
+}
+
+dwelling "Rackers' House" {
+    location "Stockfish"
+    rung "lease"
+    rent-weekly 690000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A dry-laid stone house on the shingle behind the Rows, roofed with the upturned hull of a boat that the household's grandfather lost in the Set, with the keel for a ridge and the owner's mark in the transom, a kitchen under the hull and a cellar dug in the shingle for the stockfish of the year before."
+    drawback "The Draw comes through the door in the afternoon and the household keeps the cod it is drying in the kitchen, so that the house smells of fish in all weathers and of nothing else."
+}
+
+dwelling "Hull-Roof House" {
+    location "Stockfish"
+    rung "lease"
+    rent-weekly 760000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house roofed with a hull from the Quay end of the Head, with a hatch at the front for the sale of dried cod and cod tongues, a rack for the pairs under the keel, and a larder cut deep in the shingle behind."
+    drawback "Every dusk the gulls settle on the keel to wait for the cod heads, and the household keeps the hatch shut against them."
+}
+
+dwelling "Salting Floor Room" {
+    location "Salters' Strand"
+    rung "let-room"
+    rent-weekly 109000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room off the paved yard where the cod that will not dry are split and stacked, with a bed built into the wall and the salt of the layers coming through the plaster in the damp weeks."
+    drawback "The yard is worked in the weeks the Draw is damp, and the room is shared with the stacks, so that the lodger sleeps against a wall of salt cod."
+}
+
+dwelling "Boil House Room" {
+    location "Salters' Strand"
+    rung "let-room"
+    rent-weekly 134000
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room against the wall of the Boil, warm all night from the iron pans over the seal-oil fires, with a bed of planks and a hook for the oilskins that never quite dry."
+    drawback "The Boil is fired with cracklings from the Try-Works and the smell of rendering comes through the wall with the heat, and does not leave the bedding."
+}
+
+dwelling "Sealskin Roof Room" {
+    location "Salters' Strand"
+    rung "let-room"
+    rent-weekly 172000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A room under the oiled sealskin roof of one of the stone houses round the Salting Floor, dark and shiny overhead and weighted with stones, with a bench for mending nets and a view of the Mouth through a slit."
+    drawback "The roof is oiled each year at the Strand, and the lodger sleeps in the rank smell for a week of it."
+}
+
+dwelling "Try-Works Loft" {
+    location "Salters' Strand"
+    rung "let-room"
+    rent-weekly 226000
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A loft over the hearth of the Try-Works with three iron pots below it, warm from the rendering, with a window on the skerries and a rail where the sealers hang their coats."
+    drawback "The pots are lit before dawn in the sealing weeks, and the loft is woken by the rendering and the smoke of cracklings."
+}
+
+dwelling "Salters' House" {
+    location "Salters' Strand"
+    rung "lease"
+    rent-weekly 680000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a salting household on the spit of shingle in the lee of the cliff, of dry-laid stone with a sealskin roof, a kitchen that cooks over seal oil, a cellar for the salt cod in its layers and a bench in the yard where the hand-pumps for the Deep are mended."
+    drawback "The Strand smells of rendering whichever way the Draw sets, and the house has never been rid of it; the household has stopped noticing it, and the lodger does not."
+}
+
+dwelling "Sealers' House" {
+    location "Salters' Strand"
+    rung "lease"
+    rent-weekly 745000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A low stone house of a sealing household with a larder cut deep in the shingle for the skins and the seal meat of the year, and a rack under the roof where the skins are hung to cure."
+    drawback "The sealers keep the rule of no pups, and the house is kept to it: a household that clubs one is put off the Strand, and the lease goes with it."
+}
+

@@ -98,7 +98,7 @@ moment "The stakes straighten" {
 
 moment "When the croak stops" {
     title "When the croak stops"
-    describe "In the dead of the night a break in the croak that has gone on since childhood puts a lamp in a window of the stilt houses, and then another, and nobody calls out until the first frog starts again."
+    describe "In the dead of the night a break in the croak that has gone on since childhood wakes a house on the piles, and then another, and nobody calls out in the dark until the first frog starts again."
     location "Bottomless"
     occasion "evening"
     flavour "stillness"
@@ -143,7 +143,7 @@ item "Knocker's chip" {
 
 moment "Bailing till light" {
     title "Bailing till light"
-    describe "On the night of the Launching the families sit in their own new hulls with scoops hollowed from cypress knees and bail till the grey, and the scoops and the frogs are all there is to hear, since a hull put in at dusk is tight at dawn only if somebody bailed all night."
+    describe "On the night the year's hulls go in the families sit in their own new hulls with scoops hollowed from cypress knees and bail till the grey, and the scoops and the frogs are all there is to hear, since a hull put in at dusk is tight at dawn only if somebody bailed all night."
     location "Bottomless"
     occasion "evening"
     flavour "resolve"
@@ -163,7 +163,7 @@ item "Cypress-knee scoop" {
 
 moment "Here, and heard" {
     title "Here, and heard"
-    describe "A pole-man within hearing of another boat knocks his gunwale once for here, and the answer comes across the water once for heard; each knock misses a beat, and a knock that keeps its beat and answers nothing is not answered."
+    describe "A pole-man within hearing of another boat knocks his gunwale once for here, and the answer comes across the water once for heard; each knock comes a little late and a little off the beat, as a person's does, and the pole-man poles on."
     location "The Five-Tine"
     occasion "walk"
     flavour "resolve"

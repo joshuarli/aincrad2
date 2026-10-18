@@ -464,3 +464,10 @@ has is the night, the two niches, and that it sits.
   Stair, the spider in a pack.
 - **Against the spine.** No contradiction. The lower ward's water-gate is read as the arch at the Row, with the Basin,
   the Stews and the Throat below it, and the water goes down through the Throat and not over the rim.
+
+## Where the content departs
+
+- **The boss room** is named `Seneschal's Landing`; the stair of floor 66 starts from it. The stair of this floor starts from `Roof Garden`, floor 64's boss room as it stands in the tree.
+- **Five open zones**, not six, because the volume table gives a floor of ten creatures five: the Outer Ward (with the Ledge, the Cote and the Warren Bank), the Yew Walk (with the Stews and the glades), the Lower Court (with the Butler's Vaults as a hidden room), the Chapel Yard (the Lychgate, the Sighs and the chapel) and the Long Charnel. The Row, the Water-gate and the Basin are Verger's Row; the Stews are fished from the Yew Walk, the Basin from the Row and the Vault Cistern from the Lower Court. The Grim is fought in the Chapel Yard and the Charnel Stair is entered from the Long Charnel.
+- **What a broken part does.** A creature's moves ride its first natural weapon, which sits on the head of a quadruped and the torso of a dead man, so breaking the hand that holds the Seneschal's ring, the Turnkey's ring or the Porter's bar removes no move, and breaking the Grim's head removes all of its. The codex says only that the key comes away whole, not that the swing stops.
+- **Verger's Row has a tavern**, `The Pouring Shed`, in the Chandlers' shed; the book names none. Its house dish is the cold bean pottage and its house drink the cordial of arils. The Lodge's house drink is `Ward Sorrel Water`, because floor 6 already holds a `Sorrel Water`.

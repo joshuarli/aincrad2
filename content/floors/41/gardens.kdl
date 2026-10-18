@@ -1,0 +1,130 @@
+pack "world"
+
+plot "The Sod Roof House" {
+    dwelling "The Sod Roof House"
+    area 3
+    soil "loam"
+}
+
+plot "The Ring Crew Hall" {
+    dwelling "The Ring Crew Hall"
+    area 4
+    soil "loam"
+}
+
+plot "Ashgreen allotment 1" {
+    location "Ashgreen"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Ashgreen allotment 2" {
+    location "Ashgreen"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Ashgreen allotment 3" {
+    location "Ashgreen"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Bluestem allotment 1" {
+    location "Bluestem"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Bluestem allotment 2" {
+    location "Bluestem"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Bluestem allotment 3" {
+    location "Bluestem"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Sun Root Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Prairie Turnip Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Sowing Sunflower Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Husk Cherry Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+crop "Sun Root" {
+    seed "Sun Root Sets"
+    days 70
+    yield 3
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=200
+    hardy #true
+    thirst 2
+    blight 4
+}
+
+crop "Prairie Turnip" {
+    seed "Prairie Turnip Seed"
+    days 55
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=800
+    season "autumn" yield=1000
+    season "winter" yield=400
+    hardy #true
+    thirst 2
+    blight 4
+}
+
+crop "Sunflower Seed" {
+    seed "Sowing Sunflower Seed"
+    days 85
+    yield 3
+    season "summer" yield=1000
+    season "autumn" yield=800
+    thirst 3
+    blight 5
+}
+
+crop "Husk Cherry" {
+    seed "Husk Cherry Seed"
+    days 60
+    yield 3
+    season "summer" yield=1000
+    season "autumn" yield=900
+    thirst 3
+    blight 5
+    stray "Nettle Berry" chance=120
+}

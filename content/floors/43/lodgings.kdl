@@ -1,0 +1,154 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 43 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Waxfall Roof Room" {
+    location "Yellowbark"
+    rung "let-room"
+    rent-weekly 53100
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A half-dome under a rawhide roof proofed with waxfall, with two beds of red-sheep fleece on a floor of beaten dung and ochre and a pot of coals by the door."
+    drawback "The proofing wax softens in the heat of noon and drips on the beds, and the roof is mended on the first dry day."
+}
+
+dwelling "Stall Ring Room" {
+    location "Yellowbark"
+    rung "let-room"
+    rent-weekly 61500
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "One of the stalls of the Old Boma's ring, closed with a hurdle on a pole and a gate of one bar, where a stranger sleeps inside the thorn with the Knotter's count made over his head."
+    drawback "The gate is tied at dusk and not opened before light, whatever the lodger hears outside it."
+}
+
+dwelling "Fever Grove Room" {
+    location "Yellowbark"
+    rung "let-room"
+    rent-weekly 78400
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room in a dome under the fever trees at the pool's edge, with a slit window on the water and the dung-smoke fire kept alive on a stone outside it all night."
+    drawback "The gnats breed in the pool in the wet and the smoke gets into the bedding to keep them off, and the lodger chooses between the two."
+}
+
+dwelling "Ochre Wall Room" {
+    location "Yellowbark"
+    rung "let-room"
+    rent-weekly 96500
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room daubed red inside and out with ochre that came up the stair from Redwash, with a bench along the wall for the household's tanning and a hook for every knot."
+    drawback "The ochre comes off on the sleeves of anyone who leans on the wall, and the household has done so for generations."
+}
+
+dwelling "Knotter's House" {
+    location "Yellowbark"
+    rung "lease"
+    rent-weekly 331000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house of four domes joined by a roofed passage at the gate of the Old Boma, its walls red, a hearth of three stones under a hide hood, a cellar sunk in the lime and a bench inside the gate where the knots of the Board are retied."
+    drawback "The household is up before light to untie the gate and does it loudly, and the lodger is a witness to every knot."
+}
+
+dwelling "Pool-Side House" {
+    location "Yellowbark"
+    rung "lease"
+    rent-weekly 374000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A low house of dung and thorn pole at the edge of the pool, with a rack of whistling thorn under the roof for the dikdik smoked on the thorn and a larder sunk deep in the pan for the milk."
+    drawback "The fever of the wet comes off the pool at dusk and the household keeps the smoke going under the rack all night."
+}
+
+dwelling "Bark-Drying Room" {
+    location "Saffron Well"
+    rung "let-room"
+    rent-weekly 52200
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room made of three hookthorn hurdles and a hide, behind the frames where the stripped bark is hung to dry, with a plank bed and the dull smell of tan in everything."
+    drawback "The bark is turned on its frames before first light, and the lodger is woken by the creak of the poles."
+}
+
+dwelling "Gum Sorter's Room" {
+    location "Saffron Well"
+    rung "let-room"
+    rent-weekly 59800
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A hide-roofed alcove at the end of the cutters' ring, where the gum tears are sorted into baskets by their colour, lit by a wick in a dish of tallow and kept sweet with a bowl of the tears."
+    drawback "The tears stick to everything, boots and blanket and hair, and the baskets are counted twice a day."
+}
+
+dwelling "Stripped Bark Room" {
+    location "Saffron Well"
+    rung "let-room"
+    rent-weekly 82600
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room at the lip of the well itself, with a slit that looks down on the saffron-coloured water from three paces and a pegged hide curtain across the door."
+    drawback "The cutters draw water at every hour and the lodger hears the rope run, the pot knock and the water slop."
+}
+
+dwelling "Lac Scraper's Room" {
+    location "Saffron Well"
+    rung "let-room"
+    rent-weekly 94100
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room with a long bench worn pale by the scraping of lac from the twigs, a bed in the corner under a roof of hookthorn bark, and a row of tied bundles of red stick-lac along the wall."
+    drawback "The lac dust is red and fine and it gets into the lodger's blanket, the bread and the lungs."
+}
+
+dwelling "Cutters' House" {
+    location "Saffron Well"
+    rung "lease"
+    rent-weekly 320500
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a household of cutters, hookthorn hurdles for walls and a roof of hide, with a kitchen on a flat stone that bakes in clay, a cellar sunk in the pan beside the well and a bench worn to a polish by the gum picking."
+    drawback "The household cuts before light and picks all day, and the lodger who sleeps late is given a basket."
+}
+
+dwelling "Stick-Lac House" {
+    location "Saffron Well"
+    rung "lease"
+    rent-weekly 345000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A low house with a roof of red-crusted twigs, a rack across the rafters where the stick-lac is hung to cure and a larder dug deep for the milk and the dikdik."
+    drawback "The scraped twigs are burned for the cooking fire and the whole house smells of hot red wax."
+}
+

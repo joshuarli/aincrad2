@@ -457,3 +457,23 @@ about the direction and always lie about the place.
 - **Against the spine.** None. The spine's rows have the caves the icefall's and the water reaching this floor through
   the stone and the roof, since that floor's rim lies inside this one's. The blue ice falls on the rim grass and not in
   the lakes.
+- **Against the book, in the first lane's data.**
+  - The ladder asks for five open zones on a floor of eleven creatures, not six: The Middens, The Flour Flats, The Outflow
+    Fan, The Moraine Crest and Store Ramp, with the Team Court as the boss room. The Black Pane is meant as a hidden room
+    of The Flour Flats and the Kennel Ring as a hidden room of Store Ramp; the waters are fished from Iceharvest (the snout
+    lake), The Flour Flats (Cutters' Lake) and The Moraine Crest (Crest Lake).
+  - The Rime Moth and the Camp Jay are floor 54's creatures; the eleven creatures of this floor are the ones the roster
+    names, and the tower's strays are told in words and not met.
+  - The `ice` zone state cannot be named by a card (a zone-ground takes eight words and `ice` is not one), so the slick
+    ground of the flats and the glacier is said only in the zone-ground notes.
+  - A creature card has no hit effect, no cairn and no ring side: the urchin's spines cost the striker no blood, pulling
+    a cairn down takes nothing from the Cairn Cat, and the hounds close and break away under the `harry` doctrine rather
+    than run a ring. The fox and the hawk pick the one with least life under `carrion`, not the sick or the fallen as such.
+  - Every boss phase doctrine strikes the highest threat: the Crest Cat's leap over the front rank onto the last person is
+    its tell and its look-alike, not a target rule. The reinforcements are one Carcass Hawk in Down the Slope and four
+    Harness Hounds in Traces Cut, the dogs freed from their traces; the lead trace is taken from the body.
+  - Tong Landing's tavern is not named in the book; the data calls it The Tong Rack, a room under the eaves of the first
+    shed. Its house dish is Dried Flour Smelt and its drink Settled Lake Water.
+  - Tong Landing's grocer and Iceharvest's carry no dairy and no eggs; the shop's weapons are the Cutters' Ice-Axe, the
+    Float Pole, the Ice-Shaving Hand-Adze, the Antler Club, the Beech-Staved Hunting Bow, the Cradle Pole and the Block
+    Tongs, and its armour the Quilted Felt Sleeves and the Hobnailed Felt Boots.

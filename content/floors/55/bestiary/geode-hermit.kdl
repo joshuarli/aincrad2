@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Geode Hermit. A crab-bodied stone-eater that has hollowed a geode and carries it as a shell, with the crystal of the lining turned outward. A lamp, a torch or the sun on the Cuttings is thrown back off that lining into the eyes of anyone who comes close.
+
+world {
+    monster "Geode Hermit" {
+        level 65
+        col-min 157200
+        col-max 162800
+        drop "Geode Hermit Chitin" chance=550 quantity=1
+        drop "Geode Hermit Pincer" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "geode-hermit-lining-catching-the-light"
+    cue "geode-hermit-shell-lifted-a-hand-breadth"
+    cue "geode-hermit-claw-drawn-back-beside-the-shell"
+    cue "geode-hermit-claw-opening-wide"
+
+    // The hermit tilts its geode so that the crystal of the lining throws a lamp or the sun back into the eyes of everyone near it, and what they see afterwards is a white blot.
+    ability "geode-hermit-lining-flash" tags="melee area edged natural" {
+        intent "control" "area"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "apply-status" "dazed" ticks=80
+        telegraph at=0 cue="geode-hermit-lining-catching-the-light" specificity=1
+        telegraph at=12 cue="geode-hermit-shell-lifted-a-hand-breadth" specificity=3
+        cooldown 300
+    }
+
+    // The hermit draws its larger claw back beside the geode and brings it round at one fighter, and the pincer closes on the strap or the plate before it closes on the man.
+    ability "geode-hermit-claw-cut" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=40
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2700 channel="slash" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=48
+            }
+        }
+        telegraph at=0 cue="geode-hermit-claw-drawn-back-beside-the-shell" specificity=2
+        telegraph at=14 cue="geode-hermit-claw-opening-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "geode-hermit-pincers" slot="jaws" natural=#true {
+        weapon family="crab-pincer" power=6 channel="slash" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "geode-hermit-lining-flash"
+        grants "geode-hermit-claw-cut"
+    }
+
+    equipment "geode-hermit-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // Shutter the lamp or strike from the side the light is not on, since the lining sends a lamp back at whoever faces it, and take the shell with a maul rather than an edge. The geode is the part worth cracking, and the hermit's own claw cuts the strap of whoever stands in front.
+    species "geode-hermit" body="turtle" doctrine="warden" bulk=1400 tags="turtle guardian" mirrors-monster="Geode Hermit" {
+        attribute "might" 14
+        attribute "agility" 8
+        attribute "endurance" 19
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        natural "geode-hermit-pincers"
+        natural "geode-hermit-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "geode-hermit-lining-catching-the-light" "the crystal lining catching the light of a lamp"
+    term "cue" "geode-hermit-shell-lifted-a-hand-breadth" "the shell lifted a hand's breadth off the ground"
+    term "cue" "geode-hermit-claw-drawn-back-beside-the-shell" "the claw drawn back beside the shell"
+    term "cue" "geode-hermit-claw-opening-wide" "the claw opening wide"
+    term "ability" "geode-hermit-lining-flash" "flash off the lining"
+    term "ability" "geode-hermit-claw-cut" "claw cut at the root"
+    term "equipment" "geode-hermit-pincers" "pincers"
+    term "species" "geode-hermit" "geode hermit" plural="geode hermits"
+}

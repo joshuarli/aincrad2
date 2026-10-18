@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Lintel Agama. A blue-headed agama on the red carved lintel at the head of the Tripod Stair, a stray of the floor above that has come down in the sand. It bobs and flushes there as its cousins do on the ledges of the fronts, and eats the stair flies.
+
+world {
+    monster "Lintel Agama" {
+        level 79
+        col-min 294500
+        col-max 299000
+        drop "Agama Blue Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "lintel-agama-head-bobbing-on-the-stone"
+    cue "lintel-agama-throat-flushing-red"
+    cue "lintel-agama-body-rearing-on-its-forelegs"
+
+    // The agama stays on its carved lintel and bites whatever comes within its length of the stone, the jaws closing and holding for a breath.
+    ability "lintel-agama-lintel-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+            }
+        }
+        telegraph at=0 cue="lintel-agama-head-bobbing-on-the-stone" specificity=1
+        telegraph at=6 cue="lintel-agama-throat-flushing-red" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // The head bobs and flushes and the body comes up on its forelegs in a short display, and a fighter who takes a step toward it is caught half-way by the snap that follows.
+    ability "lintel-agama-head-flush" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="lintel-agama-head-bobbing-on-the-stone" specificity=1
+        telegraph at=5 cue="lintel-agama-body-rearing-on-its-forelegs" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "lintel-agama-jaws" slot="jaws" natural=#true {
+        weapon family="basking-jaws" power=4 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "lintel-agama-lintel-bite"
+        grants "lintel-agama-head-flush"
+    }
+
+    equipment "lintel-agama-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Its cousin's display draws a fighter along a ledge, and this one has no ledge: the agama stands its ground on the lintel and bites. The bob and the flush are the tells of the bite, and a bite that lands bleeds for a while.
+    species "lintel-agama" body="lizard" doctrine="skilled" bulk=320 tags="lizard skirmisher" mirrors-monster="Lintel Agama" {
+        attribute "might" 9
+        attribute "agility" 16
+        attribute "endurance" 10
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lintel-agama-jaws"
+        natural "lintel-agama-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lintel-agama-head-bobbing-on-the-stone" "the blue head bobbing on the carved stone"
+    term "cue" "lintel-agama-throat-flushing-red" "the throat flushing from blue to red"
+    term "cue" "lintel-agama-body-rearing-on-its-forelegs" "the body reared up on its forelegs"
+    term "ability" "lintel-agama-lintel-bite" "lintel bite"
+    term "ability" "lintel-agama-head-flush" "head flush"
+    term "equipment" "lintel-agama-jaws" "jaws"
+    term "species" "lintel-agama" "lintel agama" plural="lintel agamas"
+}

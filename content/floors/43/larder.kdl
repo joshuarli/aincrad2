@@ -1,0 +1,436 @@
+world {
+
+    item "Soured Milk" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 300
+        sell-price 75
+    }
+
+    ingredient "Soured Milk" {
+        group "dairy"
+        from how="shop" id="yellowbark-grocer"
+    }
+
+    item "Ewe Curd" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 720
+        sell-price 180
+    }
+
+    ingredient "Ewe Curd" {
+        group "dairy"
+        from how="shop" id="yellowbark-grocer"
+    }
+
+    item "Red Sheep Mutton" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1760
+        sell-price 440
+    }
+
+    ingredient "Red Sheep Mutton" {
+        group "red-meat"
+        from how="shop" id="yellowbark-grocer"
+        raw-risk "food-poisoned" chance=400
+    }
+
+    item "Sheep Tail Fat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 270
+        sell-price 67
+    }
+
+    ingredient "Sheep Tail Fat" {
+        group "spice"
+        from how="shop" id="yellowbark-grocer"
+    }
+
+    item "Stair Honey" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 2300
+        sell-price 575
+    }
+
+    ingredient "Stair Honey" {
+        group "sweet"
+        from how="shop" id="yellowbark-grocer"
+    }
+
+    item "Waxfall Comb" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 620
+        sell-price 155
+    }
+
+    ingredient "Waxfall Comb" {
+        group "sweet"
+        from how="quest" id="hides-for-the-boma-gates"
+    }
+
+    item "Gum Crumb Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 790
+        sell-price 197
+    }
+
+    ingredient "Gum Crumb Bait" {
+        group "bait"
+        from how="shop" id="yellowbark-general"
+    }
+
+    item "Lamp Tallow Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 790
+        sell-price 197
+    }
+
+    ingredient "Lamp Tallow Bait" {
+        group "bait"
+        from how="shop" id="yellowbark-general"
+    }
+
+    item "Wasp Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 790
+        sell-price 197
+    }
+
+    ingredient "Wasp Grub Bait" {
+        group "bait"
+        from how="drop" id="Whistle Wasp"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "skin-roast-mutton" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Skin-Roast Mutton" qty=1
+        difficulty 468
+        minutes 80
+        ingredient "Red Sheep Mutton" 2
+        ingredient "Sheep Tail Fat" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Smoked Gourd Board"
+    }
+
+    recipe "clay-jacket-guineafowl" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Clay-Jacket Guineafowl" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Game Bird" 2
+        ingredient "Sheep Tail Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Smoked Gourd Board"
+    }
+
+    item "Smoked Dikdik" {
+        rarity "common"
+        kind "food"
+        buy-price 11310
+        sell-price 2827
+    }
+
+    dish "Smoked Dikdik" {
+        savour "red-meat"
+        price 11310
+    }
+
+    recipe "smoked-dikdik" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Smoked Dikdik" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Venison" 2
+        ingredient "Sheep Tail Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Smoked Gourd Board"
+    }
+
+    item "Date and Ewe Curd" {
+        rarity "common"
+        kind "food"
+        buy-price 10990
+        sell-price 2747
+    }
+
+    dish "Date and Ewe Curd" {
+        savour "dairy"
+        price 10990
+    }
+
+    recipe "date-and-ewe-curd" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Date and Ewe Curd" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Ewe Curd" 2
+        ingredient "Thorn Date" 2
+        servings 3
+        in-book "The Smoked Gourd Board"
+    }
+
+    item "Tilapia in Soured Milk" {
+        rarity "common"
+        kind "food"
+        buy-price 11230
+        sell-price 2807
+    }
+
+    dish "Tilapia in Soured Milk" {
+        savour "fish"
+        price 11230
+    }
+
+    recipe "tilapia-in-soured-milk" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Tilapia in Soured Milk" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Grove Tilapia" 2
+        ingredient "Soured Milk" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Smoked Gourd Board"
+    }
+
+    item "Killifish Cakes" {
+        rarity "common"
+        kind "food"
+        buy-price 10870
+        sell-price 2717
+    }
+
+    dish "Killifish Cakes" {
+        savour "fish"
+        price 10870
+    }
+
+    recipe "killifish-cakes" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Killifish Cakes" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Rain Killifish" 2
+        ingredient "Flour" 1
+        ingredient "Sheep Tail Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Smoked Gourd Board"
+    }
+
+    item "Pike on the Coals" {
+        rarity "common"
+        kind "food"
+        buy-price 11560
+        sell-price 2890
+    }
+
+    dish "Pike on the Coals" {
+        savour "fish"
+        price 11560
+    }
+
+    recipe "pike-on-the-coals" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Pike on the Coals" qty=1
+        difficulty 468
+        minutes 60
+        ingredient "Grove Pike" 2
+        ingredient "Sheep Tail Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Smoked Gourd Board"
+    }
+
+    item "Warthog and Date" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 35400
+        sell-price 8850
+    }
+
+    dish "Warthog and Date" {
+        savour "red-meat"
+        price 35400
+    }
+
+    recipe "warthog-and-date" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Warthog and Date" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Wild Pork" 2
+        ingredient "Thorn Date" 2
+        ingredient "Sheep Tail Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Smoked Gourd Board"
+    }
+
+    item "Well Barb in Milk" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 33900
+        sell-price 8475
+    }
+
+    dish "Well Barb in Milk" {
+        savour "fish"
+        price 33900
+    }
+
+    recipe "well-barb-in-milk" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Well Barb in Milk" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Well Barb" 2
+        ingredient "Soured Milk" 1
+        ingredient "Salt" 1
+        step "soak"
+        servings 3
+        in-book "The Smoked Gourd Board"
+    }
+
+    item "Honey Pod Cake" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 32700
+        sell-price 8175
+    }
+
+    dish "Honey Pod Cake" {
+        savour "sweet"
+        price 32700
+        keeps #true
+    }
+
+    recipe "honey-pod-cake" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Honey Pod Cake" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Coil Pod" 2
+        ingredient "Stair Honey" 1
+        ingredient "Flour" 1
+        ingredient "Sheep Tail Fat" 1
+        servings 4
+        in-book "The Smoked Gourd Board"
+    }
+
+    item "Pool and Well Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 57400
+        sell-price 14350
+    }
+
+    dish "Pool and Well Pot" {
+        savour "fish"
+        price 57400
+    }
+
+    recipe "pool-and-well-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Pool and Well Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Grove Tilapia" 2
+        ingredient "Well Barb" 1
+        ingredient "Soured Milk" 1
+        ingredient "Rain Melon" 1
+        step "soak"
+        servings 4
+        in-book "The Smoked Gourd Board"
+    }
+
+    item "The Dusk and Lamp Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 78000
+        sell-price 19500
+    }
+
+    dish "The Dusk and Lamp Table" {
+        savour "fish"
+        price 78000
+    }
+
+    recipe "the-dusk-and-lamp-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Dusk and Lamp Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Dusk Tilapia" 1
+        ingredient "The Lamp Barb" 1
+        ingredient "Red Sheep Mutton" 3
+        ingredient "Rain Melon" 2
+        ingredient "Thorn Date" 2
+        ingredient "Ewe Curd" 2
+        servings 12
+        in-book "The Smoked Gourd Board"
+    }
+
+    recipe "gum-milk" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Gum Milk" qty=1
+        difficulty 640
+        minutes 40
+        ingredient "Soured Milk" 4
+        ingredient "Hookthorn Gum" 1
+        batch-days 5
+        ages #true
+        needs-cask #true
+        in-book "Gum and Gourd"
+    }
+
+    recipe "saffron-draw" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Saffron Draw" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Hookthorn Gum" 1
+        in-book "Gum and Gourd"
+    }
+
+}

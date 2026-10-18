@@ -1,0 +1,317 @@
+pack "world"
+
+moment "Gold along the Cleft" {
+    title "Gold along the Cleft"
+    describe "The sun comes level through the open rim and lays itself along the Cleft, and the cliffs on both sides go gold from the Stoa to the crest. The paint on every ledge lights as if it were wet, and the white flags of the orchestra take the colour a breath after the rows behind them."
+    location "The Orchestra"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Paint in the west wind" {
+    title "Paint in the west wind"
+    describe "A fine rose-red sand comes over the rim in the days the wind sits in the west, like smoke, and settles on the last row and every ledge in a drift as soft as flour. It rolls under a heel, and a boot leaves its print in it as clean as a seal in wax."
+    location "The Top Row"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 14 65535
+    notice 450
+    weather "wind"
+    keepsake "Paint"
+}
+
+item "Paint" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The notch in the roof" {
+    title "The notch in the roof"
+    describe "A hundred metres up, the pale underside of the roof has a notch in it where the fall comes through, and the daylight that comes in with the water is the only white on the crest. The spray in the notch holds a small bow of colour that moves with the wind and is gone when the wind drops."
+    location "The Top Row"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 10
+    days 28 65535
+    notice 450
+}
+
+moment "The shimmer at the stage's back" {
+    title "The shimmer at the stage's back"
+    describe "At the back of the stage, where the slot lets the gas up through the boards, the air shakes slowly like the air over a road in summer, though the stone is cold. A hand held into it feels nothing but a faint sweetness, and a gust that bends the laurels on the crest does not trouble it."
+    location "Stage Cleft"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 21
+    days 42 65535
+    notice 450
+}
+
+moment "A call and its answer" {
+    title "A call and its answer"
+    describe "A goat on the north crag calls, and a breath later the south crag gives the call back from across the Cleft, so that a stranger thinks a second herd is answering. The goatherds on the Row do not look up."
+    location "The Orchestra"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 12
+    days 0 65535
+    notice 350
+}
+
+moment "The pipe between cues" {
+    title "The pipe between cues"
+    describe "The pipe from the Prompter's box murmurs a cue and then goes still, a long still, and the room of the Cue-Pipe goes still with it, since the counter hears every cue as the stage does. Talk drops into the still and comes out the other side of it when the next cue is read."
+    location "Prompter's Hollow"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 20 23
+    days 14 65535
+    notice 350
+}
+
+moment "The herd bedding down" {
+    title "The herd bedding down"
+    describe "At dusk the herds come off the crags and lie down in the upper rows on stone that has kept the day's heat, bell by bell, until the last bell has stopped and the only sound in the theatre is the water ringing down the steps of the Gutter."
+    location "The Top Row"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 21
+    days 28 65535
+    notice 350
+}
+
+moment "The Leat in its bed" {
+    title "The Leat in its bed"
+    describe "In the floor of the Cleft the Leat runs over clean pebble between its stone banks so quietly in the still air that the sweat of the walls can be heard dropping into it, and the haze lies over the water and does not stir."
+    location "Stage Cleft"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 15
+    days 42 65535
+    notice 350
+}
+
+moment "Lentils in the bronze pot" {
+    title "Lentils in the bronze pot"
+    describe "The bronze pot of the Cue-Pipe is carried to the counter with the lentils stewed soft in laurel and the rind of a cheese turning in the middle of them, and the first ladle goes to whoever has come down the stair that day."
+    location "Prompter's Hollow"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 20
+    days 0 65535
+    notice 400
+}
+
+moment "Hare on a laurel spit" {
+    title "Hare on a laurel spit"
+    describe "A hare is turned on a spit of green laurel over the kermes charcoal at the ledge-front of the Row, and the smoke of the bay goes up the face of the crag with the fat, so that every door on the ledge smells of it."
+    location "Dresser's Row"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 20
+    days 14 65535
+    notice 400
+}
+
+moment "Cheese lifted from the brine" {
+    title "Cheese lifted from the brine"
+    describe "A jar is opened in the cool of a bay and a white round is lifted out from under its whey and cut, tasting of salt and of goat and of nothing else, and the pieces go along the Stoa market on the point of a knife."
+    location "Prompter's Hollow"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 14
+    days 28 65535
+    notice 400
+}
+
+moment "Acorns in the Leat" {
+    title "Acorns in the Leat"
+    describe "When the acorns fall a basket of kermes acorns lies weighted with stones in a sluice of the Leat, and the water goes brown as it leaches them. The mash that is made of them afterwards is bitter at the first mouthful and sweet at the second."
+    location "The Foldmaster's Steps"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 42 65535
+    notice 400
+    weather "clear"
+}
+
+moment "A bell at the Stoa's end" {
+    title "A bell at the Stoa's end"
+    describe "At the east end of the Stoa the two clay furnaces stand red, and the bronze goes into the mould in the pit in one long pour. When the clay is knocked away the bell is struck once with a mallet, and the founder bends to it to hear whether it has the Hollow's notes."
+    location "Prompter's Hollow"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 10 15
+    days 0 65535
+    notice 400
+}
+
+moment "A mask over its block" {
+    title "A mask over its block"
+    describe "On the ledge-front a dresser lays a goat hide soaked in whey-glue over a laurel block and presses it down with the heels of both hands, and leaves it to dry in the shade of the crag while a second dresser rubs the paint into the cheeks with a thumb."
+    location "Dresser's Row"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 14
+    days 14 65535
+    notice 400
+}
+
+moment "Bronze cut at the joint" {
+    title "Bronze cut at the joint"
+    describe "A salvager kneels in the grass beside the Way with a short axe and cuts a fallen figure at the joint where the cast was made, working round it a stroke at a time, while a figure that stands forty paces off is not looked at."
+    location "The Sacred Way"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 15
+    days 28 65535
+    notice 400
+    keepsake "Bronze paring"
+}
+
+item "Bronze paring" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A pad and its number" {
+    title "A pad and its number"
+    describe "A household takes its pad of goat-hair felt down from the peg and paints the number of its place on it again over the old one, from a number cut in a riser that is older than the household, and hangs it up to dry with the paint side out."
+    location "Prompter's Hollow"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 42 65535
+    notice 400
+}
+
+moment "Goats in the seats" {
+    title "Goats in the seats"
+    describe "In the first light the goats lie in the seats where they slept, one to a place with the forelegs tucked, and look down at the stage with no more interest than a household would, their bells silent under their chins."
+    location "The Top Row"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 8
+    days 0 65535
+    notice 400
+}
+
+moment "Herds going up the crag" {
+    title "Herds going up the crag"
+    describe "At first light the herds go up the crag behind the Row by the stair, every goat belled, and the same few notes go up the rock at different heights, so that for a quarter hour the whole face of the crag sounds like one bell being rung very slowly."
+    location "Dresser's Row"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 8
+    days 14 65535
+    notice 400
+}
+
+moment "Children in the aisles" {
+    title "Children in the aisles"
+    describe "The children of the Row play in the rows by day, running the aisle that comes at every sixth place and leaping the risers two at a time, and their shouting goes up the theatre and comes back off the south crag a breath late."
+    location "The Orchestra"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 10 16
+    days 28 65535
+    notice 400
+}
+
+moment "Laurel leaves in the spray" {
+    title "Laurel leaves in the spray"
+    describe "The wind takes the dry glossy leaves off the old laurels round the Basin and sets them spinning in the spray, and a child who has run after them clears the top step of the Gutter with a fistful and comes back wet to the knee."
+    location "The Top Row"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 13
+    days 42 65535
+    notice 400
+    weather "wind"
+    keepsake "Basin leaf"
+}
+
+item "Basin leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Two seats worn to bone" {
+    title "Two seats worn to bone"
+    describe "In the front row on the centre aisle, directly before the Prompter's box, two seats side by side are worn to hollows the colour of bone, the left a little the deeper, and the rest of the row is square-edged. The riser under them is cut with no number."
+    location "The Orchestra"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 17
+    days 0 65535
+    notice 400
+}
+
+moment "Plinths along the Way" {
+    title "Plinths along the Way"
+    describe "The square plinths beside the Sacred Way are each cut with a donor's name in letters nobody now reads, and a few of them still hold a pair of bronze feet in their sockets and nothing above them."
+    location "The Sacred Way"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 14 65535
+    notice 400
+}
+
+moment "A hundred and twenty steps" {
+    title "A hundred and twenty steps"
+    describe "The steps from the lowest row to the crest are a hundred and twenty, cut in the crag, and a seat-keeper sweeps them from the top down with a broom of laurel twigs, a step to a stroke, and does not look at the rim until the last step has been swept."
+    location "The Top Row"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 10
+    days 28 65535
+    notice 400
+}
+
+moment "Numbers in the risers" {
+    title "Numbers in the risers"
+    describe "Every riser of the lower rows is cut with a number, older than any household that keeps the place, and the keeper who has swept a row runs a thumb along each cut before he goes on to the next, as a clerk touches the figures he has checked."
+    location "The Orchestra"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 12
+    days 42 65535
+    notice 400
+}

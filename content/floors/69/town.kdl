@@ -38,7 +38,7 @@ location "Well-Wardens' Stage" {
 }
 
 edge "floor-69-stair" {
-    from "The Platform"
+    from "Tripod Platform"
     to "Weigher's Gate"
     minutes 10
     hidden #false

@@ -1,0 +1,164 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 68 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Pillar Foot Room" {
+    location "Prompter's Hollow"
+    rung "let-room"
+    rent-weekly 240000
+    beds 3
+    comfort 2
+    feature "bench"
+    furnish-slots 4
+    describe "A bay cut off with a plank wall against the foot of one of the nine thick pillars, with a bed built against the stone and the pillar's cold coming through it at night, and a window behind a sill a hand high that looks across the Hollow."
+    drawback "The pillar carries the stage floor, and whatever is dragged across the stage above is heard down the stone."
+}
+
+dwelling "Low Sill Room" {
+    location "Prompter's Hollow"
+    rung "let-room"
+    rent-weekly 310000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A barrel-vaulted bay walled to a door and a window, with the sill a hand high at its mouth that the gas does not climb, and a stone bench along the back wall with a clean felt on it for the lodger to keep."
+    drawback "The sill is a hand high and the bay is dark by evening, and every lodger learns it with a shin."
+}
+
+dwelling "Culvert Door Room" {
+    location "Prompter's Hollow"
+    rung "let-room"
+    rent-weekly 190000
+    beds 1
+    comfort 2
+    feature "bath"
+    furnish-slots 3
+    describe "A narrow bay on the Cleft's side with a door that opens on the culvert from the orchestra, whose running water is dipped from the step at the back of the room, so that the lodger has a basin that never empties."
+    drawback "The culvert sounds in the wall all night, and in the wet weeks the water stands on the floor at the door."
+}
+
+dwelling "Shuttered Lamp Room" {
+    location "Prompter's Hollow"
+    rung "let-room"
+    rent-weekly 280000
+    beds 2
+    comfort 3
+    feature "bench"
+    feature "view"
+    furnish-slots 4
+    describe "A bay near the pipe whose single lamp hangs in a shuttered lantern of bronze, with a window that looks across the dark Hollow to the one lamp of the Cue-Pipe."
+    drawback "No naked flame is carried below the Stoa wall, and the lodger who lights one is asked to put it out by everyone who sees it."
+}
+
+dwelling "Brine Store Bay" {
+    location "Prompter's Hollow"
+    rung "lease"
+    rent-weekly 1800000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "larder"
+    feature "bench"
+    furnish-slots 7
+    describe "A long bay with a floor sloped to a drain, shelves of stone round three walls for the clay jars of cheese, a hearth of kermes charcoal at the door end and a cellar cut under the flags where the brine is kept cold."
+    drawback "The brine in the cellar is cold enough to rime the lowest shelf, and the floor at the door end never dries."
+}
+
+dwelling "Jar Rack Bay" {
+    location "Prompter's Hollow"
+    rung "lease"
+    rent-weekly 1550000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "larder"
+    feature "bench"
+    furnish-slots 6
+    describe "A bay of racks of oiled laurel poles that hold the jars of the Hollow's whey and curd up off the floor, with a kitchen at the door end and a rack for curing kid under the vault, where the air is dry and cool."
+    drawback "The whey jars sweat through the summer and the whole bay is slick underfoot until the evening."
+}
+
+dwelling "Dresser's Block Room" {
+    location "Dresser's Row"
+    rung "let-room"
+    rent-weekly 250000
+    beds 3
+    comfort 2
+    feature "bench"
+    furnish-slots 4
+    describe "The inner room of a dressing chamber where the dresser's laurel blocks are stacked to the roof, with a ledge of stone to sleep on and a window cut through the rock to the ledge-front."
+    drawback "The glue pot stands at the door from morning to evening and the whole room smells of whey and hide."
+}
+
+dwelling "Mask Peg Room" {
+    location "Dresser's Row"
+    rung "let-room"
+    rent-weekly 270000
+    beds 3
+    comfort 2
+    feature "bench"
+    feature "loom"
+    furnish-slots 4
+    describe "A chamber with a doorway, a window and a rack of pegs along one wall where the masks are hung to dry, with a loom of laurel poles in the corner on which the dressers weave the goat hair that lines them."
+    drawback "The masks hang to dry at head height, and the lodger shares the room with a row of faces turned to the door."
+}
+
+dwelling "Hide Press Room" {
+    location "Dresser's Row"
+    rung "let-room"
+    rent-weekly 300000
+    beds 2
+    comfort 3
+    feature "bench"
+    feature "curing-rack"
+    furnish-slots 4
+    describe "A chamber with a press of two laurel beams and a screw set in the floor where goat hide is pressed over its block, a rack for the curing hides under the roof, and a bed on a shelf of stone above the press."
+    drawback "The press is worked at dawn and the screw is turned by someone who is not careful of the sleepers on the shelf."
+}
+
+dwelling "Ledge Corner Room" {
+    location "Dresser's Row"
+    rung "let-room"
+    rent-weekly 215000
+    beds 2
+    comfort 2
+    feature "view"
+    furnish-slots 3
+    describe "The last chamber but one at the east end of the Row, with its window cut at the corner of the ledge so that the lodger lies in bed looking along the face of the crag and over the roofs of the Steps below."
+    drawback "The wind comes round the corner of the face into the window all night, and a shutter is the only thing between the bed and the drop."
+}
+
+dwelling "Glue Pot Chamber" {
+    location "Dresser's Row"
+    rung "lease"
+    rent-weekly 1700000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "curing-rack"
+    feature "bench"
+    furnish-slots 7
+    describe "A dressing chamber with its neighbour's wall taken out, with a kitchen where the whey-glue is made over a charcoal hearth, a cellar cut into the crag for the cured hides and the cheese, and a rack for the masks in the sun on the ledge-front."
+    drawback "The glue is boiled in the first hours of the morning and the house wakes to the smell of it, and the neighbours know to the hour whether the pot has been on."
+}
+
+dwelling "Goatherd's Chamber" {
+    location "Dresser's Row"
+    rung "lease"
+    rent-weekly 1400000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "stable"
+    feature "bench"
+    furnish-slots 6
+    describe "A goatherd's chamber with a pen of laurel poles on the ledge-front for the kids and a stable cut back into the rock for the nanny, a hearth, a bench, and the crook of the house hung on its jamb beside the mask."
+    drawback "The kids are fed at first light and call from the ledge for it before, and the lodger sleeps with a goat's breath at the door."
+}
+

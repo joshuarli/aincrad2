@@ -12,7 +12,7 @@ dwelling "Hook-Sign Room" {
     comfort 3
     feature "bench"
     furnish-slots 4
-    describe "A room behind the house of the hook-maker, where every household's sign is struck in the iron and a board by the window shows the signs in a row, with a bench of red wood under it where the finished hooks are laid to be counted before they are collected."
+    describe "A room behind the smith's forge, where every household's sign is struck in the iron and a board by the window shows the signs in a row, with a bench of red wood under it where the finished hooks are laid to be counted before they are collected."
     drawback "The hooks are struck on the anvil next door from the first light, and a lodger counts every blow."
 }
 
@@ -88,7 +88,7 @@ dwelling "Fall Room" {
     comfort 2
     furnish-slots 3
     describe "A room in a house at the foot of the fall, framed in fir pole and roofed in fir bark, with the roar in the wall behind the bed and the spray on the window; the lodger sleeps on a leaf-stuffed tick and shouts across the room to the one who shares it."
-    drawback "Nothing said in the room is heard, and a lodger wakes in the night with the roar gone silent and cannot say why."
+    drawback "The damp of the spray comes through the bark roof at the corner above the bed, and the lodger moves the tick a hand along each week to keep ahead of it."
 }
 
 dwelling "Plunge Rail Room" {
@@ -124,7 +124,7 @@ dwelling "Door Board Room" {
     feature "bench"
     feature "view"
     furnish-slots 5
-    describe "A room at the end of the hamlet nearest the Door Reach, with a board on its outer wall that shows by its nails who is in the tower, and a bench at the window from which the first of the reach can be seen going up into the leaf."
+    describe "The room at the last house before the Door Reach, with a board on its outer wall whose nails show who is in the tower, and a bench at the window from which the first of the reach can be seen going up into the leaf."
     drawback "The board is read twice a day, and the lodger is asked to move from the window when it is."
 }
 

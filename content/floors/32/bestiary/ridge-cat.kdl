@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Ridge Cat. A pale cat of the rim that never goes below the moss line, and lies in a hollow of old snow as white as the snow through a long wait. One rush closes the whole distance, and once it is on a fighter it does not climb away.
+// Ridge Cat. A pale cat of the rim that never goes below the moss line, and lies in a hollow of old snow as white as the snow through a long wait. Once it is out it comes straight on, and it does not climb away.
 
 world {
     monster "Ridge Cat" {
@@ -12,11 +12,12 @@ world {
 }
 
 battle {
-    cue "ridge-cat-cavies-standing-one-way"
-    cue "ridge-cat-white-flank-rising"
-    cue "ridge-cat-snow-bursting-off-the-hollow"
+    cue "ridge-cat-ears-laid-flat"
+    cue "ridge-cat-white-flank-gathering"
+    cue "ridge-cat-hind-feet-bunching"
+    cue "ridge-cat-forepaws-pressing-down"
 
-    // The cat comes out of the hollow in one bound and takes the nearest fighter to the gravel under its weight.
+    // Hurt, the cat throws itself at the nearest fighter in one bound and takes him to the gravel under its weight.
     ability "ridge-cat-snow-rush" tags="melee skill edged natural" {
         intent "damage" "control" "single"
         phases startup=16 resolve=2 recovery=26
@@ -27,9 +28,9 @@ battle {
                 effect "apply-status" "pinned" ticks=36
             }
         }
-        telegraph at=0 cue="ridge-cat-cavies-standing-one-way" specificity=1
-        telegraph at=8 cue="ridge-cat-white-flank-rising" specificity=2
-        telegraph at=12 cue="ridge-cat-snow-bursting-off-the-hollow" specificity=3
+        telegraph at=0 cue="ridge-cat-ears-laid-flat" specificity=1
+        telegraph at=8 cue="ridge-cat-white-flank-gathering" specificity=2
+        telegraph at=12 cue="ridge-cat-hind-feet-bunching" specificity=3
         interrupt by="stagger"
         cooldown 200
     }
@@ -45,7 +46,7 @@ battle {
                 effect "apply-status" "bleeding" ticks=60
             }
         }
-        telegraph at=0 cue="ridge-cat-cavies-standing-one-way" specificity=1
+        telegraph at=0 cue="ridge-cat-forepaws-pressing-down" specificity=1
         interrupt by="stagger"
         cooldown 60
     }
@@ -68,7 +69,7 @@ battle {
         }
     }
 
-    // When the Hill Cavies on the gravel stop feeding and stand on their hind legs, all facing one way, there is a cat in that hollow. It does not break off after the first blow, and hurt to under four tenths of its life it throws its rakes one on another, so finish it or do not start.
+    // When the Hill Cavies on the gravel stop feeding and stand on their hind legs, all facing one way, there is a cat in that hollow. It does not break off after a blow and does not flee; hurt to under four tenths of its life it pins a fighter under it and rakes him with its hind feet, so finish it or do not start.
     species "ridge-cat" body="quadruped" doctrine="bold" bulk=600 tags="beast quadruped ambusher" mirrors-monster="Ridge Cat" {
         attribute "might" 14
         attribute "agility" 15
@@ -84,9 +85,10 @@ battle {
 }
 
 text {
-    term "cue" "ridge-cat-cavies-standing-one-way" "the Hill Cavies standing on their hind legs all facing one way"
-    term "cue" "ridge-cat-white-flank-rising" "a white flank lifting out of the hollow"
-    term "cue" "ridge-cat-snow-bursting-off-the-hollow" "snow bursting off the hollow's lip"
+    term "cue" "ridge-cat-ears-laid-flat" "the ears laid flat to the skull"
+    term "cue" "ridge-cat-white-flank-gathering" "a white flank gathering low"
+    term "cue" "ridge-cat-hind-feet-bunching" "the hind feet bunching under the body"
+    term "cue" "ridge-cat-forepaws-pressing-down" "the forepaws pressing down on a fighter"
     term "ability" "ridge-cat-snow-rush" "snow rush"
     term "ability" "ridge-cat-held-down-rake" "held-down rake"
     term "equipment" "ridge-cat-claws" "claws"

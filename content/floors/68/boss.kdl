@@ -1,0 +1,307 @@
+// Imported from content cards.
+// The Choragus, lord of floor 68. A bronze figure a man and a half high on the Platform at the top of the Tripod Tower, a staff in one hand and the other hand open, who led the chorus when there was a chorus to lead. The Platform is the orchestra made small, with a stone at its centre and five places marked round it.
+
+world {
+    pattern "Strophe" {
+    }
+
+    pattern "Antistrophe" {
+    }
+
+    pattern "Epode" {
+    }
+
+    pattern "The Return" {
+    }
+
+    boss "The Choragus" {
+        location "Tripod Platform"
+        sentinel "Chorus Dancers"
+        reward "Epode Mace"
+        recommended-power 33600
+        xp 18042050
+        col 1951760
+        raid-min-level 80
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Strophe" hp=5529
+        phase 2 below-hp=680 pattern="Antistrophe" hp=6048
+        phase 3 below-hp=330 pattern="Epode" hp=5702
+    }
+}
+
+battle {
+    cue "the-choragus-open-hand-turning-outward"
+    cue "the-choragus-left-foot-leading-the-circle"
+    cue "the-choragus-staff-lowered-to-the-paving"
+    cue "the-choragus-right-foot-leading-the-circle"
+    cue "the-choragus-heel-turning-back-toward-the-mark"
+    cue "the-choragus-hand-lifted-to-call-the-ring"
+    cue "the-choragus-bronze-heel-ringing-on-the-paving"
+    cue "the-choragus-staff-lifted-to-the-full-reach"
+    cue "the-choragus-feet-set-either-side-of-the-stone"
+    cue "the-choragus-staff-swung-flat-at-the-knee"
+    cue "the-choragus-staff-foot-dragging-on-the-stone"
+    cue "the-choragus-both-feet-settling-on-the-first-mark"
+
+    // The Choragus walks the edge of the Platform to his left with the open hand leading, and the arm comes round with the whole weight of the figure behind it at whoever stands on the circle.
+    ability "the-choragus-left-sweep" tags="melee heavy blunt natural strophe" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=70
+            }
+        }
+        telegraph at=0 cue="the-choragus-open-hand-turning-outward" specificity=1
+        telegraph at=14 cue="the-choragus-left-foot-leading-the-circle" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The open hand goes out first, palm up, before every sweep, and pushes aside whoever is in the way of the foot that follows.
+    ability "the-choragus-open-hand-lead" tags="melee skill blunt natural strophe" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="the-choragus-open-hand-turning-outward" specificity=1
+        telegraph at=7 cue="the-choragus-staff-lowered-to-the-paving" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The same sweep the other way: the Choragus turns on the centre stone and goes round the circle to his right with the open hand leading, and the arm comes round at whoever has moved to the side he just left.
+    ability "the-choragus-right-sweep" tags="melee heavy blunt natural antistrophe" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=70
+            }
+        }
+        telegraph at=0 cue="the-choragus-open-hand-turning-outward" specificity=1
+        telegraph at=14 cue="the-choragus-right-foot-leading-the-circle" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // At the end of the antistrophe he walks back to the mark on which he began, and puts a shoulder into whoever he finds on the way.
+    ability "the-choragus-return-step" tags="melee skill blunt natural antistrophe" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="the-choragus-open-hand-turning-outward" specificity=1
+        telegraph at=8 cue="the-choragus-heel-turning-back-toward-the-mark" specificity=2
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // He lifts the open hand to call the ring and, as a dancer comes into its place, closes the hand on whoever is nearest it.
+    ability "the-choragus-answering-clasp" tags="melee skill blunt natural antistrophe" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=45
+            }
+        }
+        telegraph at=0 cue="the-choragus-hand-lifted-to-call-the-ring" specificity=1
+        telegraph at=8 cue="the-choragus-bronze-heel-ringing-on-the-paving" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // Standing, the Choragus lifts the staff to the full reach of the arm and brings it down on the stone at the centre of the Platform, and the blow is struck at whoever is on the mark he last stood on.
+    ability "the-choragus-centre-stone-blow" tags="melee heavy blunt natural epode" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=20
+        selector "enemy"
+        effect "damage" scale=3600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=80
+            }
+        }
+        telegraph at=0 cue="the-choragus-staff-lifted-to-the-full-reach" specificity=2
+        telegraph at=20 cue="the-choragus-feet-set-either-side-of-the-stone" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // The staff comes round flat at knee height, once, across the whole breadth of the circle and the party standing in it.
+    ability "the-choragus-staff-turn" tags="melee area blunt natural epode" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=32
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=40
+            }
+        }
+        telegraph at=0 cue="the-choragus-staff-lifted-to-the-full-reach" specificity=2
+        telegraph at=12 cue="the-choragus-staff-swung-flat-at-the-knee" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The staff foot is dragged across the paving in a slow line, in time with nothing, and leaves whoever it crosses slow to get clear of the stone.
+    ability "the-choragus-last-measure" tags="melee skill blunt natural epode" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-choragus-staff-lifted-to-the-full-reach" specificity=2
+        telegraph at=9 cue="the-choragus-staff-foot-dragging-on-the-stone" specificity=2
+        interrupt by="stagger"
+    }
+
+    // A sweep that comes to rest on the first mark with both feet together and the arm hanging, and a long still before anything more; the Choragus never does it, and it is what the old story says he does.
+    ability "the-choragus-mark-rest" tags="melee heavy blunt natural the-return" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=-4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=18
+            }
+        }
+        telegraph at=0 cue="the-choragus-open-hand-turning-outward" specificity=1
+        telegraph at=14 cue="the-choragus-both-feet-settling-on-the-first-mark" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "the-choragus-staff" slot="natural" natural=#true {
+        weapon family="slam" power=7 channel="blunt" penetration=260 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-choragus-left-sweep"
+        grants "the-choragus-open-hand-lead"
+        grants "the-choragus-right-sweep"
+        grants "the-choragus-return-step"
+        grants "the-choragus-answering-clasp"
+        grants "the-choragus-centre-stone-blow"
+        grants "the-choragus-staff-turn"
+        grants "the-choragus-last-measure"
+        grants "the-choragus-mark-rest"
+    }
+
+    equipment "the-choragus-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 8
+            protection "blunt" 3
+        }
+    }
+
+    // The open hand leads every sweep, so the hand is the first thing a fighter sees of the next blow. The ode runs in three parts and the third is struck from the mark the second ends on, at whoever is standing there. The staff arm is the part with something in it, and a staff-head comes away from a broken arm.
+    species "the-choragus" body="statue" doctrine="bold" bulk=11000 tags="statue boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 12
+        attribute "endurance" 19
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-choragus-staff"
+        natural "the-choragus-hide"
+        ability "advance"
+    }
+
+    // Goes round the circle to his left with the open hand leading, a heavy sweep with the staff held back, and between sweeps puts out the open hand ahead of him to push aside whoever is in the way.
+    doctrine "the-choragus-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-choragus-left-sweep" target="highest(threat)"
+        rule do="the-choragus-open-hand-lead" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Goes round the circle to his right in the same sweep while the ring comes up the stair and takes its places, and at the end of the sweep walks back to the mark he began on.
+    doctrine "the-choragus-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-choragus-right-sweep" target="highest(threat)"
+        rule do="the-choragus-return-step" target="highest(threat)"
+        rule do="the-choragus-answering-clasp" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Stands on the mark the second part ended on and brings the staff down on the centre stone at whoever is there, turning the staff flat across the circle between blows and dragging its foot over the paving in the last measure.
+    doctrine "the-choragus-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-choragus-centre-stone-blow" target="highest(threat)"
+        rule do="the-choragus-last-measure" target="highest(threat)"
+        rule do="the-choragus-staff-turn"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Choragus" species="the-choragus" sentinel="chorus-dancers" {
+        phase below=1000 doctrine="the-choragus-phase-1"
+        phase below=680 doctrine="the-choragus-phase-2" adds=1
+        phase below=330 doctrine="the-choragus-phase-3"
+        pattern "Strophe" tag="strophe"
+        pattern "Antistrophe" tag="antistrophe"
+        pattern "Epode" tag="epode"
+        pattern "The Return" tag="the-return"
+        drop part="left-arm" item="Choragus's Staff-Head"
+    }
+}
+
+text {
+    term "cue" "the-choragus-open-hand-turning-outward" "the open hand turning outward at the end of the arm"
+    term "cue" "the-choragus-left-foot-leading-the-circle" "the left foot leading round the edge of the circle"
+    term "cue" "the-choragus-staff-lowered-to-the-paving" "the staff lowered until its foot touches the paving"
+    term "cue" "the-choragus-right-foot-leading-the-circle" "the right foot leading round the edge of the circle"
+    term "cue" "the-choragus-heel-turning-back-toward-the-mark" "the heel turning back toward the mark the ode began on"
+    term "cue" "the-choragus-hand-lifted-to-call-the-ring" "the open hand lifted to call the ring"
+    term "cue" "the-choragus-bronze-heel-ringing-on-the-paving" "a bronze heel ringing on the paving"
+    term "cue" "the-choragus-staff-lifted-to-the-full-reach" "the staff lifted to the full reach of the arm"
+    term "cue" "the-choragus-feet-set-either-side-of-the-stone" "the feet set apart either side of the centre stone"
+    term "cue" "the-choragus-staff-swung-flat-at-the-knee" "the foot of the staff swung flat at the height of a knee"
+    term "cue" "the-choragus-staff-foot-dragging-on-the-stone" "the foot of the staff dragged across the paving"
+    term "cue" "the-choragus-both-feet-settling-on-the-first-mark" "both feet settling together on the first mark"
+    term "ability" "the-choragus-left-sweep" "left sweep"
+    term "ability" "the-choragus-open-hand-lead" "open hand lead"
+    term "ability" "the-choragus-right-sweep" "right sweep"
+    term "ability" "the-choragus-return-step" "return step"
+    term "ability" "the-choragus-answering-clasp" "answering clasp"
+    term "ability" "the-choragus-centre-stone-blow" "centre stone blow"
+    term "ability" "the-choragus-staff-turn" "staff turn"
+    term "ability" "the-choragus-last-measure" "last measure"
+    term "ability" "the-choragus-mark-rest" "mark rest"
+    term "equipment" "the-choragus-staff" "staff"
+    term "species" "the-choragus" "the choragus" plural="choraguses"
+}

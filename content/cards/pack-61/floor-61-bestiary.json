@@ -1,0 +1,2777 @@
+{
+  "part": "floor-61-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "avenue-lamplighter",
+      "name": "Avenue Lamplighter",
+      "plural": "Avenue Lamplighters",
+      "floor": 61,
+      "zones": [
+        "provosts-walk",
+        "castle-hill"
+      ],
+      "level": 71,
+      "role": "skirmisher",
+      "body": "statue",
+      "bulk": 2600,
+      "attributes": {
+        "might": 13,
+        "agility": 13,
+        "endurance": 17,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "avenue-lamplighter-pole",
+          "name": "lamp pole",
+          "type": "fold-crook",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 7,
+        "pierce": 6,
+        "blunt": 2,
+        "fire": 1
+      },
+      "moves": [
+        "avenue-lamplighter-wick-to-a-cloak",
+        "avenue-lamplighter-cap-over-the-lamp"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Comes along the Walk at the hour the lamps were lit and goes on to the next post; it lights one fighter and snuffs the ground beside him and does not stay with either, and it does not follow a party off the Walk."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "wick-cord-stub",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "lamp-brass-burner",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 213600,
+      "col_max": 217400,
+      "world": {
+        "hp": 3408,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A marble man in a lamplighter's long coat, the hem black with oil, with a pole on his shoulder that carries a wick at one end and a snuffing cap at the other. He comes along the Walk at the hour the lamps were lit and goes on to the next post, and a lit lamp beside a dark one is where he has been.",
+      "tell": "A lit lamp standing beside a dark one means he has just gone by. The wick sets one fighter's cloak alight and the cap blinds whoever it comes down on, one after the other, and each waits out a long cooldown. His hide turns the edge and the point and does least against a hammer. The snuffing cap rides the arm that carries the pole, and a broken arm may yield the cap.",
+      "verbs": [
+        "lit",
+        "snuffed",
+        "put out"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "quay-bellman",
+      "name": "Quay Bellman",
+      "plural": "Quay Bellmen",
+      "floor": 61,
+      "zones": [
+        "lake-gate-quay"
+      ],
+      "level": 71,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 3600,
+      "attributes": {
+        "might": 16,
+        "agility": 8,
+        "endurance": 19,
+        "perception": 10,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "quay-bellman-bell-rope",
+          "name": "bell rope",
+          "type": "weighted-cord",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 8,
+        "blunt": 3,
+        "fire": 4
+      },
+      "moves": [
+        "quay-bellman-long-third-stroke",
+        "quay-bellman-rope-haul"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 750,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs on the rope of the hour bell in the Bell-House and rings the lake's hour and no other; it fights what comes into the yard of the house and does not step out of it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bell-rope-strand",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "bell-metal-flake",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 214800,
+      "col_max": 218900,
+      "world": {
+        "hp": 3408,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A marble man hung on the rope of the hour bell in the roofed frame on the quay, grey at the vein and green at the foot with the lake's damp. He rings the lake's hour and no other, and the Landing sets its small bell by him.",
+      "tell": "He rings in threes: two light strokes and a long third that dazes everyone in the yard of the house, so the two light strokes are the time to be out of the yard or ready for the third. A stroke of the bell with no note from the bowl before it is his sign. His hide is poorest against weight that comes down on it. The rope-hand is the part to break, and a broken hand may yield the rope-hand whole.",
+      "verbs": [
+        "tolled",
+        "hauled",
+        "rang"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "gate-herald",
+      "name": "Gate Herald",
+      "plural": "Gate Heralds",
+      "floor": 61,
+      "zones": [
+        "cut-quay"
+      ],
+      "level": 72,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 2800,
+      "attributes": {
+        "might": 14,
+        "agility": 9,
+        "endurance": 18,
+        "perception": 13,
+        "will": 15,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "gate-herald-trumpet",
+          "name": "trumpet",
+          "type": "drumstick",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 8,
+        "blunt": 3,
+        "fire": 3
+      },
+      "moves": [
+        "gate-herald-first-call",
+        "gate-herald-third-call"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands on his plinth over the Gate and never leaves it; he calls down the line of whoever comes within sound of the quay and does not step off the stone."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "tabard-brocade-scrap",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "trumpet-brass-rim",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 218500,
+      "col_max": 222600,
+      "world": {
+        "hp": 3456,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A marble herald in a tabard with a long straight trumpet, on his plinth over the Gate, whose call opened the quay at first light and shut it at the last bell. He never leaves the plinth.",
+      "tell": "Each call shoves the front rank back a pace, off its balance, and the third call is the one that leaves a fighter wet and winded at the quay's lip. The tabard heaves once more for the third than for the first two. The horn is the head: break it and the calls are gone from him, and the horn may come away whole.",
+      "verbs": [
+        "called down on",
+        "blew back",
+        "shouted at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "quay-ferryman",
+      "name": "Quay Ferryman",
+      "plural": "Quay Ferrymen",
+      "floor": 61,
+      "zones": [
+        "lake-gate-quay"
+      ],
+      "level": 72,
+      "role": "guardian",
+      "body": "statue",
+      "bulk": 3000,
+      "attributes": {
+        "might": 17,
+        "agility": 9,
+        "endurance": 18,
+        "perception": 11,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "quay-ferryman-pole",
+          "name": "ferry pole",
+          "type": "carter-shove",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 8,
+        "blunt": 3,
+        "fire": 3
+      },
+      "moves": [
+        "quay-ferryman-collar-carry",
+        "quay-ferryman-collar-grip"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands at the foot of the Water-Stairs with one hand held out for a fare; it takes a fighter by the collar and carries him across the quay, and rests on its pole after each crossing."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pole-whipping-cord",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "boat-hook-iron",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 219700,
+      "col_max": 223800,
+      "world": {
+        "hp": 3456,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A marble boatman at the foot of the Water-Stairs with a pole and one hand held out for a fare, where the ferry puts in. The ferry boatmen leave the day's first coin in the hand, and it is still there at dusk.",
+      "tell": "A wet pole beside a dry stair is his sign. The hand held out for the fare is the tell for the carry, which sets a fighter down two bands away and leaves him off his balance, and the Ferryman rests on his pole after each crossing, which is the party's opening. His hide is poorest against a hammer. A broken arm may yield the pole-shoe.",
+      "verbs": [
+        "carried",
+        "gripped",
+        "set down"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lake-tollman",
+      "name": "Lake Tollman",
+      "plural": "Lake Tollmen",
+      "floor": 61,
+      "zones": [
+        "lake-gate-quay",
+        "landing-shore"
+      ],
+      "level": 71,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 1100,
+      "attributes": {
+        "might": 14,
+        "agility": 13,
+        "endurance": 16,
+        "perception": 14,
+        "will": 16,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lake-tollman-measuring-stick",
+          "name": "measuring stick",
+          "type": "elder-staff",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "lake-tollman-meet-on-the-stick",
+        "lake-tollman-answer-in-the-pause"
+      ],
+      "behavior": {
+        "doctrine": "honorable",
+        "boldness": 500,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Sits where the water meets the stair and asks his toll in words that are not the city's; he fights by the book, and when he is beaten he steps aside and lets the party by."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "tollman-s-oilskin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "pile-alder-peg",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 215900,
+      "col_max": 220100,
+      "world": {
+        "hp": 3408,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale, thick-skinned fish-man with a green back like the lake's weed, tall as a man and long in the arm, in boatmen's oilskin bought from the ferrymen with char. He sits with a measuring stick across his knees and asks his toll.",
+      "tell": "He meets a blow on the stick, answers in the pause after it, and yields rather than die: a beaten Tollman steps aside and lets the party by, which is all he asks, and a veteran who expects to be dragged off the step is not. His oilskin turns little. The stick is held in the right hand, and a broken hand may yield it.",
+      "verbs": [
+        "met on the stick",
+        "answered",
+        "rapped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "quay-otter",
+      "name": "Quay Otter",
+      "plural": "Quay Otters",
+      "floor": 61,
+      "zones": [
+        "lake-gate-quay",
+        "cut-quay",
+        "landing-shore"
+      ],
+      "level": 72,
+      "role": "skirmisher",
+      "body": "tailed-quadruped",
+      "bulk": 800,
+      "attributes": {
+        "might": 14,
+        "agility": 19,
+        "endurance": 15,
+        "perception": 15,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "quay-otter-teeth",
+          "name": "teeth",
+          "type": "mink-teeth",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 7,
+        "pierce": 6,
+        "blunt": 2,
+        "fire": 1
+      },
+      "moves": [
+        "quay-otter-flurry-of-three",
+        "quay-otter-wet-coat-lunge"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Comes out of its holt in the quay wall to the offal under the lamps and rushes whatever is near it; after a flurry it has to roll on dry stone to put its coat right, and does not go on until it has."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "quay-otter-fur",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "quay-otter-tooth",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 224500,
+      "col_max": 229800,
+      "world": {
+        "hp": 3456,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dog otter as long as a man, fat on the lake's char, with a coat so thick that a blade comes out of it wet. It is the quickest thing in the city, and its pelt is the dearest fur on the floor.",
+      "tell": "Three bites to a blow, each hard to hit, and then the roll: after every flurry the otter has to roll on dry stone to put its fur right, and that roll is the whole of the party's opening. The wet coat turns a cut and a point and gives way to weight. The pelt is on the tail, and a broken tail may yield it.",
+      "verbs": [
+        "bit",
+        "rushed",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "quay-egret",
+      "name": "Quay Egret",
+      "plural": "Quay Egrets",
+      "floor": 61,
+      "zones": [
+        "cut-quay",
+        "provosts-walk",
+        "landing-shore"
+      ],
+      "level": 71,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 60,
+      "attributes": {
+        "might": 11,
+        "agility": 16,
+        "endurance": 9,
+        "perception": 20,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "quay-egret-bill",
+          "name": "bill",
+          "type": "crane-bill",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 200
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "quay-egret-unseen-thrust",
+        "quay-egret-step-and-jab"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands on a plinth among the marble figures with its neck folded, as still and as white as they are, and does nothing until a fighter is within a pace; it goes back to standing when nothing follows."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "quay-egret-plume",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "quay-egret-bill-tip",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 220900,
+      "col_max": 226200,
+      "world": {
+        "hp": 3408,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A white egret that stands on a plinth among the marble figures of the quay as still as they are and cannot be told from them until it moves. It takes the small fish the lamps draw.",
+      "tell": "It waits with its neck folded until a fighter is within a pace, and the first thrust, at the throat, comes unseen and leaves the fighter surprised; after that it steps and jabs high, and goes back to standing when nothing follows. It has almost no hide. The bill is the head, and a broken head may yield the tip.",
+      "verbs": [
+        "speared",
+        "jabbed at",
+        "stabbed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tower-peregrine",
+      "name": "Tower Peregrine",
+      "plural": "Tower Peregrines",
+      "floor": 61,
+      "zones": [
+        "cut-quay",
+        "provosts-walk",
+        "landing-shore",
+        "castle-hill",
+        "the-petitions"
+      ],
+      "level": 72,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 70,
+      "attributes": {
+        "might": 12,
+        "agility": 19,
+        "endurance": 9,
+        "perception": 20,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tower-peregrine-talons",
+          "name": "talons",
+          "type": "saker-talons",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "tower-peregrine-closed-foot-stoop",
+        "tower-peregrine-roof-pass"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 750,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lives on the castle roofs on the pigeons of the quays; it stoops and goes up again and never lands, and it never stoops twice in the same line."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "tower-peregrine-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "tower-peregrine-talon",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 222300,
+      "col_max": 227500,
+      "world": {
+        "hp": 3456,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A peregrine of the castle tower that lives on the pigeons of the quays and takes the coot over the lake. It stoops as it would on a pigeon, with the foot closed.",
+      "tell": "The stoop is a closed fist and not a claw: it knocks and stuns and does not cut. A pointed shadow folding in the sky is the tell, and the stoop is followed by a long cooldown, which is the time to strike. It has almost no hide, so any blow that lands tells on it. A broken wing may yield the flight feather whole.",
+      "verbs": [
+        "stooped on",
+        "knocked down",
+        "clipped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "channel-bat",
+      "name": "Channel Bat",
+      "plural": "Channel Bats",
+      "floor": 61,
+      "zones": [
+        "the-petitions"
+      ],
+      "level": 72,
+      "role": "ambusher",
+      "body": "bat",
+      "bulk": 40,
+      "attributes": {
+        "might": 9,
+        "agility": 17,
+        "endurance": 10,
+        "perception": 15,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "channel-bat-fangs",
+          "name": "fangs",
+          "type": "gallery-bat-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "channel-bat-arch-drop",
+        "channel-bat-dust-shriek"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Roosts over the arch of a stair door in the dry channels of the Writs and drops on whoever stops beneath it; it is slow to climb back and does not follow a party down the stair."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "channel-bat-wing-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "channel-bat-fang",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 209600,
+      "col_max": 213900,
+      "world": {
+        "hp": 3456,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bat of the dry channels above, roosting over the arch of a stair door. Its cousin above drops only under a keystone, and this one cannot tell one arch from another.",
+      "tell": "The wings unfolding from the keystone are the warning, and the drop that follows is heavy and bleeds. It is slow to recover from it, and the long cooldown after leaves the party a clear stretch. Its hide is thin. A broken wing may yield the wing-skin.",
+      "verbs": [
+        "dropped on",
+        "bit",
+        "shrieked at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "landing-lizard",
+      "name": "Landing Lizard",
+      "plural": "Landing Lizards",
+      "floor": 61,
+      "zones": [
+        "the-petitions"
+      ],
+      "level": 71,
+      "role": "skirmisher",
+      "body": "lizard",
+      "bulk": 90,
+      "attributes": {
+        "might": 10,
+        "agility": 17,
+        "endurance": 10,
+        "perception": 15,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "landing-lizard-jaws",
+          "name": "jaws",
+          "type": "basking-jaws",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "landing-lizard-sunlit-dart",
+        "landing-lizard-cooled-bite"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Basks in the one window of the Ledgers' landing and is quick while the light lies on it and slow when the light has moved off; it does not follow a party down the stair."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "landing-lizard-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "landing-lizard-fang",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 208900,
+      "col_max": 213100,
+      "world": {
+        "hp": 3408,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A lizard of the sunward faces above, basking in the one window of a landing. Its cousin slows in a fighter's shadow, and this one slows in the hour.",
+      "tell": "Its sunlit dart leaves it quick for a short spell, and its cooled bite is a slow stroke with a long recovery, which is the time to press. It has a little hide on its back and none underneath.",
+      "verbs": [
+        "darted at",
+        "bit",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-chancery-lion",
+      "title": "The Chancery Lion",
+      "floor": 61,
+      "room": "castle-hill",
+      "creature": {
+        "id": "the-chancery-lion",
+        "name": "The Chancery Lion",
+        "plural": "Chancery Lions",
+        "floor": 61,
+        "zones": [
+          "castle-hill"
+        ],
+        "level": 71,
+        "role": "field-boss",
+        "body": "tailed-quadruped",
+        "bulk": 5200,
+        "attributes": {
+          "might": 20,
+          "agility": 14,
+          "endurance": 19,
+          "perception": 14,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-chancery-lion-claws",
+            "name": "claws",
+            "type": "claw",
+            "power": 8,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 8,
+          "pierce": 8,
+          "blunt": 3,
+          "fire": 4
+        },
+        "moves": [
+          "the-chancery-lion-pace-rake",
+          "the-chancery-lion-couchant-cuff",
+          "the-chancery-lion-step-bound",
+          "the-chancery-lion-stair-spring",
+          "the-chancery-lion-slow-rise"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 750,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies couchant on the third step and answers whatever comes within a pace with the paw; when it is hurt it is on its feet and takes the steps in bounds, and it does not leave the Petitioners' Stair."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "chancery-lion-s-mane-tuft",
+            "disables": []
+          },
+          {
+            "part": "tail",
+            "drop": null,
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 11928,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A marble lion couchant on the third step of the Chancery, where the petitioners queued, its off foreleg worn pale by everyone who touched it for luck. It bars the first stair, and a party can meet it.",
+        "tell": "It lies through a whole noon without turning its head, and a slow lifting of the mane is not the start of a rise: the spring from lying, third step to the first, begins from the same lift and the steps are its ground. The paw rakes whatever stands within a pace of the step, and in the second phase it bounds the steps. Its hide turns the edge and the point and gives way to weight. Break the mane's head and the tuft comes away whole.",
+        "verbs": [
+          "raked",
+          "bounded at",
+          "sprang down on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Couchant",
+          "moves": [
+            "the-chancery-lion-pace-rake",
+            "the-chancery-lion-couchant-cuff"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lies couchant on the third step with its head on its paws and answers whatever comes within a pace with the paw that rakes, and cuffs a fighter off the step when the party is crowded on it."
+        },
+        {
+          "below": 500,
+          "pattern": "On the Steps",
+          "moves": [
+            "the-chancery-lion-step-bound",
+            "the-chancery-lion-stair-spring"
+          ],
+          "adds": {
+            "monster": "tower-peregrine",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Gets up onto its feet and takes the steps in bounds, and springs from the third step to the first onto the raid below, while a peregrine of the roofs stoops from above."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Slow Stone",
+        "moves": [
+          "the-chancery-lion-slow-rise"
+        ]
+      },
+      "reward": "pale-paw-gauntlets",
+      "recommended_party": 8,
+      "recommended_level": 72
+    },
+    {
+      "card": "boss",
+      "id": "the-chancellor",
+      "title": "The Chancellor",
+      "floor": 61,
+      "room": "sealing-room",
+      "creature": {
+        "id": "the-chancellor",
+        "name": "The Chancellor",
+        "plural": "Chancellors",
+        "floor": 61,
+        "zones": [
+          "sealing-room"
+        ],
+        "level": 72,
+        "role": "field-boss",
+        "body": "statue",
+        "bulk": 9800,
+        "attributes": {
+          "might": 20,
+          "agility": 12,
+          "endurance": 20,
+          "perception": 15,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-chancellor-seal",
+            "name": "seal",
+            "type": "slam",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 250
+          },
+          {
+            "id": "the-chancellor-scroll-cases",
+            "name": "scroll cases",
+            "type": "thrown-stone",
+            "power": 6,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 9,
+          "pierce": 9,
+          "blunt": 4,
+          "fire": 5
+        },
+        "moves": [
+          "the-chancellor-before-the-chair-stamp",
+          "the-chancellor-chair-arm-cuff",
+          "the-chancellor-length-of-the-room-throw",
+          "the-chancellor-case-after-case",
+          "the-chancellor-risen-cuff",
+          "the-chancellor-high-seal",
+          "the-chancellor-print-edge-press",
+          "the-chancellor-dais-step-stamp",
+          "the-chancellor-fresh-mark-stamp"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Sits in the chair of state on the dais with the great seal in one hand and a scroll case in the other; he rises when he is hurt, and comes down off the dais when he is hurt again, and does not leave the Sealing Room."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-arm",
+            "drop": "chancellor-s-seal-matrix",
+            "disables": []
+          },
+          {
+            "part": "left-arm",
+            "drop": null,
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 31104,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The lake's chancellor, in a chair of state on the dais of the Sealing Room at the top of the Chancery, with the great seal in one hand and a scroll case in the other and a hundred pigeonholes in the wall behind him. He is a marble man, held together by one pin at the nape.",
+        "tell": "Each stamp leaves its print in the dust of the floor, bright where the marble shows, and the seal falls first on the old print: the print just left is the worst place to stand. Seated he stamps down on whoever stands before the chair, risen he throws scroll cases down the length of the room, and in the third phase he comes down off the dais with the seal held high. His hide is poorest against weight. Break the seal arm and the seal-matrix comes away whole.",
+        "verbs": [
+          "stamped",
+          "hurled a case at",
+          "sealed down on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Petition",
+          "moves": [
+            "the-chancellor-before-the-chair-stamp",
+            "the-chancellor-chair-arm-cuff"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Sits in the chair of state and stamps the seal down on whoever stands before it, on the print of the last stamp, and cuffs with the scroll case at anyone who comes in close."
+        },
+        {
+          "below": 650,
+          "pattern": "Writ",
+          "moves": [
+            "the-chancellor-length-of-the-room-throw",
+            "the-chancellor-case-after-case",
+            "the-chancellor-risen-cuff"
+          ],
+          "adds": {
+            "monster": "channel-bat",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Rises from the chair and throws the scroll cases down the length of the room one after another, and two bats of the Writs come down the stair behind the thrown cases."
+        },
+        {
+          "below": 300,
+          "pattern": "Seal",
+          "moves": [
+            "the-chancellor-high-seal",
+            "the-chancellor-print-edge-press",
+            "the-chancellor-dais-step-stamp"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Comes down off the dais with the great seal held high and presses it down on the bright prints in the floor, and rolls it along their line on its edge."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Fresh Mark",
+        "moves": [
+          "the-chancellor-fresh-mark-stamp"
+        ]
+      },
+      "reward": "sealed-short-sword",
+      "recommended_party": 20,
+      "recommended_level": 72
+    },
+    {
+      "card": "move",
+      "id": "avenue-lamplighter-wick-to-a-cloak",
+      "name": "wick to a cloak",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "fire",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "avenue-lamplighter-wick-end-swung-down",
+          "looks_like": "the wick end of the pole swung down toward a cloak",
+          "specificity": 2
+        },
+        {
+          "at": 7,
+          "cue": "avenue-lamplighter-wick-flaring-at-the-tip",
+          "looks_like": "the wick flaring at its tip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lit",
+        "set alight",
+        "touched a flame to"
+      ],
+      "description": "The pole comes off the shoulder and the lit wick end is laid against one fighter's cloak, and it is gone from that fighter before the cloak has caught."
+    },
+    {
+      "card": "move",
+      "id": "avenue-lamplighter-cap-over-the-lamp",
+      "name": "cap over the lamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "avenue-lamplighter-pole-turned-on-the-shoulder",
+          "looks_like": "the pole turned end for end on the shoulder",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "avenue-lamplighter-cap-raised-toward-a-lamp",
+          "looks_like": "the snuffing cap raised toward a lamp",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snuffed",
+        "put out",
+        "brought the cap down on"
+      ],
+      "description": "The snuffing cap comes down over the nearest lamp, or over the fighter nearest it, and the smoke of the put-out wick rolls over whoever stands there."
+    },
+    {
+      "card": "move",
+      "id": "quay-bellman-long-third-stroke",
+      "name": "long third stroke",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quay-bellman-two-light-strokes",
+          "looks_like": "two light strokes of the bell, close together",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "quay-bellman-rope-hauled-to-the-chest",
+          "looks_like": "the rope hauled hand over hand to the chest for the long pull",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tolled over",
+        "rang the head of",
+        "struck with the long bell on"
+      ],
+      "description": "Two light strokes and a long third, and the third is the one that rings in the yard of the house and leaves everyone in it with the sound in their heads."
+    },
+    {
+      "card": "move",
+      "id": "quay-bellman-rope-haul",
+      "name": "rope haul",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 14
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quay-bellman-rope-hand-closing-on-the-rope",
+          "looks_like": "the rope-hand closing on the bell rope",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hauled",
+        "swung the rope on",
+        "dragged"
+      ],
+      "description": "The rope-hand takes the bell rope and hauls, and the weight at the end of it comes round on whoever is in the way."
+    },
+    {
+      "card": "move",
+      "id": "gate-herald-first-call",
+      "name": "call",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gate-herald-trumpet-raised-to-the-lip",
+          "looks_like": "the long trumpet raised to the lip",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "gate-herald-chest-filled-for-the-call",
+          "looks_like": "the chest filled for the call",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved with a call",
+        "blew back",
+        "called down on"
+      ],
+      "description": "The call that opened the quay, blown down the line of the front rank so that it is shoved back a pace by the sound and stumbles on the stone."
+    },
+    {
+      "card": "move",
+      "id": "gate-herald-third-call",
+      "name": "closing call",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "soaked",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "gate-herald-tabard-heaving-for-the-third",
+          "looks_like": "the tabard heaving once more than for the first two calls",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "gate-herald-trumpet-swept-down-the-quay",
+          "looks_like": "the trumpet swept down the length of the quay",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "blew over",
+        "called the quay shut on",
+        "shoved toward the water"
+      ],
+      "description": "The call that shut the quay at the last bell, blown the length of the line so that those at its lip are driven back toward the lake and are wet and short of breath when they stop."
+    },
+    {
+      "card": "move",
+      "id": "quay-ferryman-collar-carry",
+      "name": "carry",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quay-ferryman-free-hand-held-out-for-a-fare",
+          "looks_like": "the free hand held out for a fare",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "quay-ferryman-hand-closing-on-a-collar",
+          "looks_like": "the hand closing on a collar",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "carried across",
+        "ferried off",
+        "set down beyond the line"
+      ],
+      "description": "The hand that was held out for a fare closes on a collar, and the fighter is carried two bands across the quay and set down, while the Ferryman stands on his pole for the walk back."
+    },
+    {
+      "card": "move",
+      "id": "quay-ferryman-collar-grip",
+      "name": "collar grip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quay-ferryman-hand-reaching-for-a-collar",
+          "looks_like": "the hand reaching for a collar",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took by the collar",
+        "held by the collar",
+        "gripped"
+      ],
+      "description": "A fighter taken by the collar and held at the pole's length, for as long as the Ferryman cares to keep him there."
+    },
+    {
+      "card": "move",
+      "id": "lake-tollman-meet-on-the-stick",
+      "name": "meet on the stick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "parrying",
+          "ticks": 80,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lake-tollman-stick-lifted-across-the-body",
+          "looks_like": "the measuring stick lifted across the body",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "met on the stick",
+        "turned aside",
+        "rapped"
+      ],
+      "description": "The measuring stick comes across to meet the blow, and whatever follows it comes after the stick has taken the weight of the first."
+    },
+    {
+      "card": "move",
+      "id": "lake-tollman-answer-in-the-pause",
+      "name": "answer in the pause",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lake-tollman-stick-drawn-back-after-the-meeting",
+          "looks_like": "the stick drawn back after the meeting",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "answered",
+        "rapped back at",
+        "paid back"
+      ],
+      "description": "The answer to a blow that has been met, made in the pause after it and with the stick held short."
+    },
+    {
+      "card": "move",
+      "id": "quay-otter-flurry-of-three",
+      "name": "flurry of three",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": -2,
+      "startup": 10,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 14,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quay-otter-back-arched-on-the-wall",
+          "looks_like": "the back arched along the top of the wall",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "quay-otter-lips-drawn-back",
+          "looks_like": "the lips drawn back from the teeth",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit three times at",
+        "snapped three times at",
+        "rushed"
+      ],
+      "description": "Three bites in the one rush, each quick and low, and then the otter has to roll on dry stone to put its coat right before it can go on."
+    },
+    {
+      "card": "move",
+      "id": "quay-otter-wet-coat-lunge",
+      "name": "wet-coat lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quay-otter-coat-shaken-out-wet",
+          "looks_like": "the coat shaken out and standing in wet spikes",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged at",
+        "went for",
+        "snapped at"
+      ],
+      "description": "A single lunge out of the wet coat, from a body long as a man and fed on the lake's char, with the whole weight behind the teeth."
+    },
+    {
+      "card": "move",
+      "id": "quay-egret-unseen-thrust",
+      "name": "unseen thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "surprised",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quay-egret-neck-folded-on-the-plinth",
+          "looks_like": "a neck folded white against a white breast, like the marble beside it",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "speared the throat of",
+        "struck unseen at",
+        "stabbed out of the stillness at"
+      ],
+      "description": "The first thrust of the bill, at the throat, from a bird that was a marble figure until it moved."
+    },
+    {
+      "card": "move",
+      "id": "quay-egret-step-and-jab",
+      "name": "step and jab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quay-egret-one-long-step",
+          "looks_like": "one long step on the plinth",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stepped and jabbed at",
+        "jabbed high at",
+        "pecked at"
+      ],
+      "description": "A long step on thin legs and a jab pitched high, and then the egret goes back to standing if nothing follows."
+    },
+    {
+      "card": "move",
+      "id": "tower-peregrine-closed-foot-stoop",
+      "name": "closed-foot stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tower-peregrine-pointed-shadow-folding-in-the-sky",
+          "looks_like": "a pointed shadow folding in the sky above the roofs",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "tower-peregrine-foot-balled-shut",
+          "looks_like": "the foot balled shut as the wings fold",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "knocked down out of the air",
+        "struck with a closed foot"
+      ],
+      "description": "The stoop it makes on a pigeon, with the foot closed into a fist, that knocks its prey out of the air and does not cut it."
+    },
+    {
+      "card": "move",
+      "id": "tower-peregrine-roof-pass",
+      "name": "roof pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tower-peregrine-wings-half-folded",
+          "looks_like": "the wings half folded in a low glide",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "brushed past",
+        "swept past",
+        "clipped"
+      ],
+      "description": "A low pass along the roof line with the foot half closed, that clips a fighter and is gone before it can be answered."
+    },
+    {
+      "card": "move",
+      "id": "channel-bat-arch-drop",
+      "name": "arch drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "channel-bat-wings-unfolding-over-the-arch",
+          "looks_like": "the wings unfolding from the keystone of the arch",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "channel-bat-claws-letting-go-of-the-stone",
+          "looks_like": "the claws letting go of the stone",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "fell on",
+        "bit as it fell on"
+      ],
+      "description": "The drop from the roost over the arch of the stair door onto whoever has stopped beneath it, with the fangs first."
+    },
+    {
+      "card": "move",
+      "id": "channel-bat-dust-shriek",
+      "name": "dust shriek",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "channel-bat-mouth-gaping-in-the-dust",
+          "looks_like": "the mouth gaping in the dust of the channel",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shrieked at",
+        "screamed in the face of",
+        "bit at"
+      ],
+      "description": "A shriek out of the dry dust of the channel at the face of whoever it fell on, and a bite behind it."
+    },
+    {
+      "card": "move",
+      "id": "landing-lizard-sunlit-dart",
+      "name": "sunlit dart",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 8,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 10,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hasted",
+          "ticks": 160,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "landing-lizard-flanks-flat-in-the-light",
+          "looks_like": "the flanks pressed flat in the bar of light",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "darted at",
+        "snapped in the light at",
+        "shot out at"
+      ],
+      "description": "A dart out of the light on the sill, quick with the sun in its blood, and the quickness stays on it for a little after."
+    },
+    {
+      "card": "move",
+      "id": "landing-lizard-cooled-bite",
+      "name": "cooled bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 10,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "landing-lizard-body-drawn-off-the-sill",
+          "looks_like": "the body drawn off the bright sill",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit sluggishly at",
+        "snapped slowly at",
+        "dragged itself at"
+      ],
+      "description": "A bite from the shadow beside the window, when the light has moved off the sill and the lizard has gone slow with it."
+    },
+    {
+      "card": "move",
+      "id": "the-chancery-lion-pace-rake",
+      "name": "pace rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 14,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-chancery-lion-worn-foreleg-slid-forward",
+          "looks_like": "the pale off foreleg slid a hand forward on the step",
+          "specificity": 2
+        },
+        {
+          "at": 7,
+          "cue": "the-chancery-lion-claws-set-in-the-marble",
+          "looks_like": "the claws set into the marble of the step",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed",
+        "tore at"
+      ],
+      "description": "The paw that everyone touched for luck comes forward a hand and rakes whatever stands within a pace of the step."
+    },
+    {
+      "card": "move",
+      "id": "the-chancery-lion-couchant-cuff",
+      "name": "couchant cuff",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-chancery-lion-head-turning-on-the-paws",
+          "looks_like": "the great head turning on the folded paws",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "the-chancery-lion-shoulder-rolling-under-the-mane",
+          "looks_like": "the shoulder rolling under the mane",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cuffed",
+        "swatted",
+        "struck aside"
+      ],
+      "description": "A sweep of the foreleg from lying that swats a fighter off the step and leaves him staggering on the one below."
+    },
+    {
+      "card": "move",
+      "id": "the-chancery-lion-step-bound",
+      "name": "step bound",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-chancery-lion-haunches-bunching-on-a-step",
+          "looks_like": "the haunches bunching on a step",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bounded at",
+        "raked on the run",
+        "took the step at"
+      ],
+      "description": "A bound up or down the steps that comes down on the fighter in the way with the claws out."
+    },
+    {
+      "card": "move",
+      "id": "the-chancery-lion-stair-spring",
+      "name": "stair spring",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-chancery-lion-mane-lifting-slowly",
+          "looks_like": "the mane lifting slowly on the third step",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "the-chancery-lion-hind-feet-set-on-the-third-step",
+          "looks_like": "the hind feet set hard on the third step",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sprang down on",
+        "landed on",
+        "bore down"
+      ],
+      "description": "The spring from lying, from the third step to the first, with the whole weight of marble behind it, onto whoever has taken the steps."
+    },
+    {
+      "card": "move",
+      "id": "the-chancery-lion-slow-rise",
+      "name": "slow rise",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-chancery-lion-mane-lifting-slowly",
+          "looks_like": "the mane lifting slowly on the third step",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "the-chancery-lion-hind-feet-set-on-the-third-step",
+          "looks_like": "the hind feet set hard on the third step",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-chancery-lion-stair-spring",
+      "verbs": [
+        "rose slowly onto",
+        "got up over",
+        "lumbered at"
+      ],
+      "description": "The slow getting-up of a lion from lying that the old story tells, with the same slow lift of the mane before it as the spring has."
+    },
+    {
+      "card": "move",
+      "id": "the-chancellor-before-the-chair-stamp",
+      "name": "stamp before the chair",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-chancellor-seal-raised-off-the-chair-arm",
+          "looks_like": "the great seal raised off the arm of the chair",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "the-chancellor-seal-shadow-on-the-floor",
+          "looks_like": "the shadow of the raised seal on the floor before the chair",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stamped",
+        "sealed down on",
+        "pressed flat"
+      ],
+      "description": "The seal stamped down on the floor before the chair, on the print of the last stamp, and whoever is standing there takes it."
+    },
+    {
+      "card": "move",
+      "id": "the-chancellor-chair-arm-cuff",
+      "name": "chair-arm cuff",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-chancellor-free-hand-lifted-from-the-case",
+          "looks_like": "the free hand lifted from the scroll case",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cuffed",
+        "struck with the case",
+        "rapped"
+      ],
+      "description": "A short cuff with the scroll case from the seated figure, at whoever has come in close."
+    },
+    {
+      "card": "move",
+      "id": "the-chancellor-length-of-the-room-throw",
+      "name": "length-of-the-room throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-chancellor-case-drawn-back-over-the-shoulder",
+          "looks_like": "a scroll case drawn back over the shoulder",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "the-chancellor-arm-sweeping-down-the-room",
+          "looks_like": "the arm sweeping down the length of the room",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hurled a case at",
+        "threw down the room at",
+        "struck with a flung case"
+      ],
+      "description": "A scroll case thrown the whole length of the room at the fighter farthest from the dais, with the weight of a man behind it."
+    },
+    {
+      "card": "move",
+      "id": "the-chancellor-case-after-case",
+      "name": "case after case",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-chancellor-hand-in-the-pigeonholes",
+          "looks_like": "the free hand reaching into the pigeonholes behind",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "the-chancellor-cases-fanned-in-the-hand",
+          "looks_like": "the cases fanned in the hand",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rained cases on",
+        "threw one case after another at",
+        "pelted"
+      ],
+      "description": "Case after case thrown one behind another down the room, so that all the cases are in the air together."
+    },
+    {
+      "card": "move",
+      "id": "the-chancellor-risen-cuff",
+      "name": "risen cuff",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-chancellor-risen-arm-swung-wide",
+          "looks_like": "the risen arm swung wide of the chair",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "backhanded",
+        "cuffed",
+        "swept aside"
+      ],
+      "description": "A swing of the seal-arm from the risen figure at the fighter at the foot of the dais."
+    },
+    {
+      "card": "move",
+      "id": "the-chancellor-high-seal",
+      "name": "seal held high",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-chancellor-seal-lifted-above-the-head",
+          "looks_like": "the great seal lifted above the head",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "the-chancellor-figure-bending-over-the-print",
+          "looks_like": "the figure bending over a bright print on the floor",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stamped down from above on",
+        "brought the seal down on",
+        "crushed"
+      ],
+      "description": "The seal lifted above the head and brought down on a print in the floor with the whole of the figure over it."
+    },
+    {
+      "card": "move",
+      "id": "the-chancellor-print-edge-press",
+      "name": "print-edge press",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-chancellor-seal-turned-on-its-edge",
+          "looks_like": "the seal turned on its edge",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "the-chancellor-seal-rolled-along-the-prints",
+          "looks_like": "the seal rolled along the line of the old prints",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled the seal over",
+        "pressed along",
+        "ground down on"
+      ],
+      "description": "The seal rolled along its edge across the prints in the floor, so that everyone who has stood on a mark is struck by it."
+    },
+    {
+      "card": "move",
+      "id": "the-chancellor-dais-step-stamp",
+      "name": "dais-step stamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-chancellor-foot-set-on-the-dais-step",
+          "looks_like": "a foot set on the step of the dais",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stamped down on",
+        "struck on the step",
+        "brought the seal to"
+      ],
+      "description": "A short stamp with the seal from the foot of the dais, at whoever has come close to the chair."
+    },
+    {
+      "card": "move",
+      "id": "the-chancellor-fresh-mark-stamp",
+      "name": "stamp on a fresh mark",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-chancellor-seal-raised-off-the-chair-arm",
+          "looks_like": "the great seal raised off the arm of the chair",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "the-chancellor-seal-shadow-on-the-floor",
+          "looks_like": "the shadow of the raised seal on the floor before the chair",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-chancellor-before-the-chair-stamp",
+      "verbs": [
+        "stamped",
+        "sealed down on",
+        "pressed flat"
+      ],
+      "description": "The stamp the old story tells of, the seal falling on a mark that has never been struck, with the same raising of the seal as the stamp that falls on the old print."
+    },
+    {
+      "card": "armor",
+      "id": "pale-paw-gauntlets",
+      "name": "Pale-Paw Gauntlets",
+      "floor": 61,
+      "rarity": "rare",
+      "slot": "arms",
+      "class": "plate",
+      "protection": {
+        "slash": 10,
+        "pierce": 9,
+        "blunt": 10,
+        "fire": 3
+      },
+      "coverage": 840,
+      "encumbrance": 7,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 164000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-chancery-lion"
+        }
+      ],
+      "flavor": "Gauntlets of plate cut from salvage steel, with the back of each hand faced in a slab of the Chancery Lion's worn off foreleg ground thin as a coin and polished pale, as petitioners polished it by touching it for luck; the fist closes on a hard grip and rings on stone like a struck bell."
+    }
+  ]
+}

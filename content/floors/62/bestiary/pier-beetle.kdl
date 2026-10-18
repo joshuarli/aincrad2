@@ -1,0 +1,80 @@
+// Imported from content cards.
+// Pier Beetle. A dung beetle the size of a loaf that rolls the bats' dung from the foot of a pier into balls, in the thistle under every roost. The Voussoir Scorpion eats it, and it follows the Keystone Roller as a small cousin follows a great one.
+
+world {
+    monster "Pier Beetle" {
+        level 72
+        col-min 223000
+        col-max 226600
+        drop "Pier Beetle Wing-Case" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "pier-beetle-forelegs-braced-on-the-dung"
+
+    // The beetle puts its head down behind a ball of the roost's dung and shoves it into whatever stands in the way.
+    ability "pier-beetle-dung-shove" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="pier-beetle-forelegs-braced-on-the-dung" specificity=2
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    // A short run at the ankles with the hard wing-cases lifted, the nearest thing the beetle has to a plain blow.
+    ability "pier-beetle-case-ram" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt"
+        interrupt by="stagger"
+    }
+
+    equipment "pier-beetle-shell" slot="jaws" natural=#true {
+        weapon family="beetle-shell" power=5 channel="blunt" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "pier-beetle-dung-shove"
+        grants "pier-beetle-case-ram"
+    }
+
+    equipment "pier-beetle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 5
+        }
+    }
+
+    // It puts its head down behind a ball of dung and shoves, and the shove knocks a fighter off balance; its hard wing-cases turn the cut and the thrust better than the blow of a hammer. It is slow to turn and slower to give up the ball.
+    species "pier-beetle" body="insect" doctrine="skilled" bulk=250 tags="insect bruiser" mirrors-monster="Pier Beetle" {
+        attribute "might" 14
+        attribute "agility" 9
+        attribute "endurance" 17
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pier-beetle-shell"
+        natural "pier-beetle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pier-beetle-forelegs-braced-on-the-dung" "the forelegs braced on a ball of dung and the head put down"
+    term "ability" "pier-beetle-dung-shove" "dung shove"
+    term "ability" "pier-beetle-case-ram" "case ram"
+    term "equipment" "pier-beetle-shell" "shell"
+    term "species" "pier-beetle" "pier beetle" plural="pier beetles"
+}

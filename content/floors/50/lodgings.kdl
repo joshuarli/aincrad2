@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 50 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Gate Well Room" {
+    location "Algade"
+    rung "let-room"
+    rent-weekly 74900
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room at the foot of the brick well-head of the Stair Gate, with a cot of neem poles and the damp of the tea hills still standing on the steps outside, rented by the week to a guest who has stopped being one."
+    drawback "Slips that miss their bird fall down the stair outside, and the lodger is woken at all hours by the runner who comes to fetch them."
+}
+
+dwelling "Hatch Loft Room" {
+    location "Algade"
+    rung "let-room"
+    rent-weekly 88400
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room under the eaves of Pepper Row's first warehouse with the wall hatch of the bird loft at the head of the bed, so that the lodger hears every bird come in and the runner's voice reading the slip."
+    drawback "The hatch is opened at first light, and the lodger learns the day's price from the room below before he has his boots on."
+}
+
+dwelling "Roof Sleeper's Room" {
+    location "Algade"
+    rung "let-room"
+    rent-weekly 116000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room with a ladder to its own roof, where a bed is made up on the plaster in the hot weeks and the parapet comes to the sleeper's ear, and the hundred flocks of the evening flight go up past it."
+    drawback "The roof is white at noon and the bed is moved off it at dawn, and the lodger who forgets is burnt."
+}
+
+dwelling "Weigh Lane Room" {
+    location "Algade"
+    rung "let-room"
+    rent-weekly 144000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room off the Long Street with a bench along the wall for the ledgers and the ink of a scribe who writes slips, the smell of old brick and, faintly, of a furnace, and a window on the lane."
+    drawback "Every slip in the lane is read aloud by the runner below, and the lodger can write nothing private."
+}
+
+dwelling "Pepper Cleaners' House" {
+    location "Algade"
+    rung "lease"
+    rent-weekly 482000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A tall house of lime-washed brick on Pepper Row held by a household of spice cleaners, with a kitchen under a brick hood, a cellar cut in the Ridge's grey-red stone and a bench in the yard where the chilli is stripped."
+    drawback "The cleaners work the yard from first light, and the whole house sneezes until it learns not to breathe through its nose."
+}
+
+dwelling "Weighman's House" {
+    location "Algade"
+    rung "lease"
+    rent-weekly 540000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The house of a Row weighman, with a scale hung in the shopfront, a rack under the beams for the cured squab and a larder cut deep in the stone behind, and a hatch for the sale of weighed spice and flour."
+    drawback "The scale is the Row's own and is never lent, and the shopfront is open to every quarrel about it."
+}
+
+dwelling "Gourd Wall Room" {
+    location "Greenwall"
+    rung "let-room"
+    rent-weekly 73600
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room built against the wall of a kitchen garden, with a bed of neem poles and the gourd vines coming in at the window, rented by the week to a guest who has come down from the Long Street."
+    drawback "The carts come up the Long Street at the third hour of the dark, and the lodger is woken by every one of them."
+}
+
+dwelling "Lotus Pond Room" {
+    location "Greenwall"
+    rung "let-room"
+    rent-weekly 86000
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room over the edge of a lotus pond with a window on the leaves, cool at noon and damp in the wet months, where the frogs are loudest when the carts are loaded."
+    drawback "The pond breeds midges in the wet months, and the lodger sleeps under a net."
+}
+
+dwelling "Cart Yard Room" {
+    location "Greenwall"
+    rung "let-room"
+    rent-weekly 121400
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room over the cart yard at the end of the canals with a window on the lamps of the loading, from which the gardens can be watched being brought in by night."
+    drawback "The yard is loud from the third hour of the dark, and the lodger sleeps through the afternoon like the rest of Greenwall."
+}
+
+dwelling "Bund Stair Room" {
+    location "Greenwall"
+    rung "let-room"
+    rent-weekly 139900
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room at the foot of the stair up the Bund's inner face, with a bench along the wall for the shelling of pepper berries and a window on the terraced vines."
+    drawback "The pepper is shelled in the room beside this one, and the lodger's blankets smell of it for the rest of the year."
+}
+
+dwelling "Pepper Terrace House" {
+    location "Greenwall"
+    rung "lease"
+    rent-weekly 470000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house against the inner face of the Bund with a terrace of pepper vines in front of it, a kitchen that cooks over charcoal of the Hammerpond furnaces and a cellar cut in the embankment's brick."
+    drawback "The vines are picked in the cold weeks, and the house is full of pickers for all of them."
+}
+
+dwelling "Indigo Bed House" {
+    location "Greenwall"
+    rung "lease"
+    rent-weekly 505300
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A low house beside the indigo beds fed by the washings of the vats, with a larder cut deep for the cakes of the dye and a rack along the roof where the squab are hung to cure."
+    drawback "The washings come down the channel by the door in the hour after the vats are emptied, and the house stains."
+}
+

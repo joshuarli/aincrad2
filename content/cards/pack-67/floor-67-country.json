@@ -1,0 +1,471 @@
+{
+  "part": "floor-67-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-open-hall",
+      "name": "The Open Hall",
+      "floor": 67,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 78,
+      "level_max": 79,
+      "description": "The last hall of the long axis, a nave of fourteen bays whose roof and outer wall went over the rim together, leaving a floor of slabs between two rows of columns that run out to a broken lip. A fig stands in each of the last three bays and a silk-cotton at the end holds the paving to the edge; the guest chambers of the Harbinger's Range line the road in from it, and at morning the sun comes up level with the paving and gilds every column down the axis.",
+      "connects": [
+        {
+          "to": "bailiff-s-hall",
+          "minutes": 30
+        },
+        {
+          "to": "the-bridgewards-causeway",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "hall-cobra",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        },
+        {
+          "monster": "root-python",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "store-ape",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-bridgewards-causeway",
+      "name": "The Bridgeward's Causeway",
+      "floor": 67,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 78,
+      "level_max": 79,
+      "description": "A paved road three paces wide on a bank of laterite across the thirty paces of the Moat, running from the Doorward's Gate, where the stele of offices stands in the arch over its black slab, to the store courts. The balustrade along its left side is whole, a post every six paces; along its right it has fallen into the green water and shows as a row of stumps, and at the foot of the bank on both sides a stone apron a pace wide runs awash at the water's edge.",
+      "connects": [
+        {
+          "to": "bailiff-s-hall",
+          "minutes": 15
+        },
+        {
+          "to": "the-open-hall",
+          "minutes": 25
+        },
+        {
+          "to": "the-store-courts",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "rail-naga",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        },
+        {
+          "monster": "roll-reader",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "root-python",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-store-courts",
+      "name": "The Store Courts",
+      "floor": 67,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 78,
+      "level_max": 79,
+      "description": "Three courts set round the inner halls behind the Moat. Spicer's Court holds the household's fig paste in glazed jars as tall as a man, stoppered with clay and cord, in rows ten deep; Cellarer's Court holds oil gone dark and wine gone sour in the same jars; Granger's Court holds bins for grain that is gone. The apes sit on the jars, and the paving is strewn with the shards of those they have thrown.",
+      "connects": [
+        {
+          "to": "the-bridgewards-causeway",
+          "minutes": 30
+        },
+        {
+          "to": "the-remembrancers-gallery",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "store-ape",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 45
+        },
+        {
+          "monster": "hall-cobra",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "root-python",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-remembrancers-gallery",
+      "name": "The Remembrancer's Gallery",
+      "floor": 67,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 78,
+      "level_max": 79,
+      "description": "A roofed cloister of ninety-six arches that runs round the inner halls, the quickest road from any court to any other, with a curtain of aerial roots hanging from the fig above every few lintels and the arch behind it the lit one. Wardrober's Hall opens off it, two rows of cracked columns with eight root-pillars among them as thick as mill-wheels, and in the garth within the leaf lies deep under the gallery trees.",
+      "connects": [
+        {
+          "to": "the-store-courts",
+          "minutes": 25
+        },
+        {
+          "to": "the-cornice-heap",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "root-curtain",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "fig-pillar",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "root-python",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-cornice-heap",
+      "name": "The Cornice Heap",
+      "floor": 67,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 78,
+      "level_max": 79,
+      "description": "The north end of Pantler's Court, beyond the low wall that the folk are building across it out of the stones that have been thrown at them, where the first stair of the Muniment Tower begins at the foot of a heap of fallen cornice carved with leaves. The heap rests on one slab that was the lintel of the tower's door, and the Great Fig's roots lie across the ground behind it in knee-high ridges.",
+      "connects": [
+        {
+          "to": "the-remembrancers-gallery",
+          "minutes": 35
+        },
+        {
+          "to": "pantler-s-court",
+          "minutes": 10
+        },
+        {
+          "to": "root-stair",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "store-ape",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 45
+        },
+        {
+          "monster": "root-curtain",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "root-python",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-hall-of-offices",
+      "name": "The Hall of Offices",
+      "floor": 67,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 79,
+      "level_max": 79,
+      "description": "A hall sixty paces long under a roof of teak beams at the head of the Waiting Stair, with the Steward's chair on a dais at the far end and the trunk of the Great Fig rising out of its back through the beams. Fruit and leaf lie on the paving, and the stair up to the floor above lies behind the dais, closed with roots.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "iron-shod-tally-staff",
+      "name": "Iron-Shod Tally Staff",
+      "type": "staff",
+      "floor": 67,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 346,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 168006,
+      "sell_price": 56002,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bailiffs-hall-smith"
+        }
+      ],
+      "flavor": "A pole of teak cut from the offcut of a fallen beam, shod at the foot with a ring of iron worked from a worn Selmburg hook and notched along its length with the tallies of the baskets it has counted, that a picker plants on a root-ladder and swings at whatever comes along the root."
+    },
+    {
+      "card": "weapon",
+      "id": "bast-flail",
+      "name": "Bast Flail",
+      "type": "flail",
+      "floor": 67,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 100,
+      "durability": 354,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 172598,
+      "sell_price": 57532,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bailiffs-hall-smith"
+        }
+      ],
+      "flavor": "A teak handle with a swingle of knotted fig-bast on a hank of rope, the beater of the rope-walk turned to the blows it was always able to give, that swings wide and heavy and is dried in an oven's mouth to keep the knots hard."
+    },
+    {
+      "card": "weapon",
+      "id": "pickers-hook",
+      "name": "Picker's Hook",
+      "type": "billhook",
+      "floor": 67,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 150,
+      "durability": 362,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 178086,
+      "sell_price": 59362,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bailiffs-hall-smith"
+        }
+      ],
+      "flavor": "The billhook on a long teak pole with which a picker reaches a cluster of figs on a trunk and cuts it free, the blade ground from a Selmburg hook that was ground to a sliver before it was thrown away, and kept by a picker at the head of his root-ladder."
+    },
+    {
+      "card": "weapon",
+      "id": "sawyers-maul",
+      "name": "Sawyer's Maul",
+      "type": "hammer",
+      "floor": 67,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 184134,
+      "sell_price": 61378,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bailiffs-hall-smith"
+        }
+      ],
+      "flavor": "The maul that drives the iron wedges into a fallen beam by stint, a head of teak banded with iron from the hinge-mender and a haft cut from an offcut, so heavy in the swing that a sawyer keeps it on a peg by the pit and lifts it with both hands."
+    },
+    {
+      "card": "weapon",
+      "id": "hall-sword",
+      "name": "Hall Sword",
+      "type": "sword",
+      "floor": 67,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 160,
+      "durability": 356,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 189286,
+      "sell_price": 63095,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bailiffs-hall-smith"
+        }
+      ],
+      "flavor": "One of the swords that come up the stairs from below, scarce and dear on this floor, with a blade that has been ground back from its old edge and a hilt wound again in bast and set in a teak grip, kept for the one in a household who may carry it."
+    },
+    {
+      "card": "weapon",
+      "id": "pig-keepers-goad",
+      "name": "Pig-Keeper's Goad",
+      "type": "spear",
+      "floor": 67,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 196007,
+      "sell_price": 65335,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bailiffs-hall-smith"
+        }
+      ],
+      "flavor": "A teak shaft with an iron spike on the end, the goad that moves a pig from the root hollows to the windfall and back, long enough to be held across a root-ladder and light enough to be thrown at what comes after the pig."
+    },
+    {
+      "card": "weapon",
+      "id": "stewards-heartwood-gavel",
+      "name": "Steward's Heartwood Gavel",
+      "type": "mace",
+      "floor": 67,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 1,
+      "penetration": 250,
+      "durability": 372,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 366000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "fig-steward"
+        }
+      ],
+      "flavor": "A mace whose head is a block of the red heartwood of the Fig Steward's chair, grown into a ring of the bronze that held the chair's back, that rings low like a struck drum and does not splinter on stone, and is the Steward's knock for the hall to come to order."
+    },
+    {
+      "card": "armor",
+      "id": "bast-quilted-sleeves",
+      "name": "Bast-Quilted Sleeves",
+      "floor": 67,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 610422,
+      "sell_price": 203474,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bailiffs-hall-armorer"
+        }
+      ],
+      "flavor": "Sleeves of silk-cotton floss quilted between two layers of bast cloth in rows a finger apart and varnished with fig gum against the drip, laced at the shoulder with bast cord, the arm of the jack that the Hall wears on the root-ladders."
+    },
+    {
+      "card": "armor",
+      "id": "root-tea-pigskin-leggings",
+      "name": "Root-Tea Pigskin Leggings",
+      "floor": 67,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 656343,
+      "sell_price": 218781,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bailiffs-hall-armorer"
+        }
+      ],
+      "flavor": "Leggings of pigskin tanned in root-tea until they are the colour of the paving and rubbed with lard against the wet, laced up the shin with bast and cut high at the knee, so that a picker can climb a root and a sawyer can stand in a pit in them."
+    }
+  ]
+}

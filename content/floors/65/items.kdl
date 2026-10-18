@@ -1,0 +1,265 @@
+world {
+    item "Porter Wool Net" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 30173
+    }
+
+    item "Turnkey Chain Link" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 31226
+    }
+
+    item "Bier Pole Yew" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 32279
+    }
+
+    item "Thurifer Surplice Lace" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 33332
+    }
+
+    item "Effigy Chip" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 34385
+    }
+
+    item "Vent Bat Wing-Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 35439
+    }
+
+    item "Niche Spider Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 36492
+    }
+
+    item "Yard Hound Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 37545
+    }
+
+    item "Slit Jackdaw Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 38598
+    }
+
+    item "Rotted Banner Rag" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 39651
+    }
+
+    item "Hinge Pin Iron" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 47806
+    }
+
+    item "Grate Bar Iron" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 49560
+    }
+
+    item "Censer Resin Crumb" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 51314
+    }
+
+    item "Stone Dog's Tooth" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 53068
+    }
+
+    item "Vent Bat Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 54822
+    }
+
+    item "Niche Spider Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 56577
+    }
+
+    item "Collar Staple Iron" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 58331
+    }
+
+    item "Lychgate Grim's Collar" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 202127
+    }
+
+    item "Seneschal's Ring" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 377160
+    }
+
+    item "Porter's Bar-Shoe" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Turnkey's Bright Key" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bearer's Pole-Cap" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Thurifer's Censer Lid" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tomb Knight's Nape Pin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Vigil Carp Pewter-Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lime Eel Skin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Charnel Gate Hasp" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Vent Gallery Wick-Stub" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lodge Wedge Pair" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sorrel Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 75432
+        sell-price 25144
+    }
+    remedy "Sorrel Draught" {
+        kind "quick-draught"
+        heals 2365
+    }
+
+    item "Rabbit Stew with Sorrel" {
+        rarity "common"
+        kind "food"
+        buy-price 34203
+        sell-price 8551
+    }
+    dish "Rabbit Stew with Sorrel" {
+        savour "red-meat"
+        price 34203
+    }
+
+    item "Cold Bean Pottage" {
+        rarity "common"
+        kind "food"
+        buy-price 33356
+        sell-price 8339
+    }
+    dish "Cold Bean Pottage" {
+        savour "grain"
+        price 33356
+        keeps #true
+    }
+
+    item "Ward Sorrel Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 813
+        sell-price 203
+    }
+    drink "Ward Sorrel Water" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Aril Cordial" {
+        rarity "common"
+        kind "drink"
+        buy-price 1650
+        sell-price 412
+    }
+    drink "Aril Cordial" {
+        kind "soft"
+        strength 0
+    }
+
+}
+
+battle {
+    item "sorrel-draught" ability="drink-draught" mirrors-item="Sorrel Draught"
+}

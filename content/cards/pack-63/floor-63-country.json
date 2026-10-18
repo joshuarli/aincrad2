@@ -1,0 +1,485 @@
+{
+  "part": "floor-63-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-drowned-streets",
+      "name": "The Drowned Streets",
+      "floor": 63,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 73,
+      "level_max": 74,
+      "description": "The lanes of the quarter round the Stair, waist-deep over the old banks and over a man's head where a pan opens under them, between brick houses of three and four storeys that stand on their piles in the water. Only the upper floors are clear of it, a plank bridge is laid roof to roof across every other lane, and a lantern burns at the foot of each water-stair.",
+      "connects": [
+        {
+          "to": "tidewaiter-s-stair",
+          "minutes": 15
+        },
+        {
+          "to": "the-ropewalk",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "doorway-snake",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "harbour-lantern",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "chainhand",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "wrack-crab",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-long-bridge",
+      "name": "The Long Bridge",
+      "floor": 63,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 73,
+      "level_max": 74,
+      "description": "A causeway of short pegged planks on boat hulls across the middle of the Reach, with a boat lashed at every third span, joining the Stair to Examiner's Row. Grass-grown islands stand beside it, the Old Bunds, grey-green with soda wort on their old pan walls, and under the spans the brine channels run black.",
+      "connects": [
+        {
+          "to": "tidewaiter-s-stair",
+          "minutes": 20
+        },
+        {
+          "to": "examiner-s-row",
+          "minutes": 25
+        },
+        {
+          "to": "the-reed-flats",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "bead-diver",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "bridge-turtle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "chainhand",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "ropewalk-rat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "examiner-s-row",
+      "name": "Examiner's Row",
+      "floor": 63,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 73,
+      "level_max": 74,
+      "description": "A long island of brick across the Basin from the Custom House quay, set apart by water so that a furnace fire could not reach a house. Ten furnace-houses stand in a line with the Examiners' Hall at the end of it: the five at the near end are worked by turns, the five at the far end are cold, and cullet crunches under every boot between them.",
+      "connects": [
+        {
+          "to": "the-long-bridge",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "glass-gaffer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "harbour-lantern",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "wrack-crab",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-reed-flats",
+      "name": "The Reed Flats",
+      "floor": 63,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 73,
+      "level_max": 74,
+      "description": "The east rim of the lagoon, where the Conservator's Fall breaks in the Fall Pool and its spray stands over the shallows as mist until the middle of the morning. Reed grows thicker than a man's height in the water, the pilots of the Roost cut it for fuel and thatch, and the Walk Bar lies pale beside it, the heap of white sand and gravel that the Fall brings down from the walks above.",
+      "connects": [
+        {
+          "to": "pilot-s-roost",
+          "minutes": 25
+        },
+        {
+          "to": "the-long-bridge",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "bead-diver",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "chainhand",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "doorway-snake",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "bridge-turtle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-ropewalk",
+      "name": "The Ropewalk",
+      "floor": 63,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 73,
+      "level_max": 74,
+      "description": "The shed three hundred paces long on the north of the quay, built straight so that a rope could be laid out and twisted without a bend, with its floor under water and its roof whole. A gable stair at the Stair end climbs to the roof space, and a plank walk runs the length of the tie-beams to the Roof Door, where the roof meets the wall of the Custom House at the height of the first landing.",
+      "connects": [
+        {
+          "to": "tidewaiter-s-stair",
+          "minutes": 20
+        },
+        {
+          "to": "the-drowned-streets",
+          "minutes": 30
+        },
+        {
+          "to": "tidewaiters-gallery",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ropewalk-rat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 40
+        },
+        {
+          "monster": "wrack-crab",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "harbour-lantern",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "tide-room",
+      "name": "Tide Room",
+      "floor": 63,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 74,
+      "level_max": 74,
+      "description": "The stone room at the top of the Custom House, with one window on the lagoon and the harbour chain coming in over its sill to a ring in the wall. The bell hangs above in the crown of the tower, its rope coming down through a hole in the ceiling, and the stair up to the floor above winds round it.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "reach-boathook",
+      "name": "Reach Boathook",
+      "type": "billhook",
+      "floor": 63,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 140,
+      "durability": 360,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 138000,
+      "sell_price": 46000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "tidewaiter-s-smith"
+        }
+      ],
+      "flavor": "The long iron hook that every water-gate keeps for fending a hull off a wall and hauling a drifting skiff in by its rail, on a handle of Pile Alder. It will take a fighter by the belt as readily as a boat, and the tip is ground for a wet wall."
+    },
+    {
+      "card": "weapon",
+      "id": "drain-leister",
+      "name": "Drain Leister",
+      "type": "harpoon",
+      "floor": 63,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 150,
+      "durability": 356,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 142500,
+      "sell_price": 47500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "tidewaiter-s-smith"
+        }
+      ],
+      "flavor": "A three-pronged iron fish-spear for the Door Eel in the dark of a drain, the barbs filed back so that the eel can be pulled off and not left on. The shaft is Gutter Box, thumb-thick and bound in three places, and it flies true over the length of a lane."
+    },
+    {
+      "card": "weapon",
+      "id": "caulking-mallet",
+      "name": "Caulking Mallet",
+      "type": "hammer",
+      "floor": 63,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 362,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 147000,
+      "sell_price": 49000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "tidewaiter-s-smith"
+        }
+      ],
+      "flavor": "A round-headed mallet of iron on a box handle, with which the Ribs' boatwrights drive oakum into a seam, and a Reach household its door-stops. Its face is worn dished from hulls that were ribs before anyone now living came."
+    },
+    {
+      "card": "weapon",
+      "id": "gutting-knife",
+      "name": "Gutting Knife",
+      "type": "knife",
+      "floor": 63,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 100,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 151500,
+      "sell_price": 50500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "tidewaiter-s-smith"
+        }
+      ],
+      "flavor": "A short broad blade with a hooked heel, as sharp on the back as on the edge, that the Smoke Lofts use to open eels and the Quay to open mullet. The handle is Gutter Box and has gone black with fish oil."
+    },
+    {
+      "card": "weapon",
+      "id": "reed-cutters-flail",
+      "name": "Reed-Cutter's Flail",
+      "type": "flail",
+      "floor": 63,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 156000,
+      "sell_price": 52000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "tidewaiter-s-smith"
+        }
+      ],
+      "flavor": "The pilots' flail for beating the seed out of cut reed on the Flats, two arms of box wood joined by an eel-hide hinge. Swung at a man it behaves the same, and the hinge gives it a reach round a shield."
+    },
+    {
+      "card": "weapon",
+      "id": "rope-makers-fid",
+      "name": "Rope-Maker's Fid",
+      "type": "war-pick",
+      "floor": 63,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 220,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 163500,
+      "sell_price": 54500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "tidewaiter-s-smith"
+        }
+      ],
+      "flavor": "A spike of iron with a handle of box billet, with which the Ropewalk opens the strands of a rope to splice it. It goes through a seam or a mail ring with the same short push."
+    },
+    {
+      "card": "weapon",
+      "id": "anchor-head-mace",
+      "name": "Anchor-Head Mace",
+      "type": "mace",
+      "floor": 63,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 260,
+      "durability": 372,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 307100,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "chain-master"
+        }
+      ],
+      "flavor": "A mace whose head is a link of the harbour chain's heavy end, hooked and ground to a point at the bend, on a handle wound with the oiled cloth of a pilot's coat. It was shaped in the Tide Room from the end of the chain that was cast, and it keeps the weight."
+    },
+    {
+      "card": "armor",
+      "id": "eel-skin-gauntlets",
+      "name": "Eel-Skin Gauntlets",
+      "floor": 63,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 504000,
+      "sell_price": 168000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "tidewaiter-s-armorer"
+        }
+      ],
+      "flavor": "Gauntlets of eel hide, oiled and laced to the elbow, that a wader draws on before he takes a gutter or a drain with his hands. The skin is slick and tough, and the oil must be worked in again after every wet week."
+    },
+    {
+      "card": "armor",
+      "id": "eel-skin-boots",
+      "name": "Eel-Skin Boots",
+      "floor": 63,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 400,
+      "buy_price": 540000,
+      "sell_price": 180000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "tidewaiter-s-armorer"
+        }
+      ],
+      "flavor": "Boots of eel hide that come to the thigh, oiled and laced from the ankle up, as every wader in the Reach wears them. The silt is gritty with glass, and a boot that has been through a lane can be known by the scoring on the sole."
+    }
+  ]
+}

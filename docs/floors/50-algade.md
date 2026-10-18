@@ -468,3 +468,34 @@ one the hands have worn.
   cake to Floria, the zinc earth to Lindarth (taken from Hammerpond's flues, which the Iron and Ice
   sketch should adopt) and the gum for ink follow the books of 47, 48 and 43.
 - **Against the spine.** None.
+- **Against the cards (floor data, FLA).** The second settlement is Greenwall, a village on the low ground; the six
+  open zones are Kite Roof, Pepper Row, Indigo Row, Lac Row, The Bund (the embankment, the gardens' beds and the
+  marsh at the Sluice Yard's foot, where the hare, the partridge and the pig will be stalked) and Cold Court (the
+  High Roofs, Lenders' Gate and the Weigh Lane, where the Hired Langur holds); the Sluice Yard and the Red Steps
+  are places inside those zones and not zones. The Counting Tower's three levels are the Vault, the Ledger Floor and
+  the Weighing Room, and the boss room is Counter Bay, the end of the Weighing Room behind the counter. The stair
+  comes up from floor 49's boss room, The Twelfth Oven.
+- **Names.** The tower's strays are the Stair Kobold and the Cinder Boar, not the Clinker Kobold and the Coppice
+  Boar: floor 51's cards already hold creatures with those ids, and the stratum page left it to floor 51 to adopt or
+  rename them.
+- **What a card cannot say.** The card format has no `support` role, so the Chilli Macaque is a skirmisher. A
+  move cannot put `disarmed` on its target, so the Black Kite's dive and the Long Coat's bite leave the hand
+  `shaken`; a move cannot put `winded` on its user, so the Mad Dog's rush is a heavy with the longest recovery the
+  check allows. A crowd of five is not a group (at most four), so the House Crow is three or four. The Pariah
+  Dog's pack breaks off when hurt past a third and does not sit down when the lead bitch falls. The Chain Dog is
+  a warden that holds its ring, and a broken head leaves it with no jaws; nothing makes it loose and quick. The
+  Hired Langur's collar is his neck and the whistle's hold on him is not modelled. A heavy or area move of a
+  boss cools down for 200 ticks at least, so the Langur's drop and the Long Coat's bite come every 200 ticks.
+- **Fixed for the words and the rest (FLB).** `items.kdl` already holds the six keys (Hired Langur's Collar, Long
+  Coat's Coat, Lead Bitch's Fang, Chain Dog's Chain, Black Kite's Flight Feather, Fallen Kite's String), the house
+  dish and drink of both taverns and the Lime and Ginger Draught. Still to write: the `key` blocks (the creature
+  keys from `Pariah Dog` head, `Chain Dog` head, `Black Kite` left-wing, `Fallen Kite` tail-horn; the boss keys from
+  the neck and the straw), the two legends' keys, the chest keys of the Vault and the Ledger Floor (the level
+  cards list no chest yet, since a chest needs the level the import makes), the rare gear and its books, the
+  waters (the Head Basin fished from Algade, the Reaches from Greenwall, the Sluice Pool from The Bund), the three
+  game (all stalked in The Bund), the forage with its four look-alike pairs, the gardens' crops and seeds, the
+  larder, the codex and the moments, the tempering keys, vistas and errands of `town.kdl`, and the floor's rows of
+  the judgement table and the stalking lines. The status `drawn` of the stratum page is not used: the coin of the
+  Counter taunts, because the import writes `drawn` in the file of the floor whose move applies it first and
+  floor 42 keeps it.
+

@@ -1,0 +1,541 @@
+pack "world"
+
+item "Coil Pod" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Bead Pod" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Rain Melon" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Rain Gourd" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Dung Nightshade" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Dung Apple" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Boma Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Boma Ink" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Thorn Date" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Hookthorn Gum" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Foot Olive" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Coil Pod" {
+    group "grain"
+    from how="forage" id="The Hush"
+    season "autumn"
+}
+
+ingredient "Bead Pod" {
+    group "grain"
+    from how="forage" id="The Hush"
+    season "autumn"
+}
+
+ingredient "Rain Melon" {
+    group "fruit"
+    from how="forage" id="The Hookthorn Belt"
+}
+
+ingredient "Rain Gourd" {
+    group "fruit"
+    from how="forage" id="The Hookthorn Belt"
+}
+
+ingredient "Dung Nightshade" {
+    group "greens"
+    from how="forage" id="The Lawns"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+ingredient "Dung Apple" {
+    group "fruit"
+    from how="forage" id="The Lawns"
+}
+
+ingredient "Boma Cap" {
+    group "mushroom"
+    from how="forage" id="The Last Boma"
+    raw-risk "food-poisoned"
+}
+
+ingredient "Boma Ink" {
+    group "mushroom"
+    from how="forage" id="The Last Boma"
+}
+
+ingredient "Thorn Date" {
+    group "fruit"
+    from how="forage" id="The Browse Line"
+    season "autumn"
+}
+
+ingredient "Hookthorn Gum" {
+    group "sweet"
+    from how="forage" id="The Hookthorn Belt"
+}
+
+ingredient "Foot Olive" {
+    group "fruit"
+    from how="forage" id="The Last Boma"
+    raw-risk "food-poisoned"
+    season "autumn"
+    prepare "soak"
+}
+
+find "Coil Pod" {
+    location "The Hush"
+    hours 0 23
+    rule "fills-more" amount=3
+    look-alike "Bead Pod" cooked-as="Bead Pod Porridge" difficulty=560 chance=350 harm="poisoning" trained="Coil Pod hangs from the parasol thorn in a brown coil that rattles with loose seed when it is shaken; Bead Pod twines on a vine round the foot of the same tree in a coil of the same brown, and its pod is packed hard with red-black beads and gives no rattle at all."
+}
+
+find "Rain Melon" {
+    location "The Hookthorn Belt"
+    hours 0 23
+    after "rain"
+    rule "keeps-walking" amount=240 condition="long-stride"
+    look-alike "Rain Gourd" cooked-as="Rain Gourd Slices" difficulty=540 chance=350 harm="violent-sickness" trained="Rain Melon lies on the bed of the Spill with a skin striped pale and dark green that gives to a thumb, and its stem is smooth; Rain Gourd lies among it with the same stripe on a skin that stays hard, and a stem furred with fine hair."
+}
+
+find "Dung Nightshade" {
+    location "The Lawns"
+    hours 0 23
+    rule "sound-sleep" condition="sound-sleep"
+    look-alike "Dung Apple" cooked-as="Dung Apple in Milk" difficulty=580 chance=350 harm="poisoning" trained="Dung Nightshade stands in the lawns as a bush of dark soft leaf with its berries in small black clusters; Dung Apple stands beside it with the same leaf, and a single green fruit like a small apple hung at every joint."
+}
+
+find "Boma Cap" {
+    location "The Last Boma"
+    hours 0 23
+    after "rain"
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Boma Ink" cooked-as="Boma Ink Fry" difficulty=560 chance=350 harm="violent-sickness" trained="Boma Cap comes up on the dung of a fallen boma with white gills and a cap that stays dry; Boma Ink comes up on the same dung with the same pale cap whose gills run to black ink within a morning and drip."
+}
+
+find "Thorn Date" {
+    location "The Browse Line"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+find "Hookthorn Gum" {
+    location "The Hookthorn Belt"
+    hours 0 23
+    rule "loosens-tongue"
+}
+
+find "Foot Olive" {
+    location "The Last Boma"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+item "Coil Pod Meal" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Coil Pod Meal" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Coil Pod Meal" {
+    rule "fills-more" amount=3
+}
+
+recipe "coil-pod-meal" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Coil Pod Meal" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Coil Pod" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Rain Melon Slices" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Rain Melon Slices" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Rain Melon Slices" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "rain-melon-slices" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rain Melon Slices" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rain Melon" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Nightshade in Milk" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Nightshade in Milk" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Nightshade in Milk" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "nightshade-in-milk" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Nightshade in Milk" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dung Nightshade" 2
+    ingredient "Soured Milk" 1
+    step "boil"
+    servings 2
+}
+
+item "Boma Cap on the Coals" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boma Cap on the Coals" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Boma Cap on the Coals" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "boma-cap-on-the-coals" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Boma Cap on the Coals" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Boma Cap" 1
+    ingredient "Sheep Tail Fat" 1
+    servings 2
+}
+
+item "Date Paste" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Date Paste" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Date Paste" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "date-paste" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Date Paste" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Thorn Date" 3
+    ingredient "Sheep Tail Fat" 1
+    servings 2
+}
+
+item "Gum Pod Porridge" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Gum Pod Porridge" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Gum Pod Porridge" {
+    rule "loosens-tongue"
+}
+
+recipe "gum-pod-porridge" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Gum Pod Porridge" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Coil Pod" 2
+    ingredient "Hookthorn Gum" 1
+    ingredient "Soured Milk" 1
+    servings 2
+}
+
+item "Soaked Foot Olive" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Soaked Foot Olive" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Soaked Foot Olive" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "soaked-foot-olive" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Soaked Foot Olive" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Foot Olive" 3
+    ingredient "Salt" 1
+    step "soak"
+    servings 2
+}
+
+item "Bead Pod Porridge" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bead Pod Porridge" {
+    savour "grain"
+    price 18
+}
+
+recipe "bead-pod-porridge" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bead Pod Porridge" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bead Pod" 2
+    ingredient "Soured Milk" 1
+    servings 2
+}
+
+item "Rain Gourd Slices" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Rain Gourd Slices" {
+    savour "sweet"
+    price 18
+}
+
+recipe "rain-gourd-slices" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rain Gourd Slices" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rain Gourd" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Dung Apple in Milk" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Dung Apple in Milk" {
+    savour "greens"
+    price 18
+}
+
+recipe "dung-apple-in-milk" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dung Apple in Milk" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dung Apple" 2
+    ingredient "Soured Milk" 1
+    servings 2
+}
+
+item "Boma Ink Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boma Ink Fry" {
+    savour "greens"
+    price 18
+}
+
+recipe "boma-ink-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boma Ink Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Boma Ink" 1
+    ingredient "Sheep Tail Fat" 1
+    servings 2
+}
+
+creature-taste "Longneck" {
+    loves "Coil Pod" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A Longneck will lower its neck to a coil of pod held out to it and eat it from the hand, though it has the whole browse line to crop. Pepper blown into the air brings its head up and takes the whole file off along the line."
+}
+
+creature-taste "Spiral Kudu" {
+    loves "Thorn Date" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "The old bull will stop on his rise for a date thrown short of the stone's throw and eat it where it lies. Vinegar splashed on a stone upwind sends him off the rise to the far side of it."
+}
+
+creature-taste "Hooklip" {
+    loves "Hookthorn Gum" does="stops-to-eat"
+    hates "Vinegar" does="enraged"
+    note "A Hooklip that smells a lump of gum drops its head and finds it with the lip, and stays at it. A cloth of vinegar thrown near it, on the other hand, brings it round at the nearest sound."
+}
+
+creature-taste "Stilt Gerenuk" {
+    loves "Foot Olive" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A gerenuk will come down off its hind legs for a soaked olive laid at the foot of its tree. Pepper in the bark sends it off the tree and into the open."
+}
+
+creature-taste "Bush Serval" {
+    loves "Game Bird" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A serval drops what it is doing for a guineafowl laid in the grass and carries it off to eat. Vinegar on the grass-stems sends it out of the lawn."
+}
+
+creature-taste "Tree Leopard" {
+    loves "Venison" does="leaves-fight"
+    hates "Black Pepper" does="enraged"
+    note "A leopard in a fork will leave the track for a dikdik hung out of its reach and go up after it. Pepper rubbed on the limb below the fork turns it on the first fighter under it."
+}
+
+creature-taste "Whistle Wasp" {
+    loves "Rain Melon" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "The clumps come out of the gall for the juice of a split melon and settle on it, and the hiss goes quiet. Vinegar on a cloth at the gall's door sends them back in."
+}
+
+creature-taste "Window Bee" {
+    loves "Stair Honey" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "The bees leave the face of the comb for a spoon of honey set on the sill and fan over it. Pepper in the draught of the window sends them to the back of the comb."
+}
+
+gift-rule "Thorn Date" {
+    welcome "loyalty" 0
+}
+
+gift-rule "Foot Olive" {
+    slight "ambition" 0
+}

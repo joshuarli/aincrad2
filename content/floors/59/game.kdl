@@ -1,0 +1,23 @@
+pack "world"
+
+game "Sward Hare" {
+    location "The Beef Flat"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 140
+    hide 1
+}
+
+game "Clover Quail" {
+    location "The Cast Hollows"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 200
+    season "spring"
+    season "summer"
+    season "autumn"
+    from-hour 5
+    to-hour 10
+}

@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Wall Hornet. A thumb-long hornet, black and brown, that keeps a comb in a hole in the mud brick the size of a thumb and darker round the rim; every wall on the floor is pitted with them. Its stripes drink the sun, so that a wall in shade is dull and a wall in the sun sings.
+
+world {
+    monster "Wall Hornet" {
+        level 82
+        col-min 330000
+        col-max 338000
+        drop "Wall Hornet Husk" chance=600 quantity=1
+        drop "Wall Hornet Sting" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "wall-hornet-comb-holes-dark-round-the-rim"
+    cue "wall-hornet-wall-beginning-to-sing"
+
+    // Every hole in the brick empties at once and the hornets of the wall sting everyone within reach of it.
+    ability "wall-hornet-wall-sting" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=128
+            }
+        }
+        telegraph at=0 cue="wall-hornet-comb-holes-dark-round-the-rim" specificity=2
+        telegraph at=9 cue="wall-hornet-wall-beginning-to-sing" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A single hornet comes out of its hole and drives its sting into the nearest hand or neck before it goes back in.
+    ability "wall-hornet-hole-jab" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=24
+            }
+        }
+        telegraph at=0 cue="wall-hornet-comb-holes-dark-round-the-rim" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "wall-hornet-sting" slot="jaws" natural=#true {
+        weapon family="hornet-sting" power=4 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "wall-hornet-wall-sting"
+        grants "wall-hornet-hole-jab"
+    }
+
+    equipment "wall-hornet-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The holes are darker round the rim and the wall sings in the sun. The wall sting poisons everyone within reach at once, and a lone jab follows it, so the brick is a poor place to stand and fight. The comb-paper is chewed by the head, and it comes off whole with a hornet's head.
+    species "wall-hornet" body="insect" doctrine="lurk" bulk=12 tags="insect ambusher" mirrors-monster="Wall Hornet" {
+        attribute "might" 5
+        attribute "agility" 17
+        attribute "endurance" 7
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "wall-hornet-sting"
+        natural "wall-hornet-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "wall-hornet-comb-holes-dark-round-the-rim" "the comb holes dark round the rim"
+    term "cue" "wall-hornet-wall-beginning-to-sing" "the wall beginning to sing"
+    term "ability" "wall-hornet-wall-sting" "wall sting"
+    term "ability" "wall-hornet-hole-jab" "hole jab"
+    term "equipment" "wall-hornet-sting" "sting"
+    term "species" "wall-hornet" "wall hornet" plural="wall hornets"
+}

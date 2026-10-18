@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Wood Chewer. A pale worker of the wood nation, no longer than a thumbnail, with square jaws made for timber and a body that cannot bear the light. They leave the domes at dusk in knots of three and four and turn on whoever in the party is hurt worst.
+
+world {
+    monster "Wood Chewer" {
+        level 48
+        col-min 82503
+        col-max 83700
+        drop "Chewer Carton" chance=600 quantity=1
+        drop "Chewer Jaw Plate" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "wood-chewer-file-on-the-haft"
+    cue "wood-chewer-knot-at-the-rim"
+
+    // A worker runs up the haft in a fighter's hand and gnaws at the grain until the shaft gives under him and throws him off his stroke.
+    ability "wood-chewer-haft-gnaw" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="wood-chewer-file-on-the-haft" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The knot closes on the rim of a shield and chews at it until the arm behind it is tired of the shaking.
+    ability "wood-chewer-rim-gnaw" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="slash" {
+            on-hit {
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="wood-chewer-knot-at-the-rim" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "wood-chewer-mandibles" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=2 channel="slash" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "wood-chewer-haft-gnaw"
+        grants "wood-chewer-rim-gnaw"
+    }
+
+    equipment "wood-chewer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+        }
+    }
+
+    // A knot of them goes for whoever is lowest on his feet, so keep the hurt out of the front rank. Cut the knot down and the last of it goes back into the dome.
+    species "wood-chewer" body="crawler" doctrine="pile-on" bulk=90 tags="insect crawler fodder" mirrors-monster="Wood Chewer" {
+        attribute "might" 6
+        attribute "agility" 13
+        attribute "endurance" 7
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "wood-chewer-mandibles"
+        natural "wood-chewer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "wood-chewer-file-on-the-haft" "a pale file running up the haft toward the hand"
+    term "cue" "wood-chewer-knot-at-the-rim" "the knot gathering on the rim of the shield"
+    term "ability" "wood-chewer-haft-gnaw" "haft gnaw"
+    term "ability" "wood-chewer-rim-gnaw" "rim gnaw"
+    term "equipment" "wood-chewer-mandibles" "mandibles"
+    term "species" "wood-chewer" "wood chewer" plural="wood chewers"
+}

@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 68: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Asphodel Paste Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 68000
+        sell-price 17000
+    }
+
+    remedy "Asphodel Paste Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Laurel Poultice" {
+        rarity "common"
+        kind "consumable"
+        buy-price 74000
+        sell-price 18500
+    }
+
+    remedy "Laurel Poultice" {
+        kind "slow-draught"
+        heals 4940
+    }
+
+    item "Gut Whey" {
+        rarity "common"
+        kind "consumable"
+        buy-price 82000
+        sell-price 20500
+    }
+
+    remedy "Gut Whey" {
+        kind "antidote"
+    }
+
+    item "Oregano Steep" {
+        rarity "common"
+        kind "consumable"
+        buy-price 92000
+        sell-price 23000
+    }
+
+    remedy "Oregano Steep" {
+        kind "tonic"
+    }
+
+    item "Charcoal Clamp Smoke Jar" {
+        rarity "common"
+        kind "consumable"
+        buy-price 71000
+        sell-price 17750
+    }
+
+    remedy "Charcoal Clamp Smoke Jar" {
+        kind "smoke-pot"
+    }
+
+    item "Bell-Pit Fire Flask" {
+        rarity "common"
+        kind "consumable"
+        buy-price 98000
+        sell-price 24500
+    }
+
+    remedy "Bell-Pit Fire Flask" {
+        kind "fire-flask"
+    }
+
+}
+
+battle {
+    item "asphodel-paste-dressing" ability="bind-wound" mirrors-item="Asphodel Paste Dressing"
+    item "laurel-poultice" ability="drink-slow-draught" mirrors-item="Laurel Poultice"
+    item "gut-whey" ability="drink-antidote" mirrors-item="Gut Whey"
+    item "oregano-steep" ability="drink-tonic" mirrors-item="Oregano Steep"
+    item "charcoal-clamp-smoke-jar" ability="throw-smoke" mirrors-item="Charcoal Clamp Smoke Jar"
+    item "bell-pit-fire-flask" ability="throw-flask" mirrors-item="Bell-Pit Fire Flask"
+}

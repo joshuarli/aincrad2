@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Doorway Snake. A marsh snake as thick as an arm, coiled over the lintel of a door that stands half in the water. It waits for someone to wade under it, stooping, with the water to the thigh and no room to turn.
+
+world {
+    monster "Doorway Snake" {
+        level 73
+        col-min 239700
+        col-max 241600
+        drop "Doorway Snake Skin" chance=560 quantity=1
+        drop "Doorway Snake Fang" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "doorway-snake-roach-turning-back-at-the-threshold"
+    cue "doorway-snake-coil-tightening-over-the-lintel"
+    cue "doorway-snake-head-dropping-below-the-beam"
+    cue "doorway-snake-neck-drawing-in"
+
+    // The head comes down out of the dark over the door, straight into the stooping fighter's neck and shoulder, and the fangs stay in a breath.
+    ability "doorway-snake-lintel-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2900 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=180
+            }
+        }
+        telegraph at=0 cue="doorway-snake-roach-turning-back-at-the-threshold" specificity=1
+        telegraph at=10 cue="doorway-snake-coil-tightening-over-the-lintel" specificity=2
+        telegraph at=18 cue="doorway-snake-head-dropping-below-the-beam" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A short bite at the nearest leg, low, from a snake that has lost the beam and is lying in the water.
+    ability "doorway-snake-water-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=36
+            }
+        }
+        telegraph at=0 cue="doorway-snake-neck-drawing-in" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "doorway-snake-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "doorway-snake-lintel-strike"
+        grants "doorway-snake-water-bite"
+    }
+
+    equipment "doorway-snake-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // The Step Roach of a lane go through every door but this one and turn back at its threshold; that is the sign. The strike comes down from the beam once for each fighter who passes, and it poisons.
+    species "doorway-snake" body="serpent" doctrine="lurk" bulk=800 tags="serpent ambusher" mirrors-monster="Doorway Snake" {
+        attribute "might" 11
+        attribute "agility" 16
+        attribute "endurance" 10
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "doorway-snake-fangs"
+        natural "doorway-snake-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "doorway-snake-roach-turning-back-at-the-threshold" "the roach of the lane turning back at the threshold"
+    term "cue" "doorway-snake-coil-tightening-over-the-lintel" "the coil tightening on the beam over the door"
+    term "cue" "doorway-snake-head-dropping-below-the-beam" "the head dropping below the beam"
+    term "cue" "doorway-snake-neck-drawing-in" "the neck drawing in on itself"
+    term "ability" "doorway-snake-lintel-strike" "lintel strike"
+    term "ability" "doorway-snake-water-bite" "water bite"
+    term "equipment" "doorway-snake-fangs" "fangs"
+    term "species" "doorway-snake" "doorway snake" plural="doorway snakes"
+}

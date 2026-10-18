@@ -1,0 +1,132 @@
+pack "world"
+
+floor-life "55" {
+    weather "snow" 300
+    weather "clear" 260
+    weather "wind" 200
+    weather "overcast" 140
+    weather "fog" 60
+    weather "rain" 40
+    weather-note "Snow lies on the dome all year down to the ledge line and the day is made by the light on it: on the Foot the sun comes in low and so bright off the drifts that a walker wears a strip of dark cloth across the eyes, on the Shelf the snow of the streets is grey from the first morning, and from the middle of the afternoon the dome throws its shadow over the city, so that the lamps of the High Tier are lit before the furnaces are tapped and a glass roof goes from white to black in a minute."
+    scarce "wood"
+}
+
+location "Granzam" {
+    kind "town"
+    safe #true
+    level-min 64
+    level-max 64
+    inn-price 15436
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Shaftfoot" {
+    kind "village"
+    safe #true
+    level-min 64
+    level-max 64
+    inn-price 15436
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-55-stair" {
+    from "Court of Towers"
+    to "Granzam"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-55-shaft-road" {
+    from "Granzam"
+    to "Shaftfoot"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+town "Granzam" {
+    tavern "The Buffer"
+    describe "A long low room at the end of the ore rails, with the iron stop that gave it its name standing in the road at the door and a board of brass hooks behind the bar, one for each man of the shift, where he hangs his check as he sits down. The pie comes to the table in a hard crust held by its edge, and the crust goes back on the plate."
+    house-dish "Crimp Pie"
+    house-drink "Rowan Clear"
+    kitchen-fee 12
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Eggs"
+    grocer-lacks "Milk"
+}
+
+town "Shaftfoot" {
+    tavern "The Bear Door"
+    describe "The front room of a slab house dug into the slope above the Portals, with a plank shutter on the door that bars from inside and a stove at the back that is fed with coal from the Black Adit's spoil, where the miners of the Incline sit between shifts with the day's check still warm in the hand. What is ladled out is char smoked over coal and a cup of the water that comes out of the Drain Adit."
+    house-dish "Coal-Smoked Char"
+    house-drink "Adit Water"
+    kitchen-fee 12
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Eggs"
+    grocer-lacks "Milk"
+}
+
+vendor "granzam-tavern" {
+    location "Granzam"
+    smith #false
+    stock "Small Beer" price=12
+    stock "Table Wine" price=150
+    stock "Rowan Clear" price=3090
+}
+
+vendor "granzam-grocer" {
+    location "Granzam"
+    smith #false
+    stock "Flour" price=60
+    stock "Salt" price=130
+}
+
+vendor "granzam-smith" {
+    location "Granzam"
+    smith #true
+}
+
+vendor "granzam-armorer" {
+    location "Granzam"
+    smith #false
+}
+
+vendor "granzam-general" {
+    location "Granzam"
+    smith #false
+    stock "Shaft Cress Draught" price=46308
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "granzam-apothecary" {
+    location "Granzam"
+    smith #false
+}
+
+vendor "shaftfoot-tavern" {
+    location "Shaftfoot"
+    smith #false
+    stock "Small Beer" price=13
+    stock "Table Wine" price=156
+    stock "Adit Water" price=500
+}
+
+vendor "shaftfoot-grocer" {
+    location "Shaftfoot"
+    smith #false
+    stock "Flour" price=62
+    stock "Salt" price=134
+}

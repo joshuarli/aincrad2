@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Prompter. A bronze figure crouched in the box in the stage floor, with a scroll on its knee and only its head and shoulders above the boards, that reads the next cue aloud. It eats nothing, is held together by one pin at the nape, and has no post but the box.
+
+world {
+    monster "Prompter" {
+        level 80
+        col-min 297000
+        col-max 303000
+        drop "Cue Bronze Flake" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "prompter-scroll-lifting-to-the-face"
+    cue "prompter-mouth-opening-on-the-bore"
+    cue "prompter-rod-drawn-back-over-the-shoulder"
+
+    // The figure lifts its scroll, reads the next cue aloud into the bore of the pipe and is quicker for having read it; it does no harm to anyone with the words.
+    ability "prompter-cue" tags="melee skill blunt natural" {
+        intent "defense"
+        phases startup=14 resolve=1 recovery=20
+        cost stamina=8
+        effect "apply-status" "hasted" ticks=160 who="actor"
+        telegraph at=0 cue="prompter-scroll-lifting-to-the-face" specificity=1
+        telegraph at=8 cue="prompter-mouth-opening-on-the-bore" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The rod on which the scroll winds comes down in a single heavy rap on whoever is nearest the box, the figure still crouched below the boards.
+    ability "prompter-scroll-rap" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=45
+            }
+        }
+        telegraph at=0 cue="prompter-scroll-lifting-to-the-face" specificity=1
+        telegraph at=14 cue="prompter-rod-drawn-back-over-the-shoulder" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "prompter-scroll-rod" slot="jaws" natural=#true {
+        weapon family="drumstick" power=5 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "prompter-cue"
+        grants "prompter-scroll-rap"
+    }
+
+    equipment "prompter-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 2
+        }
+    }
+
+    // It is the least armoured thing on the stage, and its bronze dents under a mace or a hammer where it would turn a point. It never leaves the box, and every cue it reads makes it quicker for a short while, so the rap that follows a reading comes sooner than the one before. The rod that the scroll winds on may come away from a broken arm.
+    species "prompter" body="statue" doctrine="warden" bulk=1300 tags="statue guardian" mirrors-monster="Prompter" {
+        attribute "might" 15
+        attribute "agility" 12
+        attribute "endurance" 17
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "prompter-scroll-rod"
+        natural "prompter-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "prompter-scroll-lifting-to-the-face" "the scroll lifted until the bronze eyes are over it"
+    term "cue" "prompter-mouth-opening-on-the-bore" "the bronze mouth opening over the mouth of the pipe"
+    term "cue" "prompter-rod-drawn-back-over-the-shoulder" "the bronze rod of the scroll drawn back over the shoulder"
+    term "ability" "prompter-cue" "cue"
+    term "ability" "prompter-scroll-rap" "scroll rap"
+    term "equipment" "prompter-scroll-rod" "scroll rod"
+    term "species" "prompter" "prompter" plural="prompters"
+}

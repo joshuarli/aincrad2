@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Chilli Macaque. A russet macaque with a red face that lives on whatever a stall holds, and has learned that a sack of dried chilli, fistful by fistful, will empty a street. It sits on the stall roof with the sack at its knee and watches the crowd go by below.
+
+world {
+    monster "Chilli Macaque" {
+        level 58
+        col-min 129000
+        col-max 131800
+        drop "Chilli Macaque Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "chilli-macaque-fist-closing-in-the-sack"
+    cue "chilli-macaque-arm-going-back-over-the-shoulder"
+    cue "chilli-macaque-hand-groping-at-the-roof-edge"
+
+    // A fistful of dried chilli from the stall sack, thrown over the front ranks to burst in the faces behind them.
+    ability "chilli-macaque-sack-fling" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=3 recovery=32
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=128
+            }
+        }
+        telegraph at=0 cue="chilli-macaque-fist-closing-in-the-sack" specificity=2
+        telegraph at=10 cue="chilli-macaque-arm-going-back-over-the-shoulder" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A loose stone off the roof edge, thrown for want of anything better: it stings and does no more.
+    ability "chilli-macaque-stone-toss" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt"
+        telegraph at=0 cue="chilli-macaque-hand-groping-at-the-roof-edge" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "chilli-macaque-hands" slot="jaws" natural=#true {
+        weapon family="langur-hands" power=2 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "chilli-macaque-sack-fling"
+        grants "chilli-macaque-stone-toss"
+    }
+
+    equipment "chilli-macaque-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It throws chilli over the heads of the front ranks to burst in the faces behind them, and it throws from further off than most things on the roofs reach. When it has no chilli it throws stones, and they sting and do no more.
+    species "chilli-macaque" body="humanoid" doctrine="thrower" bulk=300 tags="beast humanoid skirmisher" mirrors-monster="Chilli Macaque" {
+        attribute "might" 8
+        attribute "agility" 17
+        attribute "endurance" 9
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "chilli-macaque-hands"
+        natural "chilli-macaque-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "chilli-macaque-fist-closing-in-the-sack" "a fist closing in the chilli sack"
+    term "cue" "chilli-macaque-arm-going-back-over-the-shoulder" "the arm going back over the shoulder"
+    term "cue" "chilli-macaque-hand-groping-at-the-roof-edge" "a hand groping among the loose stones of the roof edge"
+    term "ability" "chilli-macaque-sack-fling" "sack fling"
+    term "ability" "chilli-macaque-stone-toss" "stone toss"
+    term "equipment" "chilli-macaque-hands" "hands"
+    term "species" "chilli-macaque" "chilli macaque" plural="chilli macaques"
+}

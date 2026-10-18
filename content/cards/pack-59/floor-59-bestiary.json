@@ -1,0 +1,2878 @@
+{
+  "part": "floor-59-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "hill-ram",
+      "name": "Hill Ram",
+      "plural": "Hill Rams",
+      "floor": 59,
+      "zones": [
+        "holding-pens",
+        "the-shearers-ridge",
+        "the-soft-rim"
+      ],
+      "level": 69,
+      "role": "bruiser",
+      "body": "ox",
+      "bulk": 1300,
+      "attributes": {
+        "might": 18,
+        "agility": 12,
+        "endurance": 16,
+        "perception": 12,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hill-ram-horns",
+          "name": "horns",
+          "type": "ram-horns",
+          "power": 8,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 6,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "hill-ram-far-band-run",
+        "hill-ram-close-butt"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands off at the far band with his head up, runs at one man and butts him back, then comes up and butts again while the man is down; he does not follow a party off his ridge."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "hill-ram-fleece",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "hill-ram-horn",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 190800,
+      "col_max": 194600,
+      "world": {
+        "hp": 3312,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A wild ram of the open swells that has never been shorn, grazing alone on his ridge with a brown matted fleece down the ribs and horns grown to a curl and a half. A party crossing his hill is looked at once, from the far band, with the clover hanging out of his mouth.",
+      "tell": "A ram that stops chewing has marked a fighter and will run at him from the far band; the butt carries a man a band back and often takes his feet from under him, and a shorter butt follows if the ram is still close. The matted fleece turns a thrust better than a cut, and a blow with weight goes in best; a broken horn may give up its tip.",
+      "verbs": [
+        "butted",
+        "rammed down",
+        "knocked back"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cast-ewe",
+      "name": "Cast Ewe",
+      "plural": "Cast Ewes",
+      "floor": 59,
+      "zones": [
+        "holding-pens",
+        "the-cast-hollows"
+      ],
+      "level": 68,
+      "role": "guardian",
+      "body": "ox",
+      "bulk": 1100,
+      "attributes": {
+        "might": 13,
+        "agility": 11,
+        "endurance": 17,
+        "perception": 9,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cast-ewe-hooves",
+          "name": "hooves",
+          "type": "ewe-hooves",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "cast-ewe-hind-kick",
+        "cast-ewe-legs-flailing"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies on her back in a hollow of the north heft and kicks at whoever stoops over her, and at a crowd with all four legs; she cannot get up and follows no one."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "hindlegs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cast-ewe-wool",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 189800,
+      "col_max": 192200,
+      "world": {
+        "hp": 3264,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A heavy ewe lying on her back in a hollow of the north heft with her legs working above the lip, too weighted with fleece to roll herself over. The first thing a shepherd sees of her is the hooves.",
+      "tell": "She is a fight only to a fighter who stoops: the hind kick goes at the one nearest and the flailing goes at a crowd. Her fleece is thick over the belly and turns an edge or a point, and a weight goes into her best. A ewe left on her back for a day is dead, and the shepherds take her by the fleece at the shoulder and the near hind leg and roll her, which costs them a kick.",
+      "verbs": [
+        "kicked",
+        "flailed at",
+        "drummed on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hogget-flock",
+      "name": "Hogget Flock",
+      "plural": "Hogget Flocks",
+      "floor": 59,
+      "zones": [
+        "holding-pens",
+        "the-beef-flat",
+        "the-cast-hollows",
+        "the-soft-rim"
+      ],
+      "level": 68,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 900,
+      "attributes": {
+        "might": 11,
+        "agility": 12,
+        "endurance": 13,
+        "perception": 10,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hogget-flock-bodies",
+          "name": "bodies",
+          "type": "ewe-poll",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "hogget-flock-lean-in",
+        "hogget-flock-rank-shove"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 500,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "Trots to a party in a body, halts three paces off and leans; it has no bite and no butt, and it goes off when too many of it are gone."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "hogget-wool-tuft",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 189400,
+      "col_max": 191800,
+      "world": {
+        "hp": 3264,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Twenty yearlings on a hill they have never left, soft in the wool and curious, that run to company at a trot and fight as one creature. A hogget has never met a wolf, and the only guard she knows against a hawk is a crowd.",
+      "tell": "The halt at three paces with every head turned the same way is the tell, a breath before the press. They do not bite or butt; they lean, and twenty leaning is a rank shoved off its feet and walked down a slope. The wool is thin and takes any edge, and a flock whose front cluster is broken is blind.",
+      "verbs": [
+        "leaned on",
+        "pressed",
+        "walked down"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lead-wether",
+      "name": "Lead Wether",
+      "plural": "Lead Wethers",
+      "floor": 59,
+      "zones": [
+        "holding-pens",
+        "the-beef-flat",
+        "the-cast-hollows",
+        "the-shearers-ridge",
+        "the-soft-rim"
+      ],
+      "level": 69,
+      "role": "elite",
+      "body": "ox",
+      "bulk": 1200,
+      "attributes": {
+        "might": 15,
+        "agility": 12,
+        "endurance": 15,
+        "perception": 14,
+        "will": 15,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lead-wether-horns",
+          "name": "horns",
+          "type": "butting-horn",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 1,
+          "penetration": 70
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "lead-wether-step-ahead-butt",
+        "lead-wether-turn-on-the-striker"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 650,
+        "retreat_below": 300,
+        "focus": "threat",
+        "notes": "Walks a step ahead of a loose flock with his head up; he does not run when a mate falls, as the rest of a herd does, and he turns on whoever strikes him."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "lead-wether-hide",
+          "chance": 560,
+          "quantity": 1
+        },
+        {
+          "item": "lead-wether-horn",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 228000,
+      "col_max": 306000,
+      "world": {
+        "hp": 4968,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The wether that walks a step ahead of a loose flock of a dozen ewes, with his head up where theirs are down tearing grass. He has no bell and calls nothing; the flock keeps to him alone.",
+      "tell": "He is the one walking with his head up, and a blow on him is answered by the whole animal turning on the striker. The plain butt comes while the fight lasts, and the heavy one when he is alone in it. A party that cannot bring him down in one opening does better not to touch him.",
+      "verbs": [
+        "butted",
+        "wheeled on",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hill-bullock",
+      "name": "Hill Bullock",
+      "plural": "Hill Bullocks",
+      "floor": 59,
+      "zones": [
+        "the-beef-flat"
+      ],
+      "level": 69,
+      "role": "elite",
+      "body": "ox",
+      "bulk": 2600,
+      "attributes": {
+        "might": 19,
+        "agility": 9,
+        "endurance": 18,
+        "perception": 10,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hill-bullock-shoulders",
+          "name": "shoulders",
+          "type": "ox-tread",
+          "power": 8,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "hill-bullock-lowered-head-swing",
+        "hill-bullock-straight-rush"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 450,
+        "retreat_below": 300,
+        "focus": "threat",
+        "notes": "Mild until he cannot leave; backed against a wall, a gate or the lip of a hollow he stops backing and comes in a straight line without turning."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "hindlegs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "hill-bullock-hide",
+          "chance": 580,
+          "quantity": 1
+        },
+        {
+          "item": "hill-bullock-horn",
+          "chance": 210,
+          "quantity": 1
+        }
+      ],
+      "col_min": 231000,
+      "col_max": 313000,
+      "world": {
+        "hp": 4968,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The last of the beef herds that Danac let go when wool paid better, a steer the size of a haycart, red-brown going grey at the muzzle, that nobody caught. He is mild, and the children of Danac sit in his shade.",
+      "tell": "The tell is a bullock that stops backing: the straight rush comes after it, and one fighter stepping off the line is passed. The rush needs him cornered or alone in the fight, and the lowered-head swing is all he throws before it. His hide is thick and his hind legs carry the weight.",
+      "verbs": [
+        "ran over",
+        "hooked",
+        "swung at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "burrow-buck",
+      "name": "Burrow Buck",
+      "plural": "Burrow Bucks",
+      "floor": 59,
+      "zones": [
+        "the-netters-warren"
+      ],
+      "level": 68,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 450,
+      "attributes": {
+        "might": 9,
+        "agility": 15,
+        "endurance": 10,
+        "perception": 17,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "burrow-buck-feet",
+          "name": "feet",
+          "type": "jerboa-feet",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 30
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "burrow-buck-sod-thump",
+        "burrow-buck-door-scatter"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Keeps the mouth of the warren and stamps rather than fights; his thump calls a swarm up out of the ground, and he stays at the burrow to thump again."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-hindleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "burrow-buck-pelt",
+          "chance": 620,
+          "quantity": 1
+        }
+      ],
+      "col_min": 190200,
+      "col_max": 193600,
+      "world": {
+        "hp": 3264,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A big old buck that keeps the watch of the warren from its mouth, grey at the muzzle, with a hind foot like a mallet. He does not fight; he stamps, and what comes up out of the ground answers.",
+      "tell": "The hind foot lifting off the sod is the tell, and the thump that follows brings a swarm up out of the warren every time it lands. His own kicks are slight and his hide is thin; kill him in the first opening and the swarm is a crowd without a clock. The thumping hind foot is the part worth breaking.",
+      "verbs": [
+        "thumped",
+        "kicked up",
+        "stamped on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "warren-swarm",
+      "name": "Warren Swarm",
+      "plural": "Warren Swarms",
+      "floor": 59,
+      "zones": [
+        "the-netters-warren"
+      ],
+      "level": 68,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 700,
+      "attributes": {
+        "might": 8,
+        "agility": 15,
+        "endurance": 9,
+        "perception": 11,
+        "will": 5,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "warren-swarm-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "warren-swarm-shin-flood",
+        "warren-swarm-weight-against-the-shin"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Comes over the sward as a flood and breaks against the front of the party; every rabbit is nothing, and the count of them is the damage."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "warren-swarm-fur",
+          "chance": 640,
+          "quantity": 1
+        }
+      ],
+      "col_min": 189300,
+      "col_max": 191200,
+      "world": {
+        "hp": 3264,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A year's rabbits come up out of the warren at once, forty over the grass like a flood, each one a bite, a scratch and a weight against the shin. The count is the damage.",
+      "tell": "The sward moving ahead is the tell. The swarm slows and unbalances whoever it reaches, and it takes every cut and point with no hide to turn them, so a blow that covers the whole front rank pays against it. A ditch or a wall at a party's back lets it in a few at a time.",
+      "verbs": [
+        "flooded over",
+        "bit at",
+        "piled against"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hill-hawk",
+      "name": "Hill Hawk",
+      "plural": "Hill Hawks",
+      "floor": 59,
+      "zones": [
+        "the-beef-flat",
+        "the-netters-warren",
+        "the-shearers-ridge",
+        "the-soft-rim"
+      ],
+      "level": 69,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 110,
+      "attributes": {
+        "might": 12,
+        "agility": 19,
+        "endurance": 10,
+        "perception": 20,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hill-hawk-talons",
+          "name": "talons",
+          "type": "steppe-eagle-talons",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "hill-hawk-lone-stoop",
+        "hill-hawk-climbing-rake"
+      ],
+      "behavior": {
+        "doctrine": "strays",
+        "boldness": 400,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Presses only a fight with one enemy in it; against a pair or a party she waits, and she leaves when she is hurt."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "hill-hawk-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "hill-hawk-talon",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 197000,
+      "col_max": 204000,
+      "world": {
+        "hp": 3312,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The hawk of the middle hills, brown over the back and pale beneath, that quarters the sward at a height and takes whoever has stopped to tie a boot. She strikes once and climbs.",
+      "tell": "On the rim and the middle hills the tell is her shadow sliding along the sward and going still; under the roof the tell is every flock lifting its head at once and the tearing stopping. She presses on a lone fighter only, so two who walk together are left alone. Her bones are light and a wing broken brings her down.",
+      "verbs": [
+        "stooped on",
+        "raked",
+        "clawed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "board-adder",
+      "name": "Board Adder",
+      "plural": "Board Adders",
+      "floor": 59,
+      "zones": [
+        "holding-pens"
+      ],
+      "level": 69,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 60,
+      "attributes": {
+        "might": 9,
+        "agility": 16,
+        "endurance": 8,
+        "perception": 15,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "board-adder-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "board-adder-second-bite",
+        "board-adder-hissing-strike"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in the warm water under the Board's floor with only the head out and bites whoever comes within reach; it does not leave the shed."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "board-adder-skin",
+          "chance": 620,
+          "quantity": 1
+        },
+        {
+          "item": "board-adder-fang",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 190500,
+      "col_max": 194000,
+      "world": {
+        "hp": 3312,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small snake of the hot runs of the floor above, living badly in the warm duct under the Board, where a pipe keeps a hand's depth of water as hot as it knows. It lies with only its head out, and a cold hand does not find it until it has bitten twice and hissed.",
+      "tell": "The small head lifting from the water is the only warning, and the second bite follows the first; the venom stays on the bitten. It is thin-skinned and a single cut kills it, but it is out of reach until it strikes. It does not come out of the shed.",
+      "verbs": [
+        "bit",
+        "struck",
+        "lunged at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "trough-newt",
+      "name": "Trough Newt",
+      "plural": "Trough Newts",
+      "floor": 59,
+      "zones": [
+        "holding-pens"
+      ],
+      "level": 68,
+      "role": "fodder",
+      "body": "amphibian",
+      "bulk": 40,
+      "attributes": {
+        "might": 6,
+        "agility": 8,
+        "endurance": 12,
+        "perception": 9,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "trough-newt-tail",
+          "name": "tail",
+          "type": "newt-tail",
+          "power": 2,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "trough-newt-skin-smear",
+        "trough-newt-trough-splash"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 350,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits in the scour trough of the Wool Room and wets whoever touches it; it is slow and it does not leave the trough."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "hindlegs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "trough-newt-scurf",
+          "chance": 640,
+          "quantity": 1
+        }
+      ],
+      "col_min": 189200,
+      "col_max": 190600,
+      "world": {
+        "hp": 3264,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "An orange newt of the coloured mats of the floor above, kept alive in a scour trough of the Wool Room that carries the sulphur and lime it was born in. It is slow, it does not leave the water, and it is not worth killing.",
+      "tell": "Its smears and its splash leave poison on whoever is in reach, and it is slow to begin either one. It takes any blow without hurry and gives little back for the killing. It stays in its trough.",
+      "verbs": [
+        "smeared",
+        "splashed",
+        "slapped"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "old-hawk",
+      "title": "Old Hawk",
+      "floor": 59,
+      "room": "the-shearers-ridge",
+      "creature": {
+        "id": "old-hawk",
+        "name": "Old Hawk",
+        "plural": "Old Hawks",
+        "floor": 59,
+        "zones": [
+          "the-shearers-ridge"
+        ],
+        "level": 68,
+        "role": "field-boss",
+        "body": "bird",
+        "bulk": 3000,
+        "attributes": {
+          "might": 16,
+          "agility": 17,
+          "endurance": 15,
+          "perception": 20,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "old-hawk-talons",
+            "name": "talons",
+            "type": "steppe-eagle-talons",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 4,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "old-hawk-shin-pass",
+          "old-hawk-trailing-rake",
+          "old-hawk-stoop-on-the-one-apart",
+          "old-hawk-climbing-turn",
+          "old-hawk-pair-hover-stoop"
+        ],
+        "behavior": {
+          "doctrine": "harry",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Quarters the ridge at the height of a shin and strikes whoever has fallen behind, then climbs and comes down on the one who has stepped apart; she is not driven off her outcrop."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-wing",
+            "drop": "old-hawk-s-pinion",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 11000,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The hawk of the Shearers' ridge, with a wing that spans a man's arms and a nest as broad as a cartwheel that she has used for thirty years, built of alder sticks and wool tags on the spring-stone outcrop at the top. She is the Hill Hawk grown old, and she does not need a lone walker.",
+        "tell": "The hill goes silent before each of her two ways of striking and her shadow stops. In the low passes she takes the one at the back, so a party keeps its rear closed; in the stoop she comes from the height onto the one who has stepped out of the knot. A wing broken brings her down, and the pinion comes away with it.",
+        "verbs": [
+          "swept low over",
+          "stooped on",
+          "raked"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Quartering",
+          "moves": [
+            "old-hawk-shin-pass",
+            "old-hawk-trailing-rake"
+          ],
+          "adds": {
+            "monster": "hogget-flock",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Makes low passes down the slope at the height of a shin and takes whoever has fallen behind, while a flock of yearlings runs to the crowd of the fight and leans on it."
+        },
+        {
+          "below": 450,
+          "pattern": "Stoop",
+          "moves": [
+            "old-hawk-stoop-on-the-one-apart",
+            "old-hawk-climbing-turn"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Climbs out of reach and comes down from the height on a single fighter who has stepped away from the rest, then turns in her climb on the nearest of those who ran to him."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Close Pair",
+        "moves": [
+          "old-hawk-pair-hover-stoop"
+        ]
+      },
+      "reward": "hawk-pinion-cloak",
+      "recommended_party": 8,
+      "recommended_level": 69
+    },
+    {
+      "card": "boss",
+      "id": "the-unshorn-ram",
+      "title": "The Unshorn Ram",
+      "floor": 59,
+      "room": "top-loft",
+      "creature": {
+        "id": "the-unshorn-ram",
+        "name": "The Unshorn Ram",
+        "plural": "Unshorn Rams",
+        "floor": 59,
+        "zones": [
+          "top-loft"
+        ],
+        "level": 69,
+        "role": "field-boss",
+        "body": "ox",
+        "bulk": 12000,
+        "attributes": {
+          "might": 20,
+          "agility": 13,
+          "endurance": 20,
+          "perception": 14,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-unshorn-ram-horns",
+            "name": "horns",
+            "type": "ram-horns",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 2,
+          "pierce": 9,
+          "blunt": 8,
+          "fire": 1
+        },
+        "moves": [
+          "the-unshorn-ram-fleeced-shove",
+          "the-unshorn-ram-wool-weighted-butt",
+          "the-unshorn-ram-matted-sweep",
+          "the-unshorn-ram-fleece-drag-rush",
+          "the-unshorn-ram-loose-wool-butt",
+          "the-unshorn-ram-hanging-tag-sweep",
+          "the-unshorn-ram-ribs-filled-rush",
+          "the-unshorn-ram-bare-flank-butt",
+          "the-unshorn-ram-open-flank-stand"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the middle of the Top Loft under the weight of his fleece and shoves slowly at the raid; as the layers come away he runs, and once the last is off he is quick and light."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "horns",
+            "drop": "unshorn-ram-s-heavy-fleece",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 30000,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A ram that has outlived every shearer in the top loft of the Shearing Shed, left there at a shearing when the gang could not catch him and gave him up, and no gang has gone up since. He carries ten years of fleece, goes out by night down the ramp from the loading door to graze the ridge, and comes back.",
+        "tell": "The fleece is armour in layers: a stroke drawn down the lie of the wool parts it, and a thrust, or a blow across it, is turned. With the last layer off he is quick and light and hits harder, and his ribs fill before every rush, so the raid that watches the ribs gets out of the way. The horn grown round into the shoulder binds the heaviest mat of the coat, and breaking the horns brings that mat away whole.",
+        "verbs": [
+          "shoved",
+          "ran down",
+          "butted"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Fleeced",
+          "moves": [
+            "the-unshorn-ram-fleeced-shove",
+            "the-unshorn-ram-wool-weighted-butt",
+            "the-unshorn-ram-matted-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Heavy and slow under six layers of fleece that hang to his knees, shoving and butting at the nearest and turning the whole weight of the coat through the raid's front rank."
+        },
+        {
+          "below": 650,
+          "pattern": "The Clip",
+          "moves": [
+            "the-unshorn-ram-fleece-drag-rush",
+            "the-unshorn-ram-loose-wool-butt",
+            "the-unshorn-ram-hanging-tag-sweep"
+          ],
+          "adds": {
+            "monster": "hill-ram",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "With the lower layers cut away he runs the loft with the remaining fleece dragging, shaking loose wool into the raid's eyes, while two rams of the ridge come up the ramp and in at the loading door."
+        },
+        {
+          "below": 300,
+          "pattern": "Shorn",
+          "moves": [
+            "the-unshorn-ram-ribs-filled-rush",
+            "the-unshorn-ram-bare-flank-butt"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The last layer is off, and he is quick and light and hits harder; his ribs fill before every rush."
+        }
+      ],
+      "rumor": {
+        "phase": 3,
+        "believed": "The Fleece Fall",
+        "moves": [
+          "the-unshorn-ram-open-flank-stand"
+        ]
+      },
+      "reward": "curl-horn-maul",
+      "recommended_party": 20,
+      "recommended_level": 69
+    },
+    {
+      "card": "armor",
+      "id": "hawk-pinion-cloak",
+      "name": "Hawk-Pinion Cloak",
+      "floor": 59,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "cloth",
+      "protection": {
+        "slash": 8,
+        "pierce": 9,
+        "blunt": 8,
+        "fire": 0
+      },
+      "coverage": 800,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": null,
+      "sell_price": 150810,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "old-hawk"
+        }
+      ],
+      "flavor": "A cloak of lambskin tawed white in salt and wool-fat, with the long pinions of Old Hawk's wing laid over the shoulders in overlapping rows and stitched down with plaited wool, that sheds a thrust from above the way a roof sheds rain and turns pale in a fall of the yellow."
+    },
+    {
+      "card": "move",
+      "id": "hill-ram-far-band-run",
+      "name": "far-band run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 2,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-ram-stops-chewing",
+          "looks_like": "the ram's jaw stopping with the clover still hanging out of it",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "hill-ram-head-drops-to-the-run",
+          "looks_like": "the curled horns dropping level with a man's knee",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "butted",
+        "carried back",
+        "ran down"
+      ],
+      "description": "The ram stands off at the far band, drops his head and runs the whole of the gap at a single man, and the butt takes that man a band back with his feet leaving the ground."
+    },
+    {
+      "card": "move",
+      "id": "hill-ram-close-butt",
+      "name": "close butt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 1,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-ram-stops-chewing",
+          "looks_like": "the ram's jaw stopping with the clover still hanging out of it",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "hill-ram-walks-up-head-high",
+          "looks_like": "the ram stepping up to a man with the head held high",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "butted",
+        "knocked flat",
+        "drove the crown of the horns into"
+      ],
+      "description": "When the man is still near the ram after the run, the ram steps up and brings the crown of the horns down once more, shorter than the run and just as flat."
+    },
+    {
+      "card": "move",
+      "id": "cast-ewe-hind-kick",
+      "name": "hind kick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 1,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cast-ewe-hooves-working-above-the-lip",
+          "looks_like": "four hooves working in the air above the lip of the hollow",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "cast-ewe-hind-legs-draw-in",
+          "looks_like": "the hind legs drawing up under the belly",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kicked",
+        "drove a hoof into",
+        "struck"
+      ],
+      "description": "The ewe on her back draws both hind legs in under her and sends them out together at whoever is stooping over her."
+    },
+    {
+      "card": "move",
+      "id": "cast-ewe-legs-flailing",
+      "name": "legs flailing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cast-ewe-hooves-working-above-the-lip",
+          "looks_like": "four hooves working in the air above the lip of the hollow",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "cast-ewe-fleece-heaves",
+          "looks_like": "the heavy fleece heaving as she rocks on her back",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flailed at",
+        "drummed on",
+        "battered"
+      ],
+      "description": "She rocks on her back with all four legs going at once, so that every hoof in reach gets someone."
+    },
+    {
+      "card": "move",
+      "id": "hogget-flock-lean-in",
+      "name": "lean in",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hogget-flock-stops-at-three-paces",
+          "looks_like": "twenty yearlings halting three paces off with every head turned the same way",
+          "specificity": 2
+        },
+        {
+          "at": 7,
+          "cue": "hogget-flock-shoulders-drop",
+          "looks_like": "twenty shoulders dropping together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leaned on",
+        "pressed",
+        "walked back"
+      ],
+      "description": "The whole flock leans, no worse than a gate against a shoulder, and the rank in front of it is walked a pace down the slope."
+    },
+    {
+      "card": "move",
+      "id": "hogget-flock-rank-shove",
+      "name": "rank shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hogget-flock-stops-at-three-paces",
+          "looks_like": "twenty yearlings halting three paces off with every head turned the same way",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "hogget-flock-heads-all-down",
+          "looks_like": "every head going down at once",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved off their feet",
+        "walked down",
+        "drove back"
+      ],
+      "description": "With nothing else to lean on, the flock puts its twenty bodies behind one shove, and a fighter is carried off his feet and two bands down the slope."
+    },
+    {
+      "card": "move",
+      "id": "lead-wether-step-ahead-butt",
+      "name": "step-ahead butt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 1,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lead-wether-head-up-ahead-of-the-flock",
+          "looks_like": "the one head held up among heads tearing grass",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "lead-wether-head-comes-down",
+          "looks_like": "the held-up head coming down level",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "butted",
+        "caught",
+        "struck"
+      ],
+      "description": "The wether, who walks a step ahead of the others, brings his head down from where he carried it and butts whoever is nearest him."
+    },
+    {
+      "card": "move",
+      "id": "lead-wether-turn-on-the-striker",
+      "name": "turn on the striker",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lead-wether-head-up-ahead-of-the-flock",
+          "looks_like": "the one head held up among heads tearing grass",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "lead-wether-wheels-on-the-striker",
+          "looks_like": "the whole animal wheeling round toward the one who struck",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wheeled on",
+        "butted down",
+        "drove into"
+      ],
+      "description": "Struck, he swings round on the one who struck him and comes down on him with his whole weight behind the horns."
+    },
+    {
+      "card": "move",
+      "id": "hill-bullock-lowered-head-swing",
+      "name": "lowered-head swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 1,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 250
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-bullock-backs-a-step",
+          "looks_like": "the bullock backing a step with his rump toward the wall",
+          "specificity": 2
+        },
+        {
+          "at": 7,
+          "cue": "hill-bullock-head-comes-down",
+          "looks_like": "the grey-muzzled head swinging down and sideways",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung at",
+        "hooked",
+        "caught"
+      ],
+      "description": "The bullock backs a step from whoever is pressing him and swings the lowered head sideways, once, to clear a space."
+    },
+    {
+      "card": "move",
+      "id": "hill-bullock-straight-rush",
+      "name": "straight rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-bullock-backs-a-step",
+          "looks_like": "the bullock backing a step with his rump toward the wall",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "hill-bullock-stops-backing",
+          "looks_like": "the bullock stopping dead with his weight on his forelegs",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran over",
+        "bore down",
+        "charged through"
+      ],
+      "description": "Having backed until something touched him, he stops, sets his weight on the forelegs and comes in a straight line with everything he has, and he does not turn."
+    },
+    {
+      "card": "move",
+      "id": "burrow-buck-sod-thump",
+      "name": "sod thump",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "summon",
+          "monster": "warren-swarm",
+          "count": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "burrow-buck-hind-foot-lifts",
+          "looks_like": "the big hind foot lifting clear of the sod",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "burrow-buck-sod-drums",
+          "looks_like": "the sod drumming under the soles of the boots",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thumped",
+        "stamped on",
+        "drummed on"
+      ],
+      "description": "The buck brings the hind foot down on the sod in a thump felt through the soles, and the warren sends up a swarm in answer."
+    },
+    {
+      "card": "move",
+      "id": "burrow-buck-door-scatter",
+      "name": "door scatter",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 3,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "burrow-buck-hind-foot-lifts",
+          "looks_like": "the big hind foot lifting clear of the sod",
+          "specificity": 2
+        },
+        {
+          "at": 7,
+          "cue": "burrow-buck-both-feet-rake",
+          "looks_like": "both hind feet raking back at the burrow mouth",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "scattered sod on",
+        "raked",
+        "kicked up"
+      ],
+      "description": "Both hind feet rake at the mouth of the burrow and throw sod and clay across the whole front rank."
+    },
+    {
+      "card": "move",
+      "id": "warren-swarm-shin-flood",
+      "name": "shin flood",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2900,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "warren-swarm-sward-moves",
+          "looks_like": "the whole sward ahead moving with a grey-brown skin of backs",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "warren-swarm-flood-reaches-the-boots",
+          "looks_like": "the first of the forty reaching the boots",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flooded over",
+        "bit at",
+        "swarmed over"
+      ],
+      "description": "The swarm comes over the grass like a flood and breaks on the shins, forty small bites to a leg."
+    },
+    {
+      "card": "move",
+      "id": "warren-swarm-weight-against-the-shin",
+      "name": "weight against the shin",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "warren-swarm-sward-moves",
+          "looks_like": "the whole sward ahead moving with a grey-brown skin of backs",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "warren-swarm-bodies-pile-at-the-shin",
+          "looks_like": "bodies piling against the shin and climbing",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "piled against",
+        "scrabbled over",
+        "bowled over"
+      ],
+      "description": "The rabbits pile against the legs of whoever stands in the path of the rush, a weight that is nothing to one and a great deal to forty."
+    },
+    {
+      "card": "move",
+      "id": "hill-hawk-lone-stoop",
+      "name": "lone stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 2,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-hawk-shadow-slides",
+          "looks_like": "a shadow sliding along the sward and going still",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "hill-hawk-wings-fold-at-the-top",
+          "looks_like": "the wings folding at the top of the climb",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "struck down",
+        "raked from above"
+      ],
+      "description": "She stoops once on the single fighter she has marked, with the talons first, and climbs again without waiting to see the result."
+    },
+    {
+      "card": "move",
+      "id": "hill-hawk-climbing-rake",
+      "name": "lifting rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-hawk-shadow-slides",
+          "looks_like": "a shadow sliding along the sward and going still",
+          "specificity": 2
+        },
+        {
+          "at": 7,
+          "cue": "hill-hawk-talons-drop",
+          "looks_like": "the talons dropping out of the feathers",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "caught",
+        "clawed"
+      ],
+      "description": "As she climbs away from a stoop she rakes whoever she struck with the other foot."
+    },
+    {
+      "card": "move",
+      "id": "board-adder-second-bite",
+      "name": "doubled bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "board-adder-head-lifts-from-the-water",
+          "looks_like": "a small head lifting from the water under the Board",
+          "specificity": 2
+        },
+        {
+          "at": 5,
+          "cue": "board-adder-neck-draws-back",
+          "looks_like": "the neck drawing back in an s",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "struck",
+        "snapped at"
+      ],
+      "description": "A cold hand is bitten once and the snake bites again before it is drawn back, with the head out of the water only as far as it must."
+    },
+    {
+      "card": "move",
+      "id": "board-adder-hissing-strike",
+      "name": "hissing strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "board-adder-head-lifts-from-the-water",
+          "looks_like": "a small head lifting from the water under the Board",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "board-adder-mouth-opens-hissing",
+          "looks_like": "the mouth opening on a long hiss",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "lunged at",
+        "sank its fangs into"
+      ],
+      "description": "The adder rises out of the warm water with a hiss and strikes in one long movement, the fangs going in deep."
+    },
+    {
+      "card": "move",
+      "id": "trough-newt-skin-smear",
+      "name": "skin smear",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "trough-newt-orange-back-arches",
+          "looks_like": "the orange back arching up out of the trough",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "trough-newt-flank-turns-to-the-hand",
+          "looks_like": "the wet flank turning toward the hand",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "smeared",
+        "pressed against",
+        "rubbed"
+      ],
+      "description": "The newt turns its wet flank against the hand that is on it and leaves a little poison in the skin."
+    },
+    {
+      "card": "move",
+      "id": "trough-newt-trough-splash",
+      "name": "trough splash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1000,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 3,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 220,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "trough-newt-orange-back-arches",
+          "looks_like": "the orange back arching up out of the trough",
+          "specificity": 2
+        },
+        {
+          "at": 7,
+          "cue": "trough-newt-tail-slaps-the-water",
+          "looks_like": "the tail slapping the scour water",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "splashed",
+        "slapped",
+        "sprayed"
+      ],
+      "description": "The tail slaps the scour water and the sulphur-and-lime wash goes over everyone at the trough's edge."
+    },
+    {
+      "card": "move",
+      "id": "old-hawk-shin-pass",
+      "name": "heel-high pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hawk-flock-lifts-its-head",
+          "looks_like": "every flock on the hill lifting its head at once",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "old-hawk-shadow-low-along-the-sward",
+          "looks_like": "the shadow running low and fast along the sward",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept low over",
+        "struck at the heels of",
+        "took"
+      ],
+      "description": "She comes down the slope at the height of a shin, the whole length of the party, and strikes the one at the back."
+    },
+    {
+      "card": "move",
+      "id": "old-hawk-trailing-rake",
+      "name": "trailing rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hawk-flock-lifts-its-head",
+          "looks_like": "every flock on the hill lifting its head at once",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "old-hawk-talons-trailing-low",
+          "looks_like": "the talons trailing below the body",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "caught",
+        "dragged her talons across"
+      ],
+      "description": "At the end of a pass she lets the talons trail and rakes whoever is last, then lifts away."
+    },
+    {
+      "card": "move",
+      "id": "old-hawk-stoop-on-the-one-apart",
+      "name": "stoop on the one apart",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hawk-shadow-stops",
+          "looks_like": "her shadow stopping on the sward",
+          "specificity": 2
+        },
+        {
+          "at": 17,
+          "cue": "old-hawk-wings-folded-at-the-top",
+          "looks_like": "the wings folding at the top of the climb",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "came down on",
+        "struck down"
+      ],
+      "description": "From the height she has climbed to, she folds her wings and comes down on the one fighter who has stepped away from the rest, with the whole of her weight in the talons."
+    },
+    {
+      "card": "move",
+      "id": "old-hawk-climbing-turn",
+      "name": "climbing turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hawk-shadow-stops",
+          "looks_like": "her shadow stopping on the sward",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "old-hawk-wing-tips-tilt",
+          "looks_like": "the wing tips tilting up",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "turned on",
+        "clawed"
+      ],
+      "description": "After a stoop she turns in her climb and rakes the nearest of those who ran to the man she struck."
+    },
+    {
+      "card": "move",
+      "id": "old-hawk-pair-hover-stoop",
+      "name": "pair hover stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "old-hawk-shadow-stops",
+          "looks_like": "her shadow stopping on the sward",
+          "specificity": 2
+        },
+        {
+          "at": 17,
+          "cue": "old-hawk-wings-folded-at-the-top",
+          "looks_like": "the wings folding at the top of the climb",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "old-hawk-stoop-on-the-one-apart",
+      "verbs": [
+        "stooped on",
+        "came down on",
+        "struck down"
+      ],
+      "description": "The stoop the party believes it knows, let fall on a pair that stood close and did not move, on whichever of the two shifts a foot first."
+    },
+    {
+      "card": "move",
+      "id": "the-unshorn-ram-fleeced-shove",
+      "name": "fleeced shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-unshorn-ram-fleece-sways-forward",
+          "looks_like": "ten years of fleece swaying forward to the knees",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "the-unshorn-ram-forelegs-plant-in-the-hay",
+          "looks_like": "the forelegs planting in the hay",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved",
+        "bore down on",
+        "drove back"
+      ],
+      "description": "Under the whole weight of his fleece he leans into the raid and shoves, slowly and with nothing to stop him."
+    },
+    {
+      "card": "move",
+      "id": "the-unshorn-ram-wool-weighted-butt",
+      "name": "wool-weighted butt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": 1,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-unshorn-ram-fleece-sways-forward",
+          "looks_like": "ten years of fleece swaying forward to the knees",
+          "specificity": 2
+        },
+        {
+          "at": 7,
+          "cue": "the-unshorn-ram-matted-head-lowers",
+          "looks_like": "the matted head lowering",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "butted",
+        "knocked",
+        "struck"
+      ],
+      "description": "He lowers the head with the matted wool hanging from it and butts whoever stands nearest, the wool taking the sting out of the stroke and none of the weight."
+    },
+    {
+      "card": "move",
+      "id": "the-unshorn-ram-matted-sweep",
+      "name": "matted sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 220,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-unshorn-ram-fleece-sways-forward",
+          "looks_like": "ten years of fleece swaying forward to the knees",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "the-unshorn-ram-fleece-swings-wide",
+          "looks_like": "the fleece swinging wide as he turns",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "knocked aside",
+        "bowled over"
+      ],
+      "description": "He turns on the spot with the hanging fleece swinging out, and the heavy mats of it go through everyone within reach of his flank."
+    },
+    {
+      "card": "move",
+      "id": "the-unshorn-ram-fleece-drag-rush",
+      "name": "fleece-drag rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-unshorn-ram-fleece-lifts-off-the-boards",
+          "looks_like": "the trailing fleece lifting off the boards",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "the-unshorn-ram-hooves-scrape-for-a-start",
+          "looks_like": "the hooves scraping for a start",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "dragged through",
+        "carried off"
+      ],
+      "description": "With the lower layers cut away he can run, and he runs the length of the loft with the rest of the fleece dragging behind him over the boards."
+    },
+    {
+      "card": "move",
+      "id": "the-unshorn-ram-loose-wool-butt",
+      "name": "loose-wool butt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 1,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-unshorn-ram-fleece-lifts-off-the-boards",
+          "looks_like": "the trailing fleece lifting off the boards",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "the-unshorn-ram-loose-wool-flies",
+          "looks_like": "loose wool flying from the shaking head",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "butted",
+        "blinded",
+        "struck"
+      ],
+      "description": "He shakes his head and the loosened wool flies in a cloud, and the butt comes through it."
+    },
+    {
+      "card": "move",
+      "id": "the-unshorn-ram-hanging-tag-sweep",
+      "name": "hanging-tag sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-unshorn-ram-fleece-lifts-off-the-boards",
+          "looks_like": "the trailing fleece lifting off the boards",
+          "specificity": 2
+        },
+        {
+          "at": 9,
+          "cue": "the-unshorn-ram-tags-swing-out",
+          "looks_like": "the clotted tags swinging out from the flanks",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slapped",
+        "swept",
+        "battered"
+      ],
+      "description": "The clotted tags that hang from the flanks swing out as he wheels and strike a row of the raid."
+    },
+    {
+      "card": "move",
+      "id": "the-unshorn-ram-ribs-filled-rush",
+      "name": "ribs-filled rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3600,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-unshorn-ram-ribs-fill",
+          "looks_like": "the bare ribs filling with a breath",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "the-unshorn-ram-haunches-sink",
+          "looks_like": "the haunches sinking behind the breath",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "hit like a wall",
+        "carried off"
+      ],
+      "description": "Shorn, he fills his ribs with one deep breath and goes, quick and light, at the nearest of the raid."
+    },
+    {
+      "card": "move",
+      "id": "the-unshorn-ram-bare-flank-butt",
+      "name": "bare-flank butt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1800,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-unshorn-ram-ribs-fill",
+          "looks_like": "the bare ribs filling with a breath",
+          "specificity": 2
+        },
+        {
+          "at": 5,
+          "cue": "the-unshorn-ram-bare-shoulder-turns",
+          "looks_like": "the bare shoulder turning in",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "butted",
+        "struck",
+        "hit"
+      ],
+      "description": "A short quick butt from the bare shoulder, thrown between the rushes at whoever has come in to strike the flank."
+    },
+    {
+      "card": "move",
+      "id": "the-unshorn-ram-open-flank-stand",
+      "name": "open-flank stand",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3600,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-unshorn-ram-ribs-fill",
+          "looks_like": "the bare ribs filling with a breath",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "the-unshorn-ram-haunches-sink",
+          "looks_like": "the haunches sinking behind the breath",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-unshorn-ram-ribs-filled-rush",
+      "verbs": [
+        "ran down",
+        "hit like a wall",
+        "carried off"
+      ],
+      "description": "The rush the raid believes it knows, the breath taken and the ram standing with his bare flank to be struck, and the blow that meets whoever comes in for it."
+    }
+  ]
+}

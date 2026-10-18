@@ -1,0 +1,386 @@
+world {
+
+    item "Jar Whey" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1020
+        sell-price 255
+    }
+
+    ingredient "Jar Whey" {
+        group "dairy"
+        from how="shop" id="hollow-grocer"
+    }
+
+    item "Jar Cheese" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 7700
+        sell-price 1925
+    }
+
+    ingredient "Jar Cheese" {
+        group "dairy"
+        from how="shop" id="hollow-grocer"
+    }
+
+    item "Kid Haunch" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 5960
+        sell-price 1490
+    }
+
+    ingredient "Kid Haunch" {
+        group "red-meat"
+        from how="shop" id="hollow-grocer"
+        raw-risk "food-poisoned" chance=400
+    }
+
+    item "Kid Fat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 900
+        sell-price 225
+    }
+
+    ingredient "Kid Fat" {
+        group "spice"
+        from how="shop" id="hollow-grocer"
+    }
+
+    item "Brine-Washed Cheese" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 2430
+        sell-price 607
+    }
+
+    ingredient "Brine-Washed Cheese" {
+        group "dairy"
+        from how="quest" id="bronze-for-the-stoa-yard"
+    }
+
+    recipe "bronze-pot-lentils" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bronze-Pot Lentils" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Step Lentil" 3
+        ingredient "Crag Laurel" 1
+        ingredient "Jar Cheese" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Cue-Pipe Board"
+    }
+
+    recipe "laurel-spit-hare" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Laurel-Spit Hare" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Crag Laurel" 1
+        ingredient "Kid Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cue-Pipe Board"
+    }
+
+    item "Flat Bread on Bronze" {
+        rarity "common"
+        kind "food"
+        buy-price 36800
+        sell-price 9200
+    }
+
+    dish "Flat Bread on Bronze" {
+        savour "grain"
+        price 36800
+    }
+
+    recipe "flat-bread-on-bronze" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Flat Bread on Bronze" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Flour" 2
+        ingredient "Jar Whey" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cue-Pipe Board"
+    }
+
+    item "Fried Leat Trout" {
+        rarity "common"
+        kind "food"
+        buy-price 37600
+        sell-price 9400
+    }
+
+    dish "Fried Leat Trout" {
+        savour "fish"
+        price 37600
+    }
+
+    recipe "fried-leat-trout" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fried Leat Trout" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Leat Trout" 2
+        ingredient "Flour" 1
+        ingredient "Kid Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cue-Pipe Board"
+    }
+
+    item "Basin Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 37900
+        sell-price 9475
+    }
+
+    dish "Basin Pot" {
+        savour "fish"
+        price 37900
+    }
+
+    recipe "basin-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Basin Pot" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Basin Chub" 2
+        ingredient "Basin Loach" 1
+        ingredient "Step Onion" 1
+        ingredient "Jar Whey" 1
+        servings 3
+        in-book "The Cue-Pipe Board"
+    }
+
+    item "Boiled Swallow Crab" {
+        rarity "common"
+        kind "food"
+        buy-price 38800
+        sell-price 9700
+    }
+
+    dish "Boiled Swallow Crab" {
+        savour "fish"
+        price 38800
+    }
+
+    recipe "boiled-swallow-crab" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Boiled Swallow Crab" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Swallow Crab" 2
+        ingredient "Step Oregano" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cue-Pipe Board"
+    }
+
+    item "Swallow Eel in Ash" {
+        rarity "common"
+        kind "food"
+        buy-price 38400
+        sell-price 9600
+    }
+
+    dish "Swallow Eel in Ash" {
+        savour "fish"
+        price 38400
+    }
+
+    recipe "swallow-eel-in-ash" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Swallow Eel in Ash" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Swallow Eel" 2
+        ingredient "Crag Laurel" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cue-Pipe Board"
+    }
+
+    item "Quail on a Laurel Spit" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 122000
+        sell-price 30500
+    }
+
+    dish "Quail on a Laurel Spit" {
+        savour "red-meat"
+        price 122000
+    }
+
+    recipe "quail-on-a-laurel-spit" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Quail on a Laurel Spit" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Crag Laurel" 1
+        ingredient "Kid Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cue-Pipe Board"
+    }
+
+    item "Boar in Acorn" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 117000
+        sell-price 29250
+    }
+
+    dish "Boar in Acorn" {
+        savour "red-meat"
+        price 117000
+    }
+
+    recipe "boar-in-acorn" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Boar in Acorn" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Wild Pork" 2
+        ingredient "Kermes Acorn" 2
+        ingredient "Kid Fat" 1
+        ingredient "Salt" 1
+        step "soak"
+        servings 4
+        in-book "The Cue-Pipe Board"
+    }
+
+    item "Kid with Laurel" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 115000
+        sell-price 28750
+    }
+
+    dish "Kid with Laurel" {
+        savour "red-meat"
+        price 115000
+    }
+
+    recipe "kid-with-laurel" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Kid with Laurel" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Kid Haunch" 2
+        ingredient "Jar Whey" 1
+        ingredient "Crag Laurel" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Cue-Pipe Board"
+    }
+
+    item "Cleft Water Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 194500
+        sell-price 48625
+    }
+
+    dish "Cleft Water Pot" {
+        savour "fish"
+        price 194500
+    }
+
+    recipe "cleft-water-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Cleft Water Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Leat Trout" 2
+        ingredient "Basin Chub" 1
+        ingredient "Jar Whey" 1
+        ingredient "Step Onion" 1
+        servings 4
+        in-book "The Cue-Pipe Board"
+    }
+
+    item "The Chorus Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 194500
+        sell-price 48625
+    }
+
+    dish "The Chorus Table" {
+        savour "fish"
+        price 194500
+    }
+
+    recipe "the-chorus-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Chorus Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Crowner's Trout" 1
+        ingredient "The Doorkeeper's Eel" 1
+        ingredient "Kid Haunch" 3
+        ingredient "Step Onion" 2
+        ingredient "Jar Cheese" 2
+        ingredient "Crag Laurel" 1
+        servings 12
+        in-book "The Cue-Pipe Board"
+    }
+
+    recipe "hollow-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Hollow Tea" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Crag Tea" 1
+        in-book "Whey and Tea"
+    }
+
+    recipe "row-whey" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Row Whey" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Jar Whey" 2
+        in-book "Whey and Tea"
+    }
+
+}

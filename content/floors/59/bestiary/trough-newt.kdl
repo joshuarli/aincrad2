@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Trough Newt. An orange newt of the coloured mats of the floor above, kept alive in a scour trough of the Wool Room that carries the sulphur and lime it was born in. It is slow, it does not leave the water, and it is not worth killing.
+
+world {
+    monster "Trough Newt" {
+        level 68
+        col-min 189200
+        col-max 190600
+        drop "Trough Newt Scurf" chance=640 quantity=1
+    }
+}
+
+battle {
+    cue "trough-newt-orange-back-arches"
+    cue "trough-newt-flank-turns-to-the-hand"
+    cue "trough-newt-tail-slaps-the-water"
+
+    // The newt turns its wet flank against the hand that is on it and leaves a little poison in the skin.
+    ability "trough-newt-skin-smear" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=96
+            }
+        }
+        telegraph at=0 cue="trough-newt-orange-back-arches" specificity=2
+        telegraph at=6 cue="trough-newt-flank-turns-to-the-hand" specificity=3
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // The tail slaps the scour water and the sulphur-and-lime wash goes over everyone at the trough's edge.
+    ability "trough-newt-trough-splash" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=14 resolve=3 recovery=26
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=42
+            }
+        }
+        telegraph at=0 cue="trough-newt-orange-back-arches" specificity=2
+        telegraph at=7 cue="trough-newt-tail-slaps-the-water" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "trough-newt-tail" slot="jaws" natural=#true {
+        weapon family="newt-tail" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "trough-newt-skin-smear"
+        grants "trough-newt-trough-splash"
+    }
+
+    equipment "trough-newt-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // Its smears and its splash leave poison on whoever is in reach, and it is slow to begin either one. It takes any blow without hurry and gives little back for the killing. It stays in its trough.
+    species "trough-newt" body="amphibian" doctrine="warden" bulk=40 tags="amphibian fodder" mirrors-monster="Trough Newt" {
+        attribute "might" 6
+        attribute "agility" 8
+        attribute "endurance" 12
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "trough-newt-tail"
+        natural "trough-newt-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "trough-newt-orange-back-arches" "the orange back arching up out of the trough"
+    term "cue" "trough-newt-flank-turns-to-the-hand" "the wet flank turning toward the hand"
+    term "cue" "trough-newt-tail-slaps-the-water" "the tail slapping the scour water"
+    term "ability" "trough-newt-skin-smear" "skin smear"
+    term "ability" "trough-newt-trough-splash" "trough splash"
+    term "equipment" "trough-newt-tail" "tail"
+    term "species" "trough-newt" "trough newt" plural="trough newts"
+}

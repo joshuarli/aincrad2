@@ -1,0 +1,67 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 62 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Sluice Gallery" {
+    entrance "floor-62-labyrinth-door"
+    level "Sluice Gallery" stair="floor-62-level-1-stair" difficulty=540 barred-by="Keystone Roller" {
+        describe "The door at the head of the Approach opens on three galleries of tufa blocks, one to each branch of the line. The east and west are still and cold; in the north one a draught blows toward the Last Arch with the smell of wet lead, and the live pipe runs in the floor past a lead sluice."
+        holds "The way on is the north gallery, because it breathes: the draught blows along it, and the other two are still."
+    }
+    level "Silt Chambers" stair="floor-62-level-2-stair" difficulty=580 {
+        describe "The stair from the Gallery comes out in a run of settling chambers with a floor of dry silt a knee deep, ridged by the draught, where Silt Centipedes lie too. A lead pipe is let into the floor of the way on, green-white with its bloom."
+        holds "The way on is the pipe: it runs through the right door and under no other."
+    }
+    level "Brine Stair" stair="floor-62-level-3-stair" difficulty=620 {
+        describe "The flight winds up the wall of the great cistern, white with a crust of salt that thickens as the flights climb. Shallow pools stand in the worn hollows of the last landings, rimmed white, with beads and shards on the steps and the oak ribs of skiffs, black with age, on the top three."
+        holds "The way on is the salt: a flight with none leads to a dead landing, and a finger put to the crust tastes sharp."
+    }
+}
+
+ground "Pier Fields" {
+    is "open"
+    is "loose-footing"
+    note "Open tufa grit that lifts in a puff under a heel, with no cover but a lone pier and the drift on its lee side; whatever lives on the piers sees the whole of the party come."
+}
+
+ground "Plumber's Valley" {
+    is "narrow"
+    is "overlooked"
+    note "The pipe-lane is a trench a few paces wide between the valley wall and the sinter terraces, with the vent towers standing up at its edge and the slopes of the valley looking down into it."
+}
+
+ground "Tank Range" {
+    is "loose-footing"
+    is "overlooked"
+    note "The floor of a dry tank is fine silt a man deep with the line of a back showing in it, and the walls above are lined with nests; a fighter in the silt is slowed to a wade and watched from every rim."
+}
+
+ground "The Approach" {
+    is "open"
+    is "heights"
+    note "The ramp of arches is a road under open air with a drop on either side, and the Gate Arch at its foot is a single span of shade; a fighter shoved off the road falls to the valley floor."
+}
+
+ground "The Last Arch" {
+    is "heights"
+    is "open"
+    note "The standing arcade carries a walk two feet wide with a dry channel on one side and air on the other, and a fallen arch ends it in a gap; the Gulf is open at both ends into air."
+}
+
+ground "Sluice Gallery" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Silt Chambers" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "Brine Stair" {
+    is "narrow"
+    is "heights"
+}
+

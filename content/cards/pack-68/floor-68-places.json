@@ -1,0 +1,706 @@
+{
+  "part": "floor-68-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "footing-cells",
+      "name": "Footing Cells",
+      "floor": 68,
+      "labyrinth": "footing-cells",
+      "order": 1,
+      "level_min": 79,
+      "level_max": 80,
+      "stair_difficulty": 540,
+      "barred_by": "cleft-billy",
+      "describe": "The ground storey of the Tripod Tower's pedestal, four cells round a square shaft with seats cut in the first steps and goat pellets drifted in the corners, entered past the Slab by a door on the cleft's far side. The air in the cells is cool and close, and what is said in them comes back off the shaft above.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "fold-goat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 55
+        },
+        {
+          "monster": "cleft-viper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "footing-cells-gutter-peg-box"
+      ],
+      "holds": "The way on is the cell where a clap comes back from the shaft above doubled and long; in the other three it falls flat."
+    },
+    {
+      "card": "level",
+      "id": "frieze-stair",
+      "name": "Frieze Stair",
+      "floor": 68,
+      "labyrinth": "footing-cells",
+      "order": 2,
+      "level_min": 79,
+      "level_max": 80,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A flight that switches back and forth inside the upper pedestal, the whole of its wall a frieze of the chorus carrying the tripod, one carved figure to a step. The steps are worn to dishes at their middles, and on the landings the figures face both ways.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "chorus-dancers",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "mask-bearer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "fold-goat",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "frieze-stair-sandal-box"
+      ],
+      "holds": "The way on is the flight that is climbed with the faces of the frieze; a flight climbed against them ends on a landing and a bricked door."
+    },
+    {
+      "card": "level",
+      "id": "tripod-stair",
+      "name": "Tripod Stair",
+      "floor": 68,
+      "labyrinth": "footing-cells",
+      "order": 3,
+      "level_min": 79,
+      "level_max": 80,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "A round stair that turns about an open shaft inside the drum, its steps lying under a drift of fine red sand that thickens as it climbs. At the head of it a door is framed by a lintel of red stone cut with a row of horned heads under a stepped crown, and the sand has blown in at the sill.",
+      "ground": [
+        "loose-footing",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "drift-scorpion",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 55
+        },
+        {
+          "monster": "lintel-agama",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is up the turns where the drift lies deepest, to the door under the red lintel."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-top-row",
+      "ground": [
+        "heights",
+        "overlooked"
+      ],
+      "note": "The rows are wet shelves of stone under a drift of spray, with the last row along a lip that has nothing behind it, and a fighter who is shoved from it goes over the rim into the cloud; whatever stoops from the eagles' ledges above has the whole of the crest in view."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-orchestra",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "The white flags are bare and level to the kerb, with the rows climbing on three sides and the stage on the fourth, so that nothing in the round is out of sight of the rest and the eagles stoop on it from above."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-sacred-way",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "note": "Each reach is a straight paved road between plinths and kermes scrub, walled on the downhill side, with the stone worn smooth as soap on the inner bends and a dust of red paint that rolls under a heel; there is no room beside the paving to leave a charge that is coming down it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-foldmaster-s-steps",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The steps are long grass-and-lentil terraces behind knee-high dry-stone walls, wide enough to fight on and slick with paint on the stone of the walls, and the Leat runs in a stone channel along their foot, with the Swallow at the lowest."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "stage-cleft",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "note": "The bed of the gorge is clean pebble between wet walls and the gas lies in it knee deep in the cool, so that the air is still and the shimmer stands at the stage's back; the apron before the Slab is a bare plate of rock at the gorge's edge, and a fighter driven off it falls to the Leat below."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 68,
+      "of": [
+        {
+          "creature": "stage-buck",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "fold-goat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "crag-eagles",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "cleft-viper",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "prompter",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "mask-bearer",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "bronze-charioteer",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "chorus-dancers",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "drift-scorpion",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "lintel-agama",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "cleft-billy",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "the-choragus",
+          "kinds": [
+            "statue"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "asphodel-paste-dressing",
+      "name": "Asphodel Paste Dressing",
+      "floor": 68,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "The roasted root of Crag Asphodel pounded to a paste with a little goat tallow and spread on a strip of linen, that the goatherds bind over a burn or a cut. It closes a wound and stops its bleeding, and does nothing for a poison or for a sprain.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 68000,
+      "sold_by": [
+        "hollow-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "laurel-poultice",
+      "name": "Laurel Poultice",
+      "floor": 68,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Bruised Crag Laurel leaves wrapped hot in a damp cloth and bound over a sprain or a bruise, left on through a night and a morning. It mends a body slowly after a fall, and leaves a poison and an open cut to other remedies.",
+      "heals": 4940,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 74000,
+      "sold_by": [
+        "hollow-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "gut-whey",
+      "name": "Gut Whey",
+      "floor": 68,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Whey from the cheese jars, drawn off cold and strained through a cloth, with a pinch of bruised oregano stirred in, that the Hollow gives a child who has eaten the wrong berry or a cap from the wrong stand. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 82000,
+      "sold_by": [
+        "hollow-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "dairy",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "oregano-steep",
+      "name": "Oregano Steep",
+      "floor": 68,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Step Oregano steeped hot in a pot with a spoon of whey and strained into a horn cup, drunk by the salvagers before they go down to the orchestra's edge. It clears the chest of a reek and steadies the feet for a while.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 92000,
+      "sold_by": [
+        "hollow-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "charcoal-clamp-smoke-jar",
+      "name": "Charcoal Clamp Smoke Jar",
+      "floor": 68,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay jar packed with the half-burnt ends of kermes charcoal drawn from the edge of a clamp and sealed with a plug of wet turf, that is carried up the crag to smoke the eagles off a ledge. Thrown, it breaks and smoulders, and the grey smoke blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 71000,
+      "sold_by": [
+        "hollow-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "bell-pit-fire-flask",
+      "name": "Bell-Pit Fire Flask",
+      "floor": 68,
+      "rarity": "common",
+      "kind": "fire-flask",
+      "describe": "A flask of clay glazed on the inside and filled with the pitch and tallow that the bell-founders use to seal a mould, stopped with a rag and lit at the neck. Thrown, it bursts and burns on whatever it strikes for a short while.",
+      "puts": "burning",
+      "lasts_ticks": 120,
+      "price": 98000,
+      "sold_by": [
+        "hollow-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "prompter-s-hollow-pillar-foot-room",
+      "name": "Pillar Foot Room",
+      "floor": 68,
+      "zone": "prompter-s-hollow",
+      "rung": "let-room",
+      "rent_weekly": 240000,
+      "price": null,
+      "beds": 3,
+      "comfort": 2,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A bay cut off with a plank wall against the foot of one of the nine thick pillars, with a bed built against the stone and the pillar's cold coming through it at night, and a window behind a sill a hand high that looks across the Hollow.",
+      "drawback": "The pillar carries the stage floor, and whatever is dragged across the stage above is heard down the stone."
+    },
+    {
+      "card": "dwelling",
+      "id": "prompter-s-hollow-low-sill-room",
+      "name": "Low Sill Room",
+      "floor": 68,
+      "zone": "prompter-s-hollow",
+      "rung": "let-room",
+      "rent_weekly": 310000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A barrel-vaulted bay walled to a door and a window, with the sill a hand high at its mouth that the gas does not climb, and a stone bench along the back wall with a clean felt on it for the lodger to keep.",
+      "drawback": "The sill is a hand high and the bay is dark by evening, and every lodger learns it with a shin."
+    },
+    {
+      "card": "dwelling",
+      "id": "prompter-s-hollow-culvert-door-room",
+      "name": "Culvert Door Room",
+      "floor": 68,
+      "zone": "prompter-s-hollow",
+      "rung": "let-room",
+      "rent_weekly": 190000,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 3,
+      "describe": "A narrow bay on the Cleft's side with a door that opens on the culvert from the orchestra, whose running water is dipped from the step at the back of the room, so that the lodger has a basin that never empties.",
+      "drawback": "The culvert sounds in the wall all night, and in the wet weeks the water stands on the floor at the door."
+    },
+    {
+      "card": "dwelling",
+      "id": "prompter-s-hollow-shuttered-lamp-room",
+      "name": "Shuttered Lamp Room",
+      "floor": 68,
+      "zone": "prompter-s-hollow",
+      "rung": "let-room",
+      "rent_weekly": 280000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench",
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A bay near the pipe whose single lamp hangs in a shuttered lantern of bronze, with a window that looks across the dark Hollow to the one lamp of the Cue-Pipe.",
+      "drawback": "No naked flame is carried below the Stoa wall, and the lodger who lights one is asked to put it out by everyone who sees it."
+    },
+    {
+      "card": "dwelling",
+      "id": "prompter-s-hollow-brine-store-bay",
+      "name": "Brine Store Bay",
+      "floor": 68,
+      "zone": "prompter-s-hollow",
+      "rung": "lease",
+      "rent_weekly": 1800000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "larder",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A long bay with a floor sloped to a drain, shelves of stone round three walls for the clay jars of cheese, a hearth of kermes charcoal at the door end and a cellar cut under the flags where the brine is kept cold.",
+      "drawback": "The brine in the cellar is cold enough to rime the lowest shelf, and the floor at the door end never dries."
+    },
+    {
+      "card": "dwelling",
+      "id": "prompter-s-hollow-jar-rack-bay",
+      "name": "Jar Rack Bay",
+      "floor": 68,
+      "zone": "prompter-s-hollow",
+      "rung": "lease",
+      "rent_weekly": 1550000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "curing-rack",
+        "larder",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A bay of racks of oiled laurel poles that hold the jars of the Hollow's whey and curd up off the floor, with a kitchen at the door end and a rack for curing kid under the vault, where the air is dry and cool.",
+      "drawback": "The whey jars sweat through the summer and the whole bay is slick underfoot until the evening."
+    },
+    {
+      "card": "dwelling",
+      "id": "dresser-s-row-dressers-block-room",
+      "name": "Dresser's Block Room",
+      "floor": 68,
+      "zone": "dresser-s-row",
+      "rung": "let-room",
+      "rent_weekly": 250000,
+      "price": null,
+      "beds": 3,
+      "comfort": 2,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "The inner room of a dressing chamber where the dresser's laurel blocks are stacked to the roof, with a ledge of stone to sleep on and a window cut through the rock to the ledge-front.",
+      "drawback": "The glue pot stands at the door from morning to evening and the whole room smells of whey and hide."
+    },
+    {
+      "card": "dwelling",
+      "id": "dresser-s-row-mask-peg-room",
+      "name": "Mask Peg Room",
+      "floor": 68,
+      "zone": "dresser-s-row",
+      "rung": "let-room",
+      "rent_weekly": 270000,
+      "price": null,
+      "beds": 3,
+      "comfort": 2,
+      "features": [
+        "bench",
+        "loom"
+      ],
+      "furnish_slots": 4,
+      "describe": "A chamber with a doorway, a window and a rack of pegs along one wall where the masks are hung to dry, with a loom of laurel poles in the corner on which the dressers weave the goat hair that lines them.",
+      "drawback": "The masks hang to dry at head height, and the lodger shares the room with a row of faces turned to the door."
+    },
+    {
+      "card": "dwelling",
+      "id": "dresser-s-row-hide-press-room",
+      "name": "Hide Press Room",
+      "floor": 68,
+      "zone": "dresser-s-row",
+      "rung": "let-room",
+      "rent_weekly": 300000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench",
+        "curing-rack"
+      ],
+      "furnish_slots": 4,
+      "describe": "A chamber with a press of two laurel beams and a screw set in the floor where goat hide is pressed over its block, a rack for the curing hides under the roof, and a bed on a shelf of stone above the press.",
+      "drawback": "The press is worked at dawn and the screw is turned by someone who is not careful of the sleepers on the shelf."
+    },
+    {
+      "card": "dwelling",
+      "id": "dresser-s-row-ledge-corner-room",
+      "name": "Ledge Corner Room",
+      "floor": 68,
+      "zone": "dresser-s-row",
+      "rung": "let-room",
+      "rent_weekly": 215000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 3,
+      "describe": "The last chamber but one at the east end of the Row, with its window cut at the corner of the ledge so that the lodger lies in bed looking along the face of the crag and over the roofs of the Steps below.",
+      "drawback": "The wind comes round the corner of the face into the window all night, and a shutter is the only thing between the bed and the drop."
+    },
+    {
+      "card": "dwelling",
+      "id": "dresser-s-row-glue-pot-chamber",
+      "name": "Glue Pot Chamber",
+      "floor": 68,
+      "zone": "dresser-s-row",
+      "rung": "lease",
+      "rent_weekly": 1700000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "curing-rack",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A dressing chamber with its neighbour's wall taken out, with a kitchen where the whey-glue is made over a charcoal hearth, a cellar cut into the crag for the cured hides and the cheese, and a rack for the masks in the sun on the ledge-front.",
+      "drawback": "The glue is boiled in the first hours of the morning and the house wakes to the smell of it, and the neighbours know to the hour whether the pot has been on."
+    },
+    {
+      "card": "dwelling",
+      "id": "dresser-s-row-goatherds-chamber",
+      "name": "Goatherd's Chamber",
+      "floor": 68,
+      "zone": "dresser-s-row",
+      "rung": "lease",
+      "rent_weekly": 1400000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "stable",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A goatherd's chamber with a pen of laurel poles on the ledge-front for the kids and a stable cut back into the rock for the nanny, a hearth, a bench, and the crook of the house hung on its jamb beside the mask.",
+      "drawback": "The kids are fed at first light and call from the ledge for it before, and the lodger sleeps with a goat's breath at the door."
+    }
+  ]
+}

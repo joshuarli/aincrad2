@@ -1,0 +1,704 @@
+{
+  "part": "floor-62-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "sluice-gallery",
+      "name": "Sluice Gallery",
+      "floor": 62,
+      "labyrinth": "sluice-gallery",
+      "order": 1,
+      "level_min": 72,
+      "level_max": 73,
+      "stair_difficulty": 540,
+      "barred_by": "keystone-roller",
+      "describe": "The door at the head of the Approach opens on three galleries of tufa blocks, one to each branch of the line. The east and west are still and cold; in the north one a draught blows toward the Last Arch with the smell of wet lead, and the live pipe runs in the floor past a lead sluice.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "pipe-layer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "spandrel-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "voussoir-scorpion",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "pier-beetle",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the north gallery, because it breathes: the draught blows along it, and the other two are still."
+    },
+    {
+      "card": "level",
+      "id": "silt-chambers",
+      "name": "Silt Chambers",
+      "floor": 62,
+      "labyrinth": "sluice-gallery",
+      "order": 2,
+      "level_min": 72,
+      "level_max": 73,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "The stair from the Gallery comes out in a run of settling chambers with a floor of dry silt a knee deep, ridged by the draught, where Silt Centipedes lie too. A lead pipe is let into the floor of the way on, green-white with its bloom.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "silt-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "pier-beetle",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "spandrel-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the pipe: it runs through the right door and under no other."
+    },
+    {
+      "card": "level",
+      "id": "brine-stair",
+      "name": "Brine Stair",
+      "floor": 62,
+      "labyrinth": "sluice-gallery",
+      "order": 3,
+      "level_min": 72,
+      "level_max": 73,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "The flight winds up the wall of the great cistern, white with a crust of salt that thickens as the flights climb. Shallow pools stand in the worn hollows of the last landings, rimmed white, with beads and shards on the steps and the oak ribs of skiffs, black with age, on the top three.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "rib-rat",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "landing-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "silt-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "spandrel-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the salt: a flight with none leads to a dead landing, and a finger put to the crust tastes sharp."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "pier-fields",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "Open tufa grit that lifts in a puff under a heel, with no cover but a lone pier and the drift on its lee side; whatever lives on the piers sees the whole of the party come."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "plumber-s-valley",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The pipe-lane is a trench a few paces wide between the valley wall and the sinter terraces, with the vent towers standing up at its edge and the slopes of the valley looking down into it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "tank-range",
+      "ground": [
+        "loose-footing",
+        "overlooked"
+      ],
+      "note": "The floor of a dry tank is fine silt a man deep with the line of a back showing in it, and the walls above are lined with nests; a fighter in the silt is slowed to a wade and watched from every rim."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-approach",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The ramp of arches is a road under open air with a drop on either side, and the Gate Arch at its foot is a single span of shade; a fighter shoved off the road falls to the valley floor."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-last-arch",
+      "ground": [
+        "heights",
+        "open"
+      ],
+      "note": "The standing arcade carries a walk two feet wide with a dry channel on one side and air on the other, and a fallen arch ends it in a gap; the Gulf is open at both ends into air."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 62,
+      "of": [
+        {
+          "creature": "line-walker",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "leveller",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "pipe-layer",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "spandrel-bat",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "voussoir-scorpion",
+          "kinds": [
+            "scorpion"
+          ]
+        },
+        {
+          "creature": "silt-centipede",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "sunward-lizard",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "rib-rat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "landing-crab",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "pier-beetle",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "keystone-roller",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "curator",
+          "kinds": [
+            "statue"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "lead-plaster-dressing",
+      "name": "Lead Plaster Dressing",
+      "floor": 62,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A plaster of lead worked with tallow into a grey paste and spread on a strip of Selmburg cloth, bound over a cut until it stops. It closes a cut and stops its bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 52000,
+      "sold_by": [
+        "cistern-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "metal",
+            "amount": 3
+          },
+          {
+            "stock": "fibre",
+            "amount": 6
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sinter-lime-water",
+      "name": "Sinter Lime-Water",
+      "floor": 62,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Burnt sinter slaked in a pot of the Spill's water and drawn off clear, drunk cold by a person stung in the leg. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 68000,
+      "sold_by": [
+        "cistern-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 460,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 3
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "pellitory-tea",
+      "name": "Pellitory Tea",
+      "floor": 62,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Arch Pellitory from the joints of the walls, steeped in a pot with a leaf of lettuce and taken warm over the length of an afternoon. It mends a body slowly after a fall or a mauling, and leaves poison and open cuts to other remedies.",
+      "heals": 4520,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 74000,
+      "sold_by": [
+        "cistern-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "arcade-walk-tonic",
+      "name": "Arcade Walk Tonic",
+      "floor": 62,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "A cup of sour wine cut with the Spill's water and a pinch of salt, handed to a person who is about to go out on the Arcade Walk, where the path is two feet wide with a dry channel on one side and air on the other. It quiets the wind and steadies the feet for a long walk.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 61000,
+      "sold_by": [
+        "cistern-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "grain",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "lentisk-smoke-jar",
+      "name": "Lentisk Smoke Jar",
+      "floor": 62,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A jar of Lentisk faggot-ends and gum packed round a live coal and stopped with a plug of silt, of the sort that is burned at a dry mouth to drive the air out of it. Thrown, it breaks and smoulders, and its smoke blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 49000,
+      "sold_by": [
+        "cistern-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 3
+          },
+          {
+            "stock": "fibre",
+            "amount": 3
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "basin-sieve-net",
+      "name": "Basin Sieve Net",
+      "floor": 62,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A hooped net of knotted cord with sinter pebbles sewn into its rim, made after the sieves the children carry on poles to the Basin shallows. Cast over an animal's legs it closes on them and holds for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 57000,
+      "sold_by": [
+        "cistern-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "cistern-second-hall-cell",
+      "name": "Second Hall Cell",
+      "floor": 62,
+      "zone": "overseer-s-cistern",
+      "rung": "let-room",
+      "rent_weekly": 134570,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "One of the twelve chambers cut in the wall of the second hall where the silt-cleaners slept, with a slit to the roof, a bed of piled sinter plates and a hook for a lamp that is lit for a reason.",
+      "drawback": "The bed is plates, and each rings under a turning sleeper, so that a cell is slept in lightly."
+    },
+    {
+      "card": "dwelling",
+      "id": "cistern-tap-house-loft",
+      "name": "Tap House Loft",
+      "floor": 62,
+      "zone": "overseer-s-cistern",
+      "rung": "let-room",
+      "rent_weekly": 158850,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A loft of Lentisk poles over the Tap House bay, reached by a ladder from the counter, with a floor of boards a hand apart so that the lodger hears the cups filled from the line below and smells the dregs on the stove.",
+      "drawback": "The bay is loud until the tavern's last session ends, and the ladder is taken up when the keeper goes to bed."
+    },
+    {
+      "card": "dwelling",
+      "id": "cistern-lantern-roof-room",
+      "name": "Lantern Roof Room",
+      "floor": 62,
+      "zone": "overseer-s-cistern",
+      "rung": "let-room",
+      "rent_weekly": 208290,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room on the highest part of the paved roof, with a window on the Cistern's yards and the vents beyond them standing up along the line in a row, and a lantern hole in the vault under the bed through which the lodger's rope goes down.",
+      "drawback": "The vents give their notes at a lodger's ear from noon, and a windless day is known in the room before it is known on the roof."
+    },
+    {
+      "card": "dwelling",
+      "id": "cistern-markers-gate-room",
+      "name": "Marker's Gate Room",
+      "floor": 62,
+      "zone": "overseer-s-cistern",
+      "rung": "let-room",
+      "rent_weekly": 258600,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room off the yard of the eldest gatekeeper's house, with a bench along the wall where the nozzles are laid out to be tried against the bead, and a shelf of the measures cut for each household.",
+      "drawback": "The room is let to nobody who files a nozzle, and the Marker keeps the key to it."
+    },
+    {
+      "card": "dwelling",
+      "id": "cistern-third-hall-household",
+      "name": "Third Hall Household",
+      "floor": 62,
+      "zone": "overseer-s-cistern",
+      "rung": "lease",
+      "rent_weekly": 865900,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A tufa house round a yard on the roof over the third of the dry halls, held by a household of the roof, with a kitchen under a lime-washed hood, a cellar dropped through the vault into the cool of the hall, and a bench by the door where the household's jars are stood to dry.",
+      "drawback": "The household is up before the stalls are carried to the roof at the week of the carrying-up, and the stair is full of other people's sacks."
+    },
+    {
+      "card": "dwelling",
+      "id": "cistern-draw-room-row-house",
+      "name": "Draw-Room Row House",
+      "floor": 62,
+      "zone": "overseer-s-cistern",
+      "rung": "lease",
+      "rent_weekly": 969700,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house in the row beside the draw-room, with a hatch at the front opened on the lane for the sale of cured hare and dove, a rack under the eaves, a larder cut into the vault below and a kitchen at the back with the pipe heard in its wall.",
+      "drawback": "The hatch faces the lane to the draw-room and the queue at the spigots, and nobody in the queue goes home before the household has spoken to them."
+    },
+    {
+      "card": "dwelling",
+      "id": "row-reed-edge-room",
+      "name": "Reed Edge Room",
+      "floor": 62,
+      "zone": "leveller-s-row",
+      "rung": "let-room",
+      "rent_weekly": 132220,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A reed-roofed room at the Basin end of the ring, lime-washed within and without, with a slit that looks over the Basin Reed to the drizzle where the Spill comes down.",
+      "drawback": "The drizzle drifts into the room whenever the wind is from the south, and the wall is damp to the hand by the morning."
+    },
+    {
+      "card": "dwelling",
+      "id": "row-cord-mark-room",
+      "name": "Cord Mark Room",
+      "floor": 62,
+      "zone": "leveller-s-row",
+      "rung": "let-room",
+      "rent_weekly": 154450,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room in the ring whose door gives on the line the plumb is laid out along, its floor swept flat and its threshold marked off with a pace of white stones, kept so by the household before it.",
+      "drawback": "The threshold stones are kept as they are, and a lodger who moves one is asked to put it back."
+    },
+    {
+      "card": "dwelling",
+      "id": "row-pier-foot-room",
+      "name": "Pier Foot Room",
+      "floor": 62,
+      "zone": "leveller-s-row",
+      "rung": "let-room",
+      "rent_weekly": 217930,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room against the foot of the first pier, one wall of it the pier's own dressed tufa warm from the sun by mid-morning, with a window on the Leveller standing on his mark and the Pier Fields going away to the valley.",
+      "drawback": "The pier's face is warm in the morning and sweats at first light, and the room is damp and hot by turns."
+    },
+    {
+      "card": "dwelling",
+      "id": "row-lime-wash-room",
+      "name": "Lime-Wash Room",
+      "floor": 62,
+      "zone": "leveller-s-row",
+      "rung": "let-room",
+      "rent_weekly": 251280,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A long room with a bench along the wall and a trough under it, where the Row's houses are lime-washed once a year with a mortar of burnt sinter and the red ash from the valley cuts, and the walls are white to the eye.",
+      "drawback": "The lime is mixed in the room in the weeks after the Filling, and the lodger smells of it for the length of his stay."
+    },
+    {
+      "card": "dwelling",
+      "id": "row-sieve-makers-house",
+      "name": "Sieve Makers' House",
+      "floor": 62,
+      "zone": "leveller-s-row",
+      "rung": "lease",
+      "rent_weekly": 843950,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the household who cut the long poles and bind the sieves, with a kitchen that cooks the day's catch from the Basin, a cellar dug below the reach of the damp for the cured fish, and a bench in the yard where the hoops are bent.",
+      "drawback": "The poles are cut in a stint of Lentisk each year, and the household is out on the slopes before dawn to take its armful."
+    },
+    {
+      "card": "dwelling",
+      "id": "row-bead-sorters-house",
+      "name": "Bead Sorters' House",
+      "floor": 62,
+      "zone": "leveller-s-row",
+      "rung": "lease",
+      "rent_weekly": 907400,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A low house where the children's catch of the Basin's glass beads is brought to be sorted into blue and white and one size, with a larder cut deep for the household's fish and a rack of drying line across the roof beams.",
+      "drawback": "The beads are counted again every evening, and a household that miscounts is not believed at the next Filling."
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Line Walker. A lead man in an inspector's cap with a sounding hammer, who walks the whole line from the Receiver's Basin to the Outfall and back along the top of the arcade, a round of most of a day. He taps every arch he passes and listens, and he has done it for longer than there has been anyone on the floor to hear.
+
+world {
+    monster "Line Walker" {
+        level 73
+        col-min 228200
+        col-max 231800
+        drop "Walker's Lead Sheet" chance=600 quantity=1
+        drop "Hammer Face Lead" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "line-walker-hammer-lifted-to-the-ear"
+    cue "line-walker-cap-turned-to-the-seam"
+
+    // The hammer comes up beside the cap, the head tilts, and the face comes down once on a seam of the armour to hear whether it rings true. A seam that does not ring opens.
+    ability "line-walker-ring-tap" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=128
+            }
+        }
+        telegraph at=0 cue="line-walker-hammer-lifted-to-the-ear" specificity=2
+        telegraph at=13 cue="line-walker-cap-turned-to-the-seam" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A shorter tap on the seam the first one found, struck as he passes and with no listening in it.
+    ability "line-walker-second-tap" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=72
+            }
+        }
+        telegraph at=0 cue="line-walker-hammer-lifted-to-the-ear" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "line-walker-sounding-hammer" slot="jaws" natural=#true {
+        weapon family="tallyman-mace" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "line-walker-ring-tap"
+        grants "line-walker-second-tap"
+    }
+
+    equipment "line-walker-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 7
+            protection "blunt" 2
+        }
+    }
+
+    // He is dangerous only to what stands on his road: the hammer comes up beside the cap and the head tilts to the seam of the armour before the blow, and that tilt is the moment to step off. Lead dents under a hammer or a mace and turns a blade well enough, and the right arm that carries the hammer can be struck off for the hammer-head.
+    species "line-walker" body="statue" doctrine="warden" bulk=1500 tags="statue guardian" mirrors-monster="Line Walker" {
+        attribute "might" 16
+        attribute "agility" 8
+        attribute "endurance" 18
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "line-walker-sounding-hammer"
+        natural "line-walker-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "line-walker-hammer-lifted-to-the-ear" "the sounding hammer lifted beside the lead cap and the head tilted to listen"
+    term "cue" "line-walker-cap-turned-to-the-seam" "the cap turning to one seam of the armour"
+    term "ability" "line-walker-ring-tap" "ring tap"
+    term "ability" "line-walker-second-tap" "second tap"
+    term "equipment" "line-walker-sounding-hammer" "sounding hammer"
+    term "species" "line-walker" "line walker" plural="line walkers"
+}

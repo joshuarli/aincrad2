@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Roof Hatch Loft" {
+    location "Algade"
+    rung "let-room"
+    rent-weekly 94200
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over a Pepper Row courtyard, floored with neem planks laid on joists a hand apart, so that the dust of the spice cleaners comes up between the boards and the lodger hears the flocks settle on the roof over his head at dusk."
+    drawback "The cleaners work the yard from first light, and the lodger is told by the sneezing below what has been opened that morning."
+}
+
+dwelling "The Kite-Maker's Room" {
+    location "Algade"
+    rung "let-room"
+    rent-weekly 127100
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room under the flat roof of a kite-maker's house on the rim, its walls hung with frames of bamboo and sheets of mulberry-bark paper, and a window on the stair up to the Kite Roof where the evening flight is watched."
+    drawback "The paper is dipped in the vat at the foot of the house before it is cut, and the room smells of the vat on the days the wind drops."
+}
+
+dwelling "The Lime-Washed House" {
+    location "Algade"
+    rung "lease"
+    rent-weekly 639800
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A house of Ridge stone under a flat roof that holds beds of chilli and ginger in pots set in rows, with a rack for cured squab under the parapet, a brick hearth with a hood for the charcoal, and a bench along the wall where the birds' feet are ringed."
+    drawback "The roof is whitewashed twice a year and for those weeks the house is sealed against the lime, and nothing is cooked."
+}
+
+dwelling "The Counting House Hall" {
+    location "Algade"
+    rung "deed"
+    price 57074000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The hall of a Row's counting house on the third floor of the Long Street, with a gallery of neem over the lane, a cellar cut in the Ridge's quartz for the casks, a kitchen under a brick hood, a bench in the window that looks down the length of the street, and a trough of silt along the roof's parapet."
+    drawback "The house keeps the Row's birds in a loft over the gallery, and its owner is the first in the city to know a price."
+}
+
+dwelling "The Reaches Room" {
+    location "Greenwall"
+    rung "let-room"
+    rent-weekly 80950
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A room at the water's edge where the canals come together, with a plank bed and a slit that looks along the slow brown water to the first bridge, where the lodger is paid for nothing but sleeping through the afternoon."
+    drawback "The water is loud with frogs at night, and the room smells of the canal in the wet months."
+}
+
+dwelling "The Terrace Gardener's House" {
+    location "Greenwall"
+    rung "lease"
+    rent-weekly 544700
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of a gardener whose beds run up the terraced face of the Bund, with a kitchen that cooks over the charcoal of Hammerpond's furnaces, a cellar cut in the embankment's brick for the pickles, and a bench by the door where the pepper berries are shelled on the drying cloth."
+    drawback "The house wakes at the third hour of the dark with the carts, and the gardener expects every lodger up for the loading."
+}

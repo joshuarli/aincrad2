@@ -1,0 +1,429 @@
+pack "world"
+
+item "Pipe Cress" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Run Crowfoot" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pipe Leek" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Lawn Crocus" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Fold Mushroom" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Dip Mushroom" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Red Clover Head" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Clover Quail Egg" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pipe Cress" {
+    group "greens"
+    from how="forage" id="The Beef Flat"
+}
+
+ingredient "Run Crowfoot" {
+    group "greens"
+    from how="forage" id="The Beef Flat"
+}
+
+ingredient "Pipe Leek" {
+    group "greens"
+    from how="forage" id="The Netters' Warren"
+}
+
+ingredient "Lawn Crocus" {
+    group "greens"
+    from how="forage" id="The Netters' Warren"
+}
+
+ingredient "Fold Mushroom" {
+    group "mushroom"
+    from how="forage" id="The Cast Hollows"
+}
+
+ingredient "Dip Mushroom" {
+    group "mushroom"
+    from how="forage" id="The Cast Hollows"
+}
+
+ingredient "Red Clover Head" {
+    group "sweet"
+    from how="forage" id="The Soft Rim"
+}
+
+ingredient "Clover Quail Egg" {
+    group "fowl"
+    from how="forage" id="The Cast Hollows"
+    season "spring"
+    season "summer"
+    season "autumn"
+}
+
+find "Pipe Cress" {
+    location "The Beef Flat"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+    look-alike "Run Crowfoot" cooked-as="Crowfoot Pot" difficulty=540 chance=350 harm="food-poisoned" trained="Pipe Cress grows in a green mat in the outfall of a warm run with leaves that are peppery when a corner is chewed; Run Crowfoot stands beside it with the same bright leaf, glossy on the stalk and burning on the tongue, and bears a small yellow flower."
+}
+
+find "Pipe Leek" {
+    location "The Netters' Warren"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+    look-alike "Lawn Crocus" cooked-as="Crocus Soup" difficulty=580 chance=350 harm="poisoning" trained="Pipe Leek comes up in flat blue-green leaves with a white shank that smells of onion where a thumbnail has marked it; Lawn Crocus has the same leaf coming through the sward in spring, from a corm in a brown coat that smells of nothing."
+}
+
+find "Fold Mushroom" {
+    location "The Cast Hollows"
+    hours 0 23
+    after "rain"
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Dip Mushroom" cooked-as="Dip Mushroom Stew" difficulty=560 chance=350 harm="food-poisoned" trained="Fold Mushroom has a white cap that stays white at the cut and smells of damp meadow; Dip Mushroom grows in the same dunged rings with the same cap, yellows where it is cut and smells of the Dip."
+}
+
+find "Red Clover Head" {
+    location "The Soft Rim"
+    hours 6 20
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+find "Clover Quail Egg" {
+    location "The Cast Hollows"
+    hours 5 11
+    rule "fills-more" amount=2
+}
+
+item "Cress Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cress Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Cress Broth" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "cress-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cress Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pipe Cress" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Leek Pot" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Leek Pot" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Leek Pot" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "leek-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Leek Pot" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pipe Leek" 2
+    ingredient "Wool-Fat" 1
+    servings 2
+}
+
+item "Fold Mushroom Pot" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fold Mushroom Pot" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Fold Mushroom Pot" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "fold-mushroom-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fold Mushroom Pot" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Fold Mushroom" 2
+    ingredient "Wool-Fat" 1
+    servings 2
+}
+
+item "Clover Head Sweets" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Clover Head Sweets" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Clover Head Sweets" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "clover-head-sweets" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Clover Head Sweets" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Red Clover Head" 3
+    servings 2
+}
+
+item "Egg and Cress" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Egg and Cress" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Egg and Cress" {
+    rule "fills-more" amount=2
+}
+
+recipe "egg-and-cress" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Egg and Cress" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Clover Quail Egg" 2
+    ingredient "Pipe Cress" 1
+    servings 2
+}
+
+item "Kale Water" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Kale Water" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Kale Water" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "kale-water" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Kale Water" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hill Kale" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Crowfoot Pot" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Crowfoot Pot" {
+    savour "greens"
+    price 18
+}
+
+recipe "crowfoot-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Crowfoot Pot" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Run Crowfoot" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Crocus Soup" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Crocus Soup" {
+    savour "greens"
+    price 18
+}
+
+recipe "crocus-soup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Crocus Soup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lawn Crocus" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Dip Mushroom Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Dip Mushroom Stew" {
+    savour "greens"
+    price 18
+}
+
+recipe "dip-mushroom-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dip Mushroom Stew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dip Mushroom" 1
+    ingredient "Wool-Fat" 1
+    servings 2
+}
+
+creature-taste "Hill Ram" {
+    loves "Red Clover Head" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A ram will stop in the middle of a run for a clover head held out in the hand and eat it where he stands. Vinegar on a cloth in the wind turns him back along the swell with his head high."
+}
+
+creature-taste "Cast Ewe" {
+    loves "Hill Kale" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A ewe on her back stops working her legs for a leaf of kale pushed under her nose. Pepper dusted on the lip of the hollow makes her heave over and look away."
+}
+
+creature-taste "Hogget Flock" {
+    loves "Salt" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A flock that is coming at a trot halts for salt laid on a flat stone and crowds round it. Vinegar poured on the turf in front of it sends it back to its heft."
+}
+
+creature-taste "Lead Wether" {
+    loves "Clover Syrup" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A wether will lower his head from the air for a spoon of syrup held out flat and lick it from the palm. Pepper in the wind makes him turn the flock away."
+}
+
+creature-taste "Hill Bullock" {
+    loves "Hill Kale" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A bullock backed against a wall forgets the wall for a sheaf of kale laid in front of him, and eats it. Pepper blown into his face sends him off along the dyke."
+}
+
+creature-taste "Burrow Buck" {
+    loves "Pipe Leek" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A buck at the mouth of the warren leaves his post for a leek thrown down the slope. Pepper puffed into the burrow makes him go below."
+}
+
+creature-taste "Warren Swarm" {
+    loves "Hill Kale" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A swarm that is coming over the sward turns toward kale scattered across its path and stops to feed. Vinegar sprinkled along the ditch turns it from the wall."
+}
+
+creature-taste "Hill Hawk" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A hawk quartering the hill drops for a hare laid out on the clover and eats on the spot. Vinegar on the wind sends her up out of the hollow."
+}
+
+gift-rule "Red Clover Head" {
+    welcome "longing" 0
+}
+
+gift-rule "Fold Mushroom" {
+    slight "sociability" 0
+}

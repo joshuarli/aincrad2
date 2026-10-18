@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Tree Leopard. A stout leopard the colour of old thorn bark that lies along a fork above the herd tracks and takes the dikdik, the kudu's young, the warthog's piglets and any lamb a fence has let by. It leaves a kill in the fork until there is nothing left of it.
+
+world {
+    monster "Tree Leopard" {
+        level 50
+        col-min 101200
+        col-max 104900
+        drop "Tree Leopard Pelt" chance=550 quantity=1
+        drop "Tree Leopard Claw" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "tree-leopard-dark-stain-on-the-upper-limb"
+    cue "tree-leopard-tuft-of-hair-in-the-fork-bark"
+    cue "tree-leopard-jaws-closing-on-the-collar"
+    cue "tree-leopard-forepaws-hooked-over-the-limb"
+
+    // It lets the file pass under the fork and drops on the first fighter in it, all four paws open.
+    ability "tree-leopard-drop-on-the-file" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=3100 accuracy=1 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=120
+            }
+        }
+        telegraph at=0 cue="tree-leopard-dark-stain-on-the-upper-limb" specificity=2
+        telegraph at=14 cue="tree-leopard-tuft-of-hair-in-the-fork-bark" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The jaws close on a fighter it has brought down and the forepaws hook the limb above, to haul him up off the ground and out of reach.
+    ability "tree-leopard-haul-to-the-fork" tags="melee skill pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=128
+            }
+        }
+        telegraph at=0 cue="tree-leopard-jaws-closing-on-the-collar" specificity=2
+        telegraph at=8 cue="tree-leopard-forepaws-hooked-over-the-limb" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "tree-leopard-claws" slot="jaws" natural=#true {
+        weapon family="cat-claws" power=6 channel="slash" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "tree-leopard-drop-on-the-file"
+        grants "tree-leopard-haul-to-the-fork"
+    }
+
+    equipment "tree-leopard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // A fork with a dark stain on the upper side of the limb, a tuft of hair in the bark and bones below it is held by one, and a file is spread out beneath such a fork rather than led under it. The first blow falls on whoever is at the head of the file, so a watcher at the rear is watching the wrong end, and a fighter it seizes is pinned for a count.
+    species "tree-leopard" body="tailed-quadruped" doctrine="lurk" bulk=1100 tags="beast tailed-quadruped elite" mirrors-monster="Tree Leopard" {
+        attribute "might" 17
+        attribute "agility" 16
+        attribute "endurance" 15
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "tree-leopard-claws"
+        natural "tree-leopard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "tree-leopard-dark-stain-on-the-upper-limb" "a dark stain along the upper side of the limb"
+    term "cue" "tree-leopard-tuft-of-hair-in-the-fork-bark" "a tuft of hair caught in the bark of the fork"
+    term "cue" "tree-leopard-jaws-closing-on-the-collar" "the jaws closing on the fighter's collar"
+    term "cue" "tree-leopard-forepaws-hooked-over-the-limb" "the forepaws hooked over the limb to haul"
+    term "ability" "tree-leopard-drop-on-the-file" "drop on the file"
+    term "ability" "tree-leopard-haul-to-the-fork" "haul to the fork"
+    term "equipment" "tree-leopard-claws" "claws"
+    term "species" "tree-leopard" "tree leopard" plural="tree leopards"
+}

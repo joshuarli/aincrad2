@@ -485,3 +485,17 @@ be the First Road.
   mile north-east under the old floor before it comes through the roof as Yellowfall; the six
   Spouts are spaced round the lip, one for every second road, over the six head ponds of floor
   45's Rustwater; the stair to floor 47 begins in the Chamber.
+- **The tower's levels.** The book's Chamber is the boss room. The labyrinth's three levels are
+  The Nursery, The Gardens and The Petal Stair, the last being the flights between the Gardens
+  and the Chamber where the black beams, the pollen draught, the Crack Lily and the Beam Bee lie.
+- **The zones.** The six open zones are The Spouts (the rim: road-ends, outfalls and the Long
+  Ditch), The First Road, The Barn Plazas, The Black Heaps, Yellowfall and The Tower Road. The Dead
+  Barn and the Sunk Garden are hidden rooms, and the Yellow Basin, the Sour Tank and the Long Ditch
+  are waters fished from Yellowfall, Sourpost and The Spouts. The stair from floor 45 is spelled
+  from its boss room, Beam Hall.
+- **What a card cannot say.** A group is at most four, so a column of Leaf Bearers is met as three
+  or four. A doctrine cannot read what a fighter has killed, so the Ant-Mimic Spider bites whoever
+  is nearest and the Scout's mark is `beset` with no wash-off. The card roles have no support:
+  the Scout is a skirmisher, the Tender a guardian and the Undertaker fodder. The minute after the
+  Mother falls is not scriptable, so her last phase puts `berserk` on her and the Brood is the one
+  phase that brings workers.

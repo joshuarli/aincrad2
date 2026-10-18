@@ -94,7 +94,6 @@ vendor "underfern-grocer" {
     stock "Flour" price=30
     stock "Salt" price=39
     stock "Fern Pith" price=160
-    stock "Gully Pepper" price=18
     stock "Pig Lard" price=140
     stock "Gully Pepper Cuttings" price=6
     stock "Gully Currant Cuttings" price=5
@@ -151,7 +150,6 @@ vendor "floorless-grocer" {
     stock "Flour" price=32
     stock "Salt" price=42
     stock "Fern Pith" price=160
-    stock "Gully Pepper" price=18
     stock "Pig Lard" price=140
     stock "Gully Pepper Cuttings" price=6
     stock "Gully Currant Cuttings" price=5
@@ -165,7 +163,7 @@ vendor "floorless-grocer" {
 
 vista "Gold Along the Lip" {
     location "The Fern Lip"
-    describe "At first light the sun comes level along the rim and takes the spray off the fall, and the mist climbs past the rail and carries the light up with it, so that whoever stands at the worn stump is wet through and gold at once. Below the brink there is a white floor of cloud with nothing in it to the edge of sight."
+    describe "For as long as a yard takes to roll a log the whole lip is gold: the level sun, the spray climbing off the fall into it, the bleached crowns of the lip woods lit from the side, and below the brink the cloud lying white to the edge of sight."
     best-at "dawn"
 }
 
@@ -178,7 +176,7 @@ vista "Fires at Both Ends" {
 errand "billets-for-the-ear" {
     title "Billets for the Ear"
     giver "Underfern"
-    summary "The billets of the frame in the Ear hang on cords, and the cords wear through at the knots and drop a note; the keeper twists his own from spider silk, which holds a wet knot, and pads the head of the glut with the skin of a coiler so that it does not crack a billet. He pays in coin and in a billet from the frame's first set, cut by a splitter who could hear it."
+    summary "The keeper of the Ear plays the evening's tune on a frame of cedar billets hung by cords, and he is short of cord and of padding for his glut. He wants six hanks of catch-spider silk and three constrictor skins; in return are coin and a billet from the frame's first set."
     needs "Catch Spider Silk" 6
     needs "Frond Constrictor Skin" 3
     reward-key "Ear Billet"
@@ -188,7 +186,7 @@ errand "billets-for-the-ear" {
 errand "salt-for-the-grooves" {
     title "Salt for the Grooves"
     giver "Floorless"
-    summary "The groove at the foot of every rail and post of the camp is salt, and the salt is the dearest on the floor, bought with hides carried down the stair; the keeper of the jar pays for the skins of vipers and of the frogs of the runs, which go down to Skyless in the next load, and with the coin comes a book that nobody on the platforms can read to the end."
+    summary "Every rail and post of the camp stands in a groove of salt, renewed each wet spell, and it is the dearest salt on the floor. The keeper of the grooves wants six viper skins and four skins of the frogs of the runs, and the pay is coin and a book of carpentry."
     needs "Gully Viper Skin" 6
     needs "Torrent Frog Skin" 4
     reward-book "Thread and Stave"
@@ -198,7 +196,7 @@ errand "salt-for-the-grooves" {
 errand "resin-cups-for-the-yards" {
     title "Resin Cups for the Yards"
     giver "Underfern"
-    summary "Every yard lights its resin cups at dusk, and the cup-maker burns cut resin with lard in a clay cup on a wick of felt from the stair beams, with husks ground into the clay to keep it from cracking in the heat. He pays for the felt and the husks in coin and in the cured cheek of the pigs he renders his lard from."
+    summary "Every yard lights its resin cups at dusk, and the cup-maker is short of wicks. He wants six pieces of conk felt and five centipede husks, and will give coin and a cured pig cheek for them."
     needs "Beam Conk Felt" 6
     needs "Splinter Centipede Husk" 5
     reward-ingredient "Cured Pig Cheek"

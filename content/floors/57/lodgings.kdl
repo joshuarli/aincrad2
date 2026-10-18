@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 57 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Dung-Wall Back Room" {
+    location "Marten"
+    rung "let-room"
+    rent-weekly 104000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "The rear room of a house cut back into the Spur, a box bed against the rock and the windward wall outside it stacked herringbone with dried dung to the eaves, so that the lodger sleeps inside a year's fuel."
+    drawback "A wall that has thinned by March means a cold April, and the lodger is asked each spring how his side of it looks."
+}
+
+dwelling "Stair Barn Loft Room" {
+    location "Marten"
+    rung "let-room"
+    rent-weekly 124500
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room in the hay of the Stair Barn at the lower end of the town, over the trap that was a hatch for pitching hay to the byre and was a stair first, with the bell-mender's bench below."
+    drawback "The barn doors open to every comer from Pani, and the draught that pulls down the stair takes the warm out of the loft with it."
+}
+
+dwelling "Kettle Wall Room" {
+    location "Marten"
+    rung "let-room"
+    rent-weekly 163000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A room against the party wall of a make-house, warmed through the stone by the day's kettle, with a bench along the wall and the smell of curd and juniper smoke in the bedding."
+    drawback "The kettle is lit before the dawn, and the lodger learns the day by the sound of the ladle."
+}
+
+dwelling "Weigh House Garret" {
+    location "Marten"
+    rung "let-room"
+    rent-weekly 202500
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A garret over the vault of the Weigh House, with a window on the street and the creak of the great beam scale coming up through the boards at every wheel that is weighed in or out."
+    drawback "The beam is loaded from first light, and the lodger is awake for every wheel of the town."
+}
+
+dwelling "Cellarers' Rear-Cellar House" {
+    location "Marten"
+    rung "lease"
+    rent-weekly 640000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house cut back into the Spur whose rear room is its own cellar, with a kitchen that borrows the day's kettle for its heat, a cold cellar in the rock for the household's wheels and a bench by the beck's channel."
+    drawback "The household's year-old wheel goes out of the cellar and is cut at the door on the day of the coming-down, and the lessee is expected to keep a wheel on the lowest shelf for it."
+}
+
+dwelling "Hay Road House" {
+    location "Marten"
+    rung "lease"
+    rent-weekly 716000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house at the foot of the hay road with a shopfront on the street for butter in kegs and hides in bales, a larder cut deep in the rock behind and a rack under the beams for grouse and roe cured in juniper smoke."
+    drawback "The hay road ends at the door, and the cart-wheels start at first light."
+}
+
+dwelling "Over-the-Door Room" {
+    location "Cellarside"
+    rung "let-room"
+    rent-weekly 103500
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room over the door of a cave on the Rap Walk, where the cellarers live, with a cold stone floor and the wheel-ramp of riven chestnut running down outside the window."
+    drawback "The door below is opened at first light for the morning's brining, and the lodger hears every wheel go in."
+}
+
+dwelling "Brine Trough Room" {
+    location "Cellarside"
+    rung "let-room"
+    rent-weekly 122000
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room beside the Young Cave, where the new wheels are rubbed with brine each morning, with the trough's salt crusting the sill and a box bed built into the rock."
+    drawback "Salt is the dearest thing on the floor, and the lodger is shown the trough and asked not to touch it."
+}
+
+dwelling "Wheel Ramp Room" {
+    location "Cellarside"
+    rung "let-room"
+    rent-weekly 160000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A room at the head of a chestnut wheel-ramp, with a bench along the wall that the cellarers sit on to rap the wheels they bring up, and the hollow notes of the day coming through the stone."
+    drawback "A wheel that rings flat is carried past the window to the Middle Cave, and the lodger hears the knock of each."
+}
+
+dwelling "Yard Wall Room" {
+    location "Cellarside"
+    rung "let-room"
+    rent-weekly 198000
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room at the end of the Rap Walk with a window on the wall of the Sorting Yard and the feral herd standing along it, and the green of the Low Meadow running out beyond."
+    drawback "The herd lows at the window at every hour, and the lodger learns the voices of the cows."
+}
+
+dwelling "Deep Cave House" {
+    location "Cellarside"
+    rung "lease"
+    rent-weekly 628000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a household of cellarers over the Deep Cave, coldest and darkest of the three, with its own wheels on niches cut in the rock, a kitchen under a stone hood and a bench for the rapping."
+    drawback "Every wheel in the house is rapped before it is turned, and the household does not like a guest to touch one."
+}
+
+dwelling "Young Cave House" {
+    location "Cellarside"
+    rung "lease"
+    rent-weekly 702000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A low house over the Young Cave with a larder cut deep in the rock and a rack along the roof, where the new wheels are rubbed with brine each morning and the brine runs out under the door."
+    drawback "The brine is carried through the house to the street, and the floor of the kitchen is wet from the first light."
+}
+

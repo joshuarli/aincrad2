@@ -1,0 +1,55 @@
+pack "world"
+
+plot "The Bean-Bed House" {
+    dwelling "The Bean-Bed House"
+    area 3
+    soil "loam"
+}
+
+plot "The Great Door House" {
+    dwelling "The Great Door House"
+    area 3
+    soil "loam"
+}
+
+plot "Bailiff's Hall allotment 1" {
+    location "Bailiff's Hall"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Bailiff's Hall allotment 2" {
+    location "Bailiff's Hall"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Bailiff's Hall allotment 3" {
+    location "Bailiff's Hall"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+plot "Pantler's Court allotment 1" {
+    location "Pantler's Court"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Pantler's Court allotment 2" {
+    location "Pantler's Court"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Pantler's Court allotment 3" {
+    location "Pantler's Court"
+    rent 9
+    area 3
+    soil "clay"
+}

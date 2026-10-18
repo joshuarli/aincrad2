@@ -1,0 +1,272 @@
+world {
+    material "Steam Bear Pelt" {
+        stock "hide"
+        worth 110
+    }
+
+    material "Lean Bear Pelt" {
+        stock "hide"
+        worth 112
+    }
+
+    material "Rut Bull Hide" {
+        stock "hide"
+        worth 114
+    }
+
+    material "Basin Hind Hide" {
+        stock "hide"
+        worth 116
+    }
+
+    material "Steam Adder Skin" {
+        stock "fibre"
+        worth 118
+    }
+
+    material "Pool Coil Hide" {
+        stock "hide"
+        worth 120
+    }
+
+    material "Basin Snapper Scute" {
+        stock "bone"
+        worth 122
+    }
+
+    material "Sinter Shell Chip" {
+        stock "bone"
+        worth 124
+    }
+
+    material "Spring Newt Skin" {
+        stock "fibre"
+        worth 126
+    }
+
+    material "Mat Frog Skin" {
+        stock "fibre"
+        worth 128
+    }
+
+    material "Pot Clay Cake" {
+        stock "bone"
+        worth 130
+    }
+
+    material "Basin Otter Pelt" {
+        stock "hide"
+        worth 132
+    }
+
+    material "Basin Egret Plume" {
+        stock "fibre"
+        worth 134
+    }
+
+    material "Steam Bear Claw" {
+        stock "bone"
+        worth 190
+    }
+
+    material "Lean Bear Fang" {
+        stock "bone"
+        worth 206
+    }
+
+    material "Rut Bull Antler" {
+        stock "bone"
+        worth 222
+    }
+
+    material "Pool Coil Fang" {
+        stock "bone"
+        worth 238
+    }
+
+    material "Basin Snapper Beak" {
+        stock "bone"
+        worth 254
+    }
+
+    material "Sinter Crab Plate" {
+        stock "bone"
+        worth 270
+    }
+
+    material "Pot Crust Flake" {
+        stock "bone"
+        worth 286
+    }
+
+    item "Pale Snag Stake Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Elk-Bone Skinning Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rim Pine Bath Pole" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "staff"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sinter-Headed Chip Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "maul"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Dyers' Vat Hook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pool-Felt Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Felted Wool Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Alum-Tawed Elk Sleeves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Coil-Scaled Pool-Felt Coat" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 430
+        buy-price 0
+        sell-price 0
+    }
+}
+
+
+battle {
+    equipment "pale-snag-stake-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Pale Snag Stake Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "elk-bone-skinning-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Elk-Bone Skinning Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "rim-pine-bath-pole" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Rim Pine Bath Pole" {
+        weapon family="staff" power=32 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "sinter-headed-chip-maul" slot="main-hand" integrity=372 encumbrance=12 tags="able-to-parry" mirrors-item="Sinter-Headed Chip Maul" {
+        weapon family="maul" power=32 channel="blunt" penetration=120 reach=0 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+    equipment "dyers-vat-hook" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Dyers' Vat Hook" {
+        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+    equipment "pool-felt-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Pool-Felt Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "felted-wool-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Felted Wool Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "alum-tawed-elk-sleeves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Alum-Tawed Elk Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "coil-scaled-pool-felt-coat" slot="torso" integrity=430 encumbrance=8 mirrors-item="Coil-Scaled Pool-Felt Coat" {
+        armor layer=2 {
+            covers "torso" 700
+            covers "arm" 360
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "pale-snag-stake-spear" "Pale Snag Stake Spear"
+    term "equipment" "elk-bone-skinning-knife" "Elk-Bone Skinning Knife"
+    term "equipment" "rim-pine-bath-pole" "Rim Pine Bath Pole"
+    term "equipment" "sinter-headed-chip-maul" "Sinter-Headed Chip Maul"
+    term "equipment" "dyers-vat-hook" "Dyers' Vat Hook"
+    term "equipment" "pool-felt-jerkin" "Pool-Felt Jerkin"
+    term "equipment" "felted-wool-cap" "Felted Wool Cap"
+    term "equipment" "alum-tawed-elk-sleeves" "Alum-Tawed Elk Sleeves"
+    term "equipment" "coil-scaled-pool-felt-coat" "Coil-Scaled Pool-Felt Coat"
+}

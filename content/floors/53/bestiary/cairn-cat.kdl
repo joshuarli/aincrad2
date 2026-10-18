@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Cairn Cat. A cat that lies up behind a cutters' cairn on the sledge ways and the Store Ramp, in the lee of the flat stones and the midden beech pole, where neither a herd nor the cutters' file can see her. She hunts the same hare and fox as the cat of the slopes and shares nothing with her.
+
+world {
+    monster "Cairn Cat" {
+        level 61
+        col-min 143300
+        col-max 154600
+        drop "Cairn Cat Fur" chance=500 quantity=1
+        drop "Cairn Cat Claw" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "cairn-cat-ears-above-the-cairn-top"
+    cue "cairn-cat-shoulders-rolling-over-the-stones"
+
+    // A rake from beside the cairn's edge, thrown as she comes round it.
+    ability "cairn-cat-cairn-edge-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="cairn-cat-ears-above-the-cairn-top" specificity=2
+        interrupt by="stagger"
+    }
+
+    // She comes over the top of the cairn in one drop and takes the weakest of the file with the whole of her weight behind the claws.
+    ability "cairn-cat-drop-and-strike" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2700 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="cairn-cat-ears-above-the-cairn-top" specificity=2
+        telegraph at=14 cue="cairn-cat-shoulders-rolling-over-the-stones" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "cairn-cat-claws" slot="jaws" natural=#true {
+        weapon family="trap-lynx-claws" power=5 channel="slash" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "cairn-cat-cairn-edge-rake"
+        grants "cairn-cat-drop-and-strike"
+    }
+
+    equipment "cairn-cat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // She strikes from the lee of the cairn and drops back behind it, and comes again when her heavy blow is ready; between times she takes a quick rake at the weakest. The lee face of a cairn is warm to a bare hand if she lies behind it, and the windward face is as cold as every stone on the floor. Her hide is thin over the ribs and turns little.
+    species "cairn-cat" body="quadruped" doctrine="harry" bulk=1000 tags="beast quadruped skirmisher" mirrors-monster="Cairn Cat" {
+        attribute "might" 15
+        attribute "agility" 17
+        attribute "endurance" 13
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cairn-cat-claws"
+        natural "cairn-cat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cairn-cat-ears-above-the-cairn-top" "a pair of ears showing over the top of a cairn"
+    term "cue" "cairn-cat-shoulders-rolling-over-the-stones" "the shoulders rolling over the top stones"
+    term "ability" "cairn-cat-cairn-edge-rake" "cairn-edge rake"
+    term "ability" "cairn-cat-drop-and-strike" "drop and strike"
+    term "equipment" "cairn-cat-claws" "claws"
+    term "species" "cairn-cat" "cairn cat" plural="cairn cats"
+}
