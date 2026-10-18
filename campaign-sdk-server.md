@@ -646,6 +646,17 @@ The engine lane passed all 27 runtime, 10 encounter, 11 expedition, 26 memory/ce
 6 bridge tests and the pure current-knowledge projection regression. Parent reviewed
 the reducer/ownership change; final SDK regeneration, matching native artifacts,
 real PG replay/admission, paced HTTP and Harbor verification remain open.
+2026-10-18: exact-time SDK consumers integrated at `c236b970`. Parent verification
+passed 57 focused SDK tests with 2,904 assertions and typechecking, including the
+18:00 display-clock offset and subminute expiry boundaries. The safe-town two-profile
+paced gateway scenario passed in the service lane against its matching protocol-45
+tuple, including real Wait1 completion and both writer/gateway restarts; the protocol-46
+rerun remains open. The first false-rumor Harbor oracle passed. Other task policies and
+all final repeated oracle/negative results remain open. Investigation found offline
+startup draining world work after applying control, contrary to explicit advancement;
+the SDK lane is reproducing/fixing it. The full 200-character three-day PG scenario
+reached its horizon but failed checkpoint restoration on an overdue Travel continuation;
+the engine lane is isolating that defect without changing the scenario or assertions.
 
 ## For the owner afterwards
 
