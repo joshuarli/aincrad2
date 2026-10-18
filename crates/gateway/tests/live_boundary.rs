@@ -186,6 +186,8 @@ struct HttpEnvelope {
     protocol: u32,
     realm: Option<String>,
     result: HttpResult,
+    #[serde(skip)]
+    normalized_order: Option<i64>,
 }
 
 #[derive(Deserialize)]
@@ -205,6 +207,7 @@ struct HttpFailure {
 struct ReceiptSnapshot {
     request_id: String,
     state: ReceiptState,
+    normalized_order: Option<i64>,
     position: Option<String>,
     reason: Option<String>,
     has_turn_report: bool,
@@ -284,6 +287,12 @@ fn two_profiles_restart_without_duplicate_effects() {
     );
     assert_eq!(opportunity_status, 200);
     let (opportunity, opened, cutoff) = first_opportunity(opportunity_response, alice.actor.0);
+    let (bob_opportunity_status, bob_opportunity_response) = get_json(
+        first_gateway.address,
+        &format!("{bob_path}/opportunities"),
+    );
+    assert_eq!(bob_opportunity_status, 200);
+    let (bob_opportunity, bob_opened, _) = first_opportunity(bob_opportunity_response, bob.actor.0);
 
     let command_path = format!("{alice_path}/commands");
     let request_id = "restart-idempotency-key";
@@ -309,7 +318,73 @@ fn two_profiles_restart_without_duplicate_effects() {
         &command_body,
     );
     assert_eq!(first_status, 200);
-    assert_eq!(receipt_snapshot(first_command_response).request_id, request_id);
+    let queued_alice = receipt_snapshot(first_command_response);
+    assert_eq!(queued_alice.request_id, request_id);
+    assert!(matches!(queued_alice.state, ReceiptState::Received | ReceiptState::Accepted));
+
+    let bob_command_path = format!("{bob_path}/commands");
+    let bob_request_id = "bob-progress-while-alice-disconnected";
+    let bob_command: GatewayCommand = serde_json::from_value(json!({
+        "protocol": a2_protocol::PROTOCOL_VERSION,
+        "command": {
+            "actor": bob.actor.0,
+            "generation": bob.generation,
+            "not_before": bob_opened,
+            "expires": null,
+            "intent": {"act": {
+                "opportunity": bob_opportunity,
+                "turn": {"acts": [], "action": {"wait": {"minutes": 1}}}
+            }}
+        }
+    }))
+    .unwrap();
+    let bob_command_body = serde_json::to_vec(&bob_command).unwrap();
+    let (bob_submit_status, bob_submit_response) = post_json(
+        first_gateway.address,
+        &bob_command_path,
+        bob_request_id,
+        &bob_command_body,
+    );
+    assert_eq!(bob_submit_status, 200);
+    let queued_bob = receipt_snapshot(bob_submit_response);
+    assert_eq!(queued_bob.request_id, bob_request_id);
+    assert!(matches!(queued_bob.state, ReceiptState::Received | ReceiptState::Accepted));
+    let bob_receipt = wait_for_receipt_state(
+        first_gateway.address,
+        &format!("{bob_command_path}/{bob_request_id}"),
+        ReceiptState::Applied,
+        HTTP_IO_DEADLINE,
+        &mut writer_process,
+        &database_url,
+        &server_binary,
+        &realm,
+    );
+    assert!(bob_receipt.position.is_some());
+    assert!(bob_receipt.has_turn_report);
+    let mut database = a2_server::pg::Client::connect(
+        &database_url,
+        Duration::from_millis(a2_server::MAX_DATABASE_WAIT_MILLIS),
+        Duration::from_millis(a2_server::MAX_DATABASE_SILENCE_MILLIS),
+    )
+    .unwrap();
+    let bob_order: Option<i64> = database
+        .query_one(
+            "SELECT normalized_order FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3 AND state='applied'",
+            &[&realm, &"bob", &bob_request_id],
+        )
+        .unwrap()
+        .get(0);
+    let bob_order = bob_order.expect("Bob's applied command owns a normalized causal order");
+    assert_eq!(bob_receipt.normalized_order, Some(bob_order));
+    let bob_order_count: i64 = database
+        .query_one(
+            "SELECT count(*) FROM command_requests WHERE realm=$1 AND normalized_order=$2",
+            &[&realm, &bob_order],
+        )
+        .unwrap()
+        .get(0);
+    assert_eq!(bob_order_count, 1, "Bob's applied action owns one causal order");
+
     let cutoff_millis = cutoff["minute"].as_u64().unwrap() * 60_000
         + cutoff["subminute_millis"].as_u64().unwrap();
     let until_cutoff = Duration::from_millis(cutoff_millis.saturating_sub(prepared_horizon_millis));
@@ -326,6 +401,20 @@ fn two_profiles_restart_without_duplicate_effects() {
     );
     assert!(applied_receipt.position.is_some());
     assert!(applied_receipt.has_turn_report);
+    let alice_order: Option<i64> = database
+        .query_one(
+            "SELECT normalized_order FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3",
+            &[&realm, &"alice", &request_id],
+        )
+        .unwrap()
+        .get(0);
+    let alice_order = alice_order.expect("Alice's applied command owns a normalized causal order");
+    assert_eq!(applied_receipt.normalized_order, Some(alice_order));
+    assert_ne!(
+        alice_order,
+        bob_order,
+        "Alice and Bob have distinct normalized command order"
+    );
 
     assert_error(
         get_json(first_gateway.address, &format!("/v1/realms/{realm}/profiles/missing")),
@@ -449,8 +538,6 @@ fn two_profiles_restart_without_duplicate_effects() {
     assert_eq!(replay_status, 200);
     assert_eq!(receipt_snapshot(replay_response), applied_receipt);
 
-    let bob_position = bob_after_restart.position.parse::<u64>().unwrap();
-    wait_for_profile_position_after(second_gateway.address, &bob_path, bob_position);
     let resumed_events_path = format!("{alice_events_path}?cursor={}", resume_cursor.replace(':', "%3A"));
     let (resumed_status, resumed_response) = get_json(second_gateway.address, &resumed_events_path);
     assert_eq!(resumed_status, 200);
@@ -458,12 +545,6 @@ fn two_profiles_restart_without_duplicate_effects() {
     assert!(!resumed_events.ids.is_empty(), "events after Alice's disconnected cursor are retained");
     assert!(resumed_events.ids.iter().all(|id| !initial_events.ids.contains(id)));
 
-    let mut database = a2_server::pg::Client::connect(
-        &database_url,
-        Duration::from_millis(a2_server::MAX_DATABASE_WAIT_MILLIS),
-        Duration::from_millis(a2_server::MAX_DATABASE_SILENCE_MILLIS),
-    )
-    .unwrap();
     let receipt_count: i64 = database
         .query_one(
             "SELECT count(*) FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3",
@@ -553,10 +634,12 @@ fn profile_identity(response: HttpEnvelope) -> BridgeIdentity {
 }
 
 fn receipt_snapshot(response: HttpEnvelope) -> ReceiptSnapshot {
+    let normalized_order = response.normalized_order;
     match response.result {
         HttpResult::Ok(BridgePayload::Receipt { receipt, .. }) => ReceiptSnapshot {
             request_id: receipt.request_id,
             state: receipt.state,
+            normalized_order,
             position: receipt.position,
             reason: receipt.reason,
             has_turn_report: receipt.result.is_some(),
@@ -650,20 +733,6 @@ fn first_opportunity(response: HttpEnvelope, actor: u32) -> (u32, Value, Value) 
     }
 }
 
-fn wait_for_profile_position_after(address: SocketAddr, path: &str, previous: u64) {
-    let deadline = Instant::now() + HTTP_IO_DEADLINE;
-    loop {
-        let (status, response) = get_json(address, path);
-        assert_eq!(status, 200);
-        let identity = profile_identity(response);
-        if identity.position.parse::<u64>().unwrap() > previous {
-            return;
-        }
-        assert!(Instant::now() < deadline, "Bob's committed writer position did not advance");
-        thread::sleep(Duration::from_millis(50));
-    }
-}
-
 fn assert_error(
     response: (u16, HttpEnvelope),
     expected_status: u16,
@@ -736,5 +805,10 @@ fn request_json(address: SocketAddr, request: &[u8]) -> (u16, HttpEnvelope) {
         .parse()
         .unwrap();
     let body = &response[separator + 4..];
-    (status, serde_json::from_slice(body).unwrap())
+    let value: Value = serde_json::from_slice(body).unwrap();
+    let mut envelope: HttpEnvelope = serde_json::from_value(value.clone()).unwrap();
+    envelope.normalized_order = value
+        .pointer("/result/ok/receipt/receipt/normalized_order")
+        .and_then(Value::as_i64);
+    (status, envelope)
 }

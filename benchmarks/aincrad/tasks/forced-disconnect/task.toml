@@ -35,8 +35,8 @@ collect = []
 [verifier.env]
 AINCRAD_FIXTURE_SERVER_BINARY = "/opt/aincrad/bin/a2-server"
 AINCRAD_FIXTURE_DATABASE_URL = "postgres://aincrad@127.0.0.1:5432/aincradbench"
-AINCRAD_FIXTURE_PREPARED_STATE = "/var/lib/aincrad/forced-disconnect/prepared.json"
-AINCRAD_FAULT_RECORD = "/var/lib/aincrad/forced-disconnect/fault.json"
+AINCRAD_FIXTURE_PREPARED_STATE = "/var/lib/aincrad/@AINCRAD_REALM@/prepared.json"
+AINCRAD_FAULT_RECORD = "/var/lib/aincrad/@AINCRAD_REALM@/fault.json"
 
 [agent]
 timeout_sec = 900.0
