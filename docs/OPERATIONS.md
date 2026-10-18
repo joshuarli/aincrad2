@@ -100,8 +100,8 @@ writes one response per line, and advances only on explicit requests. Use
 `--archive DIR` to retain replay inputs and
 `worldlab sdk-session-verify DIR` to verify the complete final session.
 
-`make aincradbench-setup` rebuilds disposable benchmark tooling and standard Harbor
-task copies beneath `.work/`. See the [setup guide](../tools/sdk-server/README.md)
+`eval "$(make aincradbench-setup)"` rebuilds disposable benchmark tooling and standard
+Harbor task copies beneath `.work/`, then loads their paths into the current shell. See the [setup guide](../tools/sdk-server/README.md)
 for prerequisites, exported paths, isolated databases and the two-profile demo.
 It makes no model-provider calls.
 

@@ -501,6 +501,9 @@ Integrated behavior checks (a lane pass remains distinct from parent verificatio
 | Group completion keeps its episode and participant correlation | `applied_is_not_completed_and_group_episode_completion_stays_correlated` | Engine lane pass |
 | Interruptions and death use simulation transitions without tracing | `interrupted_activity_emits_a_causal_transition_without_tuning_capture`, `death_ends_the_current_activity_with_distinct_evidence` | Engine lane pass |
 | Historical lifecycle cursors fail explicitly after retention | `lifecycle_history_is_actor_scoped_bounded_and_reports_unavailable_cursors` | Engine lane pass |
+| Admitted activity can outlive its request deadline while the runner stops at its own deadline | Raw completion and runner expiry tests | Parent SDK pass at `458a0a48` |
+| Fresh admission is replayable and preserves seeded construction | Focused sim/runtime admission checks | Engine lane pass; 200-actor three-day PG advance blocked pending profiling |
+| Build-script identity follows the invoking Cargo workspace | `invocation_manifest_directory_selects_source_identity` | Service lane pass; actual build-script entry invoked under two roots |
 
 Append one line per phase with passed commands, failed/parked gates, and remaining deliverables.
 2026-10-18: execution launched on `campaign/sdk-server` from `d692a51b`; baseline and protocol lanes
@@ -569,6 +572,24 @@ gateway/writer pairs cannot relabel observations. Parent review removed a tracin
 side effect and added typed-first duplicate-field validation at both ingress paths.
 SDK completion integration, late admission and the final integrated PG matrix remain
 open. All old initialized realm data and matching artifacts are preserved.
+
+2026-10-18: integrated fresh admission, gateway and SDK `join`, correlated SDK completion,
+and a runner deadline that returns the still-pending request ID. Parent verification
+at `458a0a48` passed 50 focused SDK tests (2,867 assertions), TypeScript checking,
+and 11 fake-CLI OpenCode adapter tests. No provider calls have occurred. Rust enum
+witnesses now cover 505 variants; final integrated Rust exporter verification remains open.
+2026-10-18: release identity investigation found a reused build-script executable
+retaining a compile-time workspace path. Build scripts now select Cargo's invocation
+manifest directory at runtime; the actual entrypoint regression passed in the service
+lane. Matching final executables and releases are being regenerated. The 200-character
+late-admission PG test stalls inside its first one-hour advance with the durable head
+still at position zero; the engine lane is profiling that work before changing it.
+2026-10-18: Harbor graders now require replayed applied outcomes and committed task
+evidence. The authored Jagged Worm encounter at seed 6103 supplies the incomplete
+telegraph fixture; invalid source and target choices fail its focused grader tests.
+Full setup bring-up, real Harbor trials, current PG recovery matrix, live SDK verification
+and P3 measurements remain unexecuted gates. Shared Rust build concurrency is capped
+at two with two jobs each while available RAM and swap are monitored.
 
 ## For the owner afterwards
 
