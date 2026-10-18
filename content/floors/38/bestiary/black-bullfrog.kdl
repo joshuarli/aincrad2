@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Black Bullfrog. The size of a boat cushion, black-green with a pale throat, it croaks a note lower than a man's voice, slow, one to every few breaths, and each is answered by the next across the water. In a fight its bellow staggers everyone in hearing at once, and after it the frog is only a frog.
+
+world {
+    monster "Black Bullfrog" {
+        level 43
+        col-min 68800
+        col-max 70000
+        drop "Bullfrog Throat Skin" chance=580 quantity=1
+        drop "Bullfrog Thigh Bone" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "black-bullfrog-pale-throat-lifting"
+    cue "black-bullfrog-throat-bag-swelling"
+    cue "black-bullfrog-throat-full-and-still"
+
+    // The throat fills and empties in one note lower than a man's voice, and everyone within hearing is shaken to the knees at once.
+    ability "black-bullfrog-bellow" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=28
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="black-bullfrog-pale-throat-lifting" specificity=1
+        telegraph at=10 cue="black-bullfrog-throat-bag-swelling" specificity=2
+        telegraph at=22 cue="black-bullfrog-throat-full-and-still" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // With the bellow spent it is only a frog: a bite with no venom, and a leap at the nearest fighter that clears nothing.
+    ability "black-bullfrog-throat-bite" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=28
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt"
+        telegraph at=0 cue="black-bullfrog-pale-throat-lifting" specificity=2
+        interrupt by="stagger"
+        cooldown 60
+    }
+
+    equipment "black-bullfrog-mouth" slot="jaws" natural=#true {
+        weapon family="frog-strike" power=4 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "black-bullfrog-bellow"
+        grants "black-bullfrog-throat-bite"
+    }
+
+    equipment "black-bullfrog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 3
+        }
+    }
+
+    // The throat fills before the bellow, a bag as big as a fist swelling to a slow count, and a fighter who has watched it fill is braced. After the bellow it has a bite with no venom and a leap that clears nothing.
+    species "black-bullfrog" body="amphibian" doctrine="warden" bulk=150 tags="amphibian guardian" mirrors-monster="Black Bullfrog" {
+        attribute "might" 10
+        attribute "agility" 9
+        attribute "endurance" 12
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "black-bullfrog-mouth"
+        natural "black-bullfrog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "black-bullfrog-pale-throat-lifting" "the pale throat lifting"
+    term "cue" "black-bullfrog-throat-bag-swelling" "a bag as big as a fist swelling under the chin to a slow count"
+    term "cue" "black-bullfrog-throat-full-and-still" "the bag full and still"
+    term "ability" "black-bullfrog-bellow" "bellow"
+    term "ability" "black-bullfrog-throat-bite" "throat bite"
+    term "equipment" "black-bullfrog-mouth" "mouth"
+    term "species" "black-bullfrog" "black bullfrog" plural="black bullfrogs"
+}

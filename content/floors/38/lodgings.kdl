@@ -1,0 +1,158 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 38 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Offcut Room" {
+    location "Bottomless"
+    rung "let-room"
+    rent-weekly 43900
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A narrow room under the riven shingles of a yard's offcuts, laid in rows of a hand's breadth and each with a different grain, so that the ceiling is a map of a year's hulls; the bed is a tick of cured black moss."
+    drawback "The shingles lift and tick in every change of the weather, and a lodger sleeps to the sound of a roof being counted."
+}
+
+dwelling "Boom Room" {
+    location "Bottomless"
+    rung "let-room"
+    rent-weekly 54600
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A plank room at the water end of a pile house with a window cut toward the Slipwater, where the logs of the boom lie in a row at dusk and the green jar hangs on its post at the middle of them."
+    drawback "The jar is lit at dusk and burns the whole night, and the shutters of the room do not close over the light."
+}
+
+dwelling "Three Slow Loft" {
+    location "Bottomless"
+    rung "let-room"
+    rent-weekly 63100
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A loft over the shed of the yard that knocks Three Slow, with a bench along the water wall where the clench nails are sorted into jars and the beams still marked in chalk with the lengths of the hulls the yard has built."
+    drawback "The yard knocks its dusk knock on a hull under the floor, three slow, and the whole loft knocks with it."
+}
+
+dwelling "Long-Short-Long Room" {
+    location "Bottomless"
+    rung "let-room"
+    rent-weekly 76400
+    beds 3
+    comfort 4
+    feature "view"
+    feature "bench"
+    furnish-slots 5
+    describe "A room at the landward end of the yard that knocks Long-Short-Long, with a bench in a window that looks down the length of the first plank to the stake at the end of the shelf, and a stove of clay set on sand in the corner."
+    drawback "The yard's hitch in the knock is a long one and the lodger is woken for it at every dusk by the yard answering the next."
+}
+
+dwelling "One-Long Yard House" {
+    location "Bottomless"
+    rung "lease"
+    rent-weekly 321800
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of the yard that knocks One-Long, on piles at the landward end of its slip, with a hearth-box on sand for a kitchen, a cellar sunk in the shelf's stone behind it where the cured moss and the lime are kept dry, and a long bench over the water where the keel planks are dubbed."
+    drawback "The yard's work begins before light with the adze, and the keel plank on the slip is dubbed against the wall of the house through the whole of the building season."
+}
+
+dwelling "Two-and-One Yard House" {
+    location "Bottomless"
+    rung "lease"
+    rent-weekly 288400
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "The house of the yard that knocks Two-and-One, with a larder cut into the stone behind it for the bream and the pike, a rack along the beams where the fish are hung to smoke over knee charcoal, and a kitchen on a clay hearth-box with its back to the Fire Row."
+    drawback "The smoke of the rack goes through the house all day and the whole of the stair smells of bream."
+}
+
+dwelling "Raft Tier Room" {
+    location "Landless"
+    rung "let-room"
+    rent-weekly 41800
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room on the lower tier of a raft with a floor of lashed logs and a bed of cured moss, and a bast cable through the wall to a living cypress that creaks whenever the raft shifts on its moorings."
+    drawback "The raft drifts a hand's breadth in the night and the lodger wakes to find the doorstep moved."
+}
+
+dwelling "Windlass Room" {
+    location "Landless"
+    rung "let-room"
+    rent-weekly 52700
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room on the stage of a sinker-raiser, with a window cut over the black hole of the Drownwood and the windlass standing beside the door with its rope coiled on the drum."
+    drawback "The windlass is wound whenever a log is hooked, and the rope groans through the wall until the trunk is up."
+}
+
+dwelling "Moss-Heap Room" {
+    location "Landless"
+    rung "let-room"
+    rent-weekly 61900
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room built beside a raft of curing heaps, where the grey husk is rotted off the black fibre, with a bench along the wall where the cured moss is picked over and a stove of clay at the corner."
+    drawback "The heaps stink for a week at every turning and the stench is in the bedding."
+}
+
+dwelling "Trough Shed Room" {
+    location "Landless"
+    rung "let-room"
+    rent-weekly 74900
+    beds 3
+    comfort 4
+    feature "bench"
+    feature "view"
+    furnish-slots 5
+    describe "A shed on the edge of a raft where the moss-gatherers' troughs are drawn up on their sides, with a bench among them and a window that looks across the moss islands to a line of cypress where no land is seen."
+    drawback "The troughs are launched at first light and hauled in at dusk, and each is dragged over the boards above the sleeper's head."
+}
+
+dwelling "Moss-Curer's Raft" {
+    location "Landless"
+    rung "lease"
+    rent-weekly 276300
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "The raft of a family of moss-curers, three tiers of logs lashed together with a hearth-box in the middle tier, a larder dug into the log stack and a rack across the beams where the cured fibre is hung to dry in lengths."
+    drawback "The heaps are on the next raft and the wind brings the smell of them in at the door whenever it blows from the west."
+}
+
+dwelling "Sinker Raft House" {
+    location "Landless"
+    rung "lease"
+    rent-weekly 338900
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of the biggest raft of sinker-raisers, tiered in black sunk cypress that rings under a knuckle, with a kitchen on a clay hearth-box, a cellar in the log stack where the cured fibre keeps dry, and a bench along the wall where the windlass rope is spliced."
+    drawback "The raft is moored to three living cypress and lifts and falls with the run of the throats, so that the floors of the house are never quite level."
+}
+

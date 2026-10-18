@@ -1,0 +1,323 @@
+// Imported from content cards.
+// Orrigan The Blackwater Gator, lord of floor 38. A gator the length of the Low Hall, black with green silt on her back, lying at the high end of it by the stair to the floor above. She fights from the water, and each phase the water rises as the throats beneath the hall stop running.
+
+world {
+    pattern "The Ebb" {
+    }
+
+    pattern "The Rising" {
+    }
+
+    pattern "The Full" {
+    }
+
+    pattern "The Low Water" {
+    }
+
+    boss "Orrigan The Blackwater Gator" {
+        location "Low Hall"
+        sentinel "Hull Gator"
+        reward "Scute-Headed Cypress Mace"
+        recommended-power 17600
+        xp 117800
+        col 451540
+        raid-min-level 44
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Ebb" hp=3326
+        phase 2 below-hp=650 pattern="The Rising" hp=3326
+        phase 3 below-hp=300 pattern="The Full" hp=2851
+    }
+}
+
+battle {
+    cue "orrigan-claws-gripping-the-keel"
+    cue "orrigan-body-settling-low"
+    cue "orrigan-tail-whipping-the-stone"
+    cue "orrigan-jaws-opening-at-the-ramp-foot"
+    cue "orrigan-belly-dragging-on-dry-stone"
+    cue "orrigan-hall-grates-gulping"
+    cue "orrigan-water-climbing-the-ramp"
+    cue "orrigan-body-turning-in-the-shallows"
+    cue "orrigan-tail-sweeping-the-shallows"
+    cue "orrigan-jaws-rising-from-the-shallows"
+    cue "orrigan-eyes-level-with-the-water"
+    cue "orrigan-water-heaving-in-a-ring"
+    cue "orrigan-jaws-closing-under-the-surface"
+    cue "orrigan-wave-running-wall-to-wall"
+
+    // She comes down the ramp from the high end of the hall on the keel of it in one charge as long as the hall, and the weight of the whole body arrives at the foot.
+    ability "orrigan-keel-charge" tags="melee heavy blunt natural the-ebb" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3600 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=81
+            }
+        }
+        telegraph at=0 cue="orrigan-claws-gripping-the-keel" specificity=1
+        telegraph at=18 cue="orrigan-body-settling-low" specificity=2
+        telegraph at=28 cue="orrigan-tail-whipping-the-stone" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // At the foot of the ramp she turns her head from the charge and takes whoever is nearest in her jaws.
+    ability "orrigan-hall-snap" tags="melee skill pointed natural the-ebb" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1700 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="orrigan-jaws-opening-at-the-ramp-foot" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The slide the old story tells of, in which a gator left on the ramp at low water drags herself down it on her belly and stops short of the raid, slow and stranded.
+    ability "orrigan-stranded-slide" tags="melee heavy blunt natural the-low-water" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="orrigan-claws-gripping-the-keel" specificity=1
+        telegraph at=18 cue="orrigan-belly-dragging-on-dry-stone" specificity=2
+        cooldown 300
+    }
+
+    // She comes down into the rising water and rolls, and whoever is in her jaws goes over with her, under the surface and out of the fight.
+    ability "orrigan-ramp-roll" tags="melee heavy pointed natural the-rising" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=144
+                effect "apply-status" "soaked" ticks=140
+                effect "apply-status" "off-balance" ticks=63
+            }
+        }
+        telegraph at=0 cue="orrigan-hall-grates-gulping" specificity=1
+        telegraph at=18 cue="orrigan-water-climbing-the-ramp" specificity=2
+        telegraph at=30 cue="orrigan-body-turning-in-the-shallows" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // Her tail goes round through the knee-deep water and takes the front of the raid off its feet in a wash of black.
+    ability "orrigan-rising-sweep" tags="melee area blunt natural the-rising" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=160
+                effect "apply-status" "soaked" ticks=96
+            }
+        }
+        telegraph at=0 cue="orrigan-water-climbing-the-ramp" specificity=1
+        telegraph at=14 cue="orrigan-tail-sweeping-the-shallows" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // Between the rolls she takes at the nearest ankle from the water with a short quick snap.
+    ability "orrigan-wade-snap" tags="melee skill pointed natural the-rising" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="orrigan-jaws-rising-from-the-shallows" specificity=2
+        interrupt by="stagger"
+    }
+
+    // In water to the waist she takes a fighter by the leg and holds him under with the whole length of her body on top of him.
+    ability "orrigan-full-hold" tags="melee heavy pointed natural the-full" {
+        intent "damage" "control" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "held-under" ticks=95
+            }
+        }
+        telegraph at=0 cue="orrigan-eyes-level-with-the-water" specificity=1
+        telegraph at=18 cue="orrigan-water-heaving-in-a-ring" specificity=2
+        telegraph at=28 cue="orrigan-jaws-closing-under-the-surface" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // She lashes the full hall from wall to wall, and the wave of her tail goes through the raid at the height of the waist.
+    ability "orrigan-water-sweep" tags="melee area blunt natural the-full" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "soaked" ticks=126
+                effect "apply-status" "off-balance" ticks=63
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="orrigan-eyes-level-with-the-water" specificity=1
+        telegraph at=14 cue="orrigan-wave-running-wall-to-wall" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // From the surface she snaps at whoever stands in the open water between her and the grates.
+    ability "orrigan-low-bite" tags="melee skill pointed natural the-full" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="orrigan-eyes-level-with-the-water" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "orrigan-the-blackwater-gator-tail" slot="tail" natural=#true {
+        weapon family="tail" power=6 channel="blunt" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "orrigan-keel-charge"
+        grants "orrigan-hall-snap"
+        grants "orrigan-stranded-slide"
+        grants "orrigan-ramp-roll"
+        grants "orrigan-rising-sweep"
+        grants "orrigan-wade-snap"
+        grants "orrigan-full-hold"
+        grants "orrigan-water-sweep"
+        grants "orrigan-low-bite"
+    }
+
+    equipment "orrigan-the-blackwater-gator-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "orrigan-the-blackwater-gator-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 7
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    // The grates in the floor gulp once, the throats' last run, a breath before the water rises. At low water she is not stranded: she lies on the keel of the hall, which is a ramp, and charges down it. Break the plate at the root of her tail and it comes off whole, and with it every named move she has, since her tail carries them all and her jaws only bite.
+    species "orrigan-the-blackwater-gator" body="lizard" doctrine="bold" bulk=13500 tags="lizard boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 9
+        attribute "endurance" 20
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "orrigan-the-blackwater-gator-tail"
+        natural "orrigan-the-blackwater-gator-jaws"
+        natural "orrigan-the-blackwater-gator-hide"
+        ability "advance"
+    }
+
+    // The hall is nearly dry and its floor is a ramp; she lies on the keel of it by the stair and comes down at the raid in a charge as long as the hall, then snaps at whoever stands at the foot of the ramp.
+    doctrine "orrigan-the-blackwater-gator-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="orrigan-keel-charge" target="highest(threat)"
+        rule do="orrigan-hall-snap" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The water climbs the ramp from the low end to the knee and she comes down into it; she rolls in the shallows, and whoever she takes goes under, while her tail sweeps the water from under the front rank.
+    doctrine "orrigan-the-blackwater-gator-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="orrigan-ramp-roll" target="highest(threat)"
+        rule do="orrigan-rising-sweep"
+        rule do="orrigan-wade-snap" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The hall is water to the waist from wall to wall and she lies in it, holding fighters under until the water has done its work, while a Hull Gator comes up through the grates with the flood.
+    doctrine "orrigan-the-blackwater-gator-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="orrigan-full-hold" target="highest(threat)"
+        rule do="orrigan-water-sweep"
+        rule do="orrigan-low-bite" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Orrigan The Blackwater Gator" species="orrigan-the-blackwater-gator" sentinel="hull-gator" {
+        phase below=1000 doctrine="orrigan-the-blackwater-gator-phase-1"
+        phase below=650 doctrine="orrigan-the-blackwater-gator-phase-2"
+        phase below=300 doctrine="orrigan-the-blackwater-gator-phase-3" adds=1
+        pattern "The Ebb" tag="the-ebb"
+        pattern "The Rising" tag="the-rising"
+        pattern "The Full" tag="the-full"
+        pattern "The Low Water" tag="the-low-water"
+        drop part="tail" item="Orrigan's Tail Plate"
+    }
+}
+
+text {
+    term "cue" "orrigan-claws-gripping-the-keel" "the claws gripping the keel of the ramp"
+    term "cue" "orrigan-body-settling-low" "the whole black body settling low on the stone"
+    term "cue" "orrigan-tail-whipping-the-stone" "the tail whipping once on the stone behind"
+    term "cue" "orrigan-jaws-opening-at-the-ramp-foot" "the jaws opening at the foot of the ramp"
+    term "cue" "orrigan-belly-dragging-on-dry-stone" "the belly dragging on the dry stone"
+    term "cue" "orrigan-hall-grates-gulping" "the grates in the floor of the hall gulping once"
+    term "cue" "orrigan-water-climbing-the-ramp" "the water climbing the ramp from the low end"
+    term "cue" "orrigan-body-turning-in-the-shallows" "the black body turning over in the shallows"
+    term "cue" "orrigan-tail-sweeping-the-shallows" "the tail sweeping the shallows in a long arc"
+    term "cue" "orrigan-jaws-rising-from-the-shallows" "the jaws rising from the shallows"
+    term "cue" "orrigan-eyes-level-with-the-water" "the two eyes level with the water"
+    term "cue" "orrigan-water-heaving-in-a-ring" "the water heaving in a ring round her"
+    term "cue" "orrigan-jaws-closing-under-the-surface" "the jaws closing under the surface"
+    term "cue" "orrigan-wave-running-wall-to-wall" "a wave running from wall to wall of the hall"
+    term "ability" "orrigan-keel-charge" "keel charge"
+    term "ability" "orrigan-hall-snap" "hall snap"
+    term "ability" "orrigan-stranded-slide" "stranded slide"
+    term "ability" "orrigan-ramp-roll" "ramp roll"
+    term "ability" "orrigan-rising-sweep" "rising sweep"
+    term "ability" "orrigan-wade-snap" "wade snap"
+    term "ability" "orrigan-full-hold" "full hold"
+    term "ability" "orrigan-water-sweep" "water sweep"
+    term "ability" "orrigan-low-bite" "low bite"
+    term "equipment" "orrigan-the-blackwater-gator-tail" "tail"
+    term "equipment" "orrigan-the-blackwater-gator-jaws" "jaws"
+    term "species" "orrigan-the-blackwater-gator" "orrigan the blackwater gator" plural="blackwater gators"
+}

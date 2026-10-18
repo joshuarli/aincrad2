@@ -487,8 +487,8 @@
     },
     {
       "card": "dwelling",
-      "id": "bottomless-shingle-room",
-      "name": "Shingle Room",
+      "id": "bottomless-offcut-room",
+      "name": "Offcut Room",
       "floor": 38,
       "zone": "bottomless",
       "rung": "let-room",

@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 38: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Lime-Dressed Bandage" {
+        rarity "common"
+        kind "consumable"
+        buy-price 14300
+        sell-price 3575
+    }
+
+    remedy "Lime-Dressed Bandage" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Willow-Bark Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 21200
+        sell-price 5300
+    }
+
+    remedy "Willow-Bark Draught" {
+        kind "slow-draught"
+        heals 2840
+    }
+
+    item "Bay-Leaf Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 25600
+        sell-price 6400
+    }
+
+    remedy "Bay-Leaf Antidote" {
+        kind "antidote"
+    }
+
+    item "Cedar-Oil Rub" {
+        rarity "common"
+        kind "consumable"
+        buy-price 29900
+        sell-price 7475
+    }
+
+    remedy "Cedar-Oil Rub" {
+        kind "tonic"
+    }
+
+    item "Peat-Moss Smudge" {
+        rarity "common"
+        kind "consumable"
+        buy-price 15400
+        sell-price 3850
+    }
+
+    remedy "Peat-Moss Smudge" {
+        kind "smoke-pot"
+    }
+
+    item "Weighted Bast Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 18200
+        sell-price 4550
+    }
+
+    remedy "Weighted Bast Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "lime-dressed-bandage" ability="bind-wound" mirrors-item="Lime-Dressed Bandage"
+    item "willow-bark-draught" ability="drink-slow-draught" mirrors-item="Willow-Bark Draught"
+    item "bay-leaf-antidote" ability="drink-antidote" mirrors-item="Bay-Leaf Antidote"
+    item "cedar-oil-rub" ability="drink-tonic" mirrors-item="Cedar-Oil Rub"
+    item "peat-moss-smudge" ability="throw-smoke" mirrors-item="Peat-Moss Smudge"
+    item "weighted-bast-net" ability="throw-net" mirrors-item="Weighted Bast Net"
+}

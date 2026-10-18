@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Hull Leech. Flat and slate-grey, it gathers under a hull at the waterline waiting for a leg in the water, and latches on whoever steps off the hull. It is slow, so a party in the water gets them one at a time.
+
+world {
+    monster "Hull Leech" {
+        level 43
+        col-min 68300
+        col-max 69500
+        drop "Hull Leech Sucker-Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "hull-leech-dark-threads-stirring"
+    cue "hull-leech-body-swelling-dark"
+    cue "hull-leech-sucker-flattening-on-the-leg"
+
+    // Fixed on a leg it draws and swells and does not let go, and what it drinks leaves the leg open and the fighter slower for the weight.
+    ability "hull-leech-gorge" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=180
+                effect "apply-status" "slowed" ticks=60
+            }
+        }
+        telegraph at=0 cue="hull-leech-dark-threads-stirring" specificity=1
+        telegraph at=16 cue="hull-leech-body-swelling-dark" specificity=2
+        telegraph at=24 cue="hull-leech-sucker-flattening-on-the-leg" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // From the waterline of the hull it reaches for the leg of whoever has stepped into the water, and its three-jawed mouth takes hold.
+    ability "hull-leech-waterline-latch" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=128
+                effect "drain" gauge="stamina" amount=120
+            }
+        }
+        telegraph at=0 cue="hull-leech-dark-threads-stirring" specificity=2
+        interrupt by="stagger"
+        cooldown 60
+    }
+
+    equipment "hull-leech-sucker" slot="jaws" natural=#true {
+        weapon family="leech-sucker" power=2 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hull-leech-gorge"
+        grants "hull-leech-waterline-latch"
+    }
+
+    equipment "hull-leech-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // The waterline tells: grey with a fringe of dark threads where it is unlimed, white where it is clean, and the yards wash every waterline with lime at dusk. Lime drives it off a bite as it drives it off a hull, and the bleeding is what is left to dress.
+    species "hull-leech" body="serpent" doctrine="lurk" bulk=70 tags="serpent ambusher" mirrors-monster="Hull Leech" {
+        attribute "might" 6
+        attribute "agility" 8
+        attribute "endurance" 14
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hull-leech-sucker"
+        natural "hull-leech-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hull-leech-dark-threads-stirring" "the fringe of dark threads along the waterline stirring"
+    term "cue" "hull-leech-body-swelling-dark" "the slate body swelling dark with a mouthful"
+    term "cue" "hull-leech-sucker-flattening-on-the-leg" "the sucker flattening on the calf"
+    term "ability" "hull-leech-gorge" "gorge"
+    term "ability" "hull-leech-waterline-latch" "waterline latch"
+    term "equipment" "hull-leech-sucker" "sucker"
+    term "species" "hull-leech" "hull leech" plural="hull leeches"
+}

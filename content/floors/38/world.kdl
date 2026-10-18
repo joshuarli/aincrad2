@@ -1,0 +1,300 @@
+pack "world"
+
+// Imported from content cards.
+
+// The one stretch of lane water with a boom across it, a broad black reach below the stilt houses of Bottomless where the six yards put their hulls in and the unfinished ones lie moored in rows. The logs of the boom are drawn across its far end at dusk, and what lives in the reach has learned that a hull holds people.
+location "The Slipwater" {
+    kind "field"
+    safe #false
+    level-min 43
+    level-max 44
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Slipwater"
+}
+
+// A lane of stakes capped with a forked rack of cast antler, running out of the Slipwater through lily and a reed edge under cypress boughs that hang over the water at the height of a seated man's face. The stakes lean one way in a run and stand straight in a rest, and the grey moss from the boughs trails in the black water behind every boat.
+location "The Two-Tine" {
+    kind "field"
+    safe #false
+    level-min 43
+    level-max 44
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Two-Tine"
+}
+
+// The wooded mats round Landless, rafts of peat laid on black water that look like land and are not, green with moss to the waterline under cypress and dome gum. Some bear a pole's weight and some a boat's, and in the lee of the biggest the floating moss lies in a skin that no wind has torn.
+location "Moss Islands" {
+    kind "field"
+    safe #false
+    level-min 43
+    level-max 44
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Moss Islands"
+}
+
+// A hole the width of a village in the bed of the swamp where a stand of cypress went down together, its trunks seasoned black as ink under the water and raised one by one with a windlass from moored stages. The water over the sinkers is deep and still, and nothing that lies in it can be taken for granted as a log.
+location "Drownwood" {
+    kind "field"
+    safe #false
+    level-min 43
+    level-max 44
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Drownwood"
+}
+
+// The lane that runs to the Stump, its caps carrying five tines each in a line of pale points that dwindle toward the moss, over open black water that holds the whole sky. At dawn a boat goes through cloud there, and a pole-man looking over the side cannot say whether the water has a floor.
+location "The Five-Tine" {
+    kind "field"
+    safe #false
+    level-min 43
+    level-max 44
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Five-Tine"
+}
+
+// The core of the floor, where the oldest cypress stand in a ring round the throats, with the Throat Stair among them and the Stump lying at the foot of its first plank. It is dim and still under a roof of crowns and hung moss, the knees stand so thick that a boat is moved between them by hand, and the water slides between the piles of the stair in a run and stands in a rest.
+location "The Domes" {
+    kind "field"
+    safe #false
+    level-min 43
+    level-max 44
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Domes"
+}
+
+// The lowest room of the Throat Stair and the last, a long hall with a stone floor laid as a ramp, high at the end where the stair to the floor above begins and low at the end where the Long Ramp comes in, with the grates of the throats in the floor at the low end. The builders called the ramp the keel; the hall fills when the throats rest and drains when they run.
+location "Low Hall" {
+    kind "boss"
+    safe #false
+    level-min 44
+    level-max 44
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// Eleven rooms with plank floors laid over the black water at the feet of the drum, every door like the next, each hung with grey moss and cold from a draught that comes through the heart of the stair; the sills are wet and the water slaps under the boards with the throats' run.
+location "Pile Rooms" {
+    kind "labyrinth"
+    safe #false
+    level-min 43
+    level-max 44
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Pile Rooms"
+}
+
+// Galleries that circle the drum lined with cypress boards the yards put up against the wet, a pace wide and still, the draught from the heart of the stair coming and going along them, and a knuckle on the boards ringing in one place and going dull in the next.
+location "Draught Galleries" {
+    kind "labyrinth"
+    safe #false
+    level-min 43
+    level-max 44
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Draught Galleries"
+}
+
+// Stacked landings at the top of the drum with mud in their wet corners and the floor strewn with cast tines and the grey twigs of a lopped tree, the mud between them printed with the slots of deer; from the last of them the Long Ramp goes down inside the drum, plank-floored, wet and cold, to the Low Hall.
+location "Antler Landings" {
+    kind "labyrinth"
+    safe #false
+    level-min 43
+    level-max 44
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Antler Landings"
+}
+
+edge "floor-38-route-0" {
+    from "Bottomless"
+    to "The Slipwater"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-38-route-1" {
+    from "The Slipwater"
+    to "The Two-Tine"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-38-route-2" {
+    from "Moss Islands"
+    to "The Two-Tine"
+    minutes 70
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-38-route-3" {
+    from "Landless"
+    to "Moss Islands"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-38-route-4" {
+    from "Drownwood"
+    to "Moss Islands"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-38-route-5" {
+    from "Drownwood"
+    to "The Five-Tine"
+    minutes 120
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-38-route-6" {
+    from "The Domes"
+    to "The Five-Tine"
+    minutes 150
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-38-labyrinth-door" {
+    from "Pile Rooms"
+    to "The Domes"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-38-level-1-stair" {
+    from "Draught Galleries"
+    to "Pile Rooms"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-38-level-2-stair" {
+    from "Antler Landings"
+    to "Draught Galleries"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-38-level-3-stair" {
+    from "Antler Landings"
+    to "Low Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Slipwater" {
+    group "Hull Gator" count=1 weight=20
+    group "Hull Gator" count=2 weight=10
+    group "Hull Leech" count=1 weight=20
+    group "Hull Leech" count=2 weight=10
+    group "Black Bullfrog" count=1 weight=13
+    group "Black Bullfrog" count=2 weight=6
+    group "Stump Turtle" count=1 weight=20
+}
+
+encounter-table "The Two-Tine" {
+    group "Whitemouth" count=1 weight=30
+    group "Black Bullfrog" count=1 weight=16
+    group "Black Bullfrog" count=2 weight=8
+    group "Mallet Reed" count=1 weight=16
+    group "Mallet Reed" count=2 weight=8
+    group "Marsh Fly" count=1 weight=13
+    group "Marsh Fly" count=2 weight=6
+}
+
+encounter-table "Moss Islands" {
+    group "Quake Mat" count=1 weight=20
+    group "Quake Mat" count=2 weight=10
+    group "Moss Gator" count=1 weight=30
+    group "Drowner Python" count=1 weight=20
+    group "Marsh Fly" count=1 weight=13
+    group "Marsh Fly" count=2 weight=6
+}
+
+encounter-table "Drownwood" {
+    group "Hull Gator" count=1 weight=25
+    group "Moss Gator" count=1 weight=25
+    group "Stump Turtle" count=1 weight=25
+    group "Hull Leech" count=1 weight=16
+    group "Hull Leech" count=2 weight=8
+}
+
+encounter-table "The Five-Tine" {
+    group "Hull Gator" count=1 weight=16
+    group "Hull Gator" count=2 weight=8
+    group "Marsh Fly" count=1 weight=20
+    group "Marsh Fly" count=2 weight=10
+    group "Mallet Reed" count=1 weight=16
+    group "Mallet Reed" count=2 weight=8
+    group "Black Bullfrog" count=1 weight=13
+    group "Black Bullfrog" count=2 weight=6
+}
+
+encounter-table "The Domes" {
+    group "Drowner Python" count=1 weight=25
+    group "Whitemouth" count=1 weight=25
+    group "Stump Turtle" count=1 weight=25
+    group "Quake Mat" count=1 weight=25
+}
+
+encounter-table "Pile Rooms" {
+    group "Black Bullfrog" count=1 weight=30
+    group "Black Bullfrog" count=2 weight=15
+    group "Hull Leech" count=1 weight=20
+    group "Hull Leech" count=2 weight=10
+    group "Stump Turtle" count=1 weight=25
+}
+
+encounter-table "Draught Galleries" {
+    group "Hull Leech" count=1 weight=23
+    group "Hull Leech" count=2 weight=11
+    group "Black Bullfrog" count=1 weight=20
+    group "Black Bullfrog" count=2 weight=10
+    group "Whitemouth" count=1 weight=35
+}
+
+encounter-table "Antler Landings" {
+    group "Mud Roe" count=1 weight=26
+    group "Mud Roe" count=2 weight=13
+    group "Sapling Pollard" count=1 weight=35
+    group "Hull Leech" count=1 weight=16
+    group "Hull Leech" count=2 weight=8
+}
+

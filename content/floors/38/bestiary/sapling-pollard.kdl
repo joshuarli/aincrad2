@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Sapling Pollard. A young oak sprouting from a rotten tread of the Throat Stair, which grows its arms back as they are cut. It is slow, and a sign more than a danger: the grey twigs strewn on the landings are its own.
+
+world {
+    monster "Sapling Pollard" {
+        level 44
+        col-min 71900
+        col-max 73100
+        drop "Pollard Withy" chance=600 quantity=1
+        drop "Pollard Heartwood" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "sapling-pollard-cut-stub-lifting"
+    cue "sapling-pollard-arm-drawing-back"
+    cue "sapling-pollard-bark-creaking-tight"
+    cue "sapling-pollard-green-shoots-opening"
+
+    // It draws one lopped arm back over its crown and brings it round in a single slow swing, with the whole young trunk behind the stump.
+    ability "sapling-pollard-lopped-swing" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=160
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="sapling-pollard-cut-stub-lifting" specificity=1
+        telegraph at=20 cue="sapling-pollard-arm-drawing-back" specificity=2
+        telegraph at=28 cue="sapling-pollard-bark-creaking-tight" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // New shoots open from the cut wood and lash out at the nearest fighter, and each knits a little of the tree back.
+    ability "sapling-pollard-regrowth" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt"
+        effect "heal" share=100 who="actor"
+        telegraph at=0 cue="sapling-pollard-green-shoots-opening" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "sapling-pollard-limbs" slot="jaws" natural=#true {
+        weapon family="treant-limbs" power=4 channel="blunt" penetration=50 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "sapling-pollard-lopped-swing"
+        grants "sapling-pollard-regrowth"
+    }
+
+    equipment "sapling-pollard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // Each regrowth knits a tenth of its life back, so a fighter should not stand before it with weak blows. The twigs on the landings tell a scout that the floor above has trees lopped for their poles, and the sapling is the same tree not yet lopped enough.
+    species "sapling-pollard" body="plant" doctrine="warden" bulk=700 tags="plant guardian" mirrors-monster="Sapling Pollard" {
+        attribute "might" 11
+        attribute "agility" 4
+        attribute "endurance" 15
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sapling-pollard-limbs"
+        natural "sapling-pollard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "sapling-pollard-cut-stub-lifting" "a lopped stub of an arm lifting"
+    term "cue" "sapling-pollard-arm-drawing-back" "the whole arm drawn back over the crown"
+    term "cue" "sapling-pollard-bark-creaking-tight" "the bark creaking tight along the swing"
+    term "cue" "sapling-pollard-green-shoots-opening" "green shoots opening from the cut wood"
+    term "ability" "sapling-pollard-lopped-swing" "lopped swing"
+    term "ability" "sapling-pollard-regrowth" "regrowth"
+    term "equipment" "sapling-pollard-limbs" "limbs"
+    term "species" "sapling-pollard" "sapling pollard" plural="sapling pollards"
+}

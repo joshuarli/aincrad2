@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 38 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "bottomless-apothecary" {
+    stock "Lime-Dressed Bandage" price=14300
+    stock "Willow-Bark Draught" price=21200
+    stock "Bay-Leaf Antidote" price=25600
+    stock "Cedar-Oil Rub" price=29900
+    stock "Peat-Moss Smudge" price=15400
+    stock "Weighted Bast Net" price=18200
+}
+
+shelf "bottomless-armorer" {
+    stock "Cypress-Knee Shin-Guards" price=156000
+    stock "Moss-Quilted Bark-Cloth Sleeves" price=141000
+}
+
+shelf "bottomless-smith" {
+    stock "Steel-Headed Gig" price=41100
+    stock "Throat Cypress Pole" price=42600
+    stock "Shell-Cracking Mallet" price=44100
+    stock "Slip Hand-Axe" price=45600
+    stock "Yard Adze" price=47100
+    stock "Cap-Stake Spear" price=48600
+    stock "Mooring Loop-Pole" price=50100
+}
+

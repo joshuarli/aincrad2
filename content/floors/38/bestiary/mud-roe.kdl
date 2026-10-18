@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Mud Roe. A roe deer of the park above, small and grey-brown, living badly in the mud of the Antler Landings, a stray that has come down a stair it does not know. It bolts at the first blow; cornered, it kicks, and its bark brings the stair's other creature.
+
+world {
+    monster "Mud Roe" {
+        level 43
+        col-min 68000
+        col-max 69200
+        drop "Mud Roe Hide" chance=600 quantity=1
+        drop "Roe Antler Spike" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "mud-roe-haunches-gathering"
+    cue "mud-roe-hind-hooves-lifting"
+
+    // Backed against the wall of the landing with nowhere to bolt, it throws both hind hooves out at once at whatever has cornered it.
+    ability "mud-roe-cornered-kick" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="mud-roe-haunches-gathering" specificity=1
+        telegraph at=10 cue="mud-roe-hind-hooves-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A rough short bark, like a dog's cough, that carries down the stair and brings the next creature of the landing.
+    ability "mud-roe-bark" tags="melee skill blunt natural" {
+        intent "control" "single"
+        phases startup=10 resolve=1 recovery=24
+        cost stamina=6
+        selector "enemy"
+        effect "drain" gauge="morale" amount=100
+        effect "summon" species="sapling-pollard" count=1
+        telegraph at=0 cue="mud-roe-haunches-gathering" specificity=1
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "mud-roe-hooves" slot="jaws" natural=#true {
+        weapon family="deer-hooves" power=2 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "mud-roe-cornered-kick"
+        grants "mud-roe-bark"
+    }
+
+    equipment "mud-roe-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Its slots go one way in the mud, and the trail leads to the stair. Do not corner it with the wall at its back; a roe with nowhere to run barks as well as kicks, and the bark is not for you.
+    species "mud-roe" body="quadruped" doctrine="herd" bulk=350 tags="beast quadruped skirmisher" mirrors-monster="Mud Roe" {
+        attribute "might" 8
+        attribute "agility" 15
+        attribute "endurance" 9
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "mud-roe-hooves"
+        natural "mud-roe-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "mud-roe-haunches-gathering" "the haunches gathering under the grey-brown coat"
+    term "cue" "mud-roe-hind-hooves-lifting" "both hind hooves lifting from the mud"
+    term "ability" "mud-roe-cornered-kick" "cornered kick"
+    term "ability" "mud-roe-bark" "bark"
+    term "equipment" "mud-roe-hooves" "hooves"
+    term "species" "mud-roe" "mud roe" plural="mud roes"
+}
