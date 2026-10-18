@@ -1,0 +1,200 @@
+// Imported from content cards.
+// Great Borer, the field boss of floor 34, whose fall opens the way into its labyrinth. A borer the size of a hog, pale as a root, with a head like an anvil of brown jaw, that has hollowed the Door Log from end to end until it is a shell of bark with the door of the tower at its inner end. It is not seen coming: the party hears it tick in the wood, and then it stands on air.
+
+world {
+    pattern "Heartwood" {
+    }
+
+    pattern "Open Ground" {
+    }
+
+    pattern "The Dry Log" {
+    }
+
+    boss "Great Borer" {
+        location "The Door Log"
+        sentinel "Log Borer"
+        reward "Jawblock Greataxe"
+        recommended-power 6240
+        xp 58550
+        col 148590
+        raid-min-level 38
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Heartwood" hp=1097
+        phase 2 below-hp=450 pattern="Open Ground" hp=897
+    }
+}
+
+battle {
+    cue "great-borer-ticking-stops"
+    cue "great-borer-bark-ridge"
+    cue "great-borer-frass-falling"
+    cue "great-borer-wood-sagging"
+    cue "great-borer-head-plate-lowering"
+    cue "great-borer-jaws-opening"
+    cue "great-borer-ticking-at-the-root"
+
+    // It comes up through the log under the party's feet in one burst, and what was footing is splinters.
+    ability "great-borer-under-burst" tags="melee heavy blunt natural heartwood" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=160
+            }
+        }
+        telegraph at=0 cue="great-borer-ticking-stops" specificity=2
+        telegraph at=18 cue="great-borer-bark-ridge" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The jaws take the log away from under one fighter's feet, a bite at a time, until he is standing on bark.
+    ability "great-borer-gallery-gnaw" tags="melee skill pointed natural heartwood" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=98
+            }
+        }
+        telegraph at=0 cue="great-borer-frass-falling" specificity=1
+        telegraph at=8 cue="great-borer-wood-sagging" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // A bite that goes through a shield and the arm behind it, taken slowly and ending with the jaws shut on the splinters of what they held.
+    ability "great-borer-shield-bite" tags="melee heavy pointed natural open-ground" {
+        intent "damage" "single"
+        phases startup=34 resolve=2 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=220
+            }
+        }
+        telegraph at=0 cue="great-borer-head-plate-lowering" specificity=1
+        telegraph at=20 cue="great-borer-jaws-opening" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The flat of the head brought down on the nearest fighter like a maul, with the weight of the whole pale length behind it.
+    ability "great-borer-anvil-slam" tags="melee skill blunt natural open-ground" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=48
+            }
+        }
+        telegraph at=0 cue="great-borer-head-plate-lowering" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // What the old story says the borer does at sound timber: it halts at the living root, and the party above it stands on a log that holds.
+    ability "great-borer-root-halt" tags="melee heavy blunt natural the-dry-log" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-2 channel="blunt"
+        telegraph at=0 cue="great-borer-ticking-stops" specificity=2
+        telegraph at=18 cue="great-borer-ticking-at-the-root" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    equipment "great-borer-jaws" slot="jaws" natural=#true {
+        weapon family="mandible" power=6 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "great-borer-under-burst"
+        grants "great-borer-gallery-gnaw"
+        grants "great-borer-shield-bite"
+        grants "great-borer-anvil-slam"
+        grants "great-borer-root-halt"
+    }
+
+    equipment "great-borer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // The ticking in the log stops a breath before it comes up through the footing. Sound timber does not hold it: it goes under a living root as it goes under a rotten log. Break the head and the jaw comes away whole.
+    species "great-borer" body="insect" doctrine="bold" bulk=3200 tags="insect boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 8
+        attribute "endurance" 18
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "great-borer-jaws"
+        natural "great-borer-hide"
+        ability "advance"
+    }
+
+    // It is not seen at all: it bores beneath the trunk the party stands on, gnaws the log from under one fighter's feet and, where the ticking stopped, bursts up through the footing so that the party stands on a log that is not there.
+    doctrine "great-borer-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="great-borer-under-burst" target="highest(threat)"
+        rule do="great-borer-gallery-gnaw" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Its galleries are behind it and it comes up into the open and fights above ground, slow, with a bite that goes through a shield and a head thrown down like a maul, while the log borers that shared its galleries come out of the shells beside it.
+    doctrine "great-borer-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="great-borer-shield-bite" target="highest(threat)"
+        rule do="great-borer-anvil-slam" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Great Borer" species="great-borer" sentinel="log-borer" {
+        phase below=1000 doctrine="great-borer-phase-1"
+        phase below=450 doctrine="great-borer-phase-2" adds=1 per=4
+        pattern "Heartwood" tag="heartwood"
+        pattern "Open Ground" tag="open-ground"
+        pattern "The Dry Log" tag="the-dry-log"
+        drop part="head" item="Great Borer's Jaw"
+    }
+}
+
+text {
+    term "cue" "great-borer-ticking-stops" "the ticking in the log stopping"
+    term "cue" "great-borer-bark-ridge" "a ridge running under the bark toward the party"
+    term "cue" "great-borer-frass-falling" "pale frass sifting down from the underside of the trunk"
+    term "cue" "great-borer-wood-sagging" "the wood sagging under one fighter"
+    term "cue" "great-borer-head-plate-lowering" "the anvil of the head lowering"
+    term "cue" "great-borer-jaws-opening" "the brown jaws opening wider than a shield"
+    term "cue" "great-borer-ticking-at-the-root" "the ticking stopping at the foot of a living root and not going on"
+    term "ability" "great-borer-under-burst" "under burst"
+    term "ability" "great-borer-gallery-gnaw" "gallery gnaw"
+    term "ability" "great-borer-shield-bite" "shield bite"
+    term "ability" "great-borer-anvil-slam" "anvil slam"
+    term "ability" "great-borer-root-halt" "root halt"
+    term "equipment" "great-borer-jaws" "jaws"
+    term "species" "great-borer" "great borer" plural="great borers"
+}

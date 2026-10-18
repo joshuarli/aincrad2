@@ -1,0 +1,157 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 34 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Jar Hook Room" {
+    location "Sunless"
+    rung "let-room"
+    rent-weekly 41800
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room in a pier house at the east end of the clearing, with the sign of the household cut on the iron hook by the door and a clay jar of glowing punk hung from it, whose green light is the room's only lamp at every hour of the day."
+    drawback "The jar is wetted with a spoon of seep water each week and the lodger who forgets it wakes in the dark."
+}
+
+dwelling "Spout Wall Room" {
+    location "Sunless"
+    rung "let-room"
+    rent-weekly 52900
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room on the side of the clearing nearest the Bole, where the stone spout in the wall of the Hollow Bole runs the Rain Curtain into the cistern, with a bench under the window and the sound of the water through the night."
+    drawback "The spout runs in every weather and the shutter against it never quite closes."
+}
+
+dwelling "Pier Gap Room" {
+    location "Sunless"
+    rung "let-room"
+    rent-weekly 64700
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A raised room on its four piers of stacked stone with a gap beneath it a hand high, so that the lodger sleeps over a slot of loam and looks out of a window onto the whole width of the clearing and the roof of the Oven House at dusk."
+    drawback "Every pot in the room goes to the Oven at dusk and back, and a lodger who forgets his own eats cold."
+}
+
+dwelling "Lime Bed Room" {
+    location "Sunless"
+    rung "let-room"
+    rent-weekly 78300
+    beds 3
+    comfort 4
+    feature "bath"
+    furnish-slots 5
+    describe "A room floored over a bed of chipped lime punk of its own, which heats as it rots, with a tub of the Cistern's water set in the warm floor where the lodger can sit in it to the shoulders while the whole room smells of mushroom."
+    drawback "The bed under the floor is turned at each fruiting, and for three nights the room is boards on trestles in the street."
+}
+
+dwelling "Cistern Cellar House" {
+    location "Sunless"
+    rung "lease"
+    rent-weekly 318600
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A stone-footed house at the lip of the Cistern with a cellar cut into the stone floor of the clearing under the kitchen, where it is cold and dry in the wettest weeks, and a long bench under the window along which the tinder sample is graded of an evening."
+    drawback "The cellar is the one dry place on this side of the clearing and is asked for by every neighbour in the autumn."
+}
+
+dwelling "Tinder Counter House" {
+    location "Sunless"
+    rung "lease"
+    rent-weekly 361400
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A pier house with its front room given to a counter of pool oak facing the path, for the grading and selling of tinder by the sample, a rack across the rafters for the sliced hoof and a larder lined in cedar shakes behind it."
+    drawback "The counter is open to the path at the hours the tinder is graded, and the Soak Yard downwind is not far enough."
+}
+
+dwelling "Strut Loft" {
+    location "Crownless"
+    rung "let-room"
+    rent-weekly 37400
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A loft built between two struts of the great stump, reached by a ladder from the platform below, with strings of table cap slices hung across the rafters so thick that the bed is made in a gap between them."
+    drawback "The strings are shifted at first light in the weeks of the drying, with the bed still in the room."
+}
+
+dwelling "Rack Gap Room" {
+    location "Crownless"
+    rung "let-room"
+    rent-weekly 46200
+    beds 2
+    comfort 3
+    feature "curing-rack"
+    furnish-slots 4
+    describe "A room on the flank of the stump set into the gap between two drying racks, where the draught of the groves comes through the slats all night and the dried caps clatter on their strings like a hung bunch of leaves."
+    drawback "The slats let the whole night's draught through, and the room is cold in every week that the racks are bare."
+}
+
+dwelling "Ladder Foot Room" {
+    location "Crownless"
+    rung "let-room"
+    rent-weekly 57100
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room at the foot of the longest ladder of the stump, with a bench along the wall where the pickers sit to pull their boots off at dusk and a hook in the post for a jar, on the side of the stump that faces the road."
+    drawback "Every picker of the stump goes up and down the ladder past the door, at every hour a basket is carried."
+}
+
+dwelling "Stump Root Room" {
+    location "Crownless"
+    rung "let-room"
+    rent-weekly 70600
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room under the great roots at the foot of the stump, where the buttresses make a low arch over the door and the window looks down the lane between the groves to the first of the table caps, white in the dusk."
+    drawback "The roots give a little in the wet weeks and the door sticks until the dry."
+}
+
+dwelling "Drying Rack House" {
+    location "Crownless"
+    rung "lease"
+    rent-weekly 289900
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A house on the platform of the stump's south side, in the lee of the great rack, with a larder lined with cedar shakes and a rack across its own roof-tree for the strings of table cap, so that a household here lives in the dried stock of the village."
+    drawback "The strings drip in the damp weeks and the larder is wiped dry every second morning."
+}
+
+dwelling "Root Hall House" {
+    location "Crownless"
+    rung "lease"
+    rent-weekly 334700
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "bench"
+    feature "larder"
+    furnish-slots 7
+    describe "The largest house in the village, built on a platform bolted to the buttress of the stump with a hall under the root-arch that seats the whole of the household, a kitchen of stone slab, a long bench and a larder carved out of the heart of the stump."
+    drawback "The hall is the meeting room of the village's picking, and a household that holds it is asked to lend it."
+}
+
