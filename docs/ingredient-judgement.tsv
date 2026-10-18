@@ -1414,3 +1414,25 @@ Conduit Dace	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond
 Well Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Weighed Carp	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Heavy Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Moraine Berry	fruit	53	safe-raw				Safe raw; analogue: calafate berry
+Lee Berry	fruit	53	poisonous-raw	poisoning		none	Lee berry is a look-alike of the moraine berry, a glossy black berry of the beech lee that poisons whoever eats it, raw or cooked.
+Scrub Pearl	mushroom	53	safe-raw				Safe raw; analogue: llao llao
+Midden Pearl	mushroom	53	poisonous-raw	violent-sickness		none	Midden pearl is a look-alike of the scrub pearl, an orange globe grown on dung that sickens violently whether it is eaten raw or cooked.
+Tussock Seed	grain	53	safe-raw				Safe raw; analogue: wild grass seed
+Spur Seed	grain	53	poisonous-raw	violent-sickness		none	Spur seed is a look-alike of the tussock seed, a black curved seed of a wet year that sickens violently whether it is eaten raw or baked.
+Outwash Tuber	greens	53	dangerous-unless-prepared	food-poisoned		boil	Raw outwash tuber is bitter with a gut irritant that only boiling drives out.
+Silt Bulb	greens	53	poisonous-raw	poisoning		none	Silt bulb is a look-alike of the outwash tuber, a smooth pale bulb that poisons whoever eats it, raw or boiled.
+Stream Rhubarb	greens	53	safe-raw				Safe raw; analogue: rhubarb stalk
+Scrub Honeydew	sweet	53	safe-raw				Safe raw; analogue: honeydew
+Rim Goose Egg	fowl	53	safe-raw				Safe raw; analogue: goose egg
+Dried Velvet Strips	red-meat	53	safe-raw				Safe raw; analogue: dried venison
+Weed Larva Bait	bait	53	dangerous-unless-prepared	food-poisoned		cook-through	Raw larvae from the weed bed carry gut germs and mud and are not eaten uncooked.
+Smelt Gut Bait	bait	53	safe-raw				Safe raw; analogue: fish offal
+Flour Smelt	fish	53	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Berg Char	fish	53	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Crest Trout	fish	53	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Underglass	fish	53	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Milkmouth	fish	53	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Hole Perch	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Hole perch feed in the weed beds under the cut holes and carry gut germs that only cooking right through drives out.
+Channel Trout	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Channel trout feed on the perch of the weed bed and carry gut germs that only cooking right through drives out.
+Gale Perch	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Gale perch feed on the windward shelf where the bottom is stirred and carry gut germs that only cooking right through drives out.

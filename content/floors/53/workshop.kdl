@@ -188,6 +188,564 @@ world {
         buy-price 0
         sell-price 0
     }
+
+    item "Lid-Plank Pin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Packer's Tally Stick" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tong Rack Hook" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Crest Cat's Holding Claw" {
+        from how="boss-part" id="Crest Cat"
+        harvest part="left-foreleg" state="broken"
+        chance 1000
+    }
+
+    key "Lead Dog's Braided Trace" {
+        from how="boss-part" id="Lead Dog"
+        harvest part="body" state="broken"
+        chance 1000
+    }
+
+    key "Urchin's Longest Spine" {
+        from how="drop" id="Moraine Urchin"
+        harvest part="shell" state="broken"
+        chance 300
+    }
+
+    key "Cobble Mussel's Hinge" {
+        from how="drop" id="Cobble Mussel"
+        harvest part="rear-plate" state="broken"
+        chance 300
+    }
+
+    key "Velvet Stag's Whole Velvet" {
+        from how="drop" id="Velvet Stag"
+        harvest part="horns" state="broken"
+        chance 300
+    }
+
+    key "Lake Harrier's Wing Quill" {
+        from how="drop" id="Lake Harrier"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Underglass Grey Scale" {
+        from how="fish" id="Cutters' Lake"
+        chance 1000
+    }
+
+    key "Milkmouth Whitened Jaw" {
+        from how="fish" id="Crest Lake"
+        chance 1000
+    }
+
+    key "Lid-Plank Pin" {
+        from how="chest" id="ice-pits-lid-plank-box"
+        chance 1000
+    }
+
+    key "Packer's Tally Stick" {
+        from how="chest" id="straw-lofts-tally-box"
+        chance 1000
+    }
+
+    key "Tong Rack Hook" {
+        from how="quest" id="hide-for-the-packing-boxes"
+        chance 1000
+    }
+
+    recipe "shape-midden-beech-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Midden Beech Work"
+    }
+
+    recipe "fit-tong-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Tongs and Iron"
+    }
+
+    recipe "make-midden-beech-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Midden Beech Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Midden Beech Work"
+    }
+
+    recipe "make-urchin-spine-awl" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Urchin-Spine Awl" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Midden Beech Work"
+    }
+
+    recipe "make-horsehair-cord-sling" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Horsehair Cord Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "hide" 214
+        part "fittings" 1
+        in-book "Felt and Bated Hide"
+    }
+
+    recipe "make-press-shed-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Press Shed Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Tongs and Iron"
+    }
+
+    recipe "make-cairn-hook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Cairn Hook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Tongs and Iron"
+    }
+
+    recipe "make-quilted-felt-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Quilted Felt Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Felt and Bated Hide"
+    }
+
+    recipe "make-hide-peaked-felt-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Hide-Peaked Felt Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Felt and Bated Hide"
+    }
+
+    recipe "make-bark-tanned-hide-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Bark-Tanned Hide Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Felt and Bated Hide"
+    }
+
+    recipe "make-double-quilted-felt-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Double-Quilted Felt Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Felt and Bated Hide"
+    }
+
+    item "Pole-Top Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Pole-Top Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-pole-top-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pole-Top Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Midden Beech Work"
+    }
+
+    item "Char-Oil Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Char-Oil Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-char-oil-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Char-Oil Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Tongs and Iron"
+    }
+
+    item "Short Ice Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Short Ice Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-short-ice-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Short Ice Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Midden Beech Work"
+    }
+
+    item "Holding-Claw Ice-Axe" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "ice-axe"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-holding-claw-ice-axe" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Holding-Claw Ice-Axe" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Crest Cat's Holding Claw" 1
+        in-book "Under the Claw"
+    }
+
+    item "Spine-Tipped Float Pole" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-spine-tipped-float-pole" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Spine-Tipped Float Pole" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Urchin's Longest Spine" 1
+        in-book "Under the Claw"
+    }
+
+    item "Hinge-Jawed Tongs" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hinge-jawed-tongs" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Hinge-Jawed Tongs" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Cobble Mussel's Hinge" 1
+        in-book "Under the Claw"
+    }
+
+    item "Velvet-Lined Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-velvet-lined-mantle" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Velvet-Lined Mantle" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Velvet Stag's Whole Velvet" 1
+        in-book "Velvet and Quilt"
+    }
+
+    item "Quill-Fletched Hunting Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-quill-fletched-hunting-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Quill-Fletched Hunting Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "fibre" 215
+        part "grip" 1
+        key "Lake Harrier's Wing Quill" 1
+        in-book "The Long Hole"
+    }
+
+    item "Long Hole Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Long Hole Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "Underglass"
+        opens "Milkmouth"
+    }
+
+    recipe "make-long-hole-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Long Hole Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Lid-Plank Pin" 1
+        in-book "The Long Hole"
+    }
+
+    item "Tally Stick Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Tally Stick Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-tally-stick-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Tally Stick Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Packer's Tally Stick" 1
+        in-book "The Long Hole"
+    }
+
+    item "Tong Hook Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Tong Hook Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-tong-hook-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Tong Hook Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Tong Rack Hook" 1
+        in-book "The Long Hole"
+    }
+
+    item "Grey-Scale Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Grey-Scale Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-grey-scale-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Grey-Scale Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Underglass Grey Scale" 1
+        ingredient "Scrub Honeydew" 2
+        ingredient-of "greens" 3
+        in-book "Berry and Honeydew"
+    }
+
+    item "Jaw-Capped Cradle Pole" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "staff"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-jaw-capped-cradle-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Jaw-Capped Cradle Pole" qty=1
+        difficulty 950
+        minutes 480
+        fuel "wood" 1296
+        fuel "fibre" 215
+        part "grip" 1
+        key "Lead Dog's Braided Trace" 1
+        key "Milkmouth Whitened Jaw" 1
+        in-book "The Last Team"
+    }
 }
 
 battle {
@@ -245,6 +803,37 @@ battle {
             protection "fire" 1
         }
     }
+
+    equipment "holding-claw-ice-axe" slot="main-hand" integrity=360 encumbrance=4 mirrors-item="Holding-Claw Ice-Axe" {
+        weapon family="ice-axe" power=34 channel="pierce" penetration=310 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "spine-tipped-float-pole" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Spine-Tipped Float Pole" {
+        weapon family="spear" power=34 channel="pierce" penetration=200 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "hinge-jawed-tongs" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Hinge-Jawed Tongs" {
+        weapon family="billhook" power=34 channel="slash" penetration=220 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "quill-fletched-hunting-bow" slot="main-hand" integrity=360 encumbrance=3 tags="able-to-parry" mirrors-item="Quill-Fletched Hunting Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=260 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "velvet-lined-mantle" slot="torso" integrity=440 encumbrance=8 mirrors-item="Velvet-Lined Mantle" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "jaw-capped-cradle-pole" slot="main-hand" integrity=380 encumbrance=6 tags="able-to-parry" mirrors-item="Jaw-Capped Cradle Pole" {
+        weapon family="staff" power=37 channel="blunt" penetration=150 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
 }
 
 text {
@@ -257,4 +846,10 @@ text {
     term "equipment" "hide-peaked-felt-cap" "Hide-Peaked Felt Cap"
     term "equipment" "bark-tanned-hide-mitts" "Bark-Tanned Hide Mitts"
     term "equipment" "double-quilted-felt-cap" "Double-Quilted Felt Cap"
+    term "equipment" "holding-claw-ice-axe" "Holding-Claw Ice-Axe"
+    term "equipment" "spine-tipped-float-pole" "Spine-Tipped Float Pole"
+    term "equipment" "hinge-jawed-tongs" "Hinge-Jawed Tongs"
+    term "equipment" "quill-fletched-hunting-bow" "Quill-Fletched Hunting Bow"
+    term "equipment" "velvet-lined-mantle" "Velvet-Lined Mantle"
+    term "equipment" "jaw-capped-cradle-pole" "Jaw-Capped Cradle Pole"
 }

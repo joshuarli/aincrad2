@@ -1,0 +1,391 @@
+world {
+
+    item "Weed Larva Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1260
+        sell-price 315
+    }
+
+    ingredient "Weed Larva Bait" {
+        group "bait"
+        from how="shop" id="iceharvest-general"
+        raw-risk "food-poisoned"
+    }
+
+    item "Smelt Gut Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1260
+        sell-price 315
+    }
+
+    ingredient "Smelt Gut Bait" {
+        group "bait"
+        from how="shop" id="tong-landing-grocer"
+    }
+
+    item "Dried Velvet Strips" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 5700
+        sell-price 1425
+    }
+
+    ingredient "Dried Velvet Strips" {
+        group "red-meat"
+        from how="quest" id="antler-for-the-handle-bench"
+    }
+
+    item "Perch in Rhubarb" {
+        rarity "common"
+        kind "food"
+        buy-price 17800
+        sell-price 4450
+    }
+
+    dish "Perch in Rhubarb" {
+        savour "fish"
+        price 17800
+    }
+
+    item "Channel Trout Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 18300
+        sell-price 4575
+    }
+
+    dish "Channel Trout Pot" {
+        savour "fish"
+        price 18300
+    }
+
+    item "Buried Hare" {
+        rarity "common"
+        kind "food"
+        buy-price 18100
+        sell-price 4525
+    }
+
+    dish "Buried Hare" {
+        savour "red-meat"
+        price 18100
+    }
+
+    item "Buried Partridge" {
+        rarity "common"
+        kind "food"
+        buy-price 18000
+        sell-price 4500
+    }
+
+    dish "Buried Partridge" {
+        savour "red-meat"
+        price 18000
+    }
+
+    item "Goose Egg Boil" {
+        rarity "common"
+        kind "food"
+        buy-price 17200
+        sell-price 4300
+    }
+
+    dish "Goose Egg Boil" {
+        savour "red-meat"
+        price 17200
+    }
+
+    item "Tussock Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 17000
+        sell-price 4250
+    }
+
+    dish "Tussock Bread" {
+        savour "grain"
+        price 17000
+        keeps #true
+    }
+
+    item "Roe in Its Fat" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 54000
+        sell-price 13500
+    }
+
+    dish "Roe in Its Fat" {
+        savour "red-meat"
+        price 54000
+    }
+
+    item "Smelt and Tuber Pot" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 52500
+        sell-price 13125
+    }
+
+    dish "Smelt and Tuber Pot" {
+        savour "fish"
+        price 52500
+    }
+
+    item "Berry-Glazed Char" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 53500
+        sell-price 13375
+    }
+
+    dish "Berry-Glazed Char" {
+        savour "fish"
+        price 53500
+    }
+
+    item "Hare and Berry Pot" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 55500
+        sell-price 13875
+    }
+
+    dish "Hare and Berry Pot" {
+        savour "red-meat"
+        price 55500
+    }
+
+    item "Crest Trout in Syrup" {
+        rarity "rare"
+        kind "food"
+        buy-price 91300
+        sell-price 22825
+    }
+
+    dish "Crest Trout in Syrup" {
+        savour "fish"
+        price 91300
+    }
+
+    item "The Lake Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 91300
+        sell-price 22825
+    }
+
+    dish "The Lake Table" {
+        savour "fish"
+        price 91300
+    }
+
+    recipe "berg-char-on-the-block" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Berg Char on the Block" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Berg Char" 2
+        ingredient "Stream Rhubarb" 1
+        servings 3
+        in-book "The Clear Block Board"
+    }
+
+    recipe "dried-flour-smelt" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Dried Flour Smelt" qty=1
+        difficulty 460
+        minutes 60
+        ingredient "Flour Smelt" 3
+        servings 3
+        in-book "The Clear Block Board"
+    }
+
+    recipe "perch-in-rhubarb" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Perch in Rhubarb" qty=1
+        difficulty 464
+        minutes 60
+        ingredient "Hole Perch" 2
+        ingredient "Stream Rhubarb" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Clear Block Board"
+    }
+
+    recipe "channel-trout-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Channel Trout Pot" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Channel Trout" 2
+        ingredient "Outwash Tuber" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Clear Block Board"
+    }
+
+    recipe "buried-hare" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Buried Hare" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Clear Block Board"
+    }
+
+    recipe "buried-partridge" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Buried Partridge" qty=1
+        difficulty 468
+        minutes 80
+        ingredient "Game Bird" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Clear Block Board"
+    }
+
+    recipe "goose-egg-boil" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Goose Egg Boil" qty=1
+        difficulty 458
+        minutes 30
+        ingredient "Rim Goose Egg" 3
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Clear Block Board"
+    }
+
+    recipe "tussock-bread" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Tussock Bread" qty=1
+        difficulty 462
+        minutes 70
+        ingredient "Tussock Seed" 3
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Clear Block Board"
+    }
+
+    recipe "roe-in-its-fat" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Roe in Its Fat" qty=1
+        difficulty 652
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Clear Block Board"
+    }
+
+    recipe "smelt-and-tuber-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Smelt and Tuber Pot" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Flour Smelt" 3
+        ingredient "Outwash Tuber" 2
+        ingredient "Salt" 1
+        step "boil"
+        servings 4
+        in-book "The Clear Block Board"
+    }
+
+    recipe "berry-glazed-char" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Berry-Glazed Char" qty=1
+        difficulty 654
+        minutes 80
+        ingredient "Berg Char" 2
+        ingredient "Moraine Berry" 2
+        ingredient "Scrub Honeydew" 1
+        servings 4
+        in-book "The Clear Block Board"
+    }
+
+    recipe "hare-and-berry-pot" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Hare and Berry Pot" qty=1
+        difficulty 656
+        minutes 90
+        ingredient "Field Hare" 2
+        ingredient "Moraine Berry" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Clear Block Board"
+    }
+
+    recipe "crest-trout-in-syrup" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Crest Trout in Syrup" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Crest Trout" 2
+        ingredient "Gale Perch" 1
+        ingredient "Scrub Honeydew" 2
+        ingredient "Moraine Berry" 1
+        servings 4
+        in-book "The Clear Block Board"
+    }
+
+    recipe "the-lake-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Lake Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "Underglass" 1
+        ingredient "Milkmouth" 1
+        ingredient "Berg Char" 2
+        ingredient "Outwash Tuber" 2
+        ingredient "Moraine Berry" 2
+        ingredient "Stream Rhubarb" 1
+        step "boil"
+        servings 12
+        in-book "The Clear Block Board"
+    }
+
+    recipe "hot-berry-water" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Hot Berry Water" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Moraine Berry" 2
+        in-book "Berry and Honeydew"
+    }
+
+}
