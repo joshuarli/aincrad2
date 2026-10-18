@@ -23,7 +23,7 @@ setup: ## Install the pinned Rust toolchain
 	rustup show active-toolchain   # installs the toolchain pinned in rust-toolchain.toml
 
 aincradbench-setup: ## Build and provision the local Harbor benchmark environment
-	tools/sdk-server/aincradbench-setup.sh
+	@tools/sdk-server/aincradbench-setup.sh
 
 # ── quality ───────────────────────────────────────────────────────────────────
 check: lint ## Everything static: the determinism bans
