@@ -1,0 +1,34 @@
+pack "world"
+
+game "Rise Hare" {
+    location "The Flood Flats"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Grove Fowl" {
+    location "The Ringed Stands"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    season "winter"
+    season "spring"
+}
+
+game "Flat Deer" {
+    location "The Flood Flats"
+    meat "Venison"
+    stock 10
+    regrow 2
+    wariness 380
+    hide 3
+    bone 2
+    season "summer"
+    season "autumn"
+    from-hour 17
+    to-hour 8
+}

@@ -1,0 +1,310 @@
+pack "world"
+
+moment "The Teak Rim at noon" {
+    title "The Teak Rim at noon"
+    describe "At noon the sun stands over the open side and lights the Grey Fall from above, so that the spray at the foot of the curtain stands in a column of gold and the great leaves hang in front of it, dark, each with a bead of water at its point. Below the lip of the bank the cloud lies to the edge of the world."
+    location "The Teak Rim"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Ash on the leaves" {
+    title "Ash on the leaves"
+    describe "A fine grey flour lies on every leaf of the rim teaks, thicker on the side to the open edge, and a hand drawn across a leaf comes away grey and leaves a clean stripe in the green. The fellers call it oz, and a pinch of it is worked into the pitch of a seam."
+    location "The Teak Rim"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 10
+    days 14 65535
+    notice 450
+    keepsake "Ashed teak leaf"
+}
+
+item "Ashed teak leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The bell on the dead teak" {
+    title "The bell on the dead teak"
+    describe "On a ringed trunk at the grey line of the last flood a small bell of greenish white hangs on a bare thread a finger tall, out of a fat bulb that sits in the wet bark like a bean. The pickers of pepper crush a bulb and rub the sap on a leech's bite, and the itch goes in a breath. It has no name."
+    location "The Ringed Stands"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 11
+    days 28 65535
+    notice 500
+    keepsake "Dead-teak bell"
+}
+
+item "Dead-teak bell" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Two posts on the bar" {
+    title "Two posts on the bar"
+    describe "Two posts of cut laterite taller than a man stand on the shingle of the bar a log's width apart, sunk in the loose stones. Their faces toward one another are clean; their upstream faces are worn smooth at the height of a hand, in a groove an inch deep."
+    location "Khorsen"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 17
+    days 42 65535
+    notice 450
+}
+
+moment "Rain on the leaves" {
+    title "Rain on the leaves"
+    describe "Rain drums on teak leaves as wide as doors, a drum with a thousand skins that never stops, and under it the forest is quiet in a way that nothing else makes it. A cough from a langur in a white tree carries a long way through it."
+    location "The Ringed Stands"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 17
+    days 0 65535
+    notice 350
+    weather "rain"
+}
+
+moment "The white stands by night" {
+    title "The white stands by night"
+    describe "The dead trees along both sides of the road carry a pale green foxfire in the bark at the height of a hand, and the avenue of them, white by day, is by night a double row of faint lamps. The flood on either side of the bank takes the light and gives it back broken."
+    location "The Causeway"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 21 2
+    days 14 65535
+    notice 350
+}
+
+moment "Water going in at the foot" {
+    title "Water going in at the foot"
+    describe "In the gallery at the foot of the Catch the flood goes into the shaft by the lowest notch with a sound like a cart on a plank road, all day and all night, and the sound is so steady that after a while it is a floor to stand on. The ring wall is dark with the grey line of its last water."
+    location "Gate Ring"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 28 65535
+    notice 350
+}
+
+moment "The Slip under its hulls" {
+    title "The Slip under its hulls"
+    describe "In the heat of the afternoon the Slip is a street under a roof of hulls, one boat hung in the rafters of every house, each keel down on its four falls of palm rope and turning a little in the draught. The street below is empty and the light through the planks lies in bars on the laterite."
+    location "Kamthal"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 13 17
+    days 42 65535
+    notice 350
+    weather "heat"
+}
+
+moment "A thumb down the notches" {
+    title "A thumb down the notches"
+    describe "The notches of the years are cut up the trunk of the biggest teak, one for the crest of each wet half, on the side away from the fall. A feller coming in with a load stops at the tree and runs his thumb down them from the top, and shifts the load on his shoulders, and goes on."
+    location "The Teak Rim"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 19
+    days 0 65535
+    notice 400
+}
+
+moment "Drinking standing" {
+    title "Drinking standing"
+    describe "Two fellers stop at a pool on the felling track and drink standing, back to back, each with the point of a spear on the ground, and one bends to the water while the other watches the trees. A wound is bound on the Rise and not on the track."
+    location "The Ringed Stands"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 14 65535
+    notice 400
+}
+
+moment "A roof of teak board" {
+    title "A roof of teak board"
+    describe "A pair crossing a stand hold a board of teak over their heads, a hand's tilt from flat, and walk under it between the white trunks without looking up. They call it their roof, and a limb that lands on it slides off the tilt."
+    location "The Causeway"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 17
+    days 28 65535
+    notice 400
+}
+
+moment "Fire on the bow" {
+    title "Fire on the bow"
+    describe "A boat goes out over the flats with a man in the bow watching the water upstream and a clay pot of coals beside him, and a second man wading alongside with a hand on the gunwale. They stop whenever the man in the bow raises his hand."
+    location "The Flood Flats"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 17
+    days 42 65535
+    notice 400
+}
+
+moment "Panels run over the berries" {
+    title "Panels run over the berries"
+    describe "At the first drop of a shower the children of the Pepper Floor run the rain-panels along their rails over the berries, a roof of teak boards sliding out across the platform, and run them back when the rain stops. Nobody calls them to it."
+    location "Kamthal"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 13 17
+    days 0 65535
+    notice 400
+}
+
+moment "Langurs come down to drink" {
+    title "Langurs come down to drink"
+    describe "A troop of grey langurs comes down out of the white trees to the edge of the water in the dusk, the old ones first, each drinking with a hand on the bank and an eye on the crowns above. They are gone into the trunks before the light has."
+    location "The Flood Flats"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 19
+    days 14 65535
+    notice 400
+}
+
+moment "Ducks down the Slip" {
+    title "Ducks down the Slip"
+    describe "Every house on the Slip keeps three or four ducks, and at the end of the day they go down the grooves of the street in a line to the water, talking, and come back up it in the dark. The leeches of the pools are what they go for."
+    location "Kamthal"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 19
+    days 28 65535
+    notice 400
+}
+
+moment "Bats out of the leaves" {
+    title "Bats out of the leaves"
+    describe "At dusk the Tent Bats come out of their folded leaves over the flats in a smoke and work the moths that rise to the lamps, small and quick against the green of the sky. The leaves above them hang still."
+    location "The Flood Flats"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 20
+    days 56 65535
+    notice 400
+    weather "clear"
+}
+
+moment "The ring cut through the bark" {
+    title "The ring cut through the bark"
+    describe "A feller stands at a teak at chest height and cuts a ring through the bark and the sapwood a hand wide, the axe going in on the same line at every stroke, and steps back to look at the cut. The tree stands where it is, and goes on standing for years."
+    location "The Ringed Stands"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 15
+    days 0 65535
+    notice 400
+}
+
+moment "A log in the pit" {
+    title "A log in the pit"
+    describe "A log lies on trestles over a trench with the top-sawyer standing on it and the pit-man below, and the two draw a long saw down the line with the sawdust falling on the pit-man's head. The plank comes off the log whole and is stood against the others to dry."
+    location "Kamthal"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 15
+    days 14 65535
+    notice 400
+}
+
+moment "An edge ground to a sliver" {
+    title "An edge ground to a sliver"
+    describe "At the Edge Shop a feller brings an axe back with its edge ground to a sliver and the smith knocks out what is left and welds in a new edge of black-sand steel, fired with the charcoal of the dead limbs. The old sliver is put on the shelf."
+    location "Kamthal"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 400
+}
+
+moment "Pepper raked and spread" {
+    title "Pepper raked and spread"
+    describe "Black Pepper picked green is blanched in the scald and spread on the Pepper Floor in a layer and raked, turned a little each hour, and goes black in four days. The platform smells of it to the foot of the Slip."
+    location "Kamthal"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 42 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Berries in the scald" {
+    title "Berries in the scald"
+    describe "In the vats at the back of the Panel Shed the green pepper berries are blanched in a pan of water on the laterite hearth, and the cook ladles the same water into the stew. The shed smells of pepper and wet teak."
+    location "Kamthal"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "Fish steamed in a leaf" {
+    title "Fish steamed in a leaf"
+    describe "A fish is laid on a teak leaf with a curl of cinnamon bark and folded in the leaf and set on the stones of the hearth to steam, and the leaf is opened at the table. The smell comes out with the steam."
+    location "Khorsen"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 14 65535
+    notice 400
+}
+
+moment "Yam from the second pot" {
+    title "Yam from the second pot"
+    describe "A yam that was soaked and boiled once is put to boil again with a jackfruit and a pinch of salt, and when it is done the fellers eat it from the pot with their fingers, standing round the hearth. It is sweet where the bitter went out of it."
+    location "Khorsen"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 28 65535
+    notice 400
+}
+
+moment "A jackfruit split on the trunk" {
+    title "A jackfruit split on the trunk"
+    describe "A jackfruit the size of a child grows out of the trunk of a tree on the Rise and splits down its length when it is ripe, showing its pale pulp in rows, and a hand reaching up comes away sticky to the wrist. Hornets come to the sap."
+    location "The Ringed Stands"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 17
+    days 42 65535
+    notice 400
+}

@@ -1,0 +1,23 @@
+pack "world"
+
+game "Whistling Teal" {
+    location "Back Creeks"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 240
+    from-hour 17
+    to-hour 7
+}
+
+game "Creek Deer" {
+    location "Bank Walk"
+    meat "Venison"
+    stock 7
+    regrow 1
+    wariness 400
+    hide 3
+    bone 2
+    from-hour 17
+    to-hour 7
+}

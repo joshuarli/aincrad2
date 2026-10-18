@@ -1,0 +1,386 @@
+world {
+
+    item "Creek Honey" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 2300
+        sell-price 575
+    }
+
+    ingredient "Creek Honey" {
+        group "sweet"
+        from how="shop" id="senumdi-grocer"
+    }
+
+    item "Thatch Sap" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1100
+        sell-price 275
+    }
+
+    ingredient "Thatch Sap" {
+        group "sweet"
+        from how="shop" id="senumdi-grocer"
+    }
+
+    item "Terrapin Cut" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 2600
+        sell-price 650
+    }
+
+    ingredient "Terrapin Cut" {
+        group "red-meat"
+        from how="shop" id="senumdi-grocer"
+        raw-risk "food-poisoned"
+    }
+
+    item "Paste Shrimp" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1900
+        sell-price 475
+    }
+
+    ingredient "Paste Shrimp" {
+        group "fish"
+        from how="shop" id="senumdi-grocer"
+        raw-risk "food-poisoned"
+    }
+
+    item "Mangrove Crab Meat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 2400
+        sell-price 600
+    }
+
+    ingredient "Mangrove Crab Meat" {
+        group "fish"
+        from how="drop" id="Mangrove Crab"
+        raw-risk "food-poisoned"
+    }
+
+    item "Creek Pod" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 18
+        sell-price 4
+    }
+
+    ingredient "Creek Pod" {
+        group "grain"
+        from how="forage" id="Back Creeks"
+        raw-risk "food-poisoned"
+        prepare "soak"
+    }
+
+    item "Bank Fern" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 18
+        sell-price 4
+    }
+
+    ingredient "Bank Fern" {
+        group "greens"
+        from how="forage" id="Mouth Flat"
+        raw-risk "food-poisoned"
+        prepare "boil"
+    }
+
+    item "Creek Mussel" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 18
+        sell-price 4
+    }
+
+    ingredient "Creek Mussel" {
+        group "fish"
+        from how="forage" id="Back Creeks"
+        raw-risk "food-poisoned"
+        prepare "boil"
+    }
+
+    item "Mud Worm Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3400
+        sell-price 850
+    }
+
+    ingredient "Mud Worm Bait" {
+        group "bait"
+        from how="shop" id="senumdi-general"
+    }
+
+    item "Beech Husk Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3200
+        sell-price 800
+    }
+
+    ingredient "Beech Husk Bait" {
+        group "bait"
+        from how="shop" id="khorthal-grocer"
+    }
+
+    recipe "prawns-in-arrowhead-leaf" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Prawns in Arrowhead Leaf" qty=1
+        difficulty 466
+        minutes 50
+        ingredient "Creek Prawn" 2
+        ingredient "Creek Arrowhead" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Smoke Row Board"
+    }
+
+    recipe "shrimp-paste-on-pod-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Shrimp Paste on Pod Bread" qty=1
+        difficulty 470
+        minutes 60
+        ingredient "Paste Shrimp" 2
+        ingredient "Creek Pod" 2
+        ingredient "Salt" 1
+        step "soak"
+        servings 3
+        in-book "The Smoke Row Board"
+    }
+
+    item "Smoked Perch with Fern" {
+        rarity "common"
+        kind "food"
+        buy-price 48900
+        sell-price 12225
+    }
+
+    dish "Smoked Perch with Fern" {
+        savour "fish"
+        price 48900
+    }
+
+    recipe "smoked-perch-with-fern" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Smoked Perch with Fern" qty=1
+        difficulty 470
+        minutes 70
+        ingredient "Creek Perch" 2
+        ingredient "Bank Fern" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Smoke Row Board"
+    }
+
+    item "Arrowhead Cakes" {
+        rarity "common"
+        kind "food"
+        buy-price 46200
+        sell-price 11550
+    }
+
+    dish "Arrowhead Cakes" {
+        savour "grain"
+        price 46200
+    }
+
+    recipe "arrowhead-cakes" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Arrowhead Cakes" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Creek Arrowhead" 3
+        ingredient "Thatch Kernel" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Smoke Row Board"
+    }
+
+    item "Teal with Honey" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 156100
+        sell-price 39025
+    }
+
+    dish "Teal with Honey" {
+        savour "red-meat"
+        price 156100
+    }
+
+    recipe "teal-with-honey" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Teal with Honey" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Game Bird" 2
+        ingredient "Creek Honey" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Smoke Row Board"
+    }
+
+    item "Deer on a Root Spit" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 158600
+        sell-price 39650
+    }
+
+    dish "Deer on a Root Spit" {
+        savour "red-meat"
+        price 158600
+    }
+
+    recipe "deer-on-a-root-spit" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Deer on a Root Spit" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Creek Arrowhead" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Smoke Row Board"
+    }
+
+    item "Crab Boiled with Tide Apple" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 152000
+        sell-price 38000
+    }
+
+    dish "Crab Boiled with Tide Apple" {
+        savour "fish"
+        price 152000
+    }
+
+    recipe "crab-boiled-with-tide-apple" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Crab Boiled with Tide Apple" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Mangrove Crab Meat" 2
+        ingredient "Tide Apple" 1
+        ingredient "Salt" 2
+        servings 3
+        in-book "The Smoke Row Board"
+    }
+
+    item "Terrapin Soup" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 149000
+        sell-price 37250
+    }
+
+    dish "Terrapin Soup" {
+        savour "red-meat"
+        price 149000
+    }
+
+    recipe "terrapin-soup" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Terrapin Soup" qty=1
+        difficulty 655
+        minutes 110
+        ingredient "Terrapin Cut" 2
+        ingredient "Raft Spinach" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 4
+        in-book "The Smoke Row Board"
+    }
+
+    item "Dried Creek Shad" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 151900
+        sell-price 37975
+    }
+
+    dish "Dried Creek Shad" {
+        savour "fish"
+        price 151900
+        keeps #true
+    }
+
+    recipe "dried-creek-shad" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Dried Creek Shad" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Creek Shad" 3
+        ingredient "Salt" 2
+        servings 4
+        in-book "The Smoke Row Board"
+    }
+
+    recipe "palm-toddy" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Palm Toddy" qty=1
+        difficulty 640
+        minutes 40
+        ingredient "Thatch Sap" 4
+        batch-days 1
+        ages #true
+        needs-cask #true
+        in-book "Toddy and Beer"
+    }
+
+    recipe "thin-honey-beer" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Thin Honey Beer" qty=1
+        difficulty 650
+        minutes 60
+        ingredient "Creek Honey" 2
+        ingredient "Thatch Kernel" 3
+        batch-days 5
+        ages #true
+        needs-cask #true
+        in-book "Toddy and Beer"
+    }
+
+    recipe "hot-fish-broth" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Hot Fish Broth" qty=1
+        difficulty 440
+        minutes 20
+        ingredient-of "fish" 2
+        ingredient "Salt" 1
+        in-book "Toddy and Beer"
+    }
+
+}

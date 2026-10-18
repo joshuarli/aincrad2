@@ -1,0 +1,228 @@
+pack "world"
+
+item "Rise Yam" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Glory Lily" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Rise Jackfruit" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Rim Cinnamon" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Flood Greens" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Rise Yam" {
+    group "grain"
+    from how="forage" id="The Flood Flats"
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+
+ingredient "Glory Lily" {
+    group "grain"
+    from how="forage" id="The Flood Flats"
+}
+
+ingredient "Rise Jackfruit" {
+    group "fruit"
+    from how="forage" id="The Ringed Stands"
+}
+
+ingredient "Rim Cinnamon" {
+    group "spice"
+    from how="forage" id="The Teak Rim"
+}
+
+ingredient "Flood Greens" {
+    group "greens"
+    from how="forage" id="The Flood Flats"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+find "Rise Yam" {
+    location "The Flood Flats"
+    hours 6 18
+    rule "fills-more" amount=2
+    look-alike "Glory Lily" cooked-as="Glory Lily Stew" difficulty=540 chance=350 harm="poisoning" trained="A Rise Yam comes out of the red soil at the edge of the flats as a long brown tuber on a vine that runs low along the ground; a Glory Lily puts up a climbing stem that clings to the rattan and the posts above it, with a tuber of the same length and the same brown under the earth, and a ring of small buds at the neck of it."
+}
+
+find "Rise Jackfruit" {
+    location "The Ringed Stands"
+    hours 7 17
+    rule "fills-more" amount=3
+}
+
+find "Rim Cinnamon" {
+    location "The Teak Rim"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+find "Flood Greens" {
+    location "The Flood Flats"
+    hours 5 19
+    rule "wakes" amount=180 condition="alert"
+}
+
+item "Jackfruit Seed Packet" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Jackfruit Seed Packet" {
+    savour "sweet"
+    price 18
+    keeps #true
+}
+
+fare-rule "Jackfruit Seed Packet" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "jackfruit-seed-packet" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Jackfruit Seed Packet" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rise Jackfruit" 3
+    servings 2
+}
+
+item "Yam in Leaf" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Yam in Leaf" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Yam in Leaf" {
+    rule "fills-more" amount=2
+}
+
+recipe "yam-in-leaf" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Yam in Leaf" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rise Yam" 2
+    ingredient "Salt" 1
+    step "soak"
+    servings 2
+}
+
+item "Steeped Cinnamon Bark" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Steeped Cinnamon Bark" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Steeped Cinnamon Bark" {
+    rule "settles-stomach"
+}
+
+recipe "steeped-cinnamon-bark" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Steeped Cinnamon Bark" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rim Cinnamon" 3
+    servings 2
+}
+
+item "Glory Lily Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Glory Lily Stew" {
+    savour "grain"
+    price 18
+}
+
+recipe "glory-lily-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Glory Lily Stew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Glory Lily" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Girdle Langur" {
+    loves "Rise Jackfruit" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A troop in its white trees will stop for a Rise Jackfruit set at the foot of a stand and eat the sweet pulp from the rind for as long as it lasts. Vinegar splashed on the bole sends the whole troop up and along the crowns and out of the stand."
+}
+
+creature-taste "Rain Hornet" {
+    loves "Rise Jackfruit" does="stops-to-eat"
+    hates "Cooking Oil" does="driven-off"
+    note "A colony will leave its stem and settle on a split Rise Jackfruit to drink the sap for as long as the fruit lasts. Oil wiped along a stem clogs the wings of the hornets drying on it, and they go back under the comb and are not seen again that day."
+}
+
+creature-taste "Rain Leech" {
+    loves "Frog Bait" does="stops-to-eat"
+    hates "Salt" does="driven-off"
+    note "A patch of the flood will gather on a frog thrown out onto the water and feed on it, and the wader beside it is let alone while it does. Salt cast on the water makes every leech in the patch let go of its hold and shrink from the place."
+}
+
+gift-rule "Rise Jackfruit" {
+    welcome "sociability" 0
+}
+
+gift-rule "Rim Cinnamon" {
+    welcome "longing" 0
+}
+
+gift-rule "Glory Lily" {
+    slight "loyalty" 0
+}

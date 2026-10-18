@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Creek Spearman. A creek lizard-man with a fish-spear three times his own height, shafted in a frond-stalk of the thatch palm, who holds a stretch of the Bank Walk for his household. He gives no ground from the end of it.
+
+world {
+    monster "Creek Spearman" {
+        level 85
+        col-min 386000
+        col-max 394000
+        drop "Palm-Stalk Shaft" chance=580 quantity=1
+        drop "Barbed Spear-Head" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "creek-spearman-butt-ringing-on-the-planks"
+    cue "creek-spearman-spear-drawn-back-to-the-ear"
+
+    // The shaft is drawn back to the ear and driven out its whole length from the end of the stretch he holds, at the fighter who is the greatest threat to him.
+    ability "creek-spearman-whole-length-thrust" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3100 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=50
+            }
+        }
+        telegraph at=0 cue="creek-spearman-butt-ringing-on-the-planks" specificity=1
+        telegraph at=14 cue="creek-spearman-spear-drawn-back-to-the-ear" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A short jab, and the spear is drawn back through the rail before an answer can come to it.
+    ability "creek-spearman-rail-draw" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="creek-spearman-butt-ringing-on-the-planks" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "creek-spearman-spear" slot="jaws" natural=#true {
+        weapon family="bone-spear" power=6 channel="pierce" penetration=190 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "creek-spearman-whole-length-thrust"
+        grants "creek-spearman-rail-draw"
+    }
+
+    equipment "creek-spearman-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // The butt of the spear ringing on the planks is the spearman. His longest thrust comes first and the short jabs after it, and he holds the end of his stretch and nothing past it. The hand that holds the spear gives up a barb whole when it is broken.
+    species "creek-spearman" body="humanoid" doctrine="warden" bulk=900 tags="humanoid guardian" mirrors-monster="Creek Spearman" {
+        attribute "might" 15
+        attribute "agility" 12
+        attribute "endurance" 13
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "creek-spearman-spear"
+        natural "creek-spearman-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "creek-spearman-butt-ringing-on-the-planks" "the butt of the spear ringing on the planks"
+    term "cue" "creek-spearman-spear-drawn-back-to-the-ear" "the spear drawn back to the ear along its whole shaft"
+    term "ability" "creek-spearman-whole-length-thrust" "whole-length thrust"
+    term "ability" "creek-spearman-rail-draw" "rail draw"
+    term "equipment" "creek-spearman-spear" "fish-spear"
+    term "species" "creek-spearman" "creek spearman" plural="creek spearmen"
+}

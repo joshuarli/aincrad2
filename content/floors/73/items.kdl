@@ -1,0 +1,199 @@
+world {
+    item "Crocodile Belly Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 44578
+    }
+
+    item "Creek Tiger Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 46135
+    }
+
+    item "Cast-Net Twine" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 47692
+    }
+
+    item "Palm-Stalk Shaft" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 49249
+    }
+
+    item "Water-Snake Slough" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 50806
+    }
+
+    item "Crab Shell Plate" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 52363
+    }
+
+    item "Drum-Skin Scrap" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 53919
+    }
+
+    item "Grey Hound Hair" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 55476
+    }
+
+    item "Back Scute Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 70632
+    }
+
+    item "Tiger Dew-Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 73224
+    }
+
+    item "Fired Clay Weight" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 75815
+    }
+
+    item "Barbed Spear-Head" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 78407
+    }
+
+    item "Tide Snake Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 80999
+    }
+
+    item "Root-Cutter Claw Tip" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 83591
+    }
+
+    item "Bone Drum-Peg" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 86182
+    }
+
+    item "Upland Hound Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 88774
+    }
+
+    item "Old Saltback's Tail Scute" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 298618
+    }
+
+    item "The Drum Tiger's Drum-Skin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 557235
+    }
+
+
+    item "Creek Honey Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 111450
+        sell-price 37150
+    }
+    remedy "Creek Honey Draught" {
+        kind "quick-draught"
+        heals 2645
+    }
+
+    item "Prawns in Arrowhead Leaf" {
+        rarity "common"
+        kind "food"
+        buy-price 50600
+        sell-price 12650
+    }
+    dish "Prawns in Arrowhead Leaf" {
+        savour "fish"
+        price 50600
+    }
+
+    item "Shrimp Paste on Pod Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 46700
+        sell-price 11700
+    }
+    dish "Shrimp Paste on Pod Bread" {
+        savour "grain"
+        price 46700
+    }
+
+    item "Palm Toddy" {
+        rarity "common"
+        kind "drink"
+        buy-price 6300
+        sell-price 1575
+    }
+    drink "Palm Toddy" {
+        kind "wine"
+        strength 160
+    }
+
+    item "Thin Honey Beer" {
+        rarity "common"
+        kind "drink"
+        buy-price 6600
+        sell-price 1650
+    }
+    drink "Thin Honey Beer" {
+        kind "ale"
+        strength 80
+    }
+
+    item "Hot Fish Broth" {
+        rarity "common"
+        kind "drink"
+        buy-price 1160
+        sell-price 290
+    }
+    drink "Hot Fish Broth" {
+        kind "soft"
+        strength 0
+    }
+
+}
+
+battle {
+    item "creek-honey-draught" ability="drink-draught" mirrors-item="Creek Honey Draught"
+}

@@ -1,0 +1,198 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 73 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "smoked-fish-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Smoked Fish Broth" qty=2
+    difficulty 440
+    minutes 70
+    ingredient-of "fish" 2
+    ingredient-of "greens" 1
+    fuel "bone" 1
+    in-book "Toddy and Beer"
+}
+
+recipe "shrimp-paste-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Shrimp Paste Tonic" qty=2
+    difficulty 480
+    minutes 80
+    ingredient-of "fish" 2
+    ingredient-of "sweet" 1
+    fuel "bone" 1
+    in-book "Toddy and Beer"
+}
+
+recipe "creek-honey-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Creek Honey Dressing" qty=2
+    difficulty 420
+    minutes 45
+    ingredient-of "sweet" 1
+    fuel "hide" 4
+    fuel "fibre" 3
+    in-book "Bark and Scute"
+}
+
+recipe "boiled-bark-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Boiled Bark Antidote" qty=2
+    difficulty 500
+    minutes 60
+    ingredient-of "spice" 2
+    ingredient-of "greens" 1
+    fuel "bone" 1
+    in-book "Toddy and Beer"
+}
+
+recipe "cone-soot-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cone-Soot Smoke Pot" qty=2
+    difficulty 400
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+    in-book "Toddy and Beer"
+}
+
+recipe "clay-weighted-cast-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Clay-Weighted Cast Net" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+    in-book "Bark and Scute"
+}
+
+recipe "make-palm-stalk-fish-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Palm-Stalk Fish-Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Stilt and Rail"
+}
+
+recipe "make-mangrove-bark-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Mangrove Bark Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Stilt and Rail"
+}
+
+recipe "make-iron-shod-probe-pole" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Iron-Shod Probe Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Stilt and Rail"
+}
+
+recipe "make-drum-mallet" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Drum Mallet" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Stilt and Rail"
+}
+
+recipe "make-post-setters-hatchet" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Post-Setter's Hatchet" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Stilt and Rail"
+}
+
+recipe "make-bark-tanned-crocodile-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Bark-Tanned Crocodile Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Bark and Scute"
+}
+
+recipe "make-monitor-hide-wading-leggings" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Monitor-Hide Wading Leggings" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Bark and Scute"
+}
+
+pages "Bark and Scute" {
+    teaches "creek-honey-dressing"
+    teaches "clay-weighted-cast-net"
+    teaches "make-bark-tanned-crocodile-sleeves"
+    teaches "make-monitor-hide-wading-leggings"
+}
+
+pages "Stilt and Rail" {
+    teaches "make-palm-stalk-fish-spear"
+    teaches "make-mangrove-bark-knife"
+    teaches "make-iron-shod-probe-pole"
+    teaches "make-drum-mallet"
+    teaches "make-post-setters-hatchet"
+}
+
+pages "Toddy and Beer" {
+    teaches "smoked-fish-broth"
+    teaches "shrimp-paste-tonic"
+    teaches "boiled-bark-antidote"
+    teaches "cone-soot-smoke-pot"
+}
+

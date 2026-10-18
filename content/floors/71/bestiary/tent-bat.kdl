@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Tent Bat. A small bat, white-shouldered and the colour of a fig, that chews through the midrib of a teak leaf in a row of small cuts so that the leaf folds down like a tent, and roosts under it with the colony. A traveller out of the rain ducks under the nearest.
+
+world {
+    monster "Tent Bat" {
+        level 83
+        col-min 340000
+        col-max 350000
+        drop "Cut Teak Midrib" chance=600 quantity=1
+        drop "Tent Bat Wing-Bone" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "tent-bat-leaf-folded-along-its-midrib"
+    cue "tent-bat-chewed-stem-ringed-white"
+    cue "tent-bat-folds-stirring-in-the-leaf"
+
+    // The chewed stem lets go and a leaf the size of a door comes down over the fighter sheltering under it.
+    ability "tent-bat-leaf-drop" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=108
+            }
+        }
+        telegraph at=0 cue="tent-bat-leaf-folded-along-its-midrib" specificity=2
+        telegraph at=16 cue="tent-bat-chewed-stem-ringed-white" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // Small bats come out of the folds of the fallen leaf at everyone near it, and every bite bleeds.
+    ability "tent-bat-fold-burst" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=14 resolve=3 recovery=30
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+            }
+        }
+        telegraph at=0 cue="tent-bat-leaf-folded-along-its-midrib" specificity=1
+        telegraph at=8 cue="tent-bat-folds-stirring-in-the-leaf" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "tent-bat-fangs" slot="jaws" natural=#true {
+        weapon family="bat-fangs" power=3 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "tent-bat-leaf-drop"
+        grants "tent-bat-fold-burst"
+    }
+
+    equipment "tent-bat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A leaf folded along its midrib in a clean crease, dead-green on a living tree, with the stem ringed white where it was chewed, is a roost. The leaf that falls nets the fighter under it, and the colony bites everyone near it until the bats are cut down. The wing skin comes away from a broken wing.
+    species "tent-bat" body="bat" doctrine="lurk" bulk=150 tags="bat ambusher" mirrors-monster="Tent Bat" {
+        attribute "might" 8
+        attribute "agility" 17
+        attribute "endurance" 9
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "tent-bat-fangs"
+        natural "tent-bat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "tent-bat-leaf-folded-along-its-midrib" "a leaf folded down along its midrib"
+    term "cue" "tent-bat-chewed-stem-ringed-white" "the stem ringed white where it was chewed"
+    term "cue" "tent-bat-folds-stirring-in-the-leaf" "the folds of the leaf stirring"
+    term "ability" "tent-bat-leaf-drop" "leaf drop"
+    term "ability" "tent-bat-fold-burst" "fold burst"
+    term "equipment" "tent-bat-fangs" "fangs"
+    term "species" "tent-bat" "tent bat" plural="tent bats"
+}

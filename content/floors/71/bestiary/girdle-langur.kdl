@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Girdle Langur. A grey ape with a black face that goes in a troop in the white dead trees the fellers made. A ringed trunk sheds dead limbs for years, wood that parts at a touch, and the ground under a stand is thick with what has been dropped already.
+
+world {
+    monster "Girdle Langur" {
+        level 83
+        col-min 342000
+        col-max 354000
+        drop "Langur Grey Hide" chance=600 quantity=1
+        drop "Langur Knuckle-Bone" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "girdle-langur-dry-crack-in-the-bough"
+    cue "girdle-langur-limb-lifted-over-a-shoulder"
+
+    // A limb as long as a man, snapped off the crown of a ringed tree and thrown onto the front rank.
+    ability "girdle-langur-dead-limb-throw" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=2900 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="girdle-langur-dry-crack-in-the-bough" specificity=2
+        telegraph at=14 cue="girdle-langur-limb-lifted-over-a-shoulder" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // A small dead branch broken off and thrown quickly, with the same crack in the crown before it as before a limb.
+    ability "girdle-langur-twig-flick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=12
+            }
+        }
+        telegraph at=0 cue="girdle-langur-dry-crack-in-the-bough" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "girdle-langur-hands" slot="jaws" natural=#true {
+        weapon family="thrown-limb" power=5 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "girdle-langur-dead-limb-throw"
+        grants "girdle-langur-twig-flick"
+    }
+
+    equipment "girdle-langur-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // Bare earth under white trees and limbs lying in drifts is a stand; over a party in it comes a dry crack like a knuckle a breath before the fall. The big limb knocks the front fighter off his balance and the twig that follows it has the same crack in front. The grip-pad comes away from a broken arm.
+    species "girdle-langur" body="giant" doctrine="thrower" bulk=700 tags="beast giant skirmisher" mirrors-monster="Girdle Langur" {
+        attribute "might" 15
+        attribute "agility" 14
+        attribute "endurance" 12
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "girdle-langur-hands"
+        natural "girdle-langur-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "girdle-langur-dry-crack-in-the-bough" "a dry crack in the bough like a knuckle"
+    term "cue" "girdle-langur-limb-lifted-over-a-shoulder" "a grey limb lifted over a shoulder"
+    term "ability" "girdle-langur-dead-limb-throw" "dead limb throw"
+    term "ability" "girdle-langur-twig-flick" "twig flick"
+    term "equipment" "girdle-langur-hands" "hands"
+    term "species" "girdle-langur" "girdle langur" plural="girdle langurs"
+}
