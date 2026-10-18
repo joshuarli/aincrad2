@@ -1847,3 +1847,22 @@ Milkmouth	fish	53	safe-raw				Safe raw; no species-specific raw hazard beyond th
 Hole Perch	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Hole perch feed in the weed beds under the cut holes and carry gut germs that only cooking right through drives out.
 Channel Trout	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Channel trout feed on the perch of the weed bed and carry gut germs that only cooking right through drives out.
 Gale Perch	fish	53	dangerous-unless-prepared	food-poisoned	500	cook-through	Gale perch feed on the windward shelf where the bottom is stirred and carry gut germs that only cooking right through drives out.
+Curtain Pennywort	greens	65	safe-raw				Safe raw; analogue: pennywort
+Ward Sorrel	greens	65	safe-raw				Safe raw; analogue: sorrel
+Wall Sloe	fruit	65	safe-raw				Safe raw; analogue: sloe
+Row Privet Berry	fruit	65	poisonous-raw	violent-sickness		none	Row privet berry, the black berry of the Row's hedges, passes for the wall sloe, and it sickens violently whether it is eaten raw or cooked.
+Row Bean	grain	65	dangerous-unless-prepared	food-poisoned		boil	Raw Row bean gripes the gut, so the bean is boiled before it is eaten.
+Vault Button	mushroom	65	safe-raw				Safe raw; analogue: button mushroom
+Stew Rush	greens	65	safe-raw				Safe raw; analogue: rush pith
+Tallow Crumb Bait	bait	65	safe-raw				Safe raw; analogue: tallow crumbs
+Eel Strip Bait	bait	65	dangerous-unless-prepared	violent-sickness		cook-through	Raw eel strips carry the toxin of eel blood and are not eaten uncooked.
+Crypt Cricket Bait	bait	65	dangerous-unless-prepared	food-poisoned		cook-through	Raw crickets taken from the charnel carry gut germs, so they are cooked before they are eaten.
+Yew Carp	fish	65	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Yew Roach	fish	65	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Yew Pike	fish	65	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Gate Chub	fish	65	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Gate Gudgeon	fish	65	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cistern Tench	fish	65	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Vigil Carp	fish	65	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cistern Eel	fish	65	dangerous-unless-prepared	violent-sickness	300	cook-through	Raw eel blood holds a toxin, so the eel is cooked through before it is eaten.
+The Lime Eel	fish	65	dangerous-unless-prepared	violent-sickness	300	cook-through	Raw eel blood holds a toxin, so the eel is cooked through before it is eaten.
