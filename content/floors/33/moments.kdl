@@ -137,8 +137,8 @@ item "Bolt splinter" {
     sell-price 0
 }
 
-moment "A hand on the rope" {
-    title "A hand on the rope"
+moment "Knots under the hand" {
+    title "Knots under the hand"
     describe "A bark-cloth rope is pegged along the gully lip at the height of a hand, with a knot at every landing where a ladder goes down, and a walker keeps one hand on it the whole length of the track and counts the knots by touch."
     location "The Long Ridge"
     occasion "walk"

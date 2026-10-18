@@ -414,22 +414,22 @@ world {
         in-book "Bark Cloth and Moss Felt"
     }
 
-    item "Cedar Slab Table" {
+    item "Riven Slab Table" {
         rarity "uncommon"
         kind "furnishing"
         buy-price 0
         sell-price 0
     }
-    furnishing "Cedar Slab Table" {
+    furnishing "Riven Slab Table" {
         kind "table"
         comfort 2
     }
 
-    recipe "make-cedar-slab-table" {
+    recipe "make-riven-slab-table" {
         craft "carpentry"
         station "bench"
         tier "uncommon"
-        makes "Cedar Slab Table" qty=1
+        makes "Riven Slab Table" qty=1
         difficulty 640
         minutes 160
         fuel "wood" 823

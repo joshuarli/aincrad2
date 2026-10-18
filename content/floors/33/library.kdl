@@ -12,7 +12,7 @@ book "Pine and Cedar Work" {
     teaches "make-pine-hafted-spear"
     teaches "make-bark-handled-cane-knife"
     teaches "make-cedar-backed-bow"
-    teaches "make-cedar-slab-table"
+    teaches "make-riven-slab-table"
     teaches "make-pine-hook-rod"
     min-proficiency 0
     from how="shop" id="underfern-general"
