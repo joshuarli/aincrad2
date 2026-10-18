@@ -1,0 +1,227 @@
+// Imported from content cards.
+// The weapons and armor of floor 48: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A stave of ash from the Hanger, cut to the tally and shod at the foot with a ring of hammer-hardened brass, that a drowner plants on the plank of a carrier and leans on to cross, and swings when something comes along the bank.
+    item "Brass-Shod Ash Stave" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 66480
+        sell-price 22160
+    }
+
+    // A short hatchet with a head of hammered brass and a helve of ash, of the kind the Head Drowner's men carry up to the Hanger for the one tree a year, that holds the edge it was beaten to through a whole felling.
+    item "Tally Hatchet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 68300
+        sell-price 22766
+    }
+
+    // The dresser's pick, a double-pointed bill on an ash helve that picks the furrows of a runner stone, made of brass so that it throws no spark in a mill of dust; the point is beaten to a hardness a steel pick cannot hold.
+    item "Brass Mill Bill" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 368
+        buy-price 70470
+        sell-price 23490
+    }
+
+    // A square-faced forge hammer of Blackfalls brass on a helve of ash, hung from the belt of a hammerman of the battery mills, that beats a pan out of a cake of copper and strikes no spark off a stone.
+    item "Battery Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 72870
+        sell-price 24290
+    }
+
+    // A narrow brass blade with a bone grip, that a grower of the cress beds cuts a bed with at the spring head, kept sharp on a wet stone and wiped dry on the sleeve.
+    item "Cress Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 74910
+        sell-price 24970
+    }
+
+    // A long spear of ash with a brass head of four barbed tines, that the carrier-fishers of Greenmeads strike eels with in the slow ditches, and that holds the same grip on a creature that is not an eel.
+    item "Brass-Headed Eel-Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 77570
+        sell-price 25856
+    }
+
+    // A billhook of hammered brass that cuts the willow pollards on the carrier banks and the weed in the head of a sluice, and has a back to the blade for clearing a tangle off the plank.
+    item "Drowner's Pruning Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 79780
+        sell-price 26593
+    }
+
+    // A hammer made from a piece of the iron collar that banded the Great Mill's shaft, black as the claws that wore at it, with a brass-bound helve of Hanger ash; it strikes with the weight of the whole mill behind it and rings like a bell struck once.
+    item "Shaft Collar Hammer" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 148000
+    }
+
+    // A coat of live weed plaited over a backing of grayling skin, the green tresses of the Head Pond's crowfoot still streaming one way along the sleeves, that sheds a thrust the way a weir sheds a flood and is cold to the hand on the hottest day.
+    item "Piper's Weed Coat" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 27
+        durability 410
+        buy-price 0
+        sell-price 88200
+    }
+
+    // Bracers of the brown leather of a drowned pony and the pelts of the mink and ferret, tanned in alder bark and laced to the elbow with waxed cord, that a hammerman wears against the splash of a quench and a drowner against the bite of a leat bank.
+    item "Alder-Tanned Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 241560
+        sell-price 80520
+    }
+
+    // Gaiters cut from the hide of a pony of the Sack Road that went into a carrier, tanned in alder bark and strapped from ankle to knee over a lining of waxed linen, to take the water and the bite of the crayfish and the vole.
+    item "Pony-Hide Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 259730
+        sell-price 86576
+    }
+
+}
+
+battle {
+    equipment "brass-shod-ash-stave" slot="main-hand" integrity=346 encumbrance=6 tags="able-to-parry" mirrors-item="Brass-Shod Ash Stave" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "tally-hatchet" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Tally Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "brass-mill-bill" slot="main-hand" integrity=368 encumbrance=6 tags="able-to-parry" mirrors-item="Brass Mill Bill" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=250 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "battery-hammer" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Battery Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "cress-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Cress Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "brass-headed-eel-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Brass-Headed Eel-Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "drowners-pruning-hook" slot="main-hand" integrity=362 encumbrance=4 tags="able-to-parry" mirrors-item="Drowner's Pruning Hook" {
+        weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "shaft-collar-hammer" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Shaft Collar Hammer" {
+        weapon family="hammer" power=33 channel="blunt" penetration=280 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "pipers-weed-coat" slot="torso" integrity=410 encumbrance=5 mirrors-item="Piper's Weed Coat" {
+        armor layer=1 {
+            covers "torso" 588
+            covers "arm" 336
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+        }
+    }
+
+    equipment "alder-tanned-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Alder-Tanned Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "pony-hide-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Pony-Hide Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "brass-shod-ash-stave" "Brass-Shod Ash Stave"
+    term "equipment" "tally-hatchet" "Tally Hatchet"
+    term "equipment" "brass-mill-bill" "Brass Mill Bill"
+    term "equipment" "battery-hammer" "Battery Hammer"
+    term "equipment" "cress-knife" "Cress Knife"
+    term "equipment" "brass-headed-eel-spear" "Brass-Headed Eel-Spear"
+    term "equipment" "drowners-pruning-hook" "Drowner's Pruning Hook"
+    term "equipment" "shaft-collar-hammer" "Shaft Collar Hammer"
+    term "equipment" "pipers-weed-coat" "Piper's Weed Coat"
+    term "equipment" "alder-tanned-bracers" "Alder-Tanned Bracers"
+    term "equipment" "pony-hide-gaiters" "Pony-Hide Gaiters"
+}

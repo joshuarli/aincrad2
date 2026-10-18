@@ -1,0 +1,3148 @@
+{
+  "part": "floor-48-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "leat-mink",
+      "name": "Leat Mink",
+      "plural": "Leat Minks",
+      "floor": 48,
+      "zones": [
+        "greenmeads",
+        "the-sack-road"
+      ],
+      "level": 55,
+      "role": "skirmisher",
+      "body": "tailed-quadruped",
+      "bulk": 90,
+      "attributes": {
+        "might": 9,
+        "agility": 18,
+        "endurance": 9,
+        "perception": 14,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "leat-mink-teeth",
+          "name": "teeth",
+          "type": "mink-teeth",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "leat-mink-held-bite",
+        "leat-mink-return-bite"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 800,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Runs the bank of a leat after the weakest fighter, bites once and holds, and comes straight back with the second bite before the answer; it goes under the bank when it is hurt."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "leat-mink-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "leat-mink-tooth",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 111200,
+      "col_max": 113600,
+      "world": {
+        "hp": 2640,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The mink of the leats, long and dark and quick, that has run the banks of the carriers end to end since the first of them was cut. It is a poor thing for its fur, which is worth little in a country warm all the way down, and a good one for killing: it does not stop at what it needs.",
+      "tell": "Its held bite leaves a fighter bleeding and the return bite follows almost at once, with only a short pause between them.",
+      "verbs": [
+        "bit",
+        "held",
+        "ran along the bank at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "mill-ferret",
+      "name": "Mill Ferret",
+      "plural": "Mill Ferrets",
+      "floor": 48,
+      "zones": [
+        "the-sack-road",
+        "blackfalls",
+        "the-pit"
+      ],
+      "level": 55,
+      "role": "ambusher",
+      "body": "tailed-quadruped",
+      "bulk": 80,
+      "attributes": {
+        "might": 10,
+        "agility": 17,
+        "endurance": 9,
+        "perception": 13,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "mill-ferret-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 6,
+          "penetration": 400
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "mill-ferret-sleeve-run",
+        "mill-ferret-boot-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 850,
+        "retreat_below": 200,
+        "focus": "nearest",
+        "notes": "Waits in the wall of a mill and runs up the sleeve or into the boot of the nearest fighter, where it bites at the skin under the armour; its teeth go through mail and plate at the joint."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "mill-ferret-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "mill-ferret-fang",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 111000,
+      "col_max": 113400,
+      "world": {
+        "hp": 2640,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A ferret kept by the millers for the rats and lost back into the walls of their stopped mills, where it has bred wild and thin. It comes out of a crack at the foot of a wall for the nearest cuff and is back in it, or inside the cuff, before a fighter has looked down.",
+      "tell": "Its sleeve run ends inside the armour, where its teeth are not turned, so plate and mail do little against it; the long run along the wall foot is the warning, and a fighter held by it moves slowly for a while.",
+      "verbs": [
+        "bit",
+        "ran up",
+        "worried"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stone-otter",
+      "name": "Stone Otter",
+      "plural": "Stone Otters",
+      "floor": 48,
+      "zones": [
+        "blackfalls",
+        "the-last-weir"
+      ],
+      "level": 56,
+      "role": "bruiser",
+      "body": "tailed-quadruped",
+      "bulk": 450,
+      "attributes": {
+        "might": 15,
+        "agility": 12,
+        "endurance": 15,
+        "perception": 11,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stone-otter-chip",
+          "name": "chip",
+          "type": "cairn-boulders",
+          "power": 8,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "stone-otter-foot-drop",
+        "stone-otter-belly-crack"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Carries a flat chip of millstone in its forepaws and drops it on the foot of the lead fighter, then rolls onto its back and cracks whatever it has pulled down onto its chest; it is found on this floor only."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-foreleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "stone-otter-pelt",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "stone-otter-tooth",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 115800,
+      "col_max": 120400,
+      "world": {
+        "hp": 2688,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A big otter of the leat banks that has picked up a flat chip of millstone from a dressing yard and will not give it up, and drives off the mink where they meet. It is found on this floor only, with the chip always in its paws.",
+      "tell": "The chip rises in both paws before the foot drop, and the eyes go to the lead fighter's foot a moment before it falls; the belly crack that follows cracks armour, so it is the first drop that is worth being out of the way of.",
+      "verbs": [
+        "dropped a chip on",
+        "cracked",
+        "crushed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rod-fencer",
+      "name": "Rod Fencer",
+      "plural": "Rod Fencers",
+      "floor": 48,
+      "zones": [
+        "the-last-weir",
+        "the-head-weir",
+        "the-hanger"
+      ],
+      "level": 56,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 900,
+      "attributes": {
+        "might": 11,
+        "agility": 17,
+        "endurance": 11,
+        "perception": 16,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "rod-fencer-rod",
+          "name": "rod",
+          "type": "bone-spear",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 6,
+          "penetration": 220
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "rod-fencer-placed-thrust",
+        "rod-fencer-feint-cast"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 750,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Stands a band away on the bank with the rod low and the line taut and fences with it, every cast a feint first and a placed thrust second, and the two look the same until the line goes slack."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "rod-fencer-cane",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "rod-fencer-fin-spine",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 116400,
+      "col_max": 120800,
+      "world": {
+        "hp": 2688,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "One of the weir people, tall and thin and banded olive and silver along the flank like a grayling, who fences with a rod of split cane longer than a spear.",
+      "tell": "The feint and the placed thrust have the same first tell, the rod low and the line taut; only the placed thrust goes on to the slackening of the line, so a fighter who waits for the slack before he moves is not caught by the feint and can be out of the way of the thrust.",
+      "verbs": [
+        "thrust at",
+        "fenced",
+        "pricked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "weed-cutter",
+      "name": "Weed Cutter",
+      "plural": "Weed Cutters",
+      "floor": 48,
+      "zones": [
+        "greenmeads",
+        "the-last-weir",
+        "the-head-weir"
+      ],
+      "level": 56,
+      "role": "bruiser",
+      "body": "humanoid",
+      "bulk": 1100,
+      "attributes": {
+        "might": 16,
+        "agility": 12,
+        "endurance": 15,
+        "perception": 12,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "weed-cutter-chain-scythe",
+          "name": "chain-scythe",
+          "type": "hedger-billhook",
+          "power": 7,
+          "channel": "slash",
+          "accuracy": 2,
+          "penetration": 180
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "weed-cutter-chain-sweep",
+        "weed-cutter-chain-haul"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 800,
+        "retreat_below": 150,
+        "focus": "nearest",
+        "notes": "Works along a weed bed with a chain-scythe swept under the water at ankle height, and the only warning of the sweep is a line of bubbles ahead of the chain; it hauls the chain back through whoever it has caught."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "weed-cutter-weed-coat",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "weed-cutter-chain-link",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 116600,
+      "col_max": 122000,
+      "world": {
+        "hp": 2688,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The weir people's mower, who keeps a weed bed cut by sweeping a chain-scythe under the water across the whole of it. He works by feel and by night as by day, and what lies in the bed is cut with the weed.",
+      "tell": "A line of bubbles runs along the water ahead of the chain a moment before the sweep, and the sweep takes the whole band at the ankle, so the warning is the line and the answer is to be out of the band when it arrives.",
+      "verbs": [
+        "swept",
+        "hauled",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "chalk-crayfish",
+      "name": "Chalk Crayfish",
+      "plural": "Chalk Crayfish",
+      "floor": 48,
+      "zones": [
+        "greenmeads",
+        "the-hanger"
+      ],
+      "level": 55,
+      "role": "fodder",
+      "body": "swarm",
+      "bulk": 250,
+      "attributes": {
+        "might": 7,
+        "agility": 12,
+        "endurance": 9,
+        "perception": 10,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "chalk-crayfish-claws",
+          "name": "claws",
+          "type": "crowd-bites",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "chalk-crayfish-ankle-pinch",
+        "chalk-crayfish-tail-first-dart"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "A pot of six clumps of the white-clawed crayfish in a bed of cress, each pinching an ankle; it backs away tail first and comes again."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "chalk-crayfish-shell",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 110600,
+      "col_max": 112200,
+      "world": {
+        "hp": 2640,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The white-clawed crayfish of the cress beds, a pot of them to a bed, white at the tip of the claw and grey-brown on the back. They eat cress leaf, shrimps and whatever is dead, and have been cleared from every stream the black-clawed invader has reached.",
+      "tell": "Each clump pinches an ankle and the pinch leaves a fighter beset, so the count of them on one leg is the harm; the tails snap as the pot backs away, and it comes back as soon as it is out of reach.",
+      "verbs": [
+        "pinched",
+        "closed on",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "water-vole",
+      "name": "Water Vole",
+      "plural": "Water Voles",
+      "floor": 48,
+      "zones": [
+        "greenmeads",
+        "the-sack-road",
+        "the-hanger",
+        "the-pit"
+      ],
+      "level": 55,
+      "role": "fodder",
+      "body": "swarm",
+      "bulk": 300,
+      "attributes": {
+        "might": 7,
+        "agility": 13,
+        "endurance": 8,
+        "perception": 11,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "water-vole-teeth",
+          "name": "teeth",
+          "type": "crowd-bites",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "water-vole-bank-surge",
+        "water-vole-surface-behind"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Six clumps keep a leat bank and go over one fighter together, then dive as one and come up behind the party after a count."
+      },
+      "group_min": 2,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "water-vole-pelt",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 110800,
+      "col_max": 112400,
+      "world": {
+        "hp": 2640,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The vole of the leats and carriers, brown and blunt-nosed, that has run every bank of every cut on the floor into a honeycomb of holes. A boot goes through to the knee a stride from the path, and the voles eat the sedge, the shoots and the cress.",
+      "tell": "The bank shakes with the wheel's beat before the six come out together, and when they dive the water closes over the last of them and the long wait begins; they surface behind the party, so the back rank is the one that takes them.",
+      "verbs": [
+        "swarmed over",
+        "bit at",
+        "burst out at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "signal-crayfish",
+      "name": "Signal Crayfish",
+      "plural": "Signal Crayfish",
+      "floor": 48,
+      "zones": [
+        "the-head-weir",
+        "the-hanger",
+        "the-pit"
+      ],
+      "level": 56,
+      "role": "bruiser",
+      "body": "turtle",
+      "bulk": 500,
+      "attributes": {
+        "might": 15,
+        "agility": 11,
+        "endurance": 16,
+        "perception": 11,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "signal-crayfish-claws",
+          "name": "claws",
+          "type": "crayfish-claws",
+          "power": 8,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 230
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 6,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "signal-crayfish-strap-cut",
+        "signal-crayfish-black-hold"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "A black-clawed crayfish of the streams that has cleared every water it has reached of the native one; it cuts the straps of armour with its claws and holds a fighter down, and its shell turns edges and gives to a blow of weight."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "forelegs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "signal-crayfish-shell",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "signal-crayfish-claw",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 117200,
+      "col_max": 122000,
+      "world": {
+        "hp": 2688,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The invader, bigger and bolder than the chalk crayfish and black on the claw, that eats the trout's eggs and the weed and has cleared every stream it has reached of the native kind. Nobody can say how it came; the cress growers date it by the alder.",
+      "tell": "Its shell turns a cut and a thrust, and a blow of weight does much more, so a hammer or a mace is the answer; its claws cut the straps of mail and plate as they close and its hold pins whoever it takes.",
+      "verbs": [
+        "cut the straps of",
+        "held down",
+        "closed on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "mill-wasp",
+      "name": "Mill Wasp",
+      "plural": "Mill Wasps",
+      "floor": 48,
+      "zones": [
+        "the-sack-road",
+        "blackfalls",
+        "the-pit"
+      ],
+      "level": 55,
+      "role": "guardian",
+      "body": "swarm",
+      "bulk": 250,
+      "attributes": {
+        "might": 8,
+        "agility": 15,
+        "endurance": 9,
+        "perception": 14,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "mill-wasp-stings",
+          "name": "stings",
+          "type": "hornet-sting",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "mill-wasp-beam-boil",
+        "mill-wasp-shake-sting"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Holds a nest of six clumps in the thickness of an old beam and pours over whoever stands beneath it, the heavy pour first and the shake of dust and stings when two or more are in reach."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "rear",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "mill-wasp-paper",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "mill-wasp-sting",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 111600,
+      "col_max": 114000,
+      "world": {
+        "hp": 2640,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A wasp that nests in the beam of a mill, in grey paper chewed from the old timber, six clumps in the thickness of the wood. It feeds on the mill moth and the meal fly and drinks the sweet from the bins.",
+      "tell": "The beam hums with the shake of the wheel before the nest boils, and the sting leaves wasp-venom on a fighter; the dust that falls from the beam over a group is the warning of the shake sting, which takes everyone beneath it.",
+      "verbs": [
+        "stung",
+        "poured over",
+        "swept over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stair-cat",
+      "name": "Stair Cat",
+      "plural": "Stair Cats",
+      "floor": 48,
+      "zones": [
+        "the-pit"
+      ],
+      "level": 55,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 350,
+      "attributes": {
+        "might": 11,
+        "agility": 18,
+        "endurance": 10,
+        "perception": 15,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stair-cat-claws",
+          "name": "claws",
+          "type": "hut-cat-claws",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 4,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "stair-cat-leg-bite",
+        "stair-cat-mist-rake"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 800,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "A leopard cat of the terrace walls above, down in the mist of the Lofts after the rats; it bites at the legs of the weakest fighter and is gone into the mist before the answer."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-foreleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "stair-cat-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "stair-cat-fang",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 112800,
+      "col_max": 115400,
+      "world": {
+        "hp": 2640,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A spotted cat of the leaf shade, small and long in the leg, that has come down the stair with the draught and is ill at home on a wet step. It lives on the rats of the Lofts and the voles that come in from the pit.",
+      "tell": "The spotted shape low in the mist is the whole warning, and the bite at the back of the knee follows at once; the cat goes into the mist after each bite.",
+      "verbs": [
+        "bit the leg of",
+        "raked",
+        "clawed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stair-looper",
+      "name": "Stair Looper",
+      "plural": "Stair Loopers",
+      "floor": 48,
+      "zones": [
+        "the-pit"
+      ],
+      "level": 56,
+      "role": "ambusher",
+      "body": "grub",
+      "bulk": 60,
+      "attributes": {
+        "might": 9,
+        "agility": 12,
+        "endurance": 10,
+        "perception": 15,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stair-looper-body",
+          "name": "body",
+          "type": "grub-bodies",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "stair-looper-twig-bite",
+        "stair-looper-hand-snap"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 200,
+        "focus": "nearest",
+        "notes": "Stands on the edge of a tier as a brown twig and does nothing until a hand comes near it, and then bends back and bites that hand."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "stair-looper-silk",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 113400,
+      "col_max": 116000,
+      "world": {
+        "hp": 2688,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The caterpillar of the tea bushes above, that stands on the edge of a step as a twig, brown and still, and eats the screen leaf the draught blows in. It is a twig until a hand moves it.",
+      "tell": "The twig bends a little before the bite and hinges toward the nearest hand, and the bite takes the hand and leaves it bleeding.",
+      "verbs": [
+        "bit the hand of",
+        "snapped at",
+        "caught"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "great-mayfly",
+      "name": "Great Mayfly",
+      "plural": "Great Mayflies",
+      "floor": 48,
+      "zones": [
+        "the-last-weir",
+        "the-head-weir"
+      ],
+      "level": 55,
+      "role": "fodder",
+      "body": "swarm",
+      "bulk": 150,
+      "attributes": {
+        "might": 6,
+        "agility": 16,
+        "endurance": 7,
+        "perception": 11,
+        "will": 5,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "great-mayfly-wings",
+          "name": "wings",
+          "type": "wing-buffet",
+          "power": 3,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "great-mayfly-wave-over",
+        "great-mayfly-dusk-fall"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "A cloud of the great mayfly hatching off the water in the weeks the crowfoot flowers, thick enough to white the pond; it rises and settles on the nearest fighter and falls spent at dusk."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "great-mayfly-wing",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 110600,
+      "col_max": 111800,
+      "world": {
+        "hp": 2640,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The great mayfly, hatching off the Head Pond in the weeks the crowfoot flowers so thick that the water is white with it. The hatch feeds everything that rises, the trout and grayling below and the swallows above, and the bats take the spinners at night.",
+      "tell": "The pond surface goes pale before the cloud leans over the nearest fighter, and what settles leaves it beset; the dusk fall is slower and fills the eyes, and nothing in the cloud is worth a blow but the count of it.",
+      "verbs": [
+        "settled on",
+        "rose over",
+        "fell on"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "hatch-caller",
+      "title": "Hatch Caller",
+      "floor": 48,
+      "room": "the-head-weir",
+      "creature": {
+        "id": "hatch-caller",
+        "name": "Hatch Caller",
+        "plural": "Hatch Callers",
+        "floor": 48,
+        "zones": [
+          "the-head-weir"
+        ],
+        "level": 55,
+        "role": "field-boss",
+        "body": "humanoid",
+        "bulk": 1900,
+        "attributes": {
+          "might": 14,
+          "agility": 16,
+          "endurance": 13,
+          "perception": 18,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "hatch-caller-trident",
+            "name": "trident",
+            "type": "bone-spear",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 4,
+            "penetration": 250
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 3,
+          "pierce": 3,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "hatch-caller-dun-note",
+          "hatch-caller-sill-jab",
+          "hatch-caller-spinner-fall",
+          "hatch-caller-trident-drive",
+          "hatch-caller-bare-note"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Calls the hatch from the sill of the Head Weir on a reed pipe and fights from the sill, where the town does not come; when the spent flies fall he comes down off it with a trident."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-hand",
+            "drop": "hatch-caller-s-pipe",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 9240,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The piper of the weir people, tallest of his people and silver along the back, who calls the mayfly hatch from the sill of the Head Weir in a coat of living weed. He fights from the sill where the town does not come, and his fall opens the sill and the Great Mill with it.",
+        "tell": "The pipe raised to the lips and the water dimpling in rings tell the cloud before it rises, and the cloud leaves whoever it settles on beset; when the flies are spent and the pond is slick he comes down with the trident, and the pipe, broken, comes away whole.",
+        "verbs": [
+          "piped over",
+          "speared",
+          "settled on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Duns",
+          "moves": [
+            "hatch-caller-dun-note",
+            "hatch-caller-sill-jab"
+          ],
+          "adds": {
+            "monster": "great-mayfly",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Stands on the sill of the Head Weir and pipes, and each note brings a wave of mayflies off the pond that settles on the front of the raid and leaves it beset, while he jabs from the sill at whoever is nearest."
+        },
+        {
+          "below": 450,
+          "pattern": "Spinners",
+          "moves": [
+            "hatch-caller-trident-drive",
+            "hatch-caller-spinner-fall"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The flies fall spent and the water is slick with them, and he comes down off the sill with the trident and drives it in at whoever is on the slick stones."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Dry Fly",
+        "moves": [
+          "hatch-caller-bare-note"
+        ]
+      },
+      "reward": "pipers-weed-coat",
+      "recommended_party": 8,
+      "recommended_level": 56
+    },
+    {
+      "card": "boss",
+      "id": "black-claw",
+      "title": "Black Claw",
+      "floor": 48,
+      "room": "the-crank-loft",
+      "creature": {
+        "id": "black-claw",
+        "name": "Black Claw",
+        "plural": "Black Claws",
+        "floor": 48,
+        "zones": [
+          "the-crank-loft"
+        ],
+        "level": 56,
+        "role": "field-boss",
+        "body": "turtle",
+        "bulk": 11000,
+        "attributes": {
+          "might": 20,
+          "agility": 12,
+          "endurance": 20,
+          "perception": 12,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "black-claw-claws",
+            "name": "claws",
+            "type": "crayfish-claws",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 300
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 9,
+          "pierce": 7,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "black-claw-gap-strike",
+          "black-claw-plank-rake",
+          "black-claw-shaft-sleeve-sweep",
+          "black-claw-crank-turn",
+          "black-claw-collar-slam",
+          "black-claw-turning-pinch",
+          "black-claw-behind-pinch",
+          "black-claw-soft-dart",
+          "black-claw-shell-tip"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies under the planks of the top loft round the shaft hole and strikes up through the gaps, then takes the crank in both claws and turns the shaft, and when it moults it leaves its old shell standing and fights from behind the raid."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "forelegs",
+            "drop": "black-claw-s-crank-claw",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 24192,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A signal crayfish as long as a boat, in the top loft of the Great Mill where the shaft comes up through the floor, with claws as black as the iron of the shaft's collar. It climbed from the pit by the shaft's sleeve and lives in the trough the roof's seep fills.",
+        "tell": "In its first phase it strikes up through the gaps in the planks, in its second it turns the shaft and the beams shake and the wasps in them wake, and in its third it moults and fights soft from behind; a claw broken off comes away whole, and takes the crank from it.",
+        "verbs": [
+          "struck up at",
+          "pinched",
+          "slammed"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Axle",
+          "moves": [
+            "black-claw-gap-strike",
+            "black-claw-shaft-sleeve-sweep",
+            "black-claw-plank-rake"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lies under the loft planks round the shaft hole, gapped by the years of the mill's shake, and strikes up through the gaps at whoever stands over them."
+        },
+        {
+          "below": 650,
+          "pattern": "Wheel",
+          "moves": [
+            "black-claw-collar-slam",
+            "black-claw-crank-turn",
+            "black-claw-turning-pinch"
+          ],
+          "adds": {
+            "monster": "mill-wasp",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "The crank-head is in both claws and the shaft turns under the loft, and with the mill running on no water the beams shake, the wasps in them wake and they come down on the raid."
+        },
+        {
+          "below": 300,
+          "pattern": "Soft Shell",
+          "moves": [
+            "black-claw-behind-pinch",
+            "black-claw-soft-dart"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Moults, soft and quick, and leaves its old shell standing where it was by the trough; the animal itself fights from behind the raid."
+        }
+      ],
+      "rumor": {
+        "phase": 3,
+        "believed": "The Empty Shell",
+        "moves": [
+          "black-claw-shell-tip"
+        ]
+      },
+      "reward": "shaft-collar-hammer",
+      "recommended_party": 20,
+      "recommended_level": 56
+    },
+    {
+      "card": "move",
+      "id": "leat-mink-held-bite",
+      "name": "throat hold",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 4,
+      "startup": 8,
+      "active": 2,
+      "recovery": 12,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "leat-mink-head-low-along-the-bank-edge",
+          "looks_like": "the head held low along the edge of the bank",
+          "specificity": 2
+        },
+        {
+          "at": 5,
+          "cue": "leat-mink-haunches-gathered-under",
+          "looks_like": "the haunches gathered under the body",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit through",
+        "held and bit",
+        "shook"
+      ],
+      "description": "The first bite goes to the throat or the wrist and is held, and the hind feet are already set for the bite that comes after it."
+    },
+    {
+      "card": "move",
+      "id": "leat-mink-return-bite",
+      "name": "return nip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 6,
+      "active": 1,
+      "recovery": 12,
+      "stamina": 7,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "leat-mink-head-low-along-the-bank-edge",
+          "looks_like": "the head held low along the edge of the bank",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit again",
+        "nipped",
+        "snapped at"
+      ],
+      "description": "The bite that follows the held one before the fighter has moved, taken at the same place."
+    },
+    {
+      "card": "move",
+      "id": "mill-ferret-sleeve-run",
+      "name": "sleeve run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 6,
+      "startup": 18,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mill-ferret-low-flat-run-along-the-wall",
+          "looks_like": "a low flat run along the foot of the wall",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "mill-ferret-nose-at-a-cuff",
+          "looks_like": "the nose pushed into a sleeve or boot cuff",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran up the sleeve of",
+        "bit inside the boot of",
+        "worried"
+      ],
+      "description": "It runs up a sleeve or into a boot and bites at the skin inside, where plate and mail are no cover."
+    },
+    {
+      "card": "move",
+      "id": "mill-ferret-boot-bite",
+      "name": "cuff nip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 6,
+      "startup": 9,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mill-ferret-low-flat-run-along-the-wall",
+          "looks_like": "a low flat run along the foot of the wall",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "nipped"
+      ],
+      "description": "A quick bite at the ankle under the cuff, taken between the long runs."
+    },
+    {
+      "card": "move",
+      "id": "stone-otter-foot-drop",
+      "name": "foot drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stone-otter-chip-lifted-in-both-forepaws",
+          "looks_like": "a flat chip of millstone lifted in both forepaws",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "stone-otter-eyes-on-the-lead-foot",
+          "looks_like": "the eyes fixed on the lead fighter's foot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped a chip on",
+        "crushed the foot of",
+        "brought a stone down on"
+      ],
+      "description": "The chip of millstone is let fall on the foot of the fighter in front, from the height of the otter's chest."
+    },
+    {
+      "card": "move",
+      "id": "stone-otter-belly-crack",
+      "name": "belly crack",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stone-otter-otter-rolling-onto-its-back",
+          "looks_like": "the otter rolling onto its back with the chip held on its chest",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "stone-otter-chip-raised-over-the-chest",
+          "looks_like": "the chip raised over the chest in both paws",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cracked",
+        "pounded",
+        "broke"
+      ],
+      "description": "The otter lies back and brings the chip down on its own chest onto whatever it has pulled there, as it cracks a crayfish."
+    },
+    {
+      "card": "move",
+      "id": "rod-fencer-placed-thrust",
+      "name": "slackline thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 6,
+      "startup": 26,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rod-fencer-cane-rod-low-with-the-line-taut",
+          "looks_like": "the long cane rod held low with the line taut",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "rod-fencer-line-going-slack",
+          "looks_like": "the line going slack along the rod",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust at",
+        "placed the rod's point in",
+        "pricked through"
+      ],
+      "description": "The tip of the rod goes where the fencer has been looking all along, from a band away, and the thrust arrives as the line slackens."
+    },
+    {
+      "card": "move",
+      "id": "rod-fencer-feint-cast",
+      "name": "feint cast",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 6,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rod-fencer-cane-rod-low-with-the-line-taut",
+          "looks_like": "the long cane rod held low with the line taut",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "rod-fencer-placed-thrust",
+      "verbs": [
+        "flicked at",
+        "feinted at",
+        "switched"
+      ],
+      "description": "The same cast with the line kept taut to the end, that turns aside at the last and costs the fencer little."
+    },
+    {
+      "card": "move",
+      "id": "weed-cutter-chain-sweep",
+      "name": "chain sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "weed-cutter-line-of-bubbles-ahead-of-the-chain",
+          "looks_like": "a line of bubbles running ahead of the chain",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "weed-cutter-chain-lifting-out-of-the-weed",
+          "looks_like": "the chain lifting out of the weed at ankle height",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "cut the legs from under",
+        "mowed"
+      ],
+      "description": "The chain-scythe is swept at ankle height across the whole band, and only a line of bubbles runs ahead of it."
+    },
+    {
+      "card": "move",
+      "id": "weed-cutter-chain-haul",
+      "name": "chain haul",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "weed-cutter-line-of-bubbles-ahead-of-the-chain",
+          "looks_like": "a line of bubbles running ahead of the chain",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "weed-cutter-chain-drawn-taut-through-the-weed",
+          "looks_like": "the chain drawn taut back through the weed",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hauled the chain through",
+        "dragged",
+        "tore"
+      ],
+      "description": "The chain is hauled back through whoever it has caught, and the scythe-head comes with it."
+    },
+    {
+      "card": "move",
+      "id": "chalk-crayfish-ankle-pinch",
+      "name": "ankle pinch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chalk-crayfish-white-claws-raised-out-of-the-cress",
+          "looks_like": "white claws raised out of the cress",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "chalk-crayfish-pot-closing-on-one-ankle",
+          "looks_like": "the pot of them closing on one ankle",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pinched",
+        "closed on",
+        "held the ankle of"
+      ],
+      "description": "The crayfish of a bed come at one ankle together, each claw white at the tip, and the fighter they hold is slower to pull clear."
+    },
+    {
+      "card": "move",
+      "id": "chalk-crayfish-tail-first-dart",
+      "name": "tail-first dart",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chalk-crayfish-white-claws-raised-out-of-the-cress",
+          "looks_like": "white claws raised out of the cress",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "chalk-crayfish-tails-curling-under",
+          "looks_like": "the tails curling under the bodies",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped a tail against",
+        "backed into",
+        "flicked"
+      ],
+      "description": "The pot backs away tail first through the cress, and the tails snap against the legs of whoever steps after it."
+    },
+    {
+      "card": "move",
+      "id": "water-vole-bank-surge",
+      "name": "bank surge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "water-vole-bank-shaking-with-the-wheel",
+          "looks_like": "the bank shaking with the wheel's beat",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "water-vole-clumps-pouring-from-the-holes",
+          "looks_like": "the clumps pouring out of their holes",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swarmed over",
+        "came out of the bank at",
+        "bit at"
+      ],
+      "description": "The six clumps come out of the holes of the bank together and go over one fighter, each biting at what the others have bitten."
+    },
+    {
+      "card": "move",
+      "id": "water-vole-surface-behind",
+      "name": "surface behind",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 4,
+      "startup": 36,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "water-vole-clumps-going-under-as-one",
+          "looks_like": "the clumps going under the water as one",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "water-vole-water-closing-over-the-last",
+          "looks_like": "the water closing over the last of them",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "came up behind",
+        "burst out of the water at",
+        "went over"
+      ],
+      "description": "The clumps dive together and come up on the far side after a count, behind the party, and go over the nearest back."
+    },
+    {
+      "card": "move",
+      "id": "signal-crayfish-strap-cut",
+      "name": "strap-cutting close",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 3,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "signal-crayfish-black-claws-opened-wide",
+          "looks_like": "the black claws opened wide",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "signal-crayfish-claw-closing-on-a-strap",
+          "looks_like": "one black claw closing on a strap",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut the straps of",
+        "closed on",
+        "cut through"
+      ],
+      "description": "A black claw closes on the strap of a plate or a brigandine and cuts it through as it closes."
+    },
+    {
+      "card": "move",
+      "id": "signal-crayfish-black-hold",
+      "name": "black hold",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "signal-crayfish-black-claws-opened-wide",
+          "looks_like": "the black claws opened wide",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "signal-crayfish-tail-driven-under-the-body",
+          "looks_like": "the tail driven under the body",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "held down",
+        "pinned",
+        "sat on"
+      ],
+      "description": "Both claws close and the tail is driven under the body, so that the animal sits on the fighter it has taken."
+    },
+    {
+      "card": "move",
+      "id": "mill-wasp-beam-boil",
+      "name": "beam boil",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 4,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "wasp-venom",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mill-wasp-old-beam-humming-with-the-wheel",
+          "looks_like": "the old beam humming with the wheel's shake",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "mill-wasp-nest-mouths-boiling-over",
+          "looks_like": "the mouths of the nest boiling over",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "poured over",
+        "stung",
+        "boiled out onto"
+      ],
+      "description": "The six clumps pour out of the paper nest in the beam over the fighters and sting where they settle."
+    },
+    {
+      "card": "move",
+      "id": "mill-wasp-shake-sting",
+      "name": "shake sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "wasp-venom",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mill-wasp-old-beam-humming-with-the-wheel",
+          "looks_like": "the old beam humming with the wheel's shake",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "mill-wasp-dust-falling-from-the-beam",
+          "looks_like": "dust falling from the beam over the fighters",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "swept over",
+        "fell on"
+      ],
+      "description": "A shake of the beam brings the wasps down over everyone beneath it, each sting small and the count of them the harm."
+    },
+    {
+      "card": "move",
+      "id": "stair-cat-leg-bite",
+      "name": "leg bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-cat-spotted-shape-low-in-the-mist",
+          "looks_like": "a spotted shape low in the mist beside a tier",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "stair-cat-ears-flat-at-knee-height",
+          "looks_like": "the ears laid flat at knee height",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit the leg of",
+        "hamstrung",
+        "bit at"
+      ],
+      "description": "A bite at the back of the knee out of the mist, and the cat is gone into it before the fighter has turned."
+    },
+    {
+      "card": "move",
+      "id": "stair-cat-mist-rake",
+      "name": "mist rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 9,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 8,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-cat-spotted-shape-low-in-the-mist",
+          "looks_like": "a spotted shape low in the mist beside a tier",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "scratched",
+        "clawed"
+      ],
+      "description": "Three claws drawn down the calf in passing, with the cat already on the next tier."
+    },
+    {
+      "card": "move",
+      "id": "stair-looper-twig-bite",
+      "name": "twig bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-looper-twig-bending-on-the-tier-edge",
+          "looks_like": "a brown twig on the edge of a tier bending a little",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "stair-looper-twig-hinging-toward-the-hand",
+          "looks_like": "the twig hinging toward the nearest hand",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit the hand of",
+        "snapped at",
+        "caught"
+      ],
+      "description": "The twig on the edge of the tier bends back on its own body and the jaws take the hand that was nearest."
+    },
+    {
+      "card": "move",
+      "id": "stair-looper-hand-snap",
+      "name": "hand snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-looper-twig-bending-on-the-tier-edge",
+          "looks_like": "a brown twig on the edge of a tier bending a little",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "nipped",
+        "bit"
+      ],
+      "description": "A short snap at the fingers taken between the looper's long bends."
+    },
+    {
+      "card": "move",
+      "id": "great-mayfly-wave-over",
+      "name": "dun wave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-mayfly-pond-surface-pale-with-rising-duns",
+          "looks_like": "the pond surface going pale with rising duns",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "great-mayfly-cloud-leaning-over-the-nearest-fighter",
+          "looks_like": "the cloud leaning over the nearest fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "settled on",
+        "rose over",
+        "covered"
+      ],
+      "description": "A wave of newly hatched flies comes off the water and settles on whoever stands nearest, wings on the face and the sleeves."
+    },
+    {
+      "card": "move",
+      "id": "great-mayfly-dusk-fall",
+      "name": "dusk fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 10,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-mayfly-pond-surface-pale-with-rising-duns",
+          "looks_like": "the pond surface going pale with rising duns",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "great-mayfly-column-folding-down-to-the-water",
+          "looks_like": "the column folding down toward the water",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "fell on",
+        "dropped over",
+        "folded over"
+      ],
+      "description": "The spent flies fold out of the column and fall over the fighters in a grey sheet that fills the eyes."
+    },
+    {
+      "card": "move",
+      "id": "hatch-caller-dun-note",
+      "name": "dun note",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hatch-caller-reed-pipe-raised-to-the-lips",
+          "looks_like": "the reed pipe raised to the lips on the sill",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "hatch-caller-water-dimpling-in-rings",
+          "looks_like": "the water of the pond dimpling in rings",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "settled on",
+        "covered",
+        "rose over"
+      ],
+      "description": "A note on the reed pipe brings a wave of mayflies off the water, a cloud that settles on whoever is in front of the sill."
+    },
+    {
+      "card": "move",
+      "id": "hatch-caller-sill-jab",
+      "name": "sill-edge jab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hatch-caller-pipe-lowered-and-trident-taken-up",
+          "looks_like": "the pipe lowered and the trident taken up in the other hand",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jabbed",
+        "thrust from the sill at",
+        "struck"
+      ],
+      "description": "A jab of the trident from the sill into the cloud at whoever has come nearest to it."
+    },
+    {
+      "card": "move",
+      "id": "hatch-caller-spinner-fall",
+      "name": "spinner fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hatch-caller-spent-flies-dropping-onto-the-pond",
+          "looks_like": "spent flies dropping onto the pond in a grey sheet",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "hatch-caller-water-gone-slick-and-grey",
+          "looks_like": "the water gone slick and grey with them",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slicked",
+        "dropped",
+        "washed over"
+      ],
+      "description": "The spent flies fall onto the water and the stones about it, and the footing goes slick under everyone who is wading."
+    },
+    {
+      "card": "move",
+      "id": "hatch-caller-trident-drive",
+      "name": "trident drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 4,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hatch-caller-caller-stepping-down-from-the-sill",
+          "looks_like": "the caller stepping down from the sill with the trident low",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "hatch-caller-trident-drawn-back-to-the-hip",
+          "looks_like": "the trident drawn back to the hip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove the trident into",
+        "speared",
+        "ran through"
+      ],
+      "description": "Come down off the sill, he drives the trident in with his whole weight behind it."
+    },
+    {
+      "card": "move",
+      "id": "hatch-caller-bare-note",
+      "name": "bare note",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hatch-caller-reed-pipe-raised-to-the-lips",
+          "looks_like": "the reed pipe raised to the lips on the sill",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "hatch-caller-water-dimpling-in-rings",
+          "looks_like": "the water of the pond dimpling in rings",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "hatch-caller-dun-note",
+      "verbs": [
+        "piped over",
+        "blew at",
+        "called to"
+      ],
+      "description": "The note the raid believes it knows, with no cloud behind it, taken at dusk when the raid has waited for the flies to go."
+    },
+    {
+      "card": "move",
+      "id": "black-claw-gap-strike",
+      "name": "gap strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-claw-planks-lifting-round-the-shaft-hole",
+          "looks_like": "the planks lifting a finger round the shaft hole",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "black-claw-black-tip-in-the-gap-between-planks",
+          "looks_like": "a black claw-tip showing in the gap between two planks",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck up through the planks at",
+        "speared from below",
+        "broke through under"
+      ],
+      "description": "A claw comes up through a gap in the loft planks, gapped by the years of the mill's shake, and takes whoever stands over it."
+    },
+    {
+      "card": "move",
+      "id": "black-claw-plank-rake",
+      "name": "plank rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-claw-planks-lifting-round-the-shaft-hole",
+          "looks_like": "the planks lifting a finger round the shaft hole",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "tore up the planks under",
+        "dragged a claw through"
+      ],
+      "description": "A claw dragged along the underside of the planks, that rakes the boards and the legs above them."
+    },
+    {
+      "card": "move",
+      "id": "black-claw-shaft-sleeve-sweep",
+      "name": "shaft-sleeve sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-claw-planks-lifting-round-the-shaft-hole",
+          "looks_like": "the planks lifting a finger round the shaft hole",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "black-claw-tail-sweeping-the-sleeve",
+          "looks_like": "the tail sweeping round the shaft's sleeve",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "heaved under",
+        "knocked back"
+      ],
+      "description": "The tail is swept round the sleeve of the shaft under the boards, and the loft heaves under everyone standing round the hole."
+    },
+    {
+      "card": "move",
+      "id": "black-claw-crank-turn",
+      "name": "crank turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-claw-crank-head-taken-in-both-claws",
+          "looks_like": "the crank-head taken in both black claws",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "black-claw-beams-beginning-to-shake",
+          "looks_like": "the beams beginning to shake along the loft",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shook",
+        "turned the shaft under",
+        "rocked"
+      ],
+      "description": "Both claws grip the crank-head and drive the shaft round, and the whole loft heaves under the raid with the grind of the wheel below."
+    },
+    {
+      "card": "move",
+      "id": "black-claw-collar-slam",
+      "name": "collar slam",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-claw-crank-head-taken-in-both-claws",
+          "looks_like": "the crank-head taken in both black claws",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "black-claw-claws-rising-over-the-shaft-collar",
+          "looks_like": "the claws rising over the iron collar of the shaft",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slammed",
+        "brought the claws down on",
+        "crushed"
+      ],
+      "description": "Both claws are brought down on the iron collar of the shaft and the blow runs through the planks to the feet of the raid."
+    },
+    {
+      "card": "move",
+      "id": "black-claw-turning-pinch",
+      "name": "turning pinch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-claw-crank-head-taken-in-both-claws",
+          "looks_like": "the crank-head taken in both black claws",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pinched",
+        "closed on",
+        "caught"
+      ],
+      "description": "A pinch with one claw while the other keeps the crank going."
+    },
+    {
+      "card": "move",
+      "id": "black-claw-behind-pinch",
+      "name": "behind pinch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-claw-old-shell-standing-still-by-the-trough",
+          "looks_like": "the old shell standing still by the trough",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "black-claw-clack-of-claws-behind-the-raid",
+          "looks_like": "a clack of claws behind the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pinched from behind",
+        "closed on",
+        "cut through"
+      ],
+      "description": "The soft animal, out of its shell and quick, closes both claws on a fighter from behind the raid while the old shell stands where it was left."
+    },
+    {
+      "card": "move",
+      "id": "black-claw-soft-dart",
+      "name": "soft dart",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 10,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-claw-old-shell-standing-still-by-the-trough",
+          "looks_like": "the old shell standing still by the trough",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "darted at",
+        "struck",
+        "went through"
+      ],
+      "description": "A dart on the soft tail that carries it the length of the loft in a moment and a claw into the nearest fighter's side."
+    },
+    {
+      "card": "move",
+      "id": "black-claw-shell-tip",
+      "name": "shell tip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-claw-old-shell-standing-still-by-the-trough",
+          "looks_like": "the old shell standing still by the trough",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "black-claw-clack-of-claws-behind-the-raid",
+          "looks_like": "a clack of claws behind the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "black-claw-behind-pinch",
+      "verbs": [
+        "tipped onto",
+        "fell on",
+        "crushed"
+      ],
+      "description": "The old shell the raid believes is helpless, that tips over onto the fighter who rushes it."
+    },
+    {
+      "card": "armor",
+      "id": "pipers-weed-coat",
+      "name": "Piper's Weed Coat",
+      "floor": 48,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 8,
+        "pierce": 8,
+        "blunt": 9,
+        "fire": 0
+      },
+      "coverage": 840,
+      "encumbrance": 5,
+      "durability": 410,
+      "buy_price": null,
+      "sell_price": 88200,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "hatch-caller"
+        }
+      ],
+      "flavor": "A coat of live weed plaited over a backing of grayling skin, the green tresses of the Head Pond's crowfoot still streaming one way along the sleeves, that sheds a thrust the way a weir sheds a flood and is cold to the hand on the hottest day."
+    }
+  ]
+}

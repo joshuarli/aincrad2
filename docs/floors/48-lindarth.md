@@ -3,10 +3,10 @@
 Four chalk streams, a flight of mills, water meadows drowned in winter and a people who keep the
 weirs. Plain country, clear and quick, and loud a long way off with hammers.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[41-50-stratum.md](41-50-stratum.md). Words, cards and KDL follow this book, which keeps the design
-they will not state.
+Built from this book: the floor's files are in `content/floors/48/` and its cards in
+`content/cards/pack-48/`, and it is not yet listed in `content/pack.kdl`. Its interfaces are in
+[SPINE.md](SPINE.md) and its roster in [41-50-stratum.md](41-50-stratum.md). Words, cards and KDL
+follow this book, which keeps the design they will not state.
 
 ## The country
 
@@ -467,3 +467,31 @@ should.
   earth come from the floors above without saying which; the book has it from Algade. Clay from
   Redwash and brass wire and tools to Ashgreen follow the books of 42 and 41.
 - **Against the spine.** None.
+- **In the data.** What the build changed or could not say, as the cards and files stand:
+  - *Twelve creatures, not eleven.* The check asks for twelve ordinary creatures on a floor of 31 to 50. The
+    twelfth is the **Great Mayfly**, a fodder cloud of the Head Pond and the Last Weir (nymphs under the
+    stones, the hatch in the weeks the crowfoot flowers), which is also the reinforcement of the Hatch Caller's
+    Duns, since the check wants one phase of every boss to bring adds. This departs from the stratum page's
+    call that the cloud is the piper's own and no lineage of 48.
+  - *The boss room* is **The Crank Loft**. The stair's `from` is floor 47's boss room as its book names it,
+    **Crown of the Stem** (floor 27 already holds a zone called The Crown, so floor 47 cannot be that); the line
+    is to be checked against floor 47's merged `world.kdl`.
+  - *What a card cannot say.* The Leat Mink's second bite comes at once after the first (a heavy with a short
+    recovery, then its skill), not only when the first has downed a fighter. The Mill Ferret bites inside the
+    armour by penetration and a hold, and a hand that pulls it out is not a move. The Stone Otter's chip, the
+    Rod Fencer's rod and the Weed Cutter's chain are parts that come away whole and carry the keys; breaking
+    them does not take the creature's moves. The Chalk Crayfish backs away in a heavy that snaps its tails, and
+    a blow before it backs is not a rule. The Water Vole's return is a heavy of long startup. The Mill Wasp is
+    awake in every fight, and wakes with the wheel only in Black Claw's Wheel phase. The Hatch Caller's cloud
+    does not hide him from aimed blows: it is a status and two mayflies. A fighter on the bank is not out of
+    the Weed Cutter's sweep.
+  - *Hatch Caller.* Two phases and the rumour of The Dry Fly, whose move is the note with no cloud behind it.
+    *Black Claw.* Three phases, the Wheel phase bringing two Mill Wasps; the rumour of The Empty Shell is the
+    old shell that tips onto whoever rushes it.
+  - *Places.* The Dry Wheel (a lair of Mill Wasps and the box that holds the comb), Bluepit (a place to rest),
+    a hollow of drifted leaf at the Last Weir and a wall of a stopped mill at Blackfalls are hidden rooms of the
+    open zones, not a seventh zone. The Brooks are fished from Cressbeds, the Head Pond from the Head Weir and
+    the Carriers from Greenmeads. The Meadow Hare and the Mead Snipe are stalked on Greenmeads (the snipe in
+    winter), the Hanger Roe on the Hanger at dawn; the compiler cannot say the dusk window or the drowning.
+  - *Gardens* hold leeks and kale; onions and beans are not sown.
+

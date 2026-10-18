@@ -1,0 +1,179 @@
+pack "world"
+
+trap "vole-honeycomb-bank" {
+    location "Greenmeads"
+    kind "pit"
+    difficulty 450
+    describe "A bank of a carrier run through by water voles into a honeycomb of holes, that looks as firm as the rest of the raised bank and takes a boot through to the knee and then holds it."
+}
+
+trap "slick-tail-race-plank" {
+    location "The Sack Road"
+    kind "pit"
+    difficulty 500
+    describe "A plank over a mill's tail race, green with the splash of the second wheel, whose notch in the rail is worn away so that the hand finds nothing and the foot goes."
+}
+
+trap "hammer-scale-ledge" {
+    location "Blackfalls"
+    kind "pit"
+    difficulty 550
+    describe "A ledge of the flight strewn with the blue-black scale the battery hammers strike off the metal, that rolls under a boot like shot and carries it to the lip of the next fall."
+}
+
+trap "pool-lip-shelf" {
+    location "The Last Weir"
+    kind "pit"
+    difficulty 600
+    describe "A shelf of flat chalk at the edge of the weir pool, dished smooth like the seats along the bank above, that holds a skin of water and a boot slides off it into the deep."
+}
+
+trap "moss-skinned-baulk" {
+    location "The Head Weir"
+    kind "pit"
+    difficulty 500
+    describe "A baulk of the elm cap of the sill, skinned with moss, that looks like the rest of the cart-wide way and tips a foot toward the pond."
+}
+
+trap "mast-over-chalk-slope" {
+    location "The Hanger"
+    kind "pit"
+    difficulty 550
+    describe "A drift of beech mast over wet chalk on the slope of the wood, a hand deep and firm as leaf mould, that slides as a sheet when it is stepped on."
+}
+
+trap "black-weed-paddles" {
+    location "The Pit"
+    kind "snare"
+    difficulty 650
+    describe "The paddles of the great horizontal wheel in the tail race, black with weed, among which a foot goes through into the slime and is held by the water of the race."
+}
+
+trap "meal-dust-floor" {
+    location "The Stone Floors"
+    kind "gas"
+    difficulty 700
+    describe "The floor of a bin room whose dust is a finger deep and even, that rises in a flour cloud when it is walked through and fills the throat and the eyes."
+}
+
+trap "brown-tier-edge" {
+    location "The Lofts"
+    kind "pit"
+    difficulty 750
+    describe "The edge of a tier of the ramp, wet with the brown seep of the roof and softened by the mist, that gives under a heel and takes a foot down onto the tier below."
+}
+
+hidden-room "the-dry-wheel" {
+    location "Greenmeads"
+    difficulty 1300
+    describe "A mill on a ridge above the east of Greenmeads, built complete with wheel, stones, second wheel and bell, and a leat cut for half a mile from the Head Pond and stopped, so that no water has ever reached it. The wasps in its beams have never been woken, and their comb is the largest on the floor, grey paper as thick as a door."
+    lair "Mill Wasp" count=2
+}
+
+hidden-room "bluepit" {
+    location "The Hanger"
+    difficulty 1250
+    describe "The chalk pit cut for the blocks of the first houses and flooded since, glass-blue and bottomless to the eye, with a boil in the middle from which the Bluebrook rises; a dry ledge runs round the lip, and a man can lie on it out of the sound of the hammers."
+    rest
+}
+
+hidden-room "tea-drift-hollow" {
+    location "The Last Weir"
+    difficulty 1200
+    describe "A hollow in the bank above the weir where the withered leaf that comes over the rim drifts in a bank a hand deep, dark and curled and smelling of hay, with a screen of flint behind it that keeps the wind off."
+    quiet
+}
+
+hidden-room "stopped-mill-wall" {
+    location "Blackfalls"
+    difficulty 1350
+    describe "A wall of a mill at the foot of the flight that was stopped before the rest and has not been dressed since, with the ferrets of the old rat-hunting living in the cracks of it, and in one crack a pouch dropped by a hammerman."
+    lair "Mill Ferret" count=2
+}
+
+chance-at "Greenmeads" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Sack Road" {
+    happens "met-in-the-dark" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "Blackfalls" {
+    happens "collapsed-passage" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Last Weir" {
+    happens "spring" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "The Head Weir" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "The Hanger" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Pit" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Stone Floors" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Lofts" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "the-dry-wheel-comb-box" {
+    location "Greenmeads"
+    describe "Behind the stopped wheel of the Dry Wheel, in the comb of the largest nest on the floor, a box of pine has been wedged by whoever built the mill and meant to open it, and the wasps have papered it over grey."
+    searching-min 760
+    key "Dry Wheel Comb"
+    col 36000
+}
+
+chest "the-last-weir-flint-cache" {
+    location "The Last Weir"
+    describe "Under the flat chalk of the tail, between two of the seven retired millstones that lie along the bank, a hollow lined with flint holds a bundle of oiled cloth with the marks of a smith's hand on the knots."
+    searching-min 820
+    book "Under the Weir"
+    col 43100
+}
+
+chest "the-pit-porters-door-box" {
+    location "The Pit"
+    describe "In the bay where the green on the walls stops, at the foot of the porters' door, a box of elm stands where the sacks were set down, its lid worn pale by hands and a cord of waxed linen knotted through the hasp."
+    searching-min 900
+    gear "Mink-Fur Mitts"
+    col 64300
+}
+
+chest "the-stone-floors-rope-end-box" {
+    location "The Stone Floors"
+    describe "On the floor where the rope's end hangs a hand above the boards, a bin of runner-stone chips stands against the wall with its lid free of dust, and under the chips a box has been set that the rope has never touched."
+    searching-min 1000
+    gear "Brass-Scaled Hood"
+    col 81500
+}
+
+chest "blackfalls-scale-bin" {
+    location "Blackfalls"
+    describe "Under the quench tub of the rolling mill, in a bin of hammer scale gone to a black sand, a box of brass has been buried by a founder who spoiled a batch and would not carry the shame of it."
+    searching-min 1100
+    gear "Pony-Hide Hood"
+    col 99300
+}

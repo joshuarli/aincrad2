@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Water Vole. The vole of the leats and carriers, brown and blunt-nosed, that has run every bank of every cut on the floor into a honeycomb of holes. A boot goes through to the knee a stride from the path, and the voles eat the sedge, the shoots and the cress.
+
+world {
+    monster "Water Vole" {
+        level 55
+        col-min 110800
+        col-max 112400
+        drop "Water Vole Pelt" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "water-vole-bank-shaking-with-the-wheel"
+    cue "water-vole-clumps-pouring-from-the-holes"
+    cue "water-vole-clumps-going-under-as-one"
+    cue "water-vole-water-closing-over-the-last"
+
+    // The six clumps come out of the holes of the bank together and go over one fighter, each biting at what the others have bitten.
+    ability "water-vole-bank-surge" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=128
+            }
+        }
+        telegraph at=0 cue="water-vole-bank-shaking-with-the-wheel" specificity=1
+        telegraph at=7 cue="water-vole-clumps-pouring-from-the-holes" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The clumps dive together and come up on the far side after a count, behind the party, and go over the nearest back.
+    ability "water-vole-surface-behind" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="water-vole-clumps-going-under-as-one" specificity=2
+        telegraph at=24 cue="water-vole-water-closing-over-the-last" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "water-vole-teeth" slot="natural" natural=#true {
+        weapon family="crowd-bites" power=2 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "water-vole-bank-surge"
+        grants "water-vole-surface-behind"
+    }
+
+    equipment "water-vole-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The bank shakes with the wheel's beat before the six come out together, and when they dive the water closes over the last of them and the long wait begins; they surface behind the party, so the back rank is the one that takes them.
+    species "water-vole" body="swarm" doctrine="mob" bulk=300 tags="beast swarm fodder" mirrors-monster="Water Vole" {
+        attribute "might" 7
+        attribute "agility" 13
+        attribute "endurance" 8
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "water-vole-teeth"
+        natural "water-vole-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "water-vole-bank-shaking-with-the-wheel" "the bank shaking with the wheel's beat"
+    term "cue" "water-vole-clumps-pouring-from-the-holes" "the clumps pouring out of their holes"
+    term "cue" "water-vole-clumps-going-under-as-one" "the clumps going under the water as one"
+    term "cue" "water-vole-water-closing-over-the-last" "the water closing over the last of them"
+    term "ability" "water-vole-bank-surge" "bank surge"
+    term "ability" "water-vole-surface-behind" "surface behind"
+    term "equipment" "water-vole-teeth" "teeth"
+    term "species" "water-vole" "water vole" plural="water voles"
+}

@@ -1,0 +1,81 @@
+// Imported from content cards.
+// Great Mayfly. The great mayfly, hatching off the Head Pond in the weeks the crowfoot flowers so thick that the water is white with it. The hatch feeds everything that rises, the trout and grayling below and the swallows above, and the bats take the spinners at night.
+
+world {
+    monster "Great Mayfly" {
+        level 55
+        col-min 110600
+        col-max 111800
+        drop "Great Mayfly Wing" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "great-mayfly-pond-surface-pale-with-rising-duns"
+    cue "great-mayfly-cloud-leaning-over-the-nearest-fighter"
+    cue "great-mayfly-column-folding-down-to-the-water"
+
+    // A wave of newly hatched flies comes off the water and settles on whoever stands nearest, wings on the face and the sleeves.
+    ability "great-mayfly-wave-over" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "beset" ticks=128
+            }
+        }
+        telegraph at=0 cue="great-mayfly-pond-surface-pale-with-rising-duns" specificity=1
+        telegraph at=9 cue="great-mayfly-cloud-leaning-over-the-nearest-fighter" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The spent flies fold out of the column and fall over the fighters in a grey sheet that fills the eyes.
+    ability "great-mayfly-dusk-fall" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=84
+            }
+        }
+        telegraph at=0 cue="great-mayfly-pond-surface-pale-with-rising-duns" specificity=1
+        telegraph at=12 cue="great-mayfly-column-folding-down-to-the-water" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "great-mayfly-wings" slot="natural" natural=#true {
+        weapon family="wing-buffet" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "great-mayfly-wave-over"
+        grants "great-mayfly-dusk-fall"
+    }
+
+    // The pond surface goes pale before the cloud leans over the nearest fighter, and what settles leaves it beset; the dusk fall is slower and fills the eyes, and nothing in the cloud is worth a blow but the count of it.
+    species "great-mayfly" body="swarm" doctrine="mob" bulk=150 tags="insect swarm fodder" mirrors-monster="Great Mayfly" {
+        attribute "might" 6
+        attribute "agility" 16
+        attribute "endurance" 7
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 5
+        gauges "blood" "stamina" "shock" "poise"
+        natural "great-mayfly-wings"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "great-mayfly-pond-surface-pale-with-rising-duns" "the pond surface going pale with rising duns"
+    term "cue" "great-mayfly-cloud-leaning-over-the-nearest-fighter" "the cloud leaning over the nearest fighter"
+    term "cue" "great-mayfly-column-folding-down-to-the-water" "the column folding down toward the water"
+    term "ability" "great-mayfly-wave-over" "wave over"
+    term "ability" "great-mayfly-dusk-fall" "dusk fall"
+    term "equipment" "great-mayfly-wings" "wings"
+    term "species" "great-mayfly" "great mayfly" plural="great mayflies"
+}

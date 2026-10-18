@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 48 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "The Pit" {
+    entrance "floor-48-labyrinth-door"
+    level "The Pit" stair="floor-48-level-1-stair" difficulty=540 barred-by="Hatch Caller" {
+        describe "The vault under the Great Mill, flooded to the ankle, where a horizontal wheel as wide as a threshing floor stands in the tail race with its paddles black with weed. The walls are green to the line of the spray except in one bay, rubbed bare to shoulder height by sacks, and the porters' door is where the green stops."
+        holds "The way on is the porters' door in the bay where the green on the walls stops."
+    }
+    level "The Stone Floors" stair="floor-48-level-2-stair" difficulty=580 {
+        describe "Three floors of runner stones and bins, the meal dust a finger deep and even on every one, except on one where a rope's end hangs a hand above the boards and has swept a clean arc through it. The centre of the arc is the hoist trap, and the stair is under its lid."
+        holds "The way on is the lid of the hoist trap, at the centre of the arc the hanging rope has cleaned."
+    }
+    level "The Lofts" stair="floor-48-level-3-stair" difficulty=620 {
+        describe "A ramp of broad shallow tiers, each deep enough for two paces, made for hauling sacks on a sledge, with the walls run brown from the roof's seep and a mist in them that drifts up the stairs. On the edge of the tiers stand twigs, and the mist leans one way."
+        holds "Where the mist leans, the stair goes up out of the Lofts."
+    }
+}
+
+ground "Greenmeads" {
+    is "open"
+    is "loose-footing"
+    note "The panes are open grass with a plank over every carrier, and the banks beside the path are honeycombed by voles, so that a boot goes through to the knee a stride from the planks and a fighter driven off the path goes down."
+}
+
+ground "The Sack Road" {
+    is "open"
+    is "narrow"
+    note "The road is firm gravel on chalk between the mill walls and the leats, a cart wide and no more, with the planks over the tail races slick; the gaps between the mills leave a fighter nowhere to go but along the road."
+}
+
+ground "Blackfalls" {
+    is "heights"
+    is "loose-footing"
+    note "The ledges of the flight are wet chalk strewn with the blue-black scale the hammers strike off the metal, that rolls under a boot, with a mill's falling water on one hand and the drop to the next ledge on the other."
+}
+
+ground "The Last Weir" {
+    is "open"
+    is "deep-water"
+    note "The bank above the weir is open flat chalk with the water running a hand deep over the tail, and the pool below the sill is deep enough to take a fighter off his feet; whatever stands there is in sight of the whole bank."
+}
+
+ground "The Head Weir" {
+    is "narrow"
+    is "deep-water"
+    note "The sill is a cart wide with deep green water on one side and the fall into the Great Leat on the other, and the elm baulks of its cap are slick with moss; a fighter pushed off it goes into the pond."
+}
+
+ground "The Hanger" {
+    is "wooded"
+    is "loose-footing"
+    note "The wood floor is beech mast and wet leaf over chalk on a steep slope, with the stepped gravel basins of the cress beds below; the tree trunks give cover and the slope gives way under a boot."
+}
+
+ground "The Pit" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "The Stone Floors" {
+    is "dark"
+    is "overlooked"
+}
+
+ground "The Lofts" {
+    is "narrow"
+    is "overlooked"
+}
+

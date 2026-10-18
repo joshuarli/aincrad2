@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 48: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Sack-Linen Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 23050
+        sell-price 5762
+    }
+
+    remedy "Sack-Linen Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Screen Tea Compress" {
+        rarity "common"
+        kind "consumable"
+        buy-price 26450
+        sell-price 6612
+    }
+
+    remedy "Screen Tea Compress" {
+        kind "slow-draught"
+        heals 3540
+    }
+
+    item "Smock and Butterbur Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 39000
+        sell-price 9750
+    }
+
+    remedy "Smock and Butterbur Draught" {
+        kind "antidote"
+    }
+
+    item "Bluebrook Eye Wash" {
+        rarity "common"
+        kind "consumable"
+        buy-price 32950
+        sell-price 8237
+    }
+
+    remedy "Bluebrook Eye Wash" {
+        kind "tonic"
+    }
+
+    item "Carrier Eel Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 27180
+        sell-price 6795
+    }
+
+    remedy "Carrier Eel Net" {
+        kind "net"
+    }
+
+    item "Brass Weed-Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 24970
+        sell-price 6242
+    }
+
+    remedy "Brass Weed-Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+}
+
+battle {
+    item "sack-linen-dressing" ability="bind-wound" mirrors-item="Sack-Linen Dressing"
+    item "screen-tea-compress" ability="drink-slow-draught" mirrors-item="Screen Tea Compress"
+    item "smock-and-butterbur-draught" ability="drink-antidote" mirrors-item="Smock and Butterbur Draught"
+    item "bluebrook-eye-wash" ability="drink-tonic" mirrors-item="Bluebrook Eye Wash"
+    item "carrier-eel-net" ability="throw-net" mirrors-item="Carrier Eel Net"
+    item "brass-weed-smoke-pot" ability="throw-smoke" mirrors-item="Brass Weed-Smoke Pot"
+}

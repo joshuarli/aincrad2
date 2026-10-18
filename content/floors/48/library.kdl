@@ -1,0 +1,164 @@
+pack "world"
+
+item "Ash and Alder" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 30700
+    sell-price 7675
+}
+book "Ash and Alder" {
+    craft "carpentry"
+    teaches "shape-ash-haft"
+    teaches "make-alder-stave"
+    teaches "make-cane-splitters-knife"
+    teaches "make-ash-plank-table"
+    teaches "make-alder-reel-rod"
+    min-proficiency 0
+    from how="shop" id="lindarth-general"
+    price 30700
+}
+
+item "Brass and Helve" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 43900
+    sell-price 10975
+}
+book "Brass and Helve" {
+    craft "smithing"
+    teaches "fit-mill-brass-fittings"
+    teaches "make-willow-shafted-eel-spear"
+    teaches "make-wheelwrights-mallet"
+    teaches "make-dressers-pick"
+    teaches "make-bell-frame-lamp"
+    min-proficiency 0
+    from how="shop" id="lindarth-general"
+    price 43900
+}
+
+item "Bark and Pelt" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 30700
+    sell-price 7675
+}
+book "Bark and Pelt" {
+    craft "tailoring"
+    teaches "make-alder-bark-jerkin"
+    teaches "make-pony-hide-hood"
+    teaches "make-mink-fur-mitts"
+    teaches "make-brass-scaled-hood"
+    min-proficiency 0
+    from how="shop" id="lindarth-general"
+    price 30700
+}
+
+item "The Peal Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 26300
+    sell-price 6575
+}
+book "The Peal Board" {
+    craft "cooking"
+    teaches "trout-poached-in-the-meet"
+    teaches "four-heads-cress-soup"
+    teaches "hearthstone-cakes"
+    teaches "grayling-and-smock"
+    teaches "eel-stewed-with-leek"
+    teaches "crayfish-boiled-with-cress"
+    teaches "butterbur-in-two-waters"
+    teaches "hare-with-kale"
+    teaches "roach-and-perch-fried-in-meal"
+    teaches "tench-in-kale"
+    teaches "snipe-on-a-flat-cake"
+    teaches "roe-with-blusher"
+    teaches "pike-with-leek-and-smock"
+    teaches "the-weir-pot"
+    teaches "the-head-weir-table"
+    min-proficiency 0
+    from how="shop" id="lindarth-general"
+    price 26300
+}
+
+item "Bell and Tea" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 30700
+    sell-price 7675
+}
+book "Bell and Tea" {
+    craft "mixing"
+    teaches "screen-tea"
+    teaches "make-sail-ray-salve"
+    min-proficiency 0
+    from how="shop" id="lindarth-general"
+    price 30700
+}
+
+item "Brooks, Pond and Carriers" {
+    rarity "common"
+    kind "book"
+    buy-price 17600
+    sell-price 4400
+}
+book "Brooks, Pond and Carriers" {
+    fact "The Brooks are in Cressbeds and begin a fresh day with one hundred and ten catches."
+    fact "Chalk trout hold on the gravel of the Brooks, and chalk grayling is taken only by an angler who knows the water."
+    fact "The Head Pond is in The Head Weir and begins a fresh day with ninety catches."
+    fact "Pond roach graze the weed of the Head Pond, and pond pike is taken only by an angler who knows the water."
+    fact "The Sill Grayling takes mayfly nymph bait in clear weather between hours 17 and 21."
+    fact "The Carriers are in Greenmeads and begin a fresh day with seventy catches."
+    fact "The Meadow Trout takes shrimp bait in a fog between hours 6 and 10."
+    fact "Neither The Meadow Trout nor The Sill Grayling can be held on any rod but the Weir Cane Rod."
+    fact "Meadow hare lies out on Greenmeads all year, and mead snipe keeps to the same grass in winter."
+    fact "Hanger roe is taken only between hours 4 and 8."
+    min-proficiency 0
+    from how="shop" id="lindarth-general"
+    price 17600
+}
+
+item "Under the Weir" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Under the Weir" {
+    craft "smithing"
+    teaches "make-pipers-eel-spear"
+    teaches "make-chip-faced-mill-bill"
+    teaches "make-weed-chain-hauberk"
+    min-proficiency 760
+    from how="chest" id="the-last-weir-flint-cache"
+    copies 2
+}
+
+item "Cane and Comb" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Cane and Comb" {
+    craft "carpentry"
+    teaches "make-weir-cane-rod"
+    teaches "make-comb-paper-shelf"
+    teaches "make-alder-tally-board"
+    min-proficiency 760
+    from how="quest" id="voles-off-the-wall"
+}
+
+item "The Last Fall" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Last Fall" {
+    craft "smithing"
+    teaches "make-crank-claw-tilt-maul"
+    min-proficiency 890
+    from how="find" id="The Crank Loft"
+    copies 1
+}

@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Signal Crayfish. The invader, bigger and bolder than the chalk crayfish and black on the claw, that eats the trout's eggs and the weed and has cleared every stream it has reached of the native kind. Nobody can say how it came; the cress growers date it by the alder.
+
+world {
+    monster "Signal Crayfish" {
+        level 56
+        col-min 117200
+        col-max 122000
+        drop "Signal Crayfish Shell" chance=600 quantity=1
+        drop "Signal Crayfish Claw" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "signal-crayfish-black-claws-opened-wide"
+    cue "signal-crayfish-claw-closing-on-a-strap"
+    cue "signal-crayfish-tail-driven-under-the-body"
+
+    // A black claw closes on the strap of a plate or a brigandine and cuts it through as it closes.
+    ability "signal-crayfish-strap-cut" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=160
+            }
+        }
+        telegraph at=0 cue="signal-crayfish-black-claws-opened-wide" specificity=2
+        telegraph at=12 cue="signal-crayfish-claw-closing-on-a-strap" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // Both claws close and the tail is driven under the body, so that the animal sits on the fighter it has taken.
+    ability "signal-crayfish-black-hold" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=20 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=60
+            }
+        }
+        telegraph at=0 cue="signal-crayfish-black-claws-opened-wide" specificity=1
+        telegraph at=10 cue="signal-crayfish-tail-driven-under-the-body" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "signal-crayfish-claws" slot="jaws" natural=#true {
+        weapon family="crayfish-claws" power=6 channel="pierce" penetration=230 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "signal-crayfish-strap-cut"
+        grants "signal-crayfish-black-hold"
+    }
+
+    equipment "signal-crayfish-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 2
+        }
+    }
+
+    // Its shell turns a cut and a thrust, and a blow of weight does much more, so a hammer or a mace is the answer; its claws cut the straps of mail and plate as they close and its hold pins whoever it takes.
+    species "signal-crayfish" body="turtle" doctrine="mob" bulk=500 tags="turtle bruiser" mirrors-monster="Signal Crayfish" {
+        attribute "might" 15
+        attribute "agility" 11
+        attribute "endurance" 16
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "signal-crayfish-claws"
+        natural "signal-crayfish-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "signal-crayfish-black-claws-opened-wide" "the black claws opened wide"
+    term "cue" "signal-crayfish-claw-closing-on-a-strap" "one black claw closing on a strap"
+    term "cue" "signal-crayfish-tail-driven-under-the-body" "the tail driven under the body"
+    term "ability" "signal-crayfish-strap-cut" "strap cut"
+    term "ability" "signal-crayfish-black-hold" "black hold"
+    term "equipment" "signal-crayfish-claws" "claws"
+    term "species" "signal-crayfish" "signal crayfish" plural="signal crayfish"
+}

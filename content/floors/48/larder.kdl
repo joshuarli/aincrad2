@@ -1,0 +1,458 @@
+world {
+
+    item "Mill Leek" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 18
+        sell-price 4
+    }
+
+    ingredient "Mill Leek" {
+        group "greens"
+        from how="garden"
+    }
+
+    item "Carrier Kale" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 18
+        sell-price 4
+    }
+
+    ingredient "Carrier Kale" {
+        group "greens"
+        from how="garden"
+    }
+
+    item "Chalk Crayfish Meat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1750
+        sell-price 437
+    }
+
+    ingredient "Chalk Crayfish Meat" {
+        group "fish"
+        from how="drop" id="Chalk Crayfish"
+        raw-risk "food-poisoned" chance=500
+    }
+
+    item "Smoked Brook Trout" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 3700
+        sell-price 925
+    }
+
+    ingredient "Smoked Brook Trout" {
+        group "fish"
+        from how="quest" id="black-claws-from-the-streams"
+    }
+
+    item "Shrimp Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1000
+        sell-price 250
+    }
+
+    ingredient "Shrimp Bait" {
+        group "bait"
+        from how="shop" id="lindarth-general"
+    }
+
+    item "Mayfly Nymph Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1000
+        sell-price 250
+    }
+
+    ingredient "Mayfly Nymph Bait" {
+        group "bait"
+        from how="drop" id="Great Mayfly"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "trout-poached-in-the-meet" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Trout Poached in the Meet" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Chalk Trout" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Peal Board"
+    }
+
+    recipe "four-heads-cress-soup" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Four Heads Cress Soup" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Brook Cress" 3
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Peal Board"
+    }
+
+    item "Hearthstone Cakes" {
+        rarity "common"
+        kind "food"
+        buy-price 13990
+        sell-price 3497
+    }
+
+    dish "Hearthstone Cakes" {
+        savour "grain"
+        price 13990
+        keeps #true
+    }
+
+    recipe "hearthstone-cakes" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hearthstone Cakes" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Flour" 3
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Peal Board"
+    }
+
+    item "Grayling and Smock" {
+        rarity "common"
+        kind "food"
+        buy-price 14400
+        sell-price 3600
+    }
+
+    dish "Grayling and Smock" {
+        savour "fish"
+        price 14400
+    }
+
+    recipe "grayling-and-smock" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Grayling and Smock" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Chalk Grayling" 2
+        ingredient "Mead Smock" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Peal Board"
+    }
+
+    item "Eel Stewed with Leek" {
+        rarity "common"
+        kind "food"
+        buy-price 14700
+        sell-price 3675
+    }
+
+    dish "Eel Stewed with Leek" {
+        savour "fish"
+        price 14700
+    }
+
+    recipe "eel-stewed-with-leek" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Eel Stewed with Leek" qty=1
+        difficulty 468
+        minutes 90
+        ingredient "Carrier Eel" 2
+        ingredient "Mill Leek" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Peal Board"
+    }
+
+    item "Crayfish Boiled with Cress" {
+        rarity "common"
+        kind "food"
+        buy-price 14500
+        sell-price 3625
+    }
+
+    dish "Crayfish Boiled with Cress" {
+        savour "fish"
+        price 14500
+    }
+
+    recipe "crayfish-boiled-with-cress" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Crayfish Boiled with Cress" qty=1
+        difficulty 470
+        minutes 50
+        ingredient "Chalk Crayfish Meat" 3
+        ingredient "Brook Cress" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Peal Board"
+    }
+
+    item "Butterbur in Two Waters" {
+        rarity "common"
+        kind "food"
+        buy-price 14000
+        sell-price 3500
+    }
+
+    dish "Butterbur in Two Waters" {
+        savour "greens"
+        price 14000
+    }
+
+    recipe "butterbur-in-two-waters" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Butterbur in Two Waters" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Bank Butterbur" 2
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Peal Board"
+    }
+
+    item "Hare with Kale" {
+        rarity "common"
+        kind "food"
+        buy-price 14500
+        sell-price 3625
+    }
+
+    dish "Hare with Kale" {
+        savour "red-meat"
+        price 14500
+    }
+
+    recipe "hare-with-kale" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare with Kale" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Carrier Kale" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Peal Board"
+    }
+
+    item "Roach and Perch Fried in Meal" {
+        rarity "common"
+        kind "food"
+        buy-price 14200
+        sell-price 3550
+    }
+
+    dish "Roach and Perch Fried in Meal" {
+        savour "fish"
+        price 14200
+    }
+
+    recipe "roach-and-perch-fried-in-meal" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Roach and Perch Fried in Meal" qty=1
+        difficulty 464
+        minutes 40
+        ingredient "Pond Roach" 1
+        ingredient "Pond Perch" 1
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Peal Board"
+    }
+
+    item "Tench in Kale" {
+        rarity "common"
+        kind "food"
+        buy-price 14300
+        sell-price 3575
+    }
+
+    dish "Tench in Kale" {
+        savour "fish"
+        price 14300
+    }
+
+    recipe "tench-in-kale" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Tench in Kale" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Carrier Tench" 2
+        ingredient "Carrier Kale" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Peal Board"
+    }
+
+    item "Snipe on a Flat Cake" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 46100
+        sell-price 11525
+    }
+
+    dish "Snipe on a Flat Cake" {
+        savour "red-meat"
+        price 46100
+    }
+
+    recipe "snipe-on-a-flat-cake" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Snipe on a Flat Cake" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Peal Board"
+    }
+
+    item "Roe with Blusher" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 43300
+        sell-price 10825
+    }
+
+    dish "Roe with Blusher" {
+        savour "red-meat"
+        price 43300
+    }
+
+    recipe "roe-with-blusher" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Roe with Blusher" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Hanger Blusher" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Peal Board"
+    }
+
+    item "Pike with Leek and Smock" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 44800
+        sell-price 11200
+    }
+
+    dish "Pike with Leek and Smock" {
+        savour "fish"
+        price 44800
+    }
+
+    recipe "pike-with-leek-and-smock" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Pike with Leek and Smock" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Pond Pike" 2
+        ingredient "Mill Leek" 1
+        ingredient "Mead Smock" 1
+        servings 3
+        in-book "The Peal Board"
+    }
+
+    item "The Weir Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 73300
+        sell-price 18325
+    }
+
+    dish "The Weir Pot" {
+        savour "fish"
+        price 73300
+    }
+
+    recipe "the-weir-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "The Weir Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Chalk Trout" 1
+        ingredient "Chalk Grayling" 1
+        ingredient "Miller's Thumb" 1
+        ingredient "Mead Smock" 1
+        servings 4
+        in-book "The Peal Board"
+    }
+
+    item "The Head Weir Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 73300
+        sell-price 18325
+    }
+
+    dish "The Head Weir Table" {
+        savour "fish"
+        price 73300
+    }
+
+    recipe "the-head-weir-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Head Weir Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Meadow Trout" 1
+        ingredient "The Sill Grayling" 1
+        ingredient "Pond Pike" 1
+        ingredient "Venison" 2
+        ingredient "Mill Leek" 2
+        ingredient "Carrier Kale" 2
+        servings 12
+        in-book "The Peal Board"
+    }
+
+    recipe "screen-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Screen Tea" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Screen Leaf" 1
+        in-book "Bell and Tea"
+    }
+
+}

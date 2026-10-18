@@ -1,0 +1,338 @@
+pack "world"
+
+moment "Scale in the sheet" {
+    title "Scale in the sheet"
+    describe "The sheet of the Last Weir falls through the foot of the column of flies with dark flakes in it, blue-black and thin, that turn over once in the light and go on down with the spent flies. It takes the colour of the sky as it goes, and is mist before it has fallen the height of the last mill."
+    location "The Last Weir"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 20
+    days 0 65535
+    notice 400
+    weather "clear"
+    keepsake "Hammer scale"
+}
+
+item "Hammer scale" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The cloud parts below the sheet" {
+    title "The cloud parts below the sheet"
+    describe "As the clear evening ends, when the mist has fallen from the lip and the light is level, the cloud under the weir parts for a moment and shows a thin dark gutter running into a pool set in colour, far below, where the water goes on."
+    location "The Last Weir"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 18 20
+    days 28 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Dark leaves on the down" {
+    title "Dark leaves on the down"
+    describe "The wind that follows the water east drops thin drifts of dark curled leaf over the rim, a thumb long and dry as paper, and they lie in the grass of the down and in a brown line under the screen at the weir. The hay smell of them comes down the bank before the leaves are seen."
+    location "The Last Weir"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 17
+    days 14 65535
+    notice 400
+    keepsake "Withered tea leaf"
+}
+
+item "Withered tea leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Four colours in one bed" {
+    title "Four colours in one bed"
+    describe "For a hundred paces below the Meet the four brooks lie side by side in a single bed, white over the marl, grey over the flint, blue out of the pit and brown as weak tea, and each keeps its colour to the end of the reach before the river takes them together."
+    location "Lindarth"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 16
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "The bright edge of the meadows" {
+    title "The bright edge of the meadows"
+    describe "In the afternoon the sun comes level from the open east along the water, and every blade of Greenmeads has a bright edge; the carriers throw their light up under the eaves of the cottages in nets that slide and fold, and a second river of light runs the other way under the roof."
+    location "Greenmeads"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 15 18
+    days 14 65535
+    notice 400
+    weather "clear"
+}
+
+moment "A blue head in the stone-chip" {
+    title "A blue head in the stone-chip"
+    describe "In the chip heaped under a dressing floor where a runner stone has been dressed, one small furred grey plant has put up a single pale blue head between the flakes of stone. The dresser's boy who finds it steps round it."
+    location "The Sack Road"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 42 65535
+    notice 400
+    keepsake "Pressed grey head"
+}
+
+item "Pressed grey head" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The nine hammers" {
+    title "The nine hammers"
+    describe "From the head of the flight the hammers of the nine battery mills knock down the valley one after another, each on its own wheel, and no two fall at the same rate, so that the knock runs down the fall in no rhythm at all."
+    location "Blackfalls"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 18
+    days 0 65535
+    notice 400
+}
+
+moment "Sluices down at dusk" {
+    title "Sluices down at dusk"
+    describe "At dusk the corn mills lower their sluices one after another down the valley, each ringing its bell as it does, and the wheels run down in order from the Meet, and the noise thins to Blackfalls and the weirs. The wasps in the beams go quiet as the wheels run down."
+    location "The Sack Road"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 20
+    days 14 65535
+    notice 400
+}
+
+moment "A chain along a reach" {
+    title "A chain along a reach"
+    describe "After dark, with the draw out of the races, the weir people come up onto the sills and cut the weed by feel; a whisper of chain along a reach, once, and a raft of weed turns down the pond into the dark."
+    location "The Head Weir"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 20 23
+    days 28 65535
+    notice 400
+}
+
+moment "The quiet after the stair" {
+    title "The quiet after the stair"
+    describe "A hammerman who has come up the stair from a journey below lies down in a bunk at Sweetmeal, and the knock of the hammers reaches him through the floor at last, a knocking in the ground, and he sleeps at once, as he could not in the quiet of the floors below."
+    location "Lindarth"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 22 23
+    days 42 65535
+    notice 400
+}
+
+moment "A plank in the lamplight" {
+    title "A plank in the lamplight"
+    describe "Every plank walk is lit at both ends, and nobody crosses a carrier unlit; a woman with a basket of loaves stops at the near lamp, trims it, takes the notch in the rail with her free hand, and crosses."
+    location "Greenmeads"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 19 23
+    days 14 65535
+    notice 400
+}
+
+moment "The bell before the sluice" {
+    title "The bell before the sluice"
+    describe "A miller rings the bell of his second wheel, and the weir people are in the pool at the first stroke; then he winds the sluice up a finger to a stroke, and does not hurry it, for the train of cogs will not be hurried."
+    location "The Sack Road"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 0 65535
+    notice 400
+}
+
+moment "A tree by tally" {
+    title "A tree by tally"
+    describe "The Head Drowner walks the Hanger with a tally stick and a hatchet, and takes down the one beech of the year that the tally names; the sap smells of stewed tea."
+    location "The Hanger"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 16
+    days 42 65535
+    notice 400
+}
+
+moment "A stranger's first night" {
+    title "A stranger's first night"
+    describe "A stranger who has taken a bunk between the meal chutes of Sweetmeal lies with the floor shaking under him in time with the stones, and does not sleep."
+    location "Lindarth"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 20 23
+    days 28 65535
+    notice 400
+}
+
+moment "Cress in January" {
+    title "Cress in January"
+    describe "A grower of the Whitebrook cuts a bed in the frost with her knife at the water's edge, and the steam of the head stands round her to the waist; and the leaf tastes as it does in the heat of summer."
+    location "Cressbeds"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 12
+    days 0 65535
+    notice 400
+}
+
+moment "Ponies in a string" {
+    title "Ponies in a string"
+    describe "A string of ponies on the Sack Road comes down with sacks of grain, nose to tail, and the foals bought from the plains below trot beside them with their heads up."
+    location "The Sack Road"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 16
+    days 0 65535
+    notice 400
+}
+
+moment "A hen and a mink" {
+    title "A hen and a mink"
+    describe "A mink sits on the top of the wall of a village on the stream side in the sun, and the growers let it be, as they do until it takes a hen; a hen goes scratching below it, and nobody hurries her."
+    location "Cressbeds"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 17
+    days 14 65535
+    notice 400
+}
+
+moment "A seat of millstone" {
+    title "A seat of millstone"
+    describe "In a yard of Lindarth a child sits on a worn-out millstone laid flat in the gravel, swinging its heels, as another child sat on it before and another before that, and the hollow in the middle is as smooth as a bowl."
+    location "Lindarth"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 17
+    days 28 65535
+    notice 400
+}
+
+moment "A charge for the brass house" {
+    title "A charge for the brass house"
+    describe "Beside the casting sheds a founder's boy weighs copper, zinc earth and charcoal into the clay pots and counts the charge by the pot, and the pots are lidded and left, and not touched for days."
+    location "Blackfalls"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 18
+    days 14 65535
+    notice 400
+}
+
+moment "A bell in Redwash clay" {
+    title "A bell in Redwash clay"
+    describe "At the foot of the flight a bell is knocked out of its mould of Redwash clay and rung once with a hammer, short and bright, and dies at once; the founder lifts it to his ear, nods, and hangs it on the rack."
+    location "Blackfalls"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 400
+}
+
+moment "A pan from a cake" {
+    title "A pan from a cake"
+    describe "In the battery mill a tilt hammer on its ash helve beats a cake of copper out to a pan, a stroke to the second, and the hammerman turns it with tongs at every fall without looking."
+    location "Blackfalls"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 17
+    days 42 65535
+    notice 400
+}
+
+moment "Four steps at a door" {
+    title "Four steps at a door"
+    describe "Four small stones lie one above another in the gravel at the foot of Sweetmeal, each the width of a dinner dish and dished a thumb deep, grey, black, red and the pale of a bread crust; an apprentice treads them on his first morning, counting aloud as he goes, and the rim of each is chipped once on the same side."
+    location "Lindarth"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 10
+    days 0 65535
+    notice 400
+    keepsake "Step grit"
+}
+
+item "Step grit" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The tea is weighed" {
+    title "The tea is weighed"
+    describe "The broker of the Peal weighs a chest of finished tea from Myujen on a brass balance at the far side of the long board, and the drinkers lean in to smell it as the lid comes off; it is on its way down every stair."
+    location "Lindarth"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 20
+    days 28 65535
+    notice 400
+}
+
+moment "Smock on the tongue" {
+    title "Smock on the tongue"
+    describe "A drowner's boy on the bank of a pane pulls a handful of mead smock, lilac-flowered, and eats the leaves raw with salt from his pocket, wincing at the bite of it."
+    location "Greenmeads"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 11
+    days 14 65535
+    notice 400
+}
+
+moment "An eel from the ditch" {
+    title "An eel from the ditch"
+    describe "A woman on the planks of Greenmeads draws a long brown eel from the winter ditch on an eel-spear and kills it on the bank, and carries it home to be stewed through, because no one eats it any other way."
+    location "Greenmeads"
+    occasion "fish"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 10
+    days 42 65535
+    notice 400
+    weather "overcast"
+}

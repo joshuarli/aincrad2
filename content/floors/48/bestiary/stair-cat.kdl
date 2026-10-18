@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Stair Cat. A spotted cat of the leaf shade, small and long in the leg, that has come down the stair with the draught and is ill at home on a wet step. It lives on the rats of the Lofts and the voles that come in from the pit.
+
+world {
+    monster "Stair Cat" {
+        level 55
+        col-min 112800
+        col-max 115400
+        drop "Stair Cat Pelt" chance=600 quantity=1
+        drop "Stair Cat Fang" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "stair-cat-spotted-shape-low-in-the-mist"
+    cue "stair-cat-ears-flat-at-knee-height"
+
+    // A bite at the back of the knee out of the mist, and the cat is gone into it before the fighter has turned.
+    ability "stair-cat-leg-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=72
+            }
+        }
+        telegraph at=0 cue="stair-cat-spotted-shape-low-in-the-mist" specificity=1
+        telegraph at=6 cue="stair-cat-ears-flat-at-knee-height" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // Three claws drawn down the calf in passing, with the cat already on the next tier.
+    ability "stair-cat-mist-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=16
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="stair-cat-spotted-shape-low-in-the-mist" specificity=1
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    equipment "stair-cat-claws" slot="jaws" natural=#true {
+        weapon family="hut-cat-claws" power=4 channel="slash" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "stair-cat-leg-bite"
+        grants "stair-cat-mist-rake"
+    }
+
+    equipment "stair-cat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The spotted shape low in the mist is the whole warning, and the bite at the back of the knee follows at once; the cat goes into the mist after each bite, so the fighter who stays upright and does not chase it takes the least.
+    species "stair-cat" body="quadruped" doctrine="harry" bulk=350 tags="beast quadruped skirmisher" mirrors-monster="Stair Cat" {
+        attribute "might" 11
+        attribute "agility" 18
+        attribute "endurance" 10
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stair-cat-claws"
+        natural "stair-cat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stair-cat-spotted-shape-low-in-the-mist" "a spotted shape low in the mist beside a tier"
+    term "cue" "stair-cat-ears-flat-at-knee-height" "the ears laid flat at knee height"
+    term "ability" "stair-cat-leg-bite" "leg bite"
+    term "ability" "stair-cat-mist-rake" "mist rake"
+    term "equipment" "stair-cat-claws" "claws"
+    term "species" "stair-cat" "stair cat" plural="stair cats"
+}
