@@ -1,0 +1,158 @@
+pack "world"
+
+moment "Four bars across the sill" {
+    title "Four bars across the sill"
+    describe "Across the sill of the Old Gate, set flush in the paving where the Wheel Stair crosses into the Glass Tier, four bars of clear crystal lie side by side, each the length of a forearm and as thick as a wrist. The tops have gone cloudy under the feet that cross them; one has a violet cast, one a thread of rust, one is flawless, and one is frosted through by a hundred small cracks."
+    location "Granzam"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 19
+    days 0 65535
+    notice 400
+}
+
+moment "Soot on the new snow" {
+    title "Soot on the new snow"
+    describe "After a night of wind the new snow of the Foot is speckled from the rim to the Horn Posts with chips of black glass no bigger than a fingernail, curved like shell and sharp enough to part a thread. They lie on the white like soot, and the first of the gatherers, in felt mittens with a brush and a pan, is already out among them in the low light."
+    location "The Foot"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 11
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Black Glass Chip"
+}
+
+item "Black Glass Chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The seam lit white" {
+    title "The seam lit white"
+    describe "On the bench at the end of the Crystal Ledge the sun comes in along the rim and strikes the seam of clear quartz before it strikes anything else on the floor, and the whole face goes white to the top at once, like a window with the lamp behind it. Below the black rail the cloud lies level, and to the south the orange lip of the Iron Fall catches fire a breath later."
+    location "The Foot"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Steam off the pond" {
+    title "Steam off the pond"
+    describe "The Adit Pond smokes in the cold at the head of the Race, a low white steam that stands on the water and does not drift, with the iron stakes round the edge black in it and a boy's line going down into it from each. Behind, the lamps of the High Tier are lit already, and the only sound is the water falling from the pond into the cut."
+    location "Granzam"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 22
+    days 0 65535
+    notice 350
+}
+
+moment "The carts on the curve" {
+    title "The carts on the curve"
+    describe "A loaded cart comes down the Great Incline by its own weight, and at the curve above the Portals the iron takes up a long thin whine that rises and then drops into the brake. Before it has ended the next coupling clanks, and the next, so that the sound is never still and a listener who has stopped hearing it hears it again."
+    location "Shaftfoot"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 23
+    days 0 65535
+    notice 300
+}
+
+moment "A spear's length apart" {
+    title "A spear's length apart"
+    describe "Over the crust of the Snowfield the banded poles go up in a line, black and white and a spear's length apart, each one set by hand and renewed each autumn, and the snow between them is smooth and shows no track at all. A walker sights from pole to pole and lets the gaps between them close behind."
+    location "Lode Cuttings"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 16
+    days 0 65535
+    notice 400
+}
+
+moment "The Snowfield in its own shadow" {
+    title "The Snowfield in its own shadow"
+    describe "Above the highest pit the Snowfield lies in the shadow of the dome, blue where the sun is on every other slope, and without a footprint on it from edge to edge. A few grey lichens show at the edge of the crust, and a reindeer stands among them cropping, quite alone, with its breath standing in front of it."
+    location "Lode Cuttings"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 11 15
+    days 0 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Light handed down the gallery" {
+    title "Light handed down the gallery"
+    describe "In the mouth of the Black Adit no flame is carried, and the face a mile in is lit by sheets of polished steel handed down the gallery from a lamp at the portal, each one tilted by a man standing against the wall. The light comes along them in a pale line, thinner at every sheet, and shows the seam in the end as a dark band as thick as a door."
+    location "Black Measures"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 18
+    days 0 65535
+    notice 450
+}
+
+moment "Green under the glass" {
+    title "Green under the glass"
+    describe "On the Glass Tier a long house of Granzam's own glass stands over beds of carted soil, warmed by a coal stove and a pipe of Race water, and under the white roof the cress and the turnip tops are green in the snow of the street. The panes run with wet at the eaves, and a woman with a basket is cutting."
+    location "Granzam"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 0 65535
+    notice 400
+}
+
+moment "The crust goes back on the plate" {
+    title "The crust goes back on the plate"
+    describe "The pie comes to the table at the Buffer in a hard crust held by its edge, and the miners at the long board eat the lamb and turnip and onion out of it with a spoon and lay the crust back on the plate, whole and ring-shaped with the thumbprints of the cook still crimped in it. The checks hang on their hooks behind the bar."
+    location "Granzam"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 22
+    days 0 65535
+    notice 350
+}
+
+moment "Pale on the grit" {
+    title "Pale on the grit"
+    describe "In the grit that lies under the Cliff there is a flower on a thread as thin as a hair and a hand long, with petals like blown glass, and when the sun reaches the foot of the Cliff the buds open all together and the grit looks as though a frost had come back. By dusk they have shut."
+    location "Whelp Ledges"
+    occasion "forage"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 13
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Shards in the wind" {
+    title "Shards in the wind"
+    describe "From a hollow in the gravel a long way off comes a ringing like small bells, thin and uneven and never the same note twice, and a walker who follows the glint across the Foot finds a pit full of green and blue and amber shards moving against each other as the wind comes over the lip. It stops when the wind drops."
+    location "The Foot"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 16
+    days 0 65535
+    notice 400
+    weather "wind"
+}
