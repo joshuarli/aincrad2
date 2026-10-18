@@ -33,8 +33,9 @@ dwelling "The Lee Wall House" {
     feature "kitchen"
     feature "larder"
     feature "bench"
+    feature "garden"
     furnish-slots 6
-    describe "A dry-stone house against the lee wall of the Wedge with a hearth that burns peat cut dry from the sedge hollows, a larder cut down into the rock of the cleft floor, and a heath bench along the wall under the slab."
+    describe "A dry-stone house against the lee wall of the Wedge with a hearth that burns peat cut dry from the sedge hollows, a larder cut down into the rock of the cleft floor, a heath bench along the wall under the slab, and a trough of cut peat on the lee side for kale and chive."
     drawback "The peat smokes in damp weather and the whole house smells of it, and the larder sweats from the rock below."
 }
 
@@ -73,7 +74,8 @@ dwelling "The Raikora Head House" {
     feature "kitchen"
     feature "bench"
     feature "larder"
+    feature "garden"
     furnish-slots 6
-    describe "A dry-stone house at the upper end of the Raikora where the nets' water runs into the trough, with a hearth of peat, a bench by the door and a larder cut into the bench rock."
+    describe "A dry-stone house at the upper end of the Raikora where the nets' water runs into the trough, with a hearth of peat, a bench by the door, a larder cut into the bench rock and a peat trough along the trough wall."
     drawback "The trough runs under the wall and the house hears the water at every hour, and the nets are shaken down at first light a few paces from the door."
 }

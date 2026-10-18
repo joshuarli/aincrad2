@@ -155,15 +155,71 @@ world {
         strength 0
     }
 
-    item "Raikora Water" {
+    item "Raikora Tea" {
         rarity "common"
         kind "drink"
         buy-price 2223
         sell-price 555
     }
-    drink "Raikora Water" {
+    drink "Raikora Tea" {
         kind "soft"
         strength 0
+    }
+
+    item "Corkscrew Hair-Root" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lure Pitcher's Wet Lip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Maze Spider's Anchor Line" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Water Spider's Air Bell" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Roll Frog's Black Skin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tarn Skin's Rim Flake" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cairn Thing's Grey Cement" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Spine Pod's Spent Husk" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
     }
 
     item "Great Cairn's Pale Hide" {
