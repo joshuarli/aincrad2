@@ -1,0 +1,307 @@
+pack "world"
+
+item "Creek Mullet" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11500
+    sell-price 11500
+}
+
+fish "Creek Mullet" {
+}
+
+item "Creek Shad" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12100
+    sell-price 12100
+}
+
+fish "Creek Shad" {
+}
+
+item "Creek Perch" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 50400
+    sell-price 50400
+}
+
+fish "Creek Perch" {
+}
+
+item "Mud Goby" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11300
+    sell-price 11300
+}
+
+fish "Mud Goby" {
+}
+
+item "Peg Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 53000
+    sell-price 53000
+}
+
+fish "Peg Eel" {
+}
+
+item "Creek Prawn" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12700
+    sell-price 12700
+}
+
+fish "Creek Prawn" {
+    raw-risk "food-poisoned"
+}
+
+item "Apron Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 13200
+    sell-price 13200
+}
+
+fish "Apron Loach" {
+}
+
+item "Apron Mahseer" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 55200
+    sell-price 55200
+}
+
+fish "Apron Mahseer" {
+}
+
+item "The Mouth Perch" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1414900
+    sell-price 1414900
+}
+
+fish "The Mouth Perch" {
+    named #true
+    strength 950
+    lore "Said at the Landing to be a perch as long as a skiff, lying in the shadow of the oldest post at the Landing's end; nobody has landed it."
+}
+
+item "The Throat Mahseer" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1414900
+    sell-price 1414900
+}
+
+fish "The Throat Mahseer" {
+    named #true
+    strength 950
+    lore "Said at Khorthal to be a mahseer with scales as large as a palm, lying behind the fall and rising at the first drum; nobody has landed it."
+}
+
+water "The Creeks" {
+    location "Senumdi"
+    describe "The main creek and the lanes that fork from it, fished from skiffs and from the gaps of the weirs by line and by net, in brown warm water that shows nothing a hand down. The perch lies in the deep reaches, the mullet grazes the silt along the banks, and the shad runs up the Reach on the rise."
+    stock-per-day 110
+    named-fish "The Mouth Perch"
+    catch "Creek Mullet" weight=520 min-proficiency=0
+    catch "Creek Shad" weight=300 min-proficiency=250
+    catch "Creek Perch" weight=179 min-proficiency=470
+    catch "The Mouth Perch" weight=1 min-proficiency=950 from-hour=5 to-hour=7 weather="clear" bait="Mud Worm Bait"
+}
+
+water "The Ebb Pools" {
+    location "Mouth Flat"
+    describe "The pools the ebb leaves in the mud of the Flat and in the channels between the pegs, shallow, warm and brown, fished by hand where the water stands. The goby walks on the mud on its fins, the eel lies out the ebb in its burrow among the pegs and breathes air there, and the prawn lies in the channels."
+    stock-per-day 90
+    catch "Mud Goby" weight=520 min-proficiency=0
+    catch "Creek Prawn" weight=300 min-proficiency=250
+    catch "Peg Eel" weight=180 min-proficiency=480
+}
+
+water "The Apron Pool" {
+    location "Khorthal"
+    describe "The clear cold pool at the foot of the Apron where the water out of the Throat first comes to rest, fished with a line from the Apron's edge at the give. The mahseer holds in the cold water and the loach lies under the stones, and the husks the give brings down turn in the shallows."
+    stock-per-day 70
+    named-fish "The Throat Mahseer"
+    catch "Apron Loach" weight=520 min-proficiency=0
+    catch "Apron Mahseer" weight=479 min-proficiency=480
+    catch "The Throat Mahseer" weight=1 min-proficiency=950 from-hour=9 to-hour=11 weather="overcast" bait="Beech Husk Bait"
+}
+
+battle {
+    cue "mouth-perch-takes-the-worm-in-the-post-shadow"
+    status "work-the-mouth-perch-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-mouth-perch-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="mouth-perch-takes-the-worm-in-the-post-shadow" specificity=1
+        telegraph at=12 cue="mouth-perch-takes-the-worm-in-the-post-shadow" specificity=2
+        telegraph at=24 cue="mouth-perch-takes-the-worm-in-the-post-shadow" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-mouth-perch-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "mouth-perch-runs-along-the-landing-piles"
+    status "work-the-mouth-perch-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-mouth-perch-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="mouth-perch-runs-along-the-landing-piles" specificity=1
+        telegraph at=12 cue="mouth-perch-runs-along-the-landing-piles" specificity=2
+        telegraph at=24 cue="mouth-perch-runs-along-the-landing-piles" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-mouth-perch-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "mouth-perch-shows-its-back-on-the-crest"
+    status "work-the-mouth-perch-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-mouth-perch-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="mouth-perch-shows-its-back-on-the-crest" specificity=1
+        telegraph at=12 cue="mouth-perch-shows-its-back-on-the-crest" specificity=2
+        telegraph at=24 cue="mouth-perch-shows-its-back-on-the-crest" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-mouth-perch-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-mouth-perch" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-mouth-perch-phase-1"
+        ability "work-the-mouth-perch-phase-2"
+        ability "work-the-mouth-perch-phase-3"
+    }
+    work-bout "work-the-mouth-perch" kind="line" title="The Mouth Perch" worker="work-worker" challenge="work-the-mouth-perch" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Mouth Perch" {
+        grades 30 50 70 90
+        phase "the perch mouthing the worm in the shadow of the oldest post" ability="work-the-mouth-perch-phase-1" response="work-give-line" cue="mouth-perch-takes-the-worm-in-the-post-shadow" mishap="work-the-mouth-perch-line-fouled"
+        phase "the perch running along the piles under the Landing" ability="work-the-mouth-perch-phase-2" response="work-turn-the-fish" cue="mouth-perch-runs-along-the-landing-piles" mishap="work-the-mouth-perch-line-snagged"
+        phase "the long back turning at the foot of the old post" ability="work-the-mouth-perch-phase-3" response="work-strike" cue="mouth-perch-shows-its-back-on-the-crest" mishap="work-the-mouth-perch-hook-slipped"
+    }
+
+    cue "throat-mahseer-mouths-the-husk-behind-the-fall"
+    status "work-the-throat-mahseer-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-throat-mahseer-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="throat-mahseer-mouths-the-husk-behind-the-fall" specificity=1
+        telegraph at=12 cue="throat-mahseer-mouths-the-husk-behind-the-fall" specificity=2
+        telegraph at=24 cue="throat-mahseer-mouths-the-husk-behind-the-fall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-throat-mahseer-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "throat-mahseer-turns-a-scale-in-the-white-water"
+    status "work-the-throat-mahseer-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-throat-mahseer-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="throat-mahseer-turns-a-scale-in-the-white-water" specificity=1
+        telegraph at=12 cue="throat-mahseer-turns-a-scale-in-the-white-water" specificity=2
+        telegraph at=24 cue="throat-mahseer-turns-a-scale-in-the-white-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-throat-mahseer-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "throat-mahseer-rises-at-the-drum"
+    status "work-the-throat-mahseer-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-throat-mahseer-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="throat-mahseer-rises-at-the-drum" specificity=1
+        telegraph at=12 cue="throat-mahseer-rises-at-the-drum" specificity=2
+        telegraph at=24 cue="throat-mahseer-rises-at-the-drum" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-throat-mahseer-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-throat-mahseer" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-throat-mahseer-phase-1"
+        ability "work-the-throat-mahseer-phase-2"
+        ability "work-the-throat-mahseer-phase-3"
+    }
+    work-bout "work-the-throat-mahseer" kind="line" title="The Throat Mahseer" worker="work-worker" challenge="work-the-throat-mahseer" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Throat Mahseer" {
+        grades 30 50 70 90
+        phase "the mahseer mouthing the husk behind the fall" ability="work-the-throat-mahseer-phase-1" response="work-give-line" cue="throat-mahseer-mouths-the-husk-behind-the-fall" mishap="work-the-throat-mahseer-line-fouled"
+        phase "a palm-wide scale turning over in the white water" ability="work-the-throat-mahseer-phase-2" response="work-turn-the-fish" cue="throat-mahseer-turns-a-scale-in-the-white-water" mishap="work-the-throat-mahseer-line-snagged"
+        phase "the mahseer rising with the first stroke of the drum" ability="work-the-throat-mahseer-phase-3" response="work-strike" cue="throat-mahseer-rises-at-the-drum" mishap="work-the-throat-mahseer-hook-slipped"
+    }
+
+}

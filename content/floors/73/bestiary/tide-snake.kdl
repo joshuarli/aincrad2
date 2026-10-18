@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Tide Snake. A banded water snake as long as a plank that goes up with the tide and follows the water into the villages, climbing the stilts of the walks past the collar every house has set against it. It bites from where it cannot be seen.
+
+world {
+    monster "Tide Snake" {
+        level 85
+        col-min 391000
+        col-max 399000
+        drop "Water-Snake Slough" chance=540 quantity=1
+        drop "Tide Snake Fang" chance=210 quantity=1
+    }
+}
+
+battle {
+    cue "tide-snake-ripple-against-the-current"
+    cue "tide-snake-banded-coil-in-the-gap"
+
+    // A banded head comes up through the finger-gap of the planks and takes the nearest fighter at the ankle, deep, and is gone down again.
+    ability "tide-snake-plank-gap-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2900 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=84
+            }
+        }
+        telegraph at=0 cue="tide-snake-ripple-against-the-current" specificity=1
+        telegraph at=12 cue="tide-snake-banded-coil-in-the-gap" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The snake lets go of the stilt it has climbed and strikes at the nearest leg as it falls.
+    ability "tide-snake-stilt-drop" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="tide-snake-ripple-against-the-current" specificity=1
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    equipment "tide-snake-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "tide-snake-plank-gap-bite"
+        grants "tide-snake-stilt-drop"
+    }
+
+    equipment "tide-snake-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // A ripple against the current beside a walk is the snake. It bites at the ankle from under the planks and drops back; the first bite is the heavy one and the bites after it are short. A broken tail gives up its skin whole.
+    species "tide-snake" body="serpent" doctrine="lurk" bulk=450 tags="serpent ambusher" mirrors-monster="Tide Snake" {
+        attribute "might" 11
+        attribute "agility" 17
+        attribute "endurance" 10
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "tide-snake-fangs"
+        natural "tide-snake-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "tide-snake-ripple-against-the-current" "a ripple against the current beside the walk"
+    term "cue" "tide-snake-banded-coil-in-the-gap" "a banded coil rising through the gap between two planks"
+    term "ability" "tide-snake-plank-gap-bite" "plank-gap bite"
+    term "ability" "tide-snake-stilt-drop" "stilt drop"
+    term "equipment" "tide-snake-fangs" "fangs"
+    term "species" "tide-snake" "tide snake" plural="tide snakes"
+}

@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 73: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Smoked Fish Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 89600
+        sell-price 22400
+    }
+
+    remedy "Smoked Fish Broth" {
+        kind "slow-draught"
+        heals 5290
+    }
+
+    item "Shrimp Paste Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 111500
+        sell-price 27875
+    }
+
+    remedy "Shrimp Paste Tonic" {
+        kind "tonic"
+    }
+
+    item "Creek Honey Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 78100
+        sell-price 19525
+    }
+
+    remedy "Creek Honey Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Boiled Bark Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 132100
+        sell-price 33025
+    }
+
+    remedy "Boiled Bark Antidote" {
+        kind "antidote"
+    }
+
+    item "Cone-Soot Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 84500
+        sell-price 21125
+    }
+
+    remedy "Cone-Soot Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Clay-Weighted Cast Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 92000
+        sell-price 23000
+    }
+
+    remedy "Clay-Weighted Cast Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "smoked-fish-broth" ability="drink-slow-draught" mirrors-item="Smoked Fish Broth"
+    item "shrimp-paste-tonic" ability="drink-tonic" mirrors-item="Shrimp Paste Tonic"
+    item "creek-honey-dressing" ability="bind-wound" mirrors-item="Creek Honey Dressing"
+    item "boiled-bark-antidote" ability="drink-antidote" mirrors-item="Boiled Bark Antidote"
+    item "cone-soot-smoke-pot" ability="throw-smoke" mirrors-item="Cone-Soot Smoke Pot"
+    item "clay-weighted-cast-net" ability="throw-net" mirrors-item="Clay-Weighted Cast Net"
+}

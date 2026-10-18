@@ -453,3 +453,39 @@ The family that keeps the Bowl House kept the bowl and nothing more; it did not 
   book's.
 - **Against the spine.** None. The corner-pegs are the mangrove pods, the ash that goes over the rim is pushed over the Ash
   Terrace's wall and the Spout, and the tower's rise is the leak of the roof joint.
+- **Counts.** The ladder asks eight creatures, thirty moves, four open zones and the boss room, so the book's roster stands
+  as it is and no creature is added from the food web. The four zones are the **Warm Steps** (the dry flights above Dukhmalt,
+  which run up the tilt to the **Ash Terrace** at the rim, so the edge's vista and the notched coping belong to it), the **Old
+  Steps**, the **Hill's Foot** (the Offering Ground and the Vent Field, where the macaques and the skinks are met) and the
+  **Wash** (with the High Bloomeries on the hill road and the yard before the Stack's door, so the Bloom Hammerer is met
+  there and the Cinder Tusker is fought there). The Taro Steps, the Fall Steps and the Glass Slope are not zones; the Warm
+  Pool is a water fished from the Hill's Foot and a hidden lava-tube room, the Lying Ledge a hidden room of the same zone.
+- **Moves.** The card check refuses `disarmed` as a status a move can put on a target, so the Offering Macaque's snatch
+  throws the fighter off his footing (`off-balance`) and takes nothing from the belt: no ration is lifted, none comes back
+  if the thief is killed before the coping, and the cake thrown to the troop is the macaque's creature-taste (it leaves the
+  fight), not a rule of the fight. Creature weapons carry no reach and a doctrine reads no hour or ground, so the Sand
+  Viper is not slow on a wall top or cold stone, the Ash Boar's stop at the wall is a heavy with a long recovery, the Terrace
+  Spearman's thrust is a plain heavy that does not reach down a wall and is as quick at noon as at midnight, the Vent
+  Skink is hasted for a spell after its run and not only on a crack, the Bloom Hammerer's arc is not an arc, the Pit
+  Crab is not bound to the water's height and the Pit Monitor does not surface on every second round; each keeps the book's
+  tell as a cue before its blow. The Bloom Master's burning floor is `burning` on his area moves. The Cinder Tusker's second
+  phase begins at half his life and calls two Ash Boars in the first; the Master's third calls one Bloom Hammerer.
+- **Names.** The floor boss's room is **Tapping Hole**, the cut behind the hearth, and the three levels are the **Quench
+  Hall**, the **Charging Gallery** and the **Tapping Gallery**. The Cinder Tusker's false story is imported as **The Wallow
+  (Cinder Tusker)**, since floor 20 owns The Wallow.
+- **What the words and larder changed.** Dukhmalt's tavern is the **Cooling Shed** and Ozumdi's the **Back Door**, a name
+  the book gives no tavern; it is the room with the second door in its rear wall. The remedies the check asks for use what
+  the book teaches of medicine, ginger and the mud of the Fall Steps, and the rice of the sick-bed for the slow draught, and
+  the Ash Ginger Decoction stands for an antidote the book does not name. There is no shield card, since the plain armors the
+  check asks for are arms and legs; the sleeves are faced with hide and the leggings are the washers'. Three waters hold
+  the seven fish: the Head-Race is fished from Ozumdi, the Wash from its own zone, and the Warm Pool from the Hill's Foot; the
+  Pool Mahseer rises to taro crumbs between hours 1 and 5 under an overcast sky, the Spout Catfish to a snail in rain between
+  hours 18 and 23, and both need the Tooth-Barbed Line Rod. The mouse-deer is stalked on the Old Steps at dawn only (one span
+  of hours), the junglefowl on the Warm Steps all year and the fig dove on the Hill's Foot in autumn. Ash Taro and Terrace
+  Plantain are garden-only, Ash Ginger and the Step Lily grow wild beside the Foot Road and are foraged on the Old Steps, and
+  the Offering Fig on the Hill's Foot. The edge, the trace and the pods are moments: the notched coping at dusk on the Warm Steps, the bowl
+  on its shelf in Ozumdi and the corner-pegs in the mud there. The sixteen keys are one to a piece of gear, furnishing or
+  rod: the ten creature and boss keys, the two legends' scale and whisker, the three chest keys and the keeper's pole an
+  errand gives; the epic halberd takes the Master's tongs and the glazed slag cake together. Five hidden rooms
+  are in the dungeon file: the lava tube and the Lying Ledge (quiet), the third bloomery's bench (a rest), a wall niche on the
+  Old Steps (a cache) and the wallow under the Wash's bank, an Ash Boar's lair.

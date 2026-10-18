@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Hook Forge Loft" {
+    location "Senumdi"
+    rung "let-room"
+    rent-weekly 289200
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over the platform of the Hook Forge, with a ladder through the floor to the clay hearth and the bellows of crocodile hide, and a bench worn bright where the collars are cooled. The boards are warm from the hearth below, and the whole loft smells of charcoal, the dearest thing on the Row."
+    drawback "The bellows are worked from the first light, and the lodger lies and hears the hearth drawn up under the boards."
+}
+
+dwelling "The Mouth Drum Room" {
+    location "Senumdi"
+    rung "let-room"
+    rent-weekly 390200
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room on the outermost platform of the Stilt Landing, beside the Mouth Drum, with a window that looks along the rail to the Mouth Flat and the oldest post at the Landing's end, notched down its length. The shutter stands open at dawn, when the hooded fishers lie down along the boards."
+    drawback "The Mouth Drum is struck when the stroke has come down the Reach from Khorthal, and the lodger has it through the wall."
+}
+
+dwelling "The Post-Setters' House" {
+    location "Senumdi"
+    rung "lease"
+    rent-weekly 1965100
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "The house of the households that cut and set the stilts, on six stilts with a floor of split mangrove poles, a clay tray for the cone fire and a raft of palm mat and mud tied to a stilt by a ring that slides, so that it rises and falls with the water. The tally of the year's cut trees hangs by the door, a plank notched for each."
+    drawback "The raft is tied to a ring that must run free, and a household that lets its stretch of walk go leaves a gap in the road before its door."
+}
+
+dwelling "The Landing's End House" {
+    location "Senumdi"
+    rung "deed"
+    price 175300000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "A house of three rooms on the outermost row of stilts, whose back window looks onto the Landing's end and the oldest post, with a cellar sunk in the platform and a raft of palm mat and mud tied to the stilt beside the kitchen door. The hoods of the household hang on their hooks by the front, each with its painted face turned to the wall."
+    drawback "The house stands on the last row of the town, and the wind off the Flat comes through every gap in the thatch."
+}
+
+dwelling "The Weir-Keeper's Room" {
+    location "Khorthal"
+    rung "let-room"
+    rent-weekly 248700
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A small room on stilts at the lower end of the village, wedged into a crack of the Apron with lime, with a pallet and a hook for the net. The weir below is the household's and the room is where its keeper sleeps."
+    drawback "The weir is lifted at the rise, and a lodger in the bed has the door knocked at the first drum of the day."
+}
+
+dwelling "The Tide Drummer's House" {
+    location "Khorthal"
+    rung "lease"
+    rent-weekly 1673100
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house beside the Head Drum, wedged into the Apron's cracks with lime, with a kitchen over a clay hearth and a cellar sunk into the rock. The drummer's office is a household's and is handed down in this house, and the household keeps no list."
+    drawback "The Head Drum is struck at every give, and the stroke runs through the posts to the beds."
+}

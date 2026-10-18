@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Pit Crab. A crab of the creeks wide as a shield, carried down the stair by the leak that fills the Quench Hall's pit and living badly in it. It sits where the water rises and falls and keeps its claws spread over the sill.
+
+world {
+    monster "Pit Crab" {
+        level 85
+        col-min 373600
+        col-max 377800
+        drop "Pit Crab Shell" chance=600 quantity=1
+        drop "Pit Crab Leg-Joint" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "pit-crab-claws-rearing-from-the-water"
+    cue "pit-crab-one-claw-closing-on-the-leg"
+    cue "pit-crab-second-claw-lifting"
+
+    // One claw closes round a leg and holds it while the other waits, and the crab does not let go until the leg is dragged or it is struck loose.
+    ability "pit-crab-leg-clamp" tags="melee heavy edged natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2700 channel="slash" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=80
+            }
+        }
+        telegraph at=0 cue="pit-crab-claws-rearing-from-the-water" specificity=2
+        telegraph at=12 cue="pit-crab-one-claw-closing-on-the-leg" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The claw that was waiting comes across for whatever is nearest while the other still holds.
+    ability "pit-crab-waiting-claw" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="slash"
+        telegraph at=0 cue="pit-crab-second-claw-lifting" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "pit-crab-claw" slot="jaws" natural=#true {
+        weapon family="crab-pincer" power=5 channel="slash" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "pit-crab-leg-clamp"
+        grants "pit-crab-waiting-claw"
+    }
+
+    equipment "pit-crab-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    // The claws rear out of the water before one closes on a leg, and the leg is pinned while the other claw waits. A crab off the water's edge is not met. A struck claw may be taken whole.
+    species "pit-crab" body="turtle" doctrine="lurk" bulk=70 tags="turtle ambusher" mirrors-monster="Pit Crab" {
+        attribute "might" 13
+        attribute "agility" 8
+        attribute "endurance" 15
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pit-crab-claw"
+        natural "pit-crab-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pit-crab-claws-rearing-from-the-water" "both claws rearing out of the pit water"
+    term "cue" "pit-crab-one-claw-closing-on-the-leg" "one claw closing round a leg"
+    term "cue" "pit-crab-second-claw-lifting" "the second claw lifting off the stone"
+    term "ability" "pit-crab-leg-clamp" "leg clamp"
+    term "ability" "pit-crab-waiting-claw" "waiting claw"
+    term "equipment" "pit-crab-claw" "claw"
+    term "species" "pit-crab" "pit crab" plural="pit crabs"
+}

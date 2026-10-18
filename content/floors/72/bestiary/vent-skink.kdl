@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Vent Skink. A dark, smooth skink as long as an arm that lives in the cracks of the Vent Field where the heat comes out of the Hill, and the cracks show as dark threads in the grey crust with a thread of steam at dawn. It is quick on the cracks and runs the length of one.
+
+world {
+    monster "Vent Skink" {
+        level 84
+        col-min 367400
+        col-max 371100
+        drop "Vent Skink Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "vent-skink-dark-body-running-the-crack"
+    cue "vent-skink-head-turning-to-the-last-man"
+
+    // The skink goes through the party along the line of a crack and takes the heel of the rearmost as it passes.
+    ability "vent-skink-heel-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=176
+            }
+        }
+        telegraph at=0 cue="vent-skink-dark-body-running-the-crack" specificity=2
+        telegraph at=7 cue="vent-skink-head-turning-to-the-last-man" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A nip at whatever is nearest on the way down the crack, the skink quickened by the heat that comes up through it.
+    ability "vent-skink-crack-run" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce"
+        effect "apply-status" "hasted" ticks=60 who="actor"
+        telegraph at=0 cue="vent-skink-dark-body-running-the-crack" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "vent-skink-jaws" slot="jaws" natural=#true {
+        weapon family="lizard-snap" power=3 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "vent-skink-heel-bite"
+        grants "vent-skink-crack-run"
+    }
+
+    equipment "vent-skink-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // It runs through a party and not at it, takes one bite at the heel as it passes, turns on the far side and comes back for another; the bite leaves the leg hamstrung. A struck tail may yield the whole of it.
+    species "vent-skink" body="lizard" doctrine="harry" bulk=50 tags="lizard skirmisher" mirrors-monster="Vent Skink" {
+        attribute "might" 8
+        attribute "agility" 19
+        attribute "endurance" 8
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "vent-skink-jaws"
+        natural "vent-skink-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "vent-skink-dark-body-running-the-crack" "a dark body running the length of a crack"
+    term "cue" "vent-skink-head-turning-to-the-last-man" "the head turning to the last man in the line"
+    term "ability" "vent-skink-heel-bite" "passing bite"
+    term "ability" "vent-skink-crack-run" "crack run"
+    term "equipment" "vent-skink-jaws" "jaws"
+    term "species" "vent-skink" "vent skink" plural="vent skinks"
+}

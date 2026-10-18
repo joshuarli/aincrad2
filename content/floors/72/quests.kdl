@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Tusk Pick" {
+    location "Dukhmalt"
+    needs "Cinder Tusker's Tusk"
+    quantity 1
+    reward "Tusk-Headed Pick"
+}

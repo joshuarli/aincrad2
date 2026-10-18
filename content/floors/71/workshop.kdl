@@ -1,0 +1,1076 @@
+pack "world"
+
+world {
+    material "Teak Tiger Pelt" {
+        stock "hide"
+        worth 96
+    }
+
+    material "Langur Grey Hide" {
+        stock "hide"
+        worth 98
+    }
+
+    material "Raft Leaf Mat" {
+        stock "fibre"
+        worth 100
+    }
+
+    material "Cut Teak Midrib" {
+        stock "fibre"
+        worth 102
+    }
+
+    material "Rain Hornet Husk" {
+        stock "bone"
+        worth 104
+    }
+
+    material "Rain Leech Hide" {
+        stock "hide"
+        worth 106
+    }
+
+    material "Flue Gecko Skin" {
+        stock "hide"
+        worth 108
+    }
+
+    material "Sulphur Boar Bristle" {
+        stock "hide"
+        worth 110
+    }
+
+    material "Tiger Eye-Tooth" {
+        stock "bone"
+        worth 170
+    }
+
+    material "Langur Knuckle-Bone" {
+        stock "bone"
+        worth 186
+    }
+
+    material "Raft Snake Fang" {
+        stock "bone"
+        worth 202
+    }
+
+    material "Tent Bat Wing-Bone" {
+        stock "bone"
+        worth 218
+    }
+
+    material "Rain Hornet Sting" {
+        stock "bone"
+        worth 234
+    }
+
+    material "Rain Leech Jaw" {
+        stock "bone"
+        worth 250
+    }
+
+    material "Gecko Toe-Bone" {
+        stock "bone"
+        worth 266
+    }
+
+    material "Black-Sand Crust" {
+        stock "metal"
+        worth 282
+    }
+
+    item "Teak Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rattan Spike" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rattan Cord Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pit Mallet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rise Billhook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pitched Rattan Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Teak-Leaf Rain Hat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hide-Faced Cane Cuffs" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lashed Teak Board" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "shield"
+        defense 24
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Teak Tiger's Dew-Claw" {
+        from how="drop" id="Teak Tiger"
+        harvest part="left-foreleg" state="broken"
+        chance 300
+    }
+
+    key "Girdle Langur's Grip-Pad" {
+        from how="drop" id="Girdle Langur"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    key "Raft Snake's Cast Skin" {
+        from how="drop" id="Snake Raft"
+        harvest part="rear" state="broken"
+        chance 300
+    }
+
+    key "Tent Bat's Wing Skin" {
+        from how="drop" id="Tent Bat"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Stem-Comb Paper" {
+        from how="drop" id="Rain Hornet"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Leech Sucker-Ring" {
+        from how="drop" id="Rain Leech"
+        harvest part="left-flank" state="broken"
+        chance 300
+    }
+
+    key "Flue Gecko's Toe-Pad" {
+        from how="drop" id="Flue Gecko"
+        harvest part="forelegs" state="broken"
+        chance 300
+    }
+
+    key "Sulphur Boar's Tusk" {
+        from how="drop" id="Sulphur Boar"
+        harvest part="left-tusk" state="broken"
+        chance 300
+    }
+
+    key "Troop Father's Hand-Callus" {
+        from how="boss-part" id="The Troop Father"
+        harvest part="right-hand" state="broken"
+        chance 1000
+    }
+
+    key "Knot's Heart-Skin" {
+        from how="boss-part" id="The Knot"
+        harvest part="rear" state="broken"
+        chance 1000
+    }
+
+    item "Post Mahseer's Palm-Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Post Mahseer's Palm-Scale" {
+        from how="fish" id="The Grey"
+        chance 1000
+    }
+
+    item "Old Murrel's Back-Spine" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Old Murrel's Back-Spine" {
+        from how="fish" id="The Flood Flats"
+        chance 1000
+    }
+
+    item "Notch Stopper" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Notch Stopper" {
+        from how="chest" id="gate-ring-ninth-notch-box"
+        chance 1000
+    }
+
+    item "Warm Stair Lamp Cap" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Warm Stair Lamp Cap" {
+        from how="chest" id="warm-stair-lamp-row-box"
+        chance 1000
+    }
+
+    item "Banked Skin Cord" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Banked Skin Cord" {
+        from how="chest" id="top-ring-skin-door-box"
+        chance 1000
+    }
+
+    item "Ground Edge" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Ground Edge" {
+        from how="quest" id="crust-for-the-edge-shop"
+        chance 1000
+    }
+
+    recipe "shape-pole-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Pole and Plank"
+    }
+
+    recipe "fit-pole-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Edge and Ring"
+    }
+
+    recipe "make-teak-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Teak Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Pole and Plank"
+    }
+
+    recipe "make-rattan-spike" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Rattan Spike" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Pole and Plank"
+    }
+
+    recipe "make-rattan-cord-sling" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Rattan Cord Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "bone" 214
+        part "fittings" 1
+        in-book "Pole and Plank"
+    }
+
+    recipe "make-pit-mallet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Pit Mallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Edge and Ring"
+    }
+
+    recipe "make-rise-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Rise Billhook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Edge and Ring"
+    }
+
+    recipe "make-pitched-rattan-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Pitched Rattan Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Rattan and Pitch"
+    }
+
+    recipe "make-teak-leaf-rain-hat" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Teak-Leaf Rain Hat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Rattan and Pitch"
+    }
+
+    recipe "make-hide-faced-cane-cuffs" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Hide-Faced Cane Cuffs" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "fibre" 260
+        part "fittings" 1
+        in-book "Rattan and Pitch"
+    }
+
+    recipe "make-lashed-teak-board" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Lashed Teak Board" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Rattan and Pitch"
+    }
+
+    item "Dew-Claw Dirk" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-dew-claw-dirk" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Dew-Claw Dirk" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Teak Tiger's Dew-Claw" 1
+        in-book "Claw and Tusk"
+    }
+
+    item "Tusk-Hook Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tusk-hook-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tusk-Hook Pick" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Sulphur Boar's Tusk" 1
+        in-book "Claw and Tusk"
+    }
+
+    item "Murrel-Spine Boat-Pole" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-murrel-spine-boat-pole" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Murrel-Spine Boat-Pole" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Old Murrel's Back-Spine" 1
+        in-book "Claw and Tusk"
+    }
+
+    item "Sucker-Ring Sling" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "sling"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-sucker-ring-sling" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Sucker-Ring Sling" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "fittings" 1
+        key "Leech Sucker-Ring" 1
+        in-book "Pole and Cord"
+    }
+
+    item "Toe-Pad Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-toe-pad-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Toe-Pad Staff" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Flue Gecko's Toe-Pad" 1
+        in-book "Pole and Cord"
+    }
+
+    item "Grip-Pad Gauntlets" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-grip-pad-gauntlets" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Grip-Pad Gauntlets" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Girdle Langur's Grip-Pad" 1
+        in-book "Skin and Paper"
+    }
+
+    item "Cast-Skin Leg Wraps" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-cast-skin-leg-wraps" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Cast-Skin Leg Wraps" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Raft Snake's Cast Skin" 1
+        in-book "Skin and Paper"
+    }
+
+    item "Wing-Skin Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-wing-skin-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Wing-Skin Hood" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Tent Bat's Wing Skin" 1
+        in-book "Skin and Paper"
+    }
+
+    item "Comb-Paper Rain Cape" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-comb-paper-rain-cape" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Comb-Paper Rain Cape" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Stem-Comb Paper" 1
+        in-book "Skin and Paper"
+    }
+
+    item "Mahseer-Scale Targe" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-mahseer-scale-targe" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Mahseer-Scale Targe" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Post Mahseer's Palm-Scale" 1
+        in-book "Skin and Paper"
+    }
+
+    item "Callus-Grip Greataxe" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-callus-grip-greataxe" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Callus-Grip Greataxe" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "Troop Father's Hand-Callus" 1
+        key "Knot's Heart-Skin" 1
+        in-book "The Ringing Count"
+    }
+
+    item "Slip Trestle Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Slip Trestle Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-slip-trestle-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Slip Trestle Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Pole and Plank"
+    }
+
+    item "Bow Lantern" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Bow Lantern" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-bow-lantern" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Bow Lantern" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Edge and Ring"
+    }
+
+    item "Notch-Stopper Table" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Notch-Stopper Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-notch-stopper-table" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Notch-Stopper Table" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Notch Stopper" 1
+        in-book "Pole and Cord"
+    }
+
+    item "Warm-Stair Lamp-Stand" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Warm-Stair Lamp-Stand" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-warm-stair-lamp-stand" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Warm-Stair Lamp-Stand" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Warm Stair Lamp Cap" 1
+        in-book "Claw and Tusk"
+    }
+
+    item "Edge-Sliver Rack" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Edge-Sliver Rack" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-edge-sliver-rack" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Edge-Sliver Rack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Ground Edge" 1
+        in-book "Claw and Tusk"
+    }
+
+    item "Rattan Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Rattan Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-rattan-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Rattan Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Pole and Plank"
+    }
+
+    item "Skin-Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Skin-Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Post Mahseer"
+        opens "The Old Murrel"
+    }
+
+    recipe "make-skin-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Skin-Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Banked Skin Cord" 1
+        in-book "Pole and Cord"
+    }
+
+}
+
+battle {
+    equipment "teak-pole" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Teak Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "rattan-spike" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Rattan Spike" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "rattan-cord-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Rattan Cord Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "pit-mallet" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Pit Mallet" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "rise-billhook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Rise Billhook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "pitched-rattan-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Pitched Rattan Coat" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "teak-leaf-rain-hat" slot="head" integrity=380 encumbrance=3 mirrors-item="Teak-Leaf Rain Hat" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "hide-faced-cane-cuffs" slot="arms" integrity=410 encumbrance=4 mirrors-item="Hide-Faced Cane Cuffs" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "lashed-teak-board" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Lashed Teak Board" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "dew-claw-dirk" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Dew-Claw Dirk" {
+        weapon family="knife" power=34 channel="pierce" penetration=250 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "tusk-hook-pick" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Tusk-Hook Pick" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=340 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "murrel-spine-boat-pole" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Murrel-Spine Boat-Pole" {
+        weapon family="spear" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "sucker-ring-sling" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Sucker-Ring Sling" {
+        weapon family="sling" power=34 channel="blunt" penetration=150 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "toe-pad-staff" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Toe-Pad Staff" {
+        weapon family="staff" power=34 channel="blunt" penetration=90 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "callus-grip-greataxe" slot="main-hand" integrity=380 encumbrance=10 tags="able-to-parry" mirrors-item="Callus-Grip Greataxe" {
+        weapon family="greataxe" power=37 channel="slash" penetration=340 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+
+    equipment "grip-pad-gauntlets" slot="arms" integrity=410 encumbrance=5 mirrors-item="Grip-Pad Gauntlets" {
+        armor layer=2 {
+            covers "arm" 820
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "cast-skin-leg-wraps" slot="legs" integrity=420 encumbrance=6 mirrors-item="Cast-Skin Leg Wraps" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "wing-skin-hood" slot="head" integrity=400 encumbrance=4 mirrors-item="Wing-Skin Hood" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "comb-paper-rain-cape" slot="torso" integrity=440 encumbrance=8 mirrors-item="Comb-Paper Rain Cape" {
+        armor layer=2 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "mahseer-scale-targe" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Mahseer-Scale Targe" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "teak-pole" "Teak Pole"
+    term "equipment" "rattan-spike" "Rattan Spike"
+    term "equipment" "rattan-cord-sling" "Rattan Cord Sling"
+    term "equipment" "pit-mallet" "Pit Mallet"
+    term "equipment" "rise-billhook" "Rise Billhook"
+    term "equipment" "pitched-rattan-coat" "Pitched Rattan Coat"
+    term "equipment" "teak-leaf-rain-hat" "Teak-Leaf Rain Hat"
+    term "equipment" "hide-faced-cane-cuffs" "Hide-Faced Cane Cuffs"
+    term "equipment" "lashed-teak-board" "Lashed Teak Board"
+    term "equipment" "dew-claw-dirk" "Dew-Claw Dirk"
+    term "equipment" "tusk-hook-pick" "Tusk-Hook Pick"
+    term "equipment" "murrel-spine-boat-pole" "Murrel-Spine Boat-Pole"
+    term "equipment" "sucker-ring-sling" "Sucker-Ring Sling"
+    term "equipment" "toe-pad-staff" "Toe-Pad Staff"
+    term "equipment" "callus-grip-greataxe" "Callus-Grip Greataxe"
+    term "equipment" "grip-pad-gauntlets" "Grip-Pad Gauntlets"
+    term "equipment" "cast-skin-leg-wraps" "Cast-Skin Leg Wraps"
+    term "equipment" "wing-skin-hood" "Wing-Skin Hood"
+    term "equipment" "comb-paper-rain-cape" "Comb-Paper Rain Cape"
+    term "equipment" "mahseer-scale-targe" "Mahseer-Scale Targe"
+}

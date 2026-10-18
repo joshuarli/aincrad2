@@ -1,0 +1,294 @@
+pack "world"
+
+item "Fall Catfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12400
+    sell-price 12400
+}
+
+fish "Fall Catfish" {
+}
+
+item "Race Barb" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12300
+    sell-price 12300
+}
+
+fish "Race Barb" {
+}
+
+item "Wash Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12200
+    sell-price 12200
+}
+
+fish "Wash Loach" {
+}
+
+item "Wash Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 53400
+    sell-price 53400
+}
+
+fish "Wash Eel" {
+    raw-risk "food-poisoned" chance=400
+}
+
+item "Pool Tilapia" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12500
+    sell-price 12500
+}
+
+fish "Pool Tilapia" {
+}
+
+item "The Pool Mahseer" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1352000
+    sell-price 1352000
+}
+
+fish "The Pool Mahseer" {
+    named #true
+    strength 950
+    lore "Said in Ozumdi to lie under the roof of black glass in the Warm Pool, as long as a man and as old as the bowl in the Bowl House, and to rise to the crumbs the village once let fall; nobody has landed it, and the pool is not named to strangers."
+}
+
+item "The Spout Catfish" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1352000
+    sell-price 1352000
+}
+
+fish "The Spout Catfish" {
+    named #true
+    strength 950
+    lore "Said at the bars of the Wash to be as long as a door and grey as the ash, lying in the last pool above the Spout and come over the rim in a Fall that nobody saw; the washers have felt it take the net and have never held it."
+}
+
+item "Taro Crumb Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3190
+    sell-price 797
+}
+
+item "Bed Snail Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3190
+    sell-price 797
+}
+
+ingredient "Taro Crumb Bait" {
+    group "bait"
+    from how="shop" id="dukhmalt-general"
+}
+
+ingredient "Bed Snail Bait" {
+    group "bait"
+    from how="shop" id="dukhmalt-general"
+    raw-risk "food-poisoned"
+}
+
+water "The Head-Race" {
+    location "Ozumdi"
+    describe "The lined channel two strides wide that carries the Warm Fall level round the Hill's north side past the village, clay-coloured, warm and thick with silt, and fished from its lip with a fibre line and a hook of black-sand steel. The catfish that walk up it by night are taken at its bends and the barb at the boards where it is let on to the strips."
+    stock-per-day 110
+    catch "Fall Catfish" weight=540 min-proficiency=0
+    catch "Race Barb" weight=460 min-proficiency=300
+}
+
+water "The Wash" {
+    location "The Wash"
+    describe "The fan of stone-lined channels below the Bloom Stack, barred across every few strides, where the washers go at the end of the day with a hand-net. The loach lie in the black slip behind the bars, the eel under the banks, and the grey water goes on past the last bar toward the Spout."
+    stock-per-day 90
+    named-fish "The Spout Catfish"
+    catch "Wash Loach" weight=560 min-proficiency=0
+    catch "Wash Eel" weight=439 min-proficiency=480
+    catch "The Spout Catfish" weight=1 min-proficiency=950 from-hour=18 to-hour=23 weather="rain" bait="Bed Snail Bait"
+}
+
+water "The Warm Pool" {
+    location "The Hill's Foot"
+    describe "A long dark room in a fallen lava tube below the Vent Field, reached by a crack-stair from the Foot Road, where the Hill's seep collects clear and hard and warm as blood under a roof of black glass. Ozumdi fishes it alone, with a thread in the dark, among the few reeds that grow at its edge."
+    stock-per-day 70
+    named-fish "The Pool Mahseer"
+    catch "Pool Tilapia" weight=999 min-proficiency=0
+    catch "The Pool Mahseer" weight=1 min-proficiency=950 from-hour=1 to-hour=5 weather="overcast" bait="Taro Crumb Bait"
+}
+
+battle {
+
+    cue "pool-mahseer-mouths-the-crumb-under-the-glass"
+    status "work-the-pool-mahseer-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-pool-mahseer-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pool-mahseer-mouths-the-crumb-under-the-glass" specificity=1
+        telegraph at=12 cue="pool-mahseer-mouths-the-crumb-under-the-glass" specificity=2
+        telegraph at=24 cue="pool-mahseer-mouths-the-crumb-under-the-glass" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pool-mahseer-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "pool-mahseer-runs-into-the-dark-of-the-tube"
+    status "work-the-pool-mahseer-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-pool-mahseer-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pool-mahseer-runs-into-the-dark-of-the-tube" specificity=1
+        telegraph at=12 cue="pool-mahseer-runs-into-the-dark-of-the-tube" specificity=2
+        telegraph at=24 cue="pool-mahseer-runs-into-the-dark-of-the-tube" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pool-mahseer-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "pool-mahseer-rolls-under-the-black-roof"
+    status "work-the-pool-mahseer-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-pool-mahseer-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pool-mahseer-rolls-under-the-black-roof" specificity=1
+        telegraph at=12 cue="pool-mahseer-rolls-under-the-black-roof" specificity=2
+        telegraph at=24 cue="pool-mahseer-rolls-under-the-black-roof" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pool-mahseer-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-pool-mahseer" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-pool-mahseer-phase-1"
+        ability "work-the-pool-mahseer-phase-2"
+        ability "work-the-pool-mahseer-phase-3"
+    }
+    work-bout "work-the-pool-mahseer" kind="line" title="The Pool Mahseer" worker="work-worker" challenge="work-the-pool-mahseer" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Pool Mahseer" {
+        grades 30 50 70 90
+        phase "the mahseer mouthing the crumb under the glass" ability="work-the-pool-mahseer-phase-1" response="work-give-line" cue="pool-mahseer-mouths-the-crumb-under-the-glass" mishap="work-the-pool-mahseer-line-fouled"
+        phase "the mahseer running into the dark of the tube" ability="work-the-pool-mahseer-phase-2" response="work-turn-the-fish" cue="pool-mahseer-runs-into-the-dark-of-the-tube" mishap="work-the-pool-mahseer-line-snagged"
+        phase "the mahseer rolling under the black roof" ability="work-the-pool-mahseer-phase-3" response="work-strike" cue="pool-mahseer-rolls-under-the-black-roof" mishap="work-the-pool-mahseer-hook-slipped"
+    }
+
+
+    cue "spout-catfish-lifts-the-snail-off-the-bar"
+    status "work-the-spout-catfish-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-spout-catfish-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="spout-catfish-lifts-the-snail-off-the-bar" specificity=1
+        telegraph at=12 cue="spout-catfish-lifts-the-snail-off-the-bar" specificity=2
+        telegraph at=24 cue="spout-catfish-lifts-the-snail-off-the-bar" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-spout-catfish-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "spout-catfish-turns-in-the-last-pool"
+    status "work-the-spout-catfish-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-spout-catfish-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="spout-catfish-turns-in-the-last-pool" specificity=1
+        telegraph at=12 cue="spout-catfish-turns-in-the-last-pool" specificity=2
+        telegraph at=24 cue="spout-catfish-turns-in-the-last-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-spout-catfish-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "spout-catfish-rolls-at-the-lip-of-the-notch"
+    status "work-the-spout-catfish-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-spout-catfish-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="spout-catfish-rolls-at-the-lip-of-the-notch" specificity=1
+        telegraph at=12 cue="spout-catfish-rolls-at-the-lip-of-the-notch" specificity=2
+        telegraph at=24 cue="spout-catfish-rolls-at-the-lip-of-the-notch" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-spout-catfish-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-spout-catfish" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-spout-catfish-phase-1"
+        ability "work-the-spout-catfish-phase-2"
+        ability "work-the-spout-catfish-phase-3"
+    }
+    work-bout "work-the-spout-catfish" kind="line" title="The Spout Catfish" worker="work-worker" challenge="work-the-spout-catfish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Spout Catfish" {
+        grades 30 50 70 90
+        phase "the catfish lifting the snail off the bar" ability="work-the-spout-catfish-phase-1" response="work-give-line" cue="spout-catfish-lifts-the-snail-off-the-bar" mishap="work-the-spout-catfish-line-fouled"
+        phase "the catfish turning in the last pool above the Spout" ability="work-the-spout-catfish-phase-2" response="work-turn-the-fish" cue="spout-catfish-turns-in-the-last-pool" mishap="work-the-spout-catfish-line-snagged"
+        phase "the catfish rolling at the lip of the notch" ability="work-the-spout-catfish-phase-3" response="work-strike" cue="spout-catfish-rolls-at-the-lip-of-the-notch" mishap="work-the-spout-catfish-hook-slipped"
+    }
+}

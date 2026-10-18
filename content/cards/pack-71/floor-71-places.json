@@ -1,0 +1,678 @@
+{
+ "part": "floor-71-places",
+ "cards": [
+  {
+   "card": "level",
+   "id": "gate-ring",
+   "name": "Gate Ring",
+   "floor": 71,
+   "labyrinth": "gate-ring",
+   "order": 1,
+   "level_min": 83,
+   "level_max": 84,
+   "stair_difficulty": 540,
+   "barred_by": "the-troop-father",
+   "describe": "The ring at the foot of the Catch's drum where the nine notches of the wall are, and where the flood goes into the shaft: a gallery knee-deep in the wet half and ankle-deep in leaf wrack and grey silt in the dry, filled with the roar of the water going in. The silt is grey everywhere except at one door in the outer wall, where a drift of it is black.",
+   "ground": [
+    "loose-footing",
+    "dark"
+   ],
+   "encounters": [
+    {
+     "monster": "sulphur-boar",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 35
+    },
+    {
+     "monster": "rain-leech",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 35
+    },
+    {
+     "monster": "snake-raft",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "gate-ring-ninth-notch-box"
+   ],
+   "holds": "The way on is the stair behind the one door in the outer wall where the drift of silt is black, the black sand of the Grey's bed rolled and wallowed in by something."
+  },
+  {
+   "card": "level",
+   "id": "warm-stair",
+   "name": "Warm Stair",
+   "floor": 71,
+   "labyrinth": "gate-ring",
+   "order": 2,
+   "level_min": 83,
+   "level_max": 84,
+   "stair_difficulty": 580,
+   "barred_by": null,
+   "describe": "A stair that winds up inside the thickness of the drum round the upper shaft, its inner wall warm to the hand all the way as an oven wall is, and dry, and loud with the draught that comes up the shaft. Moths sit along the wall in rows at the height of a lamp, and a smell like a struck flint, with eggs in it, grows as the flights go up.",
+   "ground": [
+    "narrow",
+    "dark"
+   ],
+   "encounters": [
+    {
+     "monster": "flue-gecko",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 45
+    },
+    {
+     "monster": "sulphur-boar",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "tent-bat",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "warm-stair-lamp-row-box"
+   ],
+   "holds": "The way on is the door at the one landing where the rows of moths break, a gap two hands wide with no moth for a stride on either side."
+  },
+  {
+   "card": "level",
+   "id": "top-ring",
+   "name": "Top Ring",
+   "floor": 71,
+   "labyrinth": "gate-ring",
+   "order": 3,
+   "level_min": 83,
+   "level_max": 84,
+   "stair_difficulty": 620,
+   "barred_by": null,
+   "describe": "The gallery at the head of the drum under the roof stone, a hundred paces round, with the warm air coming out of the shaft's mouth as steady as a held breath and the roof stone sweating above. The draught keeps its floor swept to the bare stone, and the dark of the roof is close and running with wet.",
+   "ground": [
+    "open",
+    "heights"
+   ],
+   "encounters": [
+    {
+     "monster": "flue-gecko",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 35
+    },
+    {
+     "monster": "snake-raft",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 35
+    },
+    {
+     "monster": "sulphur-boar",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "top-ring-skin-door-box"
+   ],
+   "holds": "The way on is the door where a heap of cast snake skins has banked against the threshold, the one place the draught has not swept, and it leads to the platform at the mouth of the shaft."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-teak-rim",
+   "ground": [
+    "wooded",
+    "heights"
+   ],
+   "note": "Roots as thick as a man run over a bank of red stone, and the crowns lean in from the open side so that the light comes in white and low; the lip of the floor lies close beyond the big trunks, spray from the Grey Fall wets the stone at the south-west end, and a fighter forced the wrong way finds only the edge."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-ringed-stands",
+   "ground": [
+    "open",
+    "overlooked"
+   ],
+   "note": "The ground under the white trunks is bare earth strewn with fallen limbs, open to the sky between the dead crowns; whatever sits in a crown has the whole of the party below it in sight, and the limbs underfoot roll."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-flood-flats",
+   "ground": [
+    "deep-water",
+    "loose-footing"
+   ],
+   "note": "Warm water over grey mud with the floor hidden under it, knee-deep at the edge and waist-deep over the flats and to the chest in the hollows; a boot goes down through the mud and the thickets of rattan stand in the water with their spines."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-causeway",
+   "ground": [
+    "narrow",
+    "overlooked"
+   ],
+   "note": "A bank a cart wide with the flood or the flats on either side of it, and the White Stands of dead trees standing along both edges, so that the whole road lies open to the crowns; there is room to stand two abreast and no room to go round."
+  },
+  {
+   "card": "creature-kinds",
+   "floor": 71,
+   "of": [
+    {
+     "creature": "teak-tiger",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "girdle-langur",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "snake-raft",
+     "kinds": [
+      "serpent"
+     ]
+    },
+    {
+     "creature": "tent-bat",
+     "kinds": [
+      "bat"
+     ]
+    },
+    {
+     "creature": "rain-hornet",
+     "kinds": [
+      "insect"
+     ]
+    },
+    {
+     "creature": "rain-leech",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "flue-gecko",
+     "kinds": [
+      "lizard"
+     ]
+    },
+    {
+     "creature": "sulphur-boar",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "the-troop-father",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "the-knot",
+     "kinds": [
+      "serpent"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "remedy",
+   "id": "ash-water-dressing",
+   "name": "Ash-Water Dressing",
+   "floor": 71,
+   "rarity": "common",
+   "kind": "bandage",
+   "describe": "Plain cloth washed in a lye of oz, the grey ash that falls on the outer ring, and dried flat on a teak rail; the households of the Rise bind it over a cut and tie it off with a strip of rattan bark. It checks a bleeding and has nothing for a poison or for a bone.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "bleeding",
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 81250,
+   "sold_by": [
+    "kamthal-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 420,
+    "minutes": 45,
+    "makes_qty": 2,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 8
+     },
+     {
+      "stock": "hide",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "jackfruit-seed-gruel",
+   "name": "Jackfruit Seed Gruel",
+   "floor": 71,
+   "rarity": "common",
+   "kind": "slow-draught",
+   "describe": "Roasted jackfruit seeds ground and boiled thin with a spoon of syrup, the gruel a feller is given when he has been carried in off the stands. It builds a body back slowly over a long while, and poison and open wounds are other cases.",
+   "heals": 5150,
+   "over_ticks": 2400,
+   "treats": null,
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 93480,
+   "sold_by": [
+    "kamthal-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 450,
+    "minutes": 80,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "fruit",
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "sweet",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "bone",
+      "amount": 2
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "cinnamon-bark-decoction",
+   "name": "Cinnamon Bark Decoction",
+   "floor": 71,
+   "rarity": "common",
+   "kind": "antidote",
+   "describe": "The peeled shoots of the Rim Cinnamon simmered a long while in a clay pot to a dark, thick brew, bitter and sharp, the belly physic of the Rise. It drives a poison out of the blood and does nothing for a wound.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "poisoned",
+   "gives": null,
+   "lasts_ticks": 600,
+   "price": 118300,
+   "sold_by": [
+    "kamthal-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "still",
+    "difficulty": 470,
+    "minutes": 60,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "spice",
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "bone",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "hot-pepper-water",
+   "name": "Hot Pepper Water",
+   "floor": 71,
+   "rarity": "common",
+   "kind": "tonic",
+   "describe": "Black Pepper crushed in a cup of water and set on the hearth until the cup is too hot to hold, the fellers' answer to the chills of the wet half. It quickens the drinker for a while, and does not cure anything.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": null,
+   "gives": "hasted",
+   "lasts_ticks": 620,
+   "price": 104700,
+   "sold_by": [
+    "kamthal-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 500,
+    "minutes": 50,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "spice",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "bone",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "bow-coal-pot",
+   "name": "Bow Coal Pot",
+   "floor": 71,
+   "rarity": "common",
+   "kind": "fire-flask",
+   "describe": "A live coal bedded in charcoal dust in a small clay pot with a pierced lid, of the kind the fellers carry on the bow of a boat upstream of the wading. Thrown, the pot breaks and the coals scatter and set whatever they land on burning.",
+   "puts": "burning",
+   "lasts_ticks": 140,
+   "price": 98300,
+   "sold_by": [
+    "kamthal-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 410,
+    "minutes": 40,
+    "makes_qty": 2,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "bone",
+      "amount": 3
+     }
+    ],
+    "parts": [
+     {
+      "id": "pot",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "rattan-throw-net",
+   "name": "Rattan Throw Net",
+   "floor": 71,
+   "rarity": "common",
+   "kind": "net",
+   "describe": "Split rattan twisted into a stiff cord and tied off in a wide mesh, with a scrap of the Chandlery's lead at every corner of the rim. It is cast over a creature from the bow of a boat, and the creature stays tangled in it for a good while.",
+   "puts": "netted",
+   "lasts_ticks": 210,
+   "price": 112600,
+   "sold_by": [
+    "kamthal-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 430,
+    "minutes": 60,
+    "makes_qty": 1,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 10
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "dwelling",
+   "id": "kamthal-hull-rope-room",
+   "name": "Hull-Rope Room",
+   "floor": 71,
+   "zone": "kamthal",
+   "rung": "let-room",
+   "rent_weekly": 218000,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [],
+   "furnish_slots": 3,
+   "describe": "A room at the back of a house on the Slip, with the household's four falls of palm rope coiled on pegs against the wall and the smell of tarred hemp in the bedding.",
+   "drawback": "The household lowers its boat on the night the rains break and the rope runs through the pulleys over the lodger's head."
+  },
+  {
+   "card": "dwelling",
+   "id": "kamthal-pepper-rack-loft",
+   "name": "Pepper Rack Loft",
+   "floor": 71,
+   "zone": "kamthal",
+   "rung": "let-room",
+   "rent_weekly": 236000,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 3,
+   "describe": "A loft over the drying racks at the back of the Pepper Floor, floored in split teak, with the black berries spread below and the smell of pepper rising through the boards.",
+   "drawback": "The smell of the berries goes into the sleeper's eyes and nose from the first raking to the last, and he sneezes through the night."
+  },
+  {
+   "card": "dwelling",
+   "id": "kamthal-plank-stack-room",
+   "name": "Plank Stack Room",
+   "floor": 71,
+   "zone": "kamthal",
+   "rung": "let-room",
+   "rent_weekly": 291000,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 4,
+   "describe": "A room built into the stack of seasoned plank at the yard's edge, with walls of teak board laid on edge and a window over the Carriers' Yard.",
+   "drawback": "The carriers load and unload the plank at all hours, and the yard rings with their voices and the weighing beam."
+  },
+  {
+   "card": "dwelling",
+   "id": "kamthal-weighing-beam-room",
+   "name": "Weighing Beam Room",
+   "floor": 71,
+   "zone": "kamthal",
+   "rung": "let-room",
+   "rent_weekly": 254000,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [],
+   "furnish_slots": 3,
+   "describe": "A narrow room against the shed of the weighing beam in the Carriers' Yard, floored in laterite flags and warm from the sun on the roof.",
+   "drawback": "The beam clanks as each load is weighed from first light and the lodger counts the day's goods by the sound."
+  },
+  {
+   "card": "dwelling",
+   "id": "kamthal-slip-side-house",
+   "name": "Slip-Side House",
+   "floor": 71,
+   "zone": "kamthal",
+   "rung": "lease",
+   "rent_weekly": 1650000,
+   "price": null,
+   "beds": 6,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "cellar",
+    "bench"
+   ],
+   "furnish_slots": 6,
+   "describe": "A house on the Slip end-on to the street with its front room open to it and a boat in the rafters, a kitchen with a clay hood over its hearth, a cellar dug into the Rise, and a long bench where the household sits to repair its rope.",
+   "drawback": "The street is the Slip and every cart goes down it to the water, so the house is walked past and shouted through at every hour."
+  },
+  {
+   "card": "dwelling",
+   "id": "kamthal-landing-quay-house",
+   "name": "Landing Quay House",
+   "floor": 71,
+   "zone": "kamthal",
+   "rung": "lease",
+   "rent_weekly": 1980000,
+   "price": null,
+   "beds": 6,
+   "comfort": 4,
+   "features": [
+    "kitchen",
+    "larder",
+    "dock"
+   ],
+   "furnish_slots": 7,
+   "describe": "A house at the head of the stepped quay at the Log Landing, with its own mooring on the Landing Cut, a hooded kitchen, and a larder cut into the quay's stone where the wet cannot come.",
+   "drawback": "The Cut brings the Grey's logs against the quay in the first flood, and the house hears them knock for a week."
+  },
+  {
+   "card": "dwelling",
+   "id": "khorsen-boom-chain-room",
+   "name": "Boom Chain Room",
+   "floor": 71,
+   "zone": "khorsen",
+   "rung": "let-room",
+   "rent_weekly": 232000,
+   "price": null,
+   "beds": 3,
+   "comfort": 2,
+   "features": [],
+   "furnish_slots": 3,
+   "describe": "A room in a hut on a laterite footing beside the boom of poles on chains, with the sound of the chain in the water coming through the floor.",
+   "drawback": "The chain rattles as each log is caught and let go in the first flood, and the room never sleeps for the days of it."
+  },
+  {
+   "card": "dwelling",
+   "id": "khorsen-axe-rack-loft",
+   "name": "Axe Rack Loft",
+   "floor": 71,
+   "zone": "khorsen",
+   "rung": "let-room",
+   "rent_weekly": 256000,
+   "price": null,
+   "beds": 3,
+   "comfort": 2,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 3,
+   "describe": "A loft over the open shed where the axes are racked, with a stone for grinding beneath and the edges laid out along the beams.",
+   "drawback": "The fellers grind before light and the lodger sleeps to the stone."
+  },
+  {
+   "card": "dwelling",
+   "id": "khorsen-post-setters-loft",
+   "name": "Post-Setters' Loft",
+   "floor": 71,
+   "zone": "khorsen",
+   "rung": "let-room",
+   "rent_weekly": 279000,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 4,
+   "describe": "A loft under the roof of the hut nearest the bar, with a window onto the two cut posts of the Ford and the shingle between them.",
+   "drawback": "The camp is shut in the wet half and the loft stands empty and damp from the day the first big flood lifts the posts."
+  },
+  {
+   "card": "dwelling",
+   "id": "khorsen-cook-shed-annex",
+   "name": "Cook Shed Annex",
+   "floor": 71,
+   "zone": "khorsen",
+   "rung": "let-room",
+   "rent_weekly": 213000,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [],
+   "furnish_slots": 3,
+   "describe": "A lean-to on the back of the camp's cook shed, warm from the hearth of stones through the wall, with a plank bed.",
+   "drawback": "The hearth is fed from first light and the lodger wakes smelling of boiled yam."
+  },
+  {
+   "card": "dwelling",
+   "id": "khorsen-footing-house",
+   "name": "Footing House",
+   "floor": 71,
+   "zone": "khorsen",
+   "rung": "lease",
+   "rent_weekly": 1560000,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "bench",
+    "stable"
+   ],
+   "furnish_slots": 6,
+   "describe": "A house on its own laterite footing at the camp's edge, with a kitchen on a hearth of stones, a bench where the poles are trimmed, and a lean-to for the pack-animal of a carrier come up the Grey.",
+   "drawback": "The footing is the highest in the camp and the house is the first the pole-men go by on the way to the boom."
+  },
+  {
+   "card": "dwelling",
+   "id": "khorsen-shingle-bar-hut",
+   "name": "Shingle Bar Hut",
+   "floor": 71,
+   "zone": "khorsen",
+   "rung": "lease",
+   "rent_weekly": 1420000,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "larder",
+    "cellar"
+   ],
+   "furnish_slots": 6,
+   "describe": "A hut at the water's edge of the bar, with a kitchen on a hearth of stones, a larder sunk in the footing and a cellar below it where the salt keeps dry.",
+   "drawback": "The river a stride to either side is over a man's head in the wet half, and the hut can be reached only by the line of the shallows."
+  }
+ ]
+}
