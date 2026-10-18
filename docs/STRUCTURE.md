@@ -92,7 +92,7 @@ Each crate's `Cargo.toml` is the only list of its dependencies. What is a contra
 | Names content may reference (`a2_content::registry`) live in `content`, not `sim` | Cardinal validates a pack without simulation code; Cardinal uses `sim` only in tests |
 | `cardinal` depends on `model` for one thing: `a2_model::impression::Reading`, the pure reading of a person from their incidents, with which it runs every impression's fixture at compile time | a pack whose impression does not read as its fixture says does not compile, and the compiler and the world cannot read one differently. The edge opens no path to the world: `model` reaches neither `agent` nor `sim`, which `battlelab check` walks over normal and build edges, and `sim` stays a dev-dependency of `cardinal` |
 | `worldlab --no-default-features` has no normal or build path to `cardinal`; `a2-release` validates the six-pack set without a compiler, and Cardinal depends on it to publish | a consumer can run a release without the authoring toolchain ([RELEASE-FORMAT.md](RELEASE-FORMAT.md), [RELEASE-WORLDLAB.md](RELEASE-WORLDLAB.md)) |
-| All crates are `a2-*`, `publish = false`, inherit `[workspace.package]`; all but `a2-allocation-audit` inherit `[workspace.lints]` (`unsafe_code = "forbid"`). Every dependency version lives in `[workspace.dependencies]` | one place to change editions, lints and versions |
+| All crates are `a2-*`, `publish = false`, inherit `[workspace.package]`; all but `a2-allocation-audit` inherit `[workspace.lints]` (`unsafe_code = "forbid"`). Shared dependency versions live in `[workspace.dependencies]`; gateway-only network dependencies live in its manifest | shared settings and edge-only dependencies have separate owners |
 | `AGENTS.md` and this document's layout blocks name every crate under `crates/`; `battlelab check --docs` enforces it | the layout cannot drift |
 
 ## 4. The contracts
@@ -105,7 +105,7 @@ from loading against different compiled content.
 
 | Contract | Defined in | Format | Version constant |
 |---|---|---|---|
-| Controller protocol (`Turn`, `Act`, `Action`, `TurnReport`, `Observation`, `Failure`, `Proposal`) | `crates/protocol` | JSON and postcard (serde) | `PROTOCOL_VERSION` |
+| Controller protocol (`Turn`, `Act`, `Action`, `TurnReport`, `Observation`, `Failure`, `Proposal`, lifecycle events and normalized admission) | `crates/protocol` | JSON and postcard (serde) | `PROTOCOL_VERSION` |
 | World pack | `crates/content` + Cardinal | postcard behind magic and format; fingerprint = blake3 | `PACK_FORMAT` |
 | Battle pack, scenario pack | `crates/battle` + Cardinal | same | `BATTLE_PACK_FORMAT`, `SCENARIO_FORMAT` |
 | Narration pack | `crates/battle-text` + Cardinal | same | `NARRATION_FORMAT` |
@@ -115,6 +115,7 @@ from loading against different compiled content.
 | World snapshot | `crates/sim` | postcard behind magic `A2SV` | `SAVE_FORMAT` |
 | Saved chronicle (lossless event encoding with its dictionaries) | `crates/analysis` | postcard behind magic `A2CH` | `CODEC_VERSION` |
 | Session checkpoint | `crates/runtime` | postcard behind magic `A2GS` | `SESSION_FORMAT` |
+| Writer bridge and gateway envelope | `crates/server`, `crates/gateway` | bounded framed JSON and HTTP JSON | `PROTOCOL_VERSION` |
 | Release artifact (`release.json`, recipe, calibration, six packs) | `crates/release` + Cardinal producer | strict canonical JSON and bounded pack codecs | `RELEASE_FORMAT` |
 | Run directory (`meta.json`, snapshots, input log, retained release) | `crates/worldlab` | postcard and JSON | `RUN_FORMAT` |
 

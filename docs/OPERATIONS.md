@@ -105,6 +105,37 @@ task copies beneath `.work/`. See the [setup guide](../tools/sdk-server/README.m
 for prerequisites, exported paths, isolated databases and the two-profile demo.
 It makes no model-provider calls.
 
+To join an ongoing realm with a fresh character, use an unused profile and a stable
+enrollment key:
+
+```sh
+curl --fail-with-body -X POST \
+  -H 'Content-Type: application/json' -H 'Idempotency-Key: first-entry' \
+  --data '{"protocol":44}' \
+  http://127.0.0.1:8080/v1/realms/local/profiles/new-player/join
+```
+
+The typed receipt is either `admitted` with the request ID and actor identity, or
+`refused` with `profile-used`, `capacity`, `no-name` or `realm-ended`. Gameplay
+refusals use HTTP 200; transport and malformed-request errors use the normal error
+envelope. Retrying the same key returns the original receipt, including while paused.
+Use the admitted identity with the normal observation and command routes.
+
+A profile owns one lifetime character per realm, including a seeded character bound
+by `claim`. Death and revoked control do not free that profile for another character.
+New entrants receive an unused, eligible authored name in deterministic order and
+ordinary starting equipment and knowledge at the current world time. They receive no
+past history or catch-up income. Dead characters count toward the admission limit:
+the smaller of 1,000 retained characters and the eligible authored name pool. A seeded
+realm above that limit remains readable and refuses new entrants.
+
+Admission is one authoritative normalized input. Its profile assignment, initial
+generation-1 grant, enrollment receipt, journal batch and publication commit together
+under the writer fence. Refusals leave actor-indexed state unchanged. Enrollment
+receipts are stored in `profile_join_requests`, keyed by realm, profile and request
+ID; they survive writer recovery. A lost commit acknowledgement requires recovery
+before retrying the same key.
+
 Structural limits (`MAX_COMMAND_BYTES`, `MAX_PENDING`, `MAX_BATCH`, `MAX_WORK`,
 `MAX_OUTBOX_PENDING`, `MAX_DATABASE_WAIT_MILLIS`, `MAX_DATABASE_SILENCE_MILLIS` in
 `crates/server/src/lib.rs`; payload

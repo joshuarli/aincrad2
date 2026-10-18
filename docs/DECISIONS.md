@@ -1204,3 +1204,17 @@ Existing initialized realms retain their original executable and release; no
 automatic migration is provided. *Reversed by* an owner-selected transport or
 migration contract that preserves authority, subjective knowledge and deterministic
 replay.
+
+### D134 — A local profile admits one ordinary lifetime character
+SDK/server campaign, 2026-10-18. Fresh enrollment is an ordered session input that
+appends a dense actor ID and uses the ordinary entrant constructor at current world
+time. Keyed draws retain the seed and assigned ID; existing actors keep their IDs and
+seeded behavior. Names come from unused eligible authored handles, excluding retired
+and cast-reserved names. Server admission stops at the smaller of 1,000 retained
+characters and that name pool, counting dead actors. An initialized larger seeded
+realm remains readable. A profile already bound through admission or an operator
+claim cannot replace its character after death. Assignment, generation-1 authority,
+receipt, journal and outbox share a fenced transaction; same-key retries recover the
+original receipt. Refusal changes no actor-indexed state. No credentials, invitation
+system or name editing is introduced. *Reversed by* an owner-selected population or
+lifetime policy recorded in authoritative inputs and preserving deterministic replay.
