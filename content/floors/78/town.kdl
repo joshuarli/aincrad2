@@ -1,0 +1,144 @@
+pack "world"
+
+floor-life "78" {
+    weather "fog" 430
+    weather "clear" 220
+    weather "wind" 170
+    weather "overcast" 180
+    weather-note "The mist is the floor's own weather: it comes in off the curtain at the rim as a bank that lies on the groves like water in a dish and stops at the Mist Line, so that the morning is grey and wet under the crowns and dry and bright on the slopes above the step. The wind off the open side drives it and tears it in gaps, and the only rain is the drip from the crowns, which falls on the basins and on whoever stands beneath."
+    scarce "wood"
+}
+
+location "Rahtala" {
+    kind "town"
+    safe #true
+    level-min 89
+    level-max 89
+    inn-price 47412
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1080 1200
+    tavern-session 1200 1320
+}
+
+location "Mashkama" {
+    kind "village"
+    safe #true
+    level-min 89
+    level-max 89
+    inn-price 47412
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1110 1260
+}
+
+edge "floor-78-stair" {
+    from "The Nest Bowl"
+    to "Rahtala"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-78-yards-road" {
+    from "Rahtala"
+    to "Mashkama"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+town "Rahtala" {
+    tavern "The Whorl Room"
+    describe "The low hall under the Yards' east awning where the buyers argue the grain of a tear, with a long table of Scarp stone worn red along its edge by the baskets and a clay bowl of pale tears at every elbow. Goat's cheese is baked in ash on the hearth at the back, and every guest is given a pale tear to chew with it."
+    house-dish "Ash-Baked Goat Cheese"
+    house-drink "Windfall Wine"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Eggs"
+}
+
+town "Mashkama" {
+    tavern "The Beam-Holders' Table"
+    describe "The table at the near end of the cellar's long hall, under the great bronze Beam where it hangs from the vault, at which the Beam-Holders eat what the cistern gives. It is cold and dry as the rest of the rock, and the whey is brought hot in clay cups from the side halls."
+    house-dish "Whey-Stewed Kid"
+    house-drink "Hot Whey"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Eggs"
+}
+
+vendor "rahtala-tavern" {
+    location "Rahtala"
+    smith #false
+    stock "Small Beer" price=40
+    stock "Table Wine" price=380
+    stock "Windfall Wine" price=5900
+}
+
+vendor "rahtala-grocer" {
+    location "Rahtala"
+    smith #false
+    stock "Flour" price=130
+    stock "Salt" price=260
+    stock "Milk" price=7
+    stock "Butter" price=15
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "rahtala-smith" {
+    location "Rahtala"
+    smith #true
+}
+
+vendor "rahtala-armorer" {
+    location "Rahtala"
+    smith #false
+}
+
+vendor "rahtala-general" {
+    location "Rahtala"
+    smith #false
+    stock "Aloe Gel Draught" price=141200
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "rahtala-apothecary" {
+    location "Rahtala"
+    smith #false
+}
+
+vendor "mashkama-tavern" {
+    location "Mashkama"
+    smith #false
+    stock "Small Beer" price=42
+    stock "Table Wine" price=396
+    stock "Hot Whey" price=2400
+}
+
+vendor "mashkama-grocer" {
+    location "Mashkama"
+    smith #false
+    stock "Flour" price=136
+    stock "Salt" price=270
+    stock "Milk" price=7
+    stock "Butter" price=15
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
