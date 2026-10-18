@@ -1,0 +1,154 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 71 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Hull-Rope Room" {
+    location "Kamthal"
+    rung "let-room"
+    rent-weekly 218000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room at the back of a house on the Slip, with the household's four falls of palm rope coiled on pegs against the wall and the smell of tarred hemp in the bedding."
+    drawback "The household lowers its boat on the night the rains break and the rope runs through the pulleys over the lodger's head."
+}
+
+dwelling "Pepper Rack Loft" {
+    location "Kamthal"
+    rung "let-room"
+    rent-weekly 236000
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over the drying racks at the back of the Pepper Floor, floored in split teak, with the black berries spread below and the smell of pepper rising through the boards."
+    drawback "The smell of the berries goes into the sleeper's eyes and nose from the first raking to the last, and he sneezes through the night."
+}
+
+dwelling "Plank Stack Room" {
+    location "Kamthal"
+    rung "let-room"
+    rent-weekly 291000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room built into the stack of seasoned plank at the yard's edge, with walls of teak board laid on edge and a window over the Carriers' Yard."
+    drawback "The carriers load and unload the plank at all hours, and the yard rings with their voices and the weighing beam."
+}
+
+dwelling "Weighing Beam Room" {
+    location "Kamthal"
+    rung "let-room"
+    rent-weekly 254000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A narrow room against the shed of the weighing beam in the Carriers' Yard, floored in laterite flags and warm from the sun on the roof."
+    drawback "The beam clanks as each load is weighed from first light and the lodger counts the day's goods by the sound."
+}
+
+dwelling "Slip-Side House" {
+    location "Kamthal"
+    rung "lease"
+    rent-weekly 1650000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A house on the Slip end-on to the street with its front room open to it and a boat in the rafters, a kitchen under a clay hood, a cellar dug into the Rise, and a long bench where the household sits to repair its rope."
+    drawback "The street is the Slip and every cart goes down it to the water, so the house is walked past and shouted through at every hour."
+}
+
+dwelling "Landing Quay House" {
+    location "Kamthal"
+    rung "lease"
+    rent-weekly 1980000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "larder"
+    feature "dock"
+    furnish-slots 7
+    describe "A house at the head of the stepped quay at the Log Landing, with its own mooring on the Landing Cut, a kitchen under a hood, and a larder cut into the quay's stone where the wet cannot come."
+    drawback "The Cut brings the Grey's logs against the quay in the first flood, and the house hears them knock for a week."
+}
+
+dwelling "Boom Chain Room" {
+    location "Khorsen"
+    rung "let-room"
+    rent-weekly 232000
+    beds 3
+    comfort 2
+    furnish-slots 3
+    describe "A room in a hut on a laterite footing beside the boom of poles on chains, with the sound of the chain in the water coming through the floor."
+    drawback "The chain rattles as each log is caught and let go in the first flood, and the room never sleeps for the days of it."
+}
+
+dwelling "Axe Rack Loft" {
+    location "Khorsen"
+    rung "let-room"
+    rent-weekly 256000
+    beds 3
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over the open shed where the axes are racked, with a stone for grinding beneath and the edges laid out along the beams."
+    drawback "The fellers grind before light and the lodger sleeps to the stone."
+}
+
+dwelling "Post-Setters' Loft" {
+    location "Khorsen"
+    rung "let-room"
+    rent-weekly 279000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A loft under the roof of the hut nearest the bar, with a window onto the two cut posts of the Ford and the shingle between them."
+    drawback "The camp is shut in the wet half and the loft stands empty and damp from the day the first big flood lifts the posts."
+}
+
+dwelling "Cook Shed Annex" {
+    location "Khorsen"
+    rung "let-room"
+    rent-weekly 213000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A lean-to on the back of the camp's cook shed, warm from the hearth of stones through the wall, with a plank bed."
+    drawback "The hearth is fed from first light and the lodger wakes smelling of boiled yam."
+}
+
+dwelling "Footing House" {
+    location "Khorsen"
+    rung "lease"
+    rent-weekly 1560000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "stable"
+    furnish-slots 6
+    describe "A house on its own laterite footing at the camp's edge, with a kitchen on a hearth of stones, a bench where the poles are trimmed, and a lean-to for the pack-animal of a carrier come up the Grey."
+    drawback "The footing is the highest in the camp and the house is the first the pole-men go by on the way to the boom."
+}
+
+dwelling "Shingle Bar Hut" {
+    location "Khorsen"
+    rung "lease"
+    rent-weekly 1420000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "cellar"
+    furnish-slots 6
+    describe "A hut at the water's edge of the bar, with a kitchen on a hearth of stones, a larder sunk in the footing and a cellar below it where the salt keeps dry."
+    drawback "The river a stride to either side is over a man's head in the wet half, and the hut can be reached only by the line of the shallows."
+}
+
