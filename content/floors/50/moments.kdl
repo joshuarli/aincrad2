@@ -1,0 +1,318 @@
+pack "world"
+
+moment "Soot on the plaster" {
+    title "Soot on the plaster"
+    describe "Greasy flakes of burnt leaf the size of a thumbnail lie in the night's fall across the white plaster of the rim roofs, thin as burnt paper, a few in the lee of every parapet and a drift where the wind sat; the first sun comes level across them and every one lies in its own small shadow, and the sweepers have not yet come with their brooms."
+    location "Algade"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 0 65535
+    notice 450
+    keepsake "Burnt leaf"
+}
+
+item "Burnt leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Silver on the bank" {
+    title "Silver on the bank"
+    describe "On the parapet of the highest house on the rim the city lies behind in white and grey and every colour of its awnings, and at dusk the lofts open and every flock on the floor goes up together, a hundred wheels of birds over a hundred roofs, and turns silver in the last sun as it banks and then goes in all at once."
+    location "Kite Roof"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "A sheet the colour of the day" {
+    title "A sheet the colour of the day"
+    describe "The five gates of the Sluice Yard hold the river and let it out over the lip as one grey sheet that falls so far it breaks to spray before it lands, and the spray hangs below in a tint that is white, or pale gold, or grey with a metal edge, or a faint rose, and the edge of the cloud under the castle shows it from the bank above."
+    location "The Bund"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 17
+    days 28 65535
+    notice 350
+    weather "overcast"
+}
+
+moment "A thread of blue" {
+    title "A thread of blue"
+    describe "On the wet stone of a sill under the gates of the Sluice Yard, in the constant spray, a small blue flower stands on a stem as thin as a hair and as long as a forearm, opened at first light and shut by noon; the stem hangs wet across the stone and a drop runs down it and does not break."
+    location "The Bund"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 11
+    days 56 65535
+    notice 500
+    keepsake "Sill stem"
+}
+
+item "Sill stem" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The hollow without wings" {
+    title "The hollow without wings"
+    describe "At dusk the lofts are shut, and the clapping that has not paused all day stops between one breath and the next, and the Long Street rings underfoot where the Ridge stone is laid on edge, with the whole sky over the roofs emptied of its noise and the first lamps not yet lit."
+    location "Algade"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 19 21
+    days 0 65535
+    notice 350
+}
+
+moment "A lamp at noon" {
+    title "A lamp at noon"
+    describe "In the oldest quarter the awnings are laid over the lanes in turn until they run in a dim tunnel of cloth the colour of the vat they were refused from, and a lamp is lit at noon and hangs on its hook with the flame standing straight up, because no air comes through the cloth."
+    location "Cold Court"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 11 14
+    days 14 65535
+    notice 350
+}
+
+moment "Steam on the Red Steps" {
+    title "Steam on the Red Steps"
+    describe "In the cold of the early morning the three tanks cut in the head of the Ridge give up a steam the colour of the ironstone, each a pace and a half below the last, and the wall of the first house on the Ridge is warm to the hand on that side while the rest of the Ridge is cold."
+    location "Kite Roof"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 8
+    days 28 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The Reaches at dusk" {
+    title "The Reaches at dusk"
+    describe "The river of the city lies broad and slow between the Rows and the gardens in the colour of weak tea, and in the last hour of the light the bridges of Greenwall stand over it with the lamps not yet lit, and nothing moves on it but a leaf, and the warm of the water comes up under the cold of the evening."
+    location "Greenwall"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 16 19
+    days 42 65535
+    notice 350
+}
+
+moment "Four heads in the piers" {
+    title "Four heads in the piers"
+    describe "Two to a side of Lenders' Gate, at the height of a raised hand, four heads are cut in grey Ridge stone: a hooded head, a cropped head, a head with a scar through the brow, and a head looking straight out. They are not alike, and each is cut to a different depth with a different tool; the fourth is worn to a polish at nose and brow by the heel of every hand that has passed under it."
+    location "Cold Court"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 0 65535
+    notice 400
+    keepsake "Gate chip"
+}
+
+item "Gate chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The Lamp Round" {
+    title "The Lamp Round"
+    describe "At the third hour of the dark a Lamp Round of bearers comes up the Long Street with a pole and a flame, once an hour, and the pariah dogs of the lanes keep to the edge of its light and do not cross it; nobody goes into a side lane between the last lamp and the first, and the round goes by without a word to the doors."
+    location "Algade"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 21 23
+    days 14 65535
+    notice 400
+}
+
+moment "The sweepers at first light" {
+    title "The sweepers at first light"
+    describe "The sweepers go over every roof at first light with brooms of palm rib, in a line, and the burnt leaf comes up in the brush in a black cloud that falls again at once, and what they sweep is bagged for the ink-grinders; they do not look at the sky it came from."
+    location "Pepper Row"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 8
+    days 28 65535
+    notice 400
+}
+
+moment "A shoulder turned in the lane" {
+    title "A shoulder turned in the lane"
+    describe "In a lane so narrow that a bearer with a load turns his shoulder to a bearer with a load, two porters meet halfway down it with a sack on each head, and each turns his shoulder at the same moment, and they go by one another without breaking step, and without either of them looking round."
+    location "Algade"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 42 65535
+    notice 400
+}
+
+moment "A slip read aloud" {
+    title "A slip read aloud"
+    describe "The runner at the Slip House takes a slip from the bowl under the hatch, unrolls it, and reads the price out to the room in the voice of a man reading a name at a funeral, and when it is a high one the room drinks to it and cheers the runner, who bows, and puts the slip in his belt."
+    location "Algade"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 22
+    days 0 65535
+    notice 400
+}
+
+moment "Heads against the parapet" {
+    title "Heads against the parapet"
+    describe "In the hot weeks the children of a Pepper Row house sleep on its roof in a row, with their heads against the parapet to hear the lofts settle, and in the grey before dawn the whole row sits up at once at the first clap of wings, and one of them says the name of a bird and is right."
+    location "Pepper Row"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 4 7
+    days 14 65535
+    notice 400
+    weather "clear"
+}
+
+moment "An eye on the paper" {
+    title "An eye on the paper"
+    describe "A kite-maker of Indigo Row dips a sheet of mulberry paper in the vat, hangs it to drip, and with a brush paints on it an eye, or a fish, or a stripe, and a child who has been waiting at his elbow takes it to the yard door and holds it up to the light and says whose it is by the picture."
+    location "Indigo Row"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 16
+    days 28 65535
+    notice 400
+}
+
+moment "A bird at the hatch" {
+    title "A bird at the hatch"
+    describe "A pigeon drops out of the bright square of the hatch in the wall of the Slip House with a slip tied to its leg, walks twice round the bowl under the opening with its head going back and forth, and goes in; the room turns to look at it and goes back to its cups, and the runner takes up the slip."
+    location "Algade"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 21
+    days 42 65535
+    notice 400
+}
+
+moment "Pepper winnowed" {
+    title "Pepper winnowed"
+    describe "In a courtyard of Pepper Row the cleaners toss the pepper on flat trays in the wind from the lofts, and the husk goes off in a red and yellow dust that stands in the air over the yard, and the berries come down on the tray black and bright, and the cleaner runs a hand through them and tips the tray again."
+    location "Pepper Row"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 15
+    days 0 65535
+    notice 400
+    weather "wind"
+}
+
+moment "A ring drawn from the rod" {
+    title "A ring drawn from the rod"
+    describe "In a Lac Row workshop a bangle-maker draws a rod of melted lac from the brazier, bends it round a former of fired clay while it is soft, presses brass spangles into it with the flat of a thumbnail, and sets it on the sill to cool, where the smoke of the brazier lays a skin of sweetness on it."
+    location "Lac Row"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 400
+}
+
+moment "Cloth from the vat" {
+    title "Cloth from the vat"
+    describe "A dyer of Indigo Row lifts a length of cloth from the vat on a pole, green as pondweed and dripping, and carries it out into the lane and over a bamboo rack; by the time he has gone back for the next the first is blue, and he does not look round at it."
+    location "Indigo Row"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 28 65535
+    notice 400
+}
+
+moment "Ink on the stone" {
+    title "Ink on the stone"
+    describe "The grinders of the Ink Lane work in the one lane cool enough to keep ink wet, at a stone with a slope in it, grinding burnt leaf with lac and gum into a black as deep as a well, and the scribes at the end of the lane dip a ruled slip in a pot of it and blow on it, one column at a time."
+    location "Cold Court"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 15
+    days 42 65535
+    notice 400
+}
+
+moment "Queens by the dozen" {
+    title "Queens by the dozen"
+    describe "At the gate of the Step Well a woman sells the fried queens of the ants of Redwalk, in tallow, by the dozen, from a pan on a charcoal pot, and the carters buy them by the paper twist and eat them standing in the lane with their eyes shut, the grease on their chins."
+    location "Algade"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 10 14
+    days 0 65535
+    notice 400
+}
+
+moment "Squab out of the clay" {
+    title "Squab out of the clay"
+    describe "On a roof oven of Pepper Row a cook breaks the clay from a roasted squab with the back of a knife, and the crust comes away in two halves with the steam rising from the seam, and the roof sleepers who have gathered for it hold out their palms, and the smell goes over the parapet and down into the lane."
+    location "Pepper Row"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 20
+    days 14 65535
+    notice 400
+}
+
+moment "Lime water" {
+    title "Lime water"
+    describe "A woman at the end of the Greenwall bridge pours lime water from a jar into clay cups for the porters going home, a squeeze of the sour little limes of the corner beds into each and nothing else, and they drink standing and give her a copper and hand back the cup, and the next man's cup is already out."
+    location "Greenwall"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 15 19
+    days 28 65535
+    notice 400
+}
+
+moment "Gourd and lotus, late" {
+    title "Gourd and lotus, late"
+    describe "At the long table of the Cart Lamp the carters eat stewed gourd and lotus root by the light of the lamp on its pole, in the hours of the dark before the loading, and the ginger in the stew and the pepper in the bowl are enough to make them blow on the spoon, and nobody speaks."
+    location "Greenwall"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 22 23
+    days 42 65535
+    notice 400
+}

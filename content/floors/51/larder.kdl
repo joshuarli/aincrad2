@@ -1,0 +1,372 @@
+world {
+
+    item "Roach Livebait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1140
+        sell-price 285
+    }
+
+    ingredient "Roach Livebait" {
+        group "bait"
+        from how="shop" id="hammerpond-general"
+    }
+
+    item "Malt Mash Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1140
+        sell-price 285
+    }
+
+    ingredient "Malt Mash Bait" {
+        group "bait"
+        from how="shop" id="hammerpond-general"
+    }
+
+    item "Hornbeam-Smoked Eel" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 5090
+        sell-price 1272
+    }
+
+    ingredient "Hornbeam-Smoked Eel" {
+        group "fish"
+        from how="quest" id="pelts-for-the-smokehouse"
+    }
+
+    item "Trout and Garlic" {
+        rarity "common"
+        kind "food"
+        buy-price 15500
+        sell-price 3875
+    }
+
+    dish "Trout and Garlic" {
+        savour "fish"
+        price 15500
+    }
+
+    recipe "trout-and-garlic" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Trout and Garlic" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Gill Trout" 2
+        ingredient "Gill Garlic" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Burner's Board"
+    }
+
+    item "Carp in Sorrel" {
+        rarity "common"
+        kind "food"
+        buy-price 15700
+        sell-price 3925
+    }
+
+    dish "Carp in Sorrel" {
+        savour "fish"
+        price 15700
+    }
+
+    recipe "carp-in-sorrel" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Carp in Sorrel" qty=1
+        difficulty 464
+        minutes 70
+        ingredient "Pen Carp" 2
+        ingredient "Pitstead Sorrel" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Burner's Board"
+    }
+
+    item "Loach and Bullhead Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 15300
+        sell-price 3825
+    }
+
+    dish "Loach and Bullhead Fry" {
+        savour "fish"
+        price 15300
+    }
+
+    recipe "loach-and-bullhead-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Loach and Bullhead Fry" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Feeder Loach" 1
+        ingredient "Gill Bullhead" 1
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Burner's Board"
+    }
+
+    item "Hare with Garlic" {
+        rarity "common"
+        kind "food"
+        buy-price 16000
+        sell-price 4000
+    }
+
+    dish "Hare with Garlic" {
+        savour "red-meat"
+        price 16000
+    }
+
+    recipe "hare-with-garlic" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare with Garlic" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Gill Garlic" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Burner's Board"
+    }
+
+    item "Parched Chestnuts" {
+        rarity "common"
+        kind "food"
+        buy-price 15000
+        sell-price 3750
+    }
+
+    dish "Parched Chestnuts" {
+        savour "grain"
+        price 15000
+    }
+
+    recipe "parched-chestnuts" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Parched Chestnuts" qty=1
+        difficulty 460
+        minutes 30
+        ingredient "Stool Chestnut" 3
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Burner's Board"
+    }
+
+    item "Pike and Hazelnut" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 49000
+        sell-price 12250
+    }
+
+    dish "Pike and Hazelnut" {
+        savour "fish"
+        price 49000
+    }
+
+    recipe "pike-and-hazelnut" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Pike and Hazelnut" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Dam Pike" 2
+        ingredient "Coppice Hazelnut" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Burner's Board"
+    }
+
+    item "Woodcock on a Trencher" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 50900
+        sell-price 12725
+    }
+
+    dish "Woodcock on a Trencher" {
+        savour "red-meat"
+        price 50900
+    }
+
+    recipe "woodcock-on-a-trencher" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Woodcock on a Trencher" qty=1
+        difficulty 655
+        minutes 60
+        ingredient "Game Bird" 2
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Burner's Board"
+    }
+
+    item "Fallow with Sloe" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 47800
+        sell-price 11950
+    }
+
+    dish "Fallow with Sloe" {
+        savour "red-meat"
+        price 47800
+    }
+
+    recipe "fallow-with-sloe" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Fallow with Sloe" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Gill Sloe" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Burner's Board"
+    }
+
+    item "Dried Honeycaps" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 46600
+        sell-price 11650
+    }
+
+    dish "Dried Honeycaps" {
+        savour "greens"
+        price 46600
+        keeps #true
+    }
+
+    recipe "dried-honeycaps" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Dried Honeycaps" qty=1
+        difficulty 648
+        minutes 90
+        ingredient "Stool Honeycap" 3
+        ingredient "Salt" 1
+        step "boil"
+        servings 4
+        in-book "The Burner's Board"
+    }
+
+    item "Pond Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 80900
+        sell-price 20225
+    }
+
+    dish "Pond Pot" {
+        savour "fish"
+        price 80900
+    }
+
+    recipe "pond-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Pond Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Pen Carp" 1
+        ingredient "Pen Tench" 1
+        ingredient "Dam Pike" 1
+        ingredient "Pitstead Sorrel" 1
+        servings 4
+        in-book "The Burner's Board"
+    }
+
+    item "The Founders' Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 80900
+        sell-price 20225
+    }
+
+    dish "The Founders' Table" {
+        savour "fish"
+        price 80900
+    }
+
+    recipe "the-founders-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Founders' Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Sow" 1
+        ingredient "The Founder's Carp" 1
+        ingredient "Hornbeam-Smoked Eel" 1
+        ingredient "Venison" 3
+        ingredient "Stool Chestnut" 2
+        ingredient "Gill Garlic" 2
+        servings 12
+        in-book "The Burner's Board"
+    }
+
+    recipe "eel-and-sorrel-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Eel and Sorrel Pot" qty=1
+        difficulty 466
+        minutes 80
+        ingredient "Feeder Eel" 2
+        ingredient "Pitstead Sorrel" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Burner's Board"
+    }
+
+    recipe "burners-loaf" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Burner's Loaf" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Flour" 2
+        ingredient "Stool Chestnut" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Burner's Board"
+    }
+
+    recipe "wild-hop-beer" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Wild Hop Beer" qty=1
+        difficulty 440
+        minutes 40
+        ingredient "Flour" 2
+        ingredient "Hops" 2
+        batch-days 4
+        needs-cask #true
+        in-book "Hop and Gill"
+    }
+
+}
