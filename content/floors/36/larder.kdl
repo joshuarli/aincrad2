@@ -1,0 +1,508 @@
+world {
+
+    item "Jarred Whitefish Oil" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 190
+        sell-price 47
+    }
+
+    ingredient "Jarred Whitefish Oil" {
+        group "spice"
+        from how="shop" id="blindpath-grocer"
+    }
+
+    item "Pith Starch Cake" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 560
+        sell-price 140
+    }
+
+    ingredient "Pith Starch Cake" {
+        group "grain"
+        from how="shop" id="blindpath-grocer"
+    }
+
+    item "Dried Cap Strings" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 940
+        sell-price 235
+    }
+
+    ingredient "Dried Cap Strings" {
+        group "mushroom"
+        from how="shop" id="blindpath-grocer"
+    }
+
+    item "Barred Whitefish" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1620
+        sell-price 405
+    }
+
+    ingredient "Barred Whitefish" {
+        group "fish"
+        from how="shop" id="blindpath-grocer"
+    }
+
+    item "Stair Roast Grounds" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 760
+        sell-price 190
+    }
+
+    ingredient "Stair Roast Grounds" {
+        group "spice"
+        from how="shop" id="blindpath-grocer"
+    }
+
+    item "Fir Resin Lump" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 510
+        sell-price 127
+    }
+
+    ingredient "Fir Resin Lump" {
+        group "spice"
+        from how="quest" id="wax-for-the-hood-house"
+    }
+
+    item "Roller Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 560
+        sell-price 140
+    }
+
+    ingredient "Roller Grub Bait" {
+        group "bait"
+        from how="drop" id="Leaf Roller"
+        raw-risk "food-poisoned"
+    }
+
+    item "Gnat Larva Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 560
+        sell-price 140
+    }
+
+    ingredient "Gnat Larva Bait" {
+        group "bait"
+        from how="shop" id="blindpath-general"
+    }
+
+    item "Pale Shrimp Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 560
+        sell-price 140
+    }
+
+    ingredient "Pale Shrimp Bait" {
+        group "bait"
+        from how="forage" id="Spring Heads"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "trumpet-and-leek-in-oil" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Trumpet and Leek in Oil" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Mould Trumpet" 2
+        ingredient "Ravine Leek" 1
+        ingredient "Jarred Whitefish Oil" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Turned Shell Board"
+    }
+
+    recipe "hare-stewed-with-pith" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare Stewed with Pith" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Pith Starch Cake" 1
+        ingredient "Dried Cap Strings" 1
+        ingredient "Ravine Leek" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Turned Shell Board"
+    }
+
+    item "Cress Soup" {
+        rarity "common"
+        kind "food"
+        buy-price 7800
+        sell-price 1950
+    }
+
+    dish "Cress Soup" {
+        savour "greens"
+        price 7800
+    }
+
+    recipe "cress-soup" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cress Soup" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Head Cress" 2
+        ingredient "Pith Starch Cake" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Turned Shell Board"
+    }
+
+    item "Hot-Stone Loaf" {
+        rarity "common"
+        kind "food"
+        buy-price 7900
+        sell-price 1975
+    }
+
+    dish "Hot-Stone Loaf" {
+        savour "grain"
+        price 7900
+        keeps #true
+    }
+
+    recipe "hot-stone-loaf" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hot-Stone Loaf" qty=1
+        difficulty 462
+        minutes 70
+        ingredient "Flour" 2
+        ingredient "Jarred Whitefish Oil" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Turned Shell Board"
+    }
+
+    item "Scraped Whitefish on Cress" {
+        rarity "common"
+        kind "food"
+        buy-price 8100
+        sell-price 2025
+    }
+
+    dish "Scraped Whitefish on Cress" {
+        savour "fish"
+        price 8100
+        keeps #true
+    }
+
+    recipe "scraped-whitefish-on-cress" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Scraped Whitefish on Cress" qty=1
+        difficulty 466
+        minutes 50
+        ingredient "Barred Whitefish" 2
+        ingredient "Head Cress" 1
+        servings 3
+        in-book "The Turned Shell Board"
+    }
+
+    item "Rhubarb Stewed Sour" {
+        rarity "common"
+        kind "food"
+        buy-price 7850
+        sell-price 1962
+    }
+
+    dish "Rhubarb Stewed Sour" {
+        savour "greens"
+        price 7850
+    }
+
+    recipe "rhubarb-stewed-sour" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Rhubarb Stewed Sour" qty=1
+        difficulty 468
+        minutes 90
+        ingredient "Ravine Rhubarb" 2
+        ingredient "Clip Bilberry" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Turned Shell Board"
+    }
+
+    item "Roof Loach on the Stone" {
+        rarity "common"
+        kind "food"
+        buy-price 8000
+        sell-price 2000
+    }
+
+    dish "Roof Loach on the Stone" {
+        savour "fish"
+        price 8000
+    }
+
+    recipe "roof-loach-on-the-stone" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Roof Loach on the Stone" qty=1
+        difficulty 466
+        minutes 40
+        ingredient "Roof Loach" 2
+        ingredient "Jarred Whitefish Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Turned Shell Board"
+    }
+
+    item "Minnow Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 8300
+        sell-price 2075
+    }
+
+    dish "Minnow Fry" {
+        savour "fish"
+        price 8300
+    }
+
+    recipe "minnow-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Minnow Fry" qty=1
+        difficulty 468
+        minutes 50
+        ingredient "Scour Minnow" 3
+        ingredient "Jarred Whitefish Oil" 1
+        ingredient "Salt" 1
+        step "soak"
+        servings 3
+        in-book "The Turned Shell Board"
+    }
+
+    item "Dace Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 8250
+        sell-price 2062
+    }
+
+    dish "Dace Pot" {
+        savour "fish"
+        price 8250
+    }
+
+    recipe "dace-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Dace Pot" qty=1
+        difficulty 468
+        minutes 80
+        ingredient "Mouth Dace" 2
+        ingredient "Head Cress" 1
+        ingredient "Pith Starch Cake" 1
+        ingredient "Salt" 1
+        step "soak"
+        servings 3
+        in-book "The Turned Shell Board"
+    }
+
+    item "Pheasant with Bilberry" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 25650
+        sell-price 6412
+    }
+
+    dish "Pheasant with Bilberry" {
+        savour "red-meat"
+        price 25650
+    }
+
+    recipe "pheasant-with-bilberry" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Pheasant with Bilberry" qty=1
+        difficulty 650
+        minutes 100
+        ingredient "Game Bird" 2
+        ingredient "Clip Bilberry" 1
+        ingredient "Jarred Whitefish Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Turned Shell Board"
+    }
+
+    item "Pool Trout in Oil" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 24100
+        sell-price 6025
+    }
+
+    dish "Pool Trout in Oil" {
+        savour "fish"
+        price 24100
+    }
+
+    recipe "pool-trout-in-oil" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Pool Trout in Oil" qty=1
+        difficulty 650
+        minutes 70
+        ingredient "Pool Trout" 2
+        ingredient "Jarred Whitefish Oil" 1
+        ingredient "Ravine Leek" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Turned Shell Board"
+    }
+
+    item "Barbel with Leek" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 23900
+        sell-price 5975
+    }
+
+    dish "Barbel with Leek" {
+        savour "fish"
+        price 23900
+    }
+
+    recipe "barbel-with-leek" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Barbel with Leek" qty=1
+        difficulty 655
+        minutes 80
+        ingredient "Scour Barbel" 2
+        ingredient "Ravine Leek" 1
+        ingredient "Salt" 1
+        step "dress"
+        servings 3
+        in-book "The Turned Shell Board"
+    }
+
+    item "Trout and Barbel Chowder" {
+        rarity "rare"
+        kind "food"
+        buy-price 40800
+        sell-price 10200
+    }
+
+    dish "Trout and Barbel Chowder" {
+        savour "fish"
+        price 40800
+    }
+
+    recipe "trout-and-barbel-chowder" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Trout and Barbel Chowder" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Pool Trout" 1
+        ingredient "Scour Barbel" 1
+        ingredient "Pith Starch Cake" 1
+        ingredient "Jarred Whitefish Oil" 1
+        ingredient "Ravine Leek" 1
+        step "dress"
+        servings 4
+        in-book "The Turned Shell Board"
+    }
+
+    item "The Lip-Shell Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 40800
+        sell-price 10200
+    }
+
+    dish "The Lip-Shell Table" {
+        savour "fish"
+        price 40800
+    }
+
+    recipe "the-lip-shell-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Lip-Shell Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Roof Fish" 1
+        ingredient "The Shell Barbel" 1
+        ingredient "Field Hare" 3
+        ingredient "Head Cress" 2
+        ingredient "Ravine Leek" 2
+        ingredient "Dried Cap Strings" 2
+        servings 12
+        in-book "The Turned Shell Board"
+    }
+
+    recipe "turned-shell-roast" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Turned-Shell Roast" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Stair Roast Grounds" 2
+        in-book "Roast and Cordial"
+    }
+
+    item "Clip Bilberry Cordial" {
+        rarity "uncommon"
+        kind "drink"
+        buy-price 1540
+        sell-price 385
+    }
+
+    drink "Clip Bilberry Cordial" {
+        kind "wine"
+        strength 220
+    }
+
+    recipe "clip-bilberry-cordial" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Clip Bilberry Cordial" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Clip Bilberry" 6
+        ingredient "Pith Starch Cake" 1
+        ingredient "Salt" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Roast and Cordial"
+    }
+
+}

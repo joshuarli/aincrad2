@@ -1,0 +1,121 @@
+pack "world"
+
+plot "The Reach House" {
+    dwelling "The Reach House"
+    area 4
+    soil "stony"
+}
+
+plot "The Slab House" {
+    dwelling "The Slab House"
+    area 3
+    soil "stony"
+}
+
+plot "The Basin House" {
+    dwelling "The Basin House"
+    area 3
+    soil "clay"
+}
+
+plot "Blindpath allotment 1" {
+    location "Blindpath"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Blindpath allotment 2" {
+    location "Blindpath"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Blindpath allotment 3" {
+    location "Blindpath"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+plot "Afterturn allotment 1" {
+    location "Afterturn"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Afterturn allotment 2" {
+    location "Afterturn"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Afterturn allotment 3" {
+    location "Afterturn"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+item "Head Cress Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Ravine Leek Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Ravine Rhubarb Crowns" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+crop "Head Cress" {
+    seed "Head Cress Cuttings"
+    days 35
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=1000
+    season "winter" yield=600
+    hardy #true
+    thirst 3
+    blight 5
+    stray "Head Buttercup" chance=120
+}
+
+crop "Ravine Leek" {
+    seed "Ravine Leek Sets"
+    days 60
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 4
+    blight 5
+    stray "Ravine Squill" chance=120
+}
+
+crop "Ravine Rhubarb" {
+    seed "Ravine Rhubarb Crowns"
+    days 75
+    yield 2
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=700
+    hardy #true
+    thirst 5
+    blight 4
+}

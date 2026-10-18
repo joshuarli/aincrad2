@@ -33,6 +33,7 @@ dwelling "The Reach House" {
     feature "kitchen"
     feature "curing-rack"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "The house of the household that holds the Stair Reach, a long slab house roofed in curled leaf laid in rows, with a hearth under a slab hood that burns charcoal and nothing else, a rack of billhook handles along the beam and a bench worn smooth where the blades are whetted every dusk."
     drawback "The household is up before the turn of the air to cut the Reach, and a lodger hears the billhook go into the stem before there is any light."
@@ -48,6 +49,7 @@ dwelling "The Slab House" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The oldest house on the shelf above the Scour, built of limestone slab a hand thick and roofed in two thicknesses of curled leaf, with a cellar cut down to the cold of the wells, a kitchen with a stone hearth and a bench in the window that looks across the fan to the mouth of the First Tunnel."
     drawback "The roof is wetted from the wells every dry month, and a night on which the bucket line is forgotten ends with the household on the gravel."
@@ -74,6 +76,7 @@ dwelling "The Basin House" {
     feature "kitchen"
     feature "bench"
     feature "cellar"
+    feature "garden"
     furnish-slots 6
     describe "A house of fir pole and slab on the rim of the clearing nearest the Plunge Pool, with a kitchen that draws its water from the basin in a trough of red wood, a cellar cut into the moss and a bench along the wall where the sounding poles are shod."
     drawback "The spray reaches the doorstep on every wind and the step is green and cold from the first frost to the last."

@@ -1002,3 +1002,27 @@ Fell Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond th
 The Sail Fin	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Blind Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Winter Burbot	fish	30	dangerous-unless-prepared	violent-sickness	400	dress	Burbot liver and roe sicken violently and are cut out and thrown away before the fish is cooked.
+Head Cress	greens	36	safe-raw				Safe raw; analogue: watercress
+Head Buttercup	greens	36	poisonous-raw	food-poisoned		none	Head buttercup holds a blistering oil that no cooking drives off, and it burns the gut of whoever eats it, raw or cooked.
+Ravine Leek	greens	36	safe-raw				Safe raw; analogue: wild leek
+Ravine Squill	greens	36	poisonous-raw	poisoning		none	Ravine squill holds a heart poison that survives the pot, and it poisons whoever eats it, whether raw or boiled.
+Mould Trumpet	mushroom	36	dangerous-unless-prepared	food-poisoned		cook-through	A raw mould trumpet carries a gut irritant that only a long cooking drives out.
+Mould Fan	mushroom	36	poisonous-raw	violent-sickness		none	Mould fan holds a toxin the fire leaves whole, and whoever eats it, raw or fried, is violently sick.
+Clip Bilberry	fruit	36	safe-raw				Safe raw; analogue: bilberry
+Ravine Rhubarb	greens	36	dangerous-unless-prepared	food-poisoned		cook-through	The leaf and the raw stalk of ravine rhubarb gripe the gut, and only a long stewing makes it fit to eat.
+Roller Grub Bait	bait	36	dangerous-unless-prepared	food-poisoned		cook-through	Raw roller grubs hold the poison of the leaf they ate and are not eaten uncooked.
+Gnat Larva Bait	bait	36	safe-raw				Safe raw; analogue: grub bait
+Pale Shrimp Bait	bait	36	dangerous-unless-prepared	food-poisoned		cook-through	The shrimp of the karst carry gut germs when raw, and a bait is not a meal until it has been cooked.
+Jarred Whitefish Oil	spice	36	safe-raw				Safe raw; analogue: fish oil
+Pith Starch Cake	grain	36	safe-raw				Safe raw; analogue: baked starch cake
+Dried Cap Strings	mushroom	36	safe-raw				Safe raw; analogue: dried mushroom
+Barred Whitefish	fish	36	safe-raw				Safe raw; analogue: cured whitefish
+Stair Roast Grounds	spice	36	safe-raw				Safe raw; analogue: ground roasted bean
+Fir Resin Lump	spice	36	safe-raw				Safe raw; analogue: conifer resin
+Roof Loach	fish	36	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Scour Minnow	fish	36	dangerous-unless-prepared	food-poisoned		soak	The steeped water of the Scour leaves a bitter in the minnow that sickens the gut, and it is soaked a night in clean water before it is cooked.
+Mouth Dace	fish	36	dangerous-unless-prepared	food-poisoned		soak	The dace of the Mouth Pool is bitter with the rollers it eats and the steeped water, and an overnight soak in clean water takes the bitter out before it goes in the pot.
+Pool Trout	fish	36	dangerous-unless-prepared	food-poisoned	300	cook-through	Pool trout carry the worm of the pool in the flesh and must be cooked through.
+Scour Barbel	fish	36	dangerous-unless-prepared	violent-sickness	400	dress	Barbel roe sickens violently and is cut out and thrown away before the fish is cooked.
+The Roof Fish	fish	36	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Shell Barbel	fish	36	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

@@ -1,0 +1,273 @@
+pack "world"
+
+item "Roof Loach" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 244
+    sell-price 244
+}
+
+fish "Roof Loach" {
+}
+
+item "Scour Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1965
+    sell-price 1965
+}
+
+fish "Scour Minnow" {
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+
+item "Mouth Dace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2172
+    sell-price 2172
+}
+
+fish "Mouth Dace" {
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+
+item "Pool Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 8295
+    sell-price 8295
+}
+
+fish "Pool Trout" {
+    raw-risk "food-poisoned" chance=300
+}
+
+item "Scour Barbel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 9757
+    sell-price 9757
+}
+
+fish "Scour Barbel" {
+    raw-risk "violent-sickness" chance=400
+    prepare "dress"
+}
+
+item "The Roof Fish" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 232600
+    sell-price 232600
+}
+
+fish "The Roof Fish" {
+    named #true
+    strength 950
+    lore "The Plunge Pool says it came down through the roof whole in the first flood and lies under the fall where the water is too heavy for a line, and that its back has been seen pale as a candle in the dusk when the spray thins."
+}
+
+item "The Shell Barbel" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 232600
+    sell-price 232600
+}
+
+fish "The Shell Barbel" {
+    named #true
+    strength 950
+    lore "The Mouth Pool says it carries a keeper's shell grown into its lip, and nobody agrees whose, and that a line let down under the arch has come up with a nail on it where the hook should be."
+}
+
+water "The Plunge Pool" {
+    location "Afterturn"
+    describe "The basin at the Spring Heads that the roof-fall thunders into, deep and black and the last clean water on the floor, with a rail of red wood round its rim. The roof loach come down through the stone with the water and live on, blind and white, and the trout keep under the fall."
+    stock-per-day 80
+    named-fish "The Roof Fish"
+    catch "Roof Loach" weight=520 min-proficiency=0
+    catch "Pool Trout" weight=479 min-proficiency=450
+    catch "The Roof Fish" weight=1 min-proficiency=950 from-hour=8 to-hour=16 weather="rain" bait="Pale Shrimp Bait"
+}
+
+water "The Scour" {
+    location "Blindpath"
+    describe "The stream above the wells, steeped by the leaf to the colour of strong tea and bitter, running over the gravel fan that Blindpath stands on and going down into it at the head. The minnow rise in the quick water over the gravel and the barbel lie under the stones of the gorge, and both are soaked a night in well water before they are eaten."
+    stock-per-day 100
+    catch "Scour Minnow" weight=560 min-proficiency=0
+    catch "Scour Barbel" weight=440 min-proficiency=480 from-hour=19 to-hour=4 bait="Gnat Larva Bait"
+}
+
+water "The Mouth Pool" {
+    location "Tunnel's Mouth"
+    describe "The deep brown pool above the arch where the stream gathers before it goes under the stone, still and dark, with the leaf of the Clip leaning over it and the rolled leaves falling in. The dace are fat on the rollers that fall from the wall, and a barbel lies under the arch where nobody has seen it."
+    stock-per-day 90
+    named-fish "The Shell Barbel"
+    catch "Mouth Dace" weight=600 min-proficiency=0
+    catch "Scour Minnow" weight=399 min-proficiency=350
+    catch "The Shell Barbel" weight=1 min-proficiency=950 from-hour=6 to-hour=14 weather="overcast" bait="Roller Grub Bait"
+}
+
+battle {
+    cue "roof-fish-lifts-its-back-under-the-fall"
+    status "work-the-roof-fish-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-roof-fish-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="roof-fish-lifts-its-back-under-the-fall" specificity=1
+        telegraph at=12 cue="roof-fish-lifts-its-back-under-the-fall" specificity=2
+        telegraph at=24 cue="roof-fish-lifts-its-back-under-the-fall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-roof-fish-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "roof-fish-sounds-into-the-heavy-water"
+    status "work-the-roof-fish-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-roof-fish-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="roof-fish-sounds-into-the-heavy-water" specificity=1
+        telegraph at=12 cue="roof-fish-sounds-into-the-heavy-water" specificity=2
+        telegraph at=24 cue="roof-fish-sounds-into-the-heavy-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-roof-fish-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "roof-fish-turns-white-at-the-lip"
+    status "work-the-roof-fish-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-roof-fish-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="roof-fish-turns-white-at-the-lip" specificity=1
+        telegraph at=12 cue="roof-fish-turns-white-at-the-lip" specificity=2
+        telegraph at=24 cue="roof-fish-turns-white-at-the-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-roof-fish-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-roof-fish" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-roof-fish-phase-1"
+        ability "work-the-roof-fish-phase-2"
+        ability "work-the-roof-fish-phase-3"
+    }
+    work-bout "work-the-roof-fish" kind="line" title="The Roof Fish" worker="work-worker" challenge="work-the-roof-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Roof Fish" {
+        grades 30 50 70 90
+        phase "the pale back lifting under the fall" ability="work-the-roof-fish-phase-1" response="work-give-line" cue="roof-fish-lifts-its-back-under-the-fall" mishap="work-the-roof-fish-line-fouled"
+        phase "the fish sounding into the heavy water" ability="work-the-roof-fish-phase-2" response="work-turn-the-fish" cue="roof-fish-sounds-into-the-heavy-water" mishap="work-the-roof-fish-line-snagged"
+        phase "the trout turning white at the lip of the basin" ability="work-the-roof-fish-phase-3" response="work-strike" cue="roof-fish-turns-white-at-the-lip" mishap="work-the-roof-fish-hook-slipped"
+    }
+    cue "shell-barbel-mouths-the-roller-in-the-dark"
+    status "work-the-shell-barbel-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-shell-barbel-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="shell-barbel-mouths-the-roller-in-the-dark" specificity=1
+        telegraph at=12 cue="shell-barbel-mouths-the-roller-in-the-dark" specificity=2
+        telegraph at=24 cue="shell-barbel-mouths-the-roller-in-the-dark" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-shell-barbel-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "shell-barbel-runs-for-the-stone-of-the-arch"
+    status "work-the-shell-barbel-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-shell-barbel-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="shell-barbel-runs-for-the-stone-of-the-arch" specificity=1
+        telegraph at=12 cue="shell-barbel-runs-for-the-stone-of-the-arch" specificity=2
+        telegraph at=24 cue="shell-barbel-runs-for-the-stone-of-the-arch" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-shell-barbel-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "shell-barbel-rolls-and-shows-a-shell"
+    status "work-the-shell-barbel-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-shell-barbel-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="shell-barbel-rolls-and-shows-a-shell" specificity=1
+        telegraph at=12 cue="shell-barbel-rolls-and-shows-a-shell" specificity=2
+        telegraph at=24 cue="shell-barbel-rolls-and-shows-a-shell" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-shell-barbel-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-shell-barbel" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-shell-barbel-phase-1"
+        ability "work-the-shell-barbel-phase-2"
+        ability "work-the-shell-barbel-phase-3"
+    }
+    work-bout "work-the-shell-barbel" kind="line" title="The Shell Barbel" worker="work-worker" challenge="work-the-shell-barbel" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Shell Barbel" {
+        grades 30 50 70 90
+        phase "the barbel mouthing the roller in the dark" ability="work-the-shell-barbel-phase-1" response="work-give-line" cue="shell-barbel-mouths-the-roller-in-the-dark" mishap="work-the-shell-barbel-line-fouled"
+        phase "the barbel running for the stone of the arch" ability="work-the-shell-barbel-phase-2" response="work-turn-the-fish" cue="shell-barbel-runs-for-the-stone-of-the-arch" mishap="work-the-shell-barbel-line-snagged"
+        phase "the dace rolling to show a shell at the lip" ability="work-the-shell-barbel-phase-3" response="work-strike" cue="shell-barbel-rolls-and-shows-a-shell" mishap="work-the-shell-barbel-hook-slipped"
+    }
+}

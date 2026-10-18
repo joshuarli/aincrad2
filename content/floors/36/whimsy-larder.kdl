@@ -1,0 +1,358 @@
+pack "world"
+
+item "Head Cress" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Head Buttercup" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Head Cress" {
+    group "greens"
+    from how="forage" id="Spring Heads"
+}
+
+ingredient "Head Buttercup" {
+    group "greens"
+    from how="forage" id="Spring Heads"
+}
+
+find "Head Cress" {
+    location "Spring Heads"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+    look-alike "Head Buttercup" cooked-as="Head Buttercup Soup" difficulty=540 chance=350 harm="food-poisoned" trained="Head Cress has paired round leaflets on a hollow stem and a head of small white flowers, and bites the tongue like pepper; Head Buttercup has one glossy three-lobed leaf on a solid stem and a single yellow cup of a flower, and tastes of nothing until it burns."
+}
+
+item "Ravine Leek" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ravine Squill" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Ravine Leek" {
+    group "greens"
+    from how="forage" id="Dark Ravines"
+}
+
+ingredient "Ravine Squill" {
+    group "greens"
+    from how="forage" id="Dark Ravines"
+}
+
+find "Ravine Leek" {
+    location "Dark Ravines"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+    look-alike "Ravine Squill" cooked-as="Ravine Squill Broth" difficulty=560 chance=350 harm="poisoning" trained="Ravine Leek has flat keeled leaves that smell of onion at a bruise and a round white head of flowers on a ledge of shade; Ravine Squill has narrow round leaves that smell of nothing and a spike of blue bells in the cold weeks."
+}
+
+item "Mould Trumpet" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Mould Fan" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Mould Trumpet" {
+    group "mushroom"
+    from how="forage" id="Lower Tunnels"
+    raw-risk "food-poisoned"
+    season "autumn"
+}
+
+ingredient "Mould Fan" {
+    group "mushroom"
+    from how="forage" id="Lower Tunnels"
+    season "autumn"
+}
+
+find "Mould Trumpet" {
+    location "Lower Tunnels"
+    hours 0 23
+    after "rain"
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Mould Fan" cooked-as="Mould Fan Fry" difficulty=580 chance=350 harm="violent-sickness" trained="Mould Trumpet is a brown funnel with gills running down a hollow stem, smelling of apricot, and stands up out of the black mould; Mould Fan is a pale fan stuck to the side of a root with a solid stem, smelling of a cellar."
+}
+
+item "Clip Bilberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Clip Bilberry" {
+    group "fruit"
+    from how="forage" id="Tunnel's Mouth"
+    season "summer"
+}
+
+find "Clip Bilberry" {
+    location "Tunnel's Mouth"
+    hours 6 20
+    rule "settles-stomach"
+}
+
+item "Ravine Rhubarb" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Ravine Rhubarb" {
+    group "greens"
+    from how="forage" id="Door Reach"
+    raw-risk "food-poisoned"
+}
+
+find "Ravine Rhubarb" {
+    location "Door Reach"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+item "Basin Cress Cup" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Basin Cress Cup" {
+    savour "greens"
+    price 18
+}
+fare-rule "Basin Cress Cup" {
+    rule "wakes" amount=180 condition="alert"
+}
+recipe "basin-cress-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Basin Cress Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Head Cress" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Charred Leek" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Charred Leek" {
+    savour "greens"
+    price 18
+}
+fare-rule "Charred Leek" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+recipe "charred-leek" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Charred Leek" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ravine Leek" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Trumpet Skewer" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Trumpet Skewer" {
+    savour "greens"
+    price 18
+}
+fare-rule "Trumpet Skewer" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+recipe "trumpet-skewer" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Trumpet Skewer" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mould Trumpet" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Clip Bilberry Pot" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+drink "Clip Bilberry Pot" {
+    kind "soft"
+    strength 0
+}
+fare-rule "Clip Bilberry Pot" {
+    rule "settles-stomach"
+}
+recipe "clip-bilberry-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Clip Bilberry Pot" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Clip Bilberry" 2
+    servings 2
+}
+
+item "Sour Rhubarb" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Sour Rhubarb" {
+    savour "greens"
+    price 18
+}
+fare-rule "Sour Rhubarb" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+recipe "sour-rhubarb" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sour Rhubarb" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ravine Rhubarb" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Head Buttercup Soup" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Head Buttercup Soup" {
+    savour "greens"
+    price 18
+}
+recipe "head-buttercup-soup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Head Buttercup Soup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Head Buttercup" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Ravine Squill Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Ravine Squill Broth" {
+    savour "greens"
+    price 18
+}
+recipe "ravine-squill-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Ravine Squill Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ravine Squill" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Mould Fan Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Mould Fan Fry" {
+    savour "greens"
+    price 18
+}
+recipe "mould-fan-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Mould Fan Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mould Fan" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Thicket Moth" {
+    loves "Clip Bilberry" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A moth at a cut face will leave the sap for a berry held out on the palm and settle on the hand that holds it. Vinegar on the air sends it off the wall in a flutter."
+}
+
+creature-taste "Heat Viper" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A pit viper in the dark will leave the warmest fighter for a hare thrown down in the mould, and swallow it where it lies. Pepper in the draught makes it back into its stone."
+}
+
+creature-taste "Thicket Coil" {
+    loves "Game Bird" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A coil across a tunnel will uncoil from a fighter for a pheasant thrown against the far wall and go for it. Vinegar poured along the mould sends it back into the leaf."
+}
+
+creature-taste "Shriek Moth" {
+    loves "Clip Bilberry" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A shrieker on its wall comes off the cut face for the juice of a berry pressed on a stone, and drinks there without a sound. Pepper in the draught sends it up the wall to the roof of the leaf."
+}
+
+gift-rule "Clip Bilberry" {
+    welcome "sociability" 0
+}
+
+gift-rule "Ravine Squill" {
+    slight "sociability" 0
+}
