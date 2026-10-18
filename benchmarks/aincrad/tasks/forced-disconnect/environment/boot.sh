@@ -15,6 +15,7 @@ gateway_log=/var/lib/aincrad/a2-gateway.log
 gateway_pid=
 launcher_pid=
 proxy_pid=
+verifier_marker="$data_dir/verifier-running"
 
 mkdir -p "$data_dir" /run/aincrad
 pg_ctlcluster 15 main start
@@ -124,5 +125,13 @@ fi
 while kill -0 "$gateway_pid" 2>/dev/null && kill -0 "$launcher_pid" 2>/dev/null && kill -0 "$proxy_pid" 2>/dev/null; do
   sleep 1
 done
+if [ -e "$verifier_marker" ] && kill -0 "$gateway_pid" 2>/dev/null && kill -0 "$proxy_pid" 2>/dev/null; then
+  wait "$launcher_pid" 2>/dev/null || true
+  while kill -0 "$gateway_pid" 2>/dev/null && kill -0 "$proxy_pid" 2>/dev/null; do
+    sleep 1
+  done
+  cat "$server_log" "$gateway_log" /var/lib/aincrad/fault-proxy.log
+  exit 0
+fi
 cat "$server_log" "$gateway_log" /var/lib/aincrad/fault-proxy.log
 exit 1
