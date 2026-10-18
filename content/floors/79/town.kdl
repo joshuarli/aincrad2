@@ -36,7 +36,7 @@ edge "floor-79-stair" {
 
 town "Ruhtara" {
     tavern "The Plucking Shed"
-    describe "An open-sided shed on the bank of the Run with a long trough down the middle kept hot by stones, where the birds are plucked through the day. From dusk the hamlet eats at the trough's edge, standing or on the bench, with the feathers swept into the water and a lamp of bird fat at each post. The talk stops when the boards begin to sound and does not start again until a sleeper has put an ear to one."
+    describe "An open-sided shed on the bank of the Run with a long trough down the middle kept hot by stones, where the birds are plucked through the day. From dusk the hamlet eats at the trough's edge, standing or on the bench, with the feathers swept into the water and a lamp of bird fat at each post."
     house-dish "Potted Hen"
     house-drink "Pine-Tip Tea"
     kitchen-fee 8

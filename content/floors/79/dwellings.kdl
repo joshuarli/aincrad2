@@ -8,7 +8,7 @@ dwelling "The Looms Lean-To" {
     comfort 2
     feature "bench"
     furnish-slots 3
-    describe "A room at the end of the row of lean-tos behind the Board Rooms, with a plank wall at the head of the bed that is thinner than the rest and a long bench along the other, worn pale where flax fibre has been combed. The roof is split tree-fern frond, laid in overlapping rows."
+    describe "A room at the end of the row of lean-tos behind the Board Rooms, with a plank wall at the head of the bed that is thinner than the rest and a long bench along the other, worn pale where flax fibre has been combed."
     drawback "The loom behind the wall is worked by daylight, and the lodger lies and hears the shuttle go across."
 }
 
@@ -36,7 +36,7 @@ dwelling "The Flax Bed House" {
     feature "garden"
     furnish-slots 6
     describe "A hut of the lane's upper end with a terrace of laid turf behind its door on the water side, kept in flax by the household that has the lease, and a kitchen with a hearth of flat stones. A cellar is dug into the bank under the floor, and the hut's boom board is the thin plank above the bed in each of its rooms."
-    drawback "The terrace is turf laid over the bank, and a spring flood has taken the turf and the first row of flax before now."
+    drawback "The terrace is turf laid over the bank, and the flax on it wants tending the year round."
 }
 
 dwelling "The Landing Stone Hut" {

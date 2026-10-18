@@ -184,7 +184,7 @@ moment "Fat for the jars" {
 
 moment "The trough at dusk" {
     title "The trough at dusk"
-    describe "From dusk the hamlet eats at the edge of the long trough in the Plucking Shed, standing or on the bench, with potted hen and root cake, crook fern boiled with a bone and currants stewed in fat. The stones under the trough keep the water hot, and the talk stops when the boards begin to sound."
+    describe "From dusk the hamlet eats at the edge of the long trough in the Plucking Shed, standing or on the bench, with potted hen and root cake, crook fern boiled with a bone and currants stewed in fat. The stones under the trough keep the water hot."
     location "Ruhtara"
     occasion "evening"
     flavour "appetite"
