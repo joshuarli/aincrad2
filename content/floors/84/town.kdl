@@ -1,0 +1,89 @@
+pack "world"
+
+floor-life "84" {
+    weather "fog" 260
+    weather "clear" 420
+    weather "wind" 220
+    weather "overcast" 100
+    weather-note "No rain has ever fallen here. The floor's water comes in under the rim of the Reef as a seam of white that thickens through the night and rolls in over the Fog Line toward dawn, salt with the spray of the blowholes, and by mid-morning the sun has burned it off and nothing is wet but the Tank, the Trough and the Edge Pans. In the fog hours the light is white and shadowless and a person ten paces off is a grey shape; after it the glare off the pale sand and stones is hard and every shadow shrinks under the lip of a dune. A still hour is the dangerous one, because the lichen stops its rustle and a stranger finds out how far he is from the stair."
+    scarce "wood"
+}
+
+location "Netline" {
+    kind "town"
+    safe #true
+    level-min 92
+    level-max 92
+    inn-price 63537
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 750
+    tavern-session 1050 1170
+    tavern-session 1170 1320
+}
+
+edge "floor-84-stair" {
+    from "The Harem Sand"
+    to "Netline"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+town "Netline" {
+    tavern "The Cup Board"
+    describe "A long low room with a stone table, under a plank of bristlecone as tall as a person on the east wall, pegged once for each net of the Line, with a bowl of shell cups beneath it. The day's water is read off the Board here before anyone sells, and the cups are measured against the peg of the net they came from."
+    house-dish "Hare Stewed with Gravel Leaf"
+    house-drink "Hatch Shed Tea"
+    kitchen-fee 8
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Eggs"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+}
+
+vendor "fog-netline-tavern" {
+    location "Netline"
+    smith #false
+    stock "Small Beer" price=48
+    stock "Table Wine" price=450
+    stock "Hatch Shed Tea" price=2700
+}
+
+vendor "fog-netline-grocer" {
+    location "Netline"
+    smith #false
+    stock "Flour" price=158
+    stock "Salt" price=310
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "fog-netline-smith" {
+    location "Netline"
+    smith #true
+}
+
+vendor "fog-netline-armorer" {
+    location "Netline"
+    smith #false
+}
+
+vendor "fog-netline-general" {
+    location "Netline"
+    smith #false
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Gravel Leaf Broth" price=189200
+}
+
+vendor "fog-netline-apothecary" {
+    location "Netline"
+    smith #false
+}

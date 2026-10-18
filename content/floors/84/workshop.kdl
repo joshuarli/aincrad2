@@ -1,0 +1,221 @@
+world {
+    material "Sidewinder Shed-Skin" {
+        stock "hide"
+        worth 142
+    }
+
+    material "Net Gecko Skin" {
+        stock "hide"
+        worth 145
+    }
+
+    material "Dune Scorpion Husk" {
+        stock "bone"
+        worth 148
+    }
+
+    material "Fog Beetle Husk" {
+        stock "bone"
+        worth 151
+    }
+
+    material "Needle-Shell Scute" {
+        stock "bone"
+        worth 154
+    }
+
+    material "Sidewinder Coil-Bone" {
+        stock "bone"
+        worth 250
+    }
+
+    material "Webbed Foot-Fold" {
+        stock "hide"
+        worth 274
+    }
+
+    material "Thin-Claw Tip" {
+        stock "bone"
+        worth 298
+    }
+
+    material "Dimpled Back-Plate" {
+        stock "bone"
+        worth 322
+    }
+
+    material "Yearling Shell-Plate" {
+        stock "bone"
+        worth 346
+    }
+
+    item "Net-Pole Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Net-Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Forked Snake-Pole" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "loop-pole"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Post-Driver's Mace" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "mace"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Palm-Cord Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Netters' Felt Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Salt-Wind Mesh Veil" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Skin-Bound Cuff" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tortoise-Shell Round" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "shield"
+        defense 24
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+}
+
+battle {
+    equipment "net-pole-staff" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Net-Pole Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "net-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Net-Knife" {
+        weapon family="billhook" power=31 channel="slash" penetration=140 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "forked-snake-pole" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Forked Snake-Pole" {
+        weapon family="loop-pole" power=32 channel="blunt" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "post-drivers-mace" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Post-Driver's Mace" {
+        weapon family="mace" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "palm-cord-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Palm-Cord Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "netters-felt-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Netters' Felt Coat" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "salt-wind-mesh-veil" slot="head" integrity=380 encumbrance=3 mirrors-item="Salt-Wind Mesh Veil" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "skin-bound-cuff" slot="arms" integrity=410 encumbrance=4 mirrors-item="Skin-Bound Cuff" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "tortoise-shell-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Tortoise-Shell Round" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+}
+
+text {
+    term "equipment" "net-pole-staff" "Net-Pole Staff"
+    term "equipment" "net-knife" "Net-Knife"
+    term "equipment" "forked-snake-pole" "Forked Snake-Pole"
+    term "equipment" "post-drivers-mace" "Post-Driver's Mace"
+    term "equipment" "palm-cord-sling" "Palm-Cord Sling"
+    term "equipment" "netters-felt-coat" "Netters' Felt Coat"
+    term "equipment" "salt-wind-mesh-veil" "Salt-Wind Mesh Veil"
+    term "equipment" "skin-bound-cuff" "Skin-Bound Cuff"
+    term "equipment" "tortoise-shell-round" "Tortoise-Shell Round"
+}

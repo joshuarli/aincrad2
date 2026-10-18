@@ -1,0 +1,28 @@
+pack "world"
+
+plot "The Trough House" {
+    dwelling "The Trough House"
+    area 4
+    soil "stony"
+}
+
+plot "Netline allotment 1" {
+    location "Netline"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Netline allotment 2" {
+    location "Netline"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Netline allotment 3" {
+    location "Netline"
+    rent 9
+    area 3
+    soil "stony"
+}
