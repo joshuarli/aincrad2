@@ -180,11 +180,11 @@ pub fn prepare_live(arguments: PrepareLiveArgs) -> FixtureResult<Prepared> {
     if current_opportunity.id != alice_opportunity.id
         || current_opportunity.cutoff != alice_opportunity.cutoff
         || current_opportunity.generation != alice.generation
-        || remaining_millis(current_opportunity.cutoff, initial_now)? == 0
+        || remaining_millis(current_opportunity.cutoff, initial_now)? < PREPARED_MARGIN_MILLIS
         || current_bob_opportunity.id != bob_opportunity.id
         || current_bob_opportunity.cutoff != alice_opportunity.cutoff
         || current_bob_opportunity.generation != bob.generation
-        || remaining_millis(current_bob_opportunity.cutoff, initial_now)? == 0
+        || remaining_millis(current_bob_opportunity.cutoff, initial_now)? < PREPARED_MARGIN_MILLIS
     {
         return Err(invalid("Alice and Bob do not share the prepared live decision window").into());
     }
