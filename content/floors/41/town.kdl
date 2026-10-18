@@ -1,0 +1,143 @@
+pack "world"
+
+floor-life "41" {
+    weather "clear" 390
+    weather "wind" 240
+    weather "overcast" 140
+    weather "rain" 160
+    weather "fog" 70
+    weather-note "The grass makes the weather you see: in the dry weeks the wind lays every stem over one way in long bright waves and the sky stands empty to the rim, after a burn the black ground takes the sun and the first thin mist of the green-up lies on it at dawn, and in the wet weeks a shower walks across the pastures a mile off in plain sight while the party stands dry under another."
+    scarce "wood"
+}
+
+location "Ashgreen" {
+    kind "town"
+    safe #true
+    level-min 47
+    level-max 47
+    inn-price 7796
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Bluestem" {
+    kind "village"
+    safe #true
+    level-min 47
+    level-max 47
+    inn-price 7796
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-41-stair" {
+    from "Footless Hall"
+    to "Ashgreen"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-41-hide-road" {
+    from "Ashgreen"
+    to "Bluestem"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+town "Ashgreen" {
+    tavern "The Beater Rack"
+    describe "A hall built round a wall of pegs the length of a street, a beater hung on every peg and the household's sign burnt into the wood above it, so that the room is full of the sooty smell of the paddles and whoever sits down sits under his own family's brand; a guest takes the empty peg at the end and is asked, before he is asked his name, whose pasture he crossed."
+    house-dish "Hump on a Spit"
+    house-drink "Sumac Water"
+    kitchen-fee 8
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Bluestem" {
+    tavern "The Wallow House"
+    describe "The one house on the dry rise above the wallow, with a plank floor raised on stones and a window cut to the water so that the room can watch the herd come down; the tallow-boilers eat here after the rendering fires are drowned, with their sleeves still greased to the elbow, and their talk stops whenever the sentries on the mounds call a bull."
+    house-dish "Turnip Pot"
+    house-drink "Wild Plum Wine"
+    kitchen-fee 8
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "ashgreen-tavern" {
+    location "Ashgreen"
+    smith #false
+    stock "Small Beer" price=12
+    stock "Table Wine" price=138
+    stock "Sumac Water" price=250
+}
+
+vendor "ashgreen-grocer" {
+    location "Ashgreen"
+    smith #false
+    stock "Flour" price=54
+    stock "Salt" price=104
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "ashgreen-smith" {
+    location "Ashgreen"
+    smith #true
+}
+
+vendor "ashgreen-armorer" {
+    location "Ashgreen"
+    smith #false
+}
+
+vendor "ashgreen-general" {
+    location "Ashgreen"
+    smith #false
+    stock "Burn-Week Draught" price=23388
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "ashgreen-apothecary" {
+    location "Ashgreen"
+    smith #false
+}
+
+vendor "bluestem-tavern" {
+    location "Bluestem"
+    smith #false
+    stock "Small Beer" price=13
+    stock "Table Wine" price=144
+    stock "Wild Plum Wine" price=1560
+}
+
+vendor "bluestem-grocer" {
+    location "Bluestem"
+    smith #false
+    stock "Flour" price=57
+    stock "Salt" price=110
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

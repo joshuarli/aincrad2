@@ -1,0 +1,265 @@
+world {
+    material "Sod Sentry Pelt" {
+        stock "hide"
+        worth 100
+    }
+
+    material "Burrow Biter Fur" {
+        stock "fibre"
+        worth 102
+    }
+
+    material "Bluestem Bull Hide" {
+        stock "hide"
+        worth 104
+    }
+
+    material "Bachelor Bull Hair" {
+        stock "fibre"
+        worth 106
+    }
+
+    material "Cast Worm Skin" {
+        stock "hide"
+        worth 108
+    }
+
+    material "Flint Coyote Pelt" {
+        stock "hide"
+        worth 110
+    }
+
+    material "Prairie Falcon Feather" {
+        stock "fibre"
+        worth 112
+    }
+
+    material "Kettle Vulture Down" {
+        stock "fibre"
+        worth 114
+    }
+
+    material "Bullsnake Skin" {
+        stock "hide"
+        worth 116
+    }
+
+    material "Hognose Skin" {
+        stock "hide"
+        worth 118
+    }
+
+    material "Heap Termite Husk" {
+        stock "bone"
+        worth 120
+    }
+
+    material "Stair Pangolin Scale" {
+        stock "bone"
+        worth 122
+    }
+
+    material "Bluestem Bull Horn" {
+        stock "bone"
+        worth 178
+    }
+
+    material "Bachelor Bull Hoof" {
+        stock "bone"
+        worth 194
+    }
+
+    material "Cast Worm Bristle" {
+        stock "bone"
+        worth 210
+    }
+
+    material "Flint Coyote Fang" {
+        stock "bone"
+        worth 226
+    }
+
+    material "Prairie Falcon Talon" {
+        stock "bone"
+        worth 242
+    }
+
+    material "Kettle Vulture Bill" {
+        stock "bone"
+        worth 258
+    }
+
+    material "Stair Pangolin Claw" {
+        stock "bone"
+        worth 274
+    }
+
+    item "Smoke-Hardened Beater" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "beater"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 350
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Flint-Barbed Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 356
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Wallow-Horn Mace" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "mace"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sinew-Wound Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Brass-Wire Billhook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Chip-Smoked Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Robe-Hide Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Wire-Stitched Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Horn-Ringed Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+}
+
+battle {
+    equipment "smoke-hardened-beater" slot="main-hand" integrity=350 encumbrance=4 tags="able-to-parry" mirrors-item="Smoke-Hardened Beater" {
+        weapon family="beater" power=31 channel="blunt" penetration=50 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "flint-barbed-spear" slot="main-hand" integrity=356 encumbrance=5 tags="able-to-parry" mirrors-item="Flint-Barbed Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "wallow-horn-mace" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Wallow-Horn Mace" {
+        weapon family="mace" power=33 channel="blunt" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "sinew-wound-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Sinew-Wound Sling" {
+        weapon family="sling" power=32 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "brass-wire-billhook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Brass-Wire Billhook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "chip-smoked-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Chip-Smoked Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "robe-hide-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Robe-Hide Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "wire-stitched-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Wire-Stitched Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "horn-ringed-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Horn-Ringed Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "smoke-hardened-beater" "Smoke-Hardened Beater"
+    term "equipment" "flint-barbed-spear" "Flint-Barbed Spear"
+    term "equipment" "wallow-horn-mace" "Wallow-Horn Mace"
+    term "equipment" "sinew-wound-sling" "Sinew-Wound Sling"
+    term "equipment" "brass-wire-billhook" "Brass-Wire Billhook"
+    term "equipment" "chip-smoked-jerkin" "Chip-Smoked Jerkin"
+    term "equipment" "robe-hide-cap" "Robe-Hide Cap"
+    term "equipment" "wire-stitched-mitts" "Wire-Stitched Mitts"
+    term "equipment" "horn-ringed-cap" "Horn-Ringed Cap"
+}

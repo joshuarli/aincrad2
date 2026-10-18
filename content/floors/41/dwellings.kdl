@@ -1,0 +1,79 @@
+pack "world"
+
+dwelling "The Flint Cobble Back Room" {
+    location "Ashgreen"
+    rung "let-room"
+    rent-weekly 60800
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "The back room of a cobble house on the Belt, laid up in knuckle-sized flint with a sod roof plastered red over it, so low that a tall lodger sleeps with his feet to the door and wakes with his hair full of the roof's clay."
+    drawback "The red plaster sifts down from the roof at every footfall on the Belt above, and nothing in the room stays clean for a day."
+}
+
+dwelling "The Peg Alcove" {
+    location "Ashgreen"
+    rung "let-room"
+    rent-weekly 81600
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A box of planks built against the end of the Rack, whose one window opens over the whole length of pegs, so that a lodger lying in bed sees the household beaters go out at dawn and come back black in the evening."
+    drawback "Every beater hung back on its peg is knocked twice against the wood to shake the ash out, and the knocking runs the length of the wall at dusk."
+}
+
+dwelling "The Sod Roof House" {
+    location "Ashgreen"
+    rung "lease"
+    rent-weekly 408000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    furnish-slots 6
+    describe "A low flint house on the south length of the Belt with a sod roof that a goat could graze, a stone hearth with a clay hood for the chip fire, and a rack of bur oak poles under the eaves where strips of bison are hung to the wind."
+    drawback "The roof is cut for its turf every second spring and the house is open to the sky for the week it takes to relay it."
+}
+
+dwelling "The Ring Crew Hall" {
+    location "Ashgreen"
+    rung "deed"
+    price 36790000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The hall of a crew that answers for one pasture's ring, built into the foot of the Belt's ledge with a cellar cut in the limestone behind the hearth, a bench the length of the south wall, and a window of horn that looks out at the head of the road to the Black."
+    drawback "The crew's brand lies in a box by the door the night before its pasture is fired, and the house is up and busy for a week of every year before it is lit."
+}
+
+dwelling "The Tannery Eaves Room" {
+    location "Bluestem"
+    rung "let-room"
+    rent-weekly 54700
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A plank bed under the eaves of the brain-tanning shed, over the vats where the robes soak, with a rope across the room for the lodger's own hide to hang and a slit of a window on the wallow."
+    drawback "The brains and the smoke chips are worked in the room below from first light, and the smell comes up through the floor."
+}
+
+dwelling "The Chip Yard House" {
+    location "Bluestem"
+    rung "lease"
+    rent-weekly 346500
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "A house on the dry rise with the town's dung-chip yard behind it, a long stack under a thatch of last year's grass, and a kitchen hood of clay over a hearth that is fed from the stack through a hatch in the wall."
+    drawback "The yard is raked and turned in the morning for the whole of the dry season, and the dust of it fills the kitchen."
+}
