@@ -1,0 +1,79 @@
+pack "world"
+
+dwelling "The Keel Loft" {
+    location "Kamthal"
+    rung "let-room"
+    rent-weekly 262300
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over the front room of a house on the Slip, floored in split teak, with the house's boat hanging in the rafters at the lodger's elbow on its four falls of palm rope and the keel a hand-breadth over the bed."
+    drawback "The household lowers its boat on the night the rains break and the lodger is asked to sleep elsewhere, and the rope creaks on every damp night before it."
+}
+
+dwelling "The Panel Rail Room" {
+    location "Kamthal"
+    rung "let-room"
+    rent-weekly 354000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room built against the back of the Panel Shed, warm through the laterite from the scalding vats, with a window over the rails on which the Pepper Floor's roof is run out and in."
+    drawback "The panel-runners are children and run the rails at the first drop of a shower, and the room is woken by the clatter whatever the hour."
+}
+
+dwelling "The Pit-Yard House" {
+    location "Kamthal"
+    rung "lease"
+    rent-weekly 1783000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "bench"
+    furnish-slots 6
+    describe "A laterite house at the foot of the Slip beside the Pits, with a kitchen under a clay hood, a larder dug into the stone of the Rise where the wet does not come, and a bench by the door where the sawn plank is stacked."
+    drawback "The pit-saw runs from first light and the house is fine with sawdust to the bedclothes, and the plank carriers go by the door at every hour."
+}
+
+dwelling "The Oldest Boat House" {
+    location "Kamthal"
+    rung "deed"
+    price 159000000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The house at the head of the Slip whose beams carry a hull older than any other on the Rise, with a cellar dug down into the laterite where the oil and salt keep dry, a kitchen under a clay hood, a bench at a window over the Slip to the water's edge, and a roof of teak poles laid under clay."
+    drawback "The hull comes down with the rest on the night of the breaking of the rains, and the household is on the street under it with the others, in the first rain, sitting."
+}
+
+dwelling "The Axe-Shed Loft" {
+    location "Khorsen"
+    rung "let-room"
+    rent-weekly 225500
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A loft over the open axe shed at the camp, floored in teak boards laid over poles, with a plank bed and a view of the posts on the bar."
+    drawback "The fellers grind their edges on the stone beneath from before light, and the lodger sleeps to the sound of it."
+}
+
+dwelling "The Boom Hut" {
+    location "Khorsen"
+    rung "lease"
+    rent-weekly 1517000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "A hut on its laterite footing beside the boom of poles on chains, with a kitchen on a hearth of stones, a cellar sunk in the footing where the salt keeps, and a bench by the door where the poles are trimmed."
+    drawback "The camp is shut in the wet half and the first big flood lifts the posts from their sockets, and the house stands empty and damp from then until the fellers return."
+}

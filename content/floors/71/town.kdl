@@ -1,0 +1,144 @@
+pack "world"
+
+floor-life "71" {
+    weather "rain" 330
+    weather "overcast" 230
+    weather "clear" 150
+    weather "heat" 130
+    weather "fog" 90
+    weather "wind" 70
+    weather-note "Half the year the wind sets in over the open rim and the rain is a warm straight drumming for weeks together; the other half it sets out and what falls is a shower of a quarter of an hour on a hot afternoon. Either way the ground steams where a bar of light lies on it after rain, and on the days the wind blows out over the edge the forest wears a grey bloom of ash that the first shower washes off."
+    scarce "hide"
+}
+
+location "Kamthal" {
+    kind "town"
+    safe #true
+    level-min 83
+    level-max 83
+    inn-price 33695
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1050 1170
+    tavern-session 1170 1320
+}
+
+location "Khorsen" {
+    kind "village"
+    safe #true
+    level-min 83
+    level-max 83
+    inn-price 33695
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1080 1230
+}
+
+edge "floor-71-stair" {
+    from "Turn Room"
+    to "Kamthal"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-71-grey-road" {
+    from "Kamthal"
+    to "Khorsen"
+    minutes 70
+    hidden #false
+    encounter-rate 0
+}
+
+town "Kamthal" {
+    tavern "The Panel Shed"
+    describe "The long shed at the crest of the Rise where the rain-panels of the Pepper Floor are stacked, with the scalding vats at the back, iron pans on a laterite hearth in which the pepper berries are blanched; the cook uses the same water for the stew, and the whole shed smells of pepper and wet teak."
+    house-dish "Scalded Fish Stew"
+    house-drink "Cinnamon Date-Water"
+    kitchen-fee 8
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+town "Khorsen" {
+    tavern "The Cook Shed"
+    describe "The open-sided shed among the huts on their laterite footings, with the camp's one hearth of stones at the middle and the axes racked along the next shed over; the fellers eat on the footing rims with their feet up out of the wet."
+    house-dish "Twice-Boiled Yam"
+    house-drink "Cold Cinnamon Water"
+    kitchen-fee 8
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+}
+
+vendor "kamthal-tavern" {
+    location "Kamthal"
+    smith #false
+    stock "Small Beer" price=26
+    stock "Table Wine" price=270
+    stock "Cinnamon Date-Water" price=1090
+}
+
+vendor "kamthal-grocer" {
+    location "Kamthal"
+    smith #false
+    stock "Flour" price=94
+    stock "Salt" price=190
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "kamthal-smith" {
+    location "Kamthal"
+    smith #true
+}
+
+vendor "kamthal-armorer" {
+    location "Kamthal"
+    smith #false
+}
+
+vendor "kamthal-general" {
+    location "Kamthal"
+    smith #false
+    stock "Rise Bark Draught" price=101085
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "kamthal-apothecary" {
+    location "Kamthal"
+    smith #false
+}
+
+vendor "khorsen-tavern" {
+    location "Khorsen"
+    smith #false
+    stock "Small Beer" price=27
+    stock "Table Wine" price=282
+    stock "Cold Cinnamon Water" price=1130
+}
+
+vendor "khorsen-grocer" {
+    location "Khorsen"
+    smith #false
+    stock "Flour" price=98
+    stock "Salt" price=196
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
