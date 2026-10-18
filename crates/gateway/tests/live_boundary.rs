@@ -186,8 +186,6 @@ struct HttpEnvelope {
     protocol: u32,
     realm: Option<String>,
     result: HttpResult,
-    #[serde(skip)]
-    normalized_order: Option<i64>,
 }
 
 #[derive(Deserialize)]
@@ -207,7 +205,7 @@ struct HttpFailure {
 struct ReceiptSnapshot {
     request_id: String,
     state: ReceiptState,
-    normalized_order: Option<i64>,
+    normalized_order: Option<u32>,
     position: Option<String>,
     reason: Option<String>,
     has_turn_report: bool,
@@ -398,7 +396,7 @@ fn two_profiles_restart_without_duplicate_effects() {
         .unwrap()
         .get(0);
     let bob_order = bob_order.expect("Bob's applied command owns a normalized causal order");
-    assert_eq!(bob_receipt.normalized_order, Some(bob_order));
+    assert_eq!(bob_receipt.normalized_order, Some(u32::try_from(bob_order).unwrap()));
     let bob_order_count: i64 = database
         .query_one(
             "SELECT count(*) FROM command_requests WHERE realm=$1 AND normalized_order=$2",
@@ -430,7 +428,7 @@ fn two_profiles_restart_without_duplicate_effects() {
         .unwrap()
         .get(0);
     let alice_order = alice_order.expect("Alice's applied command owns a normalized causal order");
-    assert_eq!(applied_receipt.normalized_order, Some(alice_order));
+    assert_eq!(applied_receipt.normalized_order, Some(u32::try_from(alice_order).unwrap()));
     assert_ne!(
         alice_order,
         bob_order,
@@ -655,12 +653,11 @@ fn profile_identity(response: HttpEnvelope) -> BridgeIdentity {
 }
 
 fn receipt_snapshot(response: HttpEnvelope) -> ReceiptSnapshot {
-    let normalized_order = response.normalized_order;
     match response.result {
         HttpResult::Ok(BridgePayload::Receipt { receipt, .. }) => ReceiptSnapshot {
             request_id: receipt.request_id,
             state: receipt.state,
-            normalized_order,
+            normalized_order: receipt.normalized_order,
             position: receipt.position,
             reason: receipt.reason,
             has_turn_report: receipt.result.is_some(),
@@ -831,10 +828,5 @@ fn request_json(address: SocketAddr, request: &[u8]) -> (u16, HttpEnvelope) {
         .parse()
         .unwrap();
     let body = &response[separator + 4..];
-    let value: Value = serde_json::from_slice(body).unwrap();
-    let mut envelope: HttpEnvelope = serde_json::from_value(value.clone()).unwrap();
-    envelope.normalized_order = value
-        .pointer("/result/ok/receipt/receipt/normalized_order")
-        .and_then(Value::as_i64);
-    (status, envelope)
+    (status, serde_json::from_slice(body).unwrap())
 }
