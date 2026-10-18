@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Hearth Boar. A bristled grey boar the shape of a barrel, fattened so long on mast and turnip tops that it cannot charge. The lords sleep against one in the cold months as against a stove, and the retainers daub its shoulder with black pitch in the seat's sign.
+
+world {
+    monster "Hearth Boar" {
+        level 86
+        col-min 400000
+        col-max 408000
+        drop "Pitch-Daubed Bristle" chance=600 quantity=1
+        drop "Boar Tusk Chip" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "hearth-boar-steam-off-the-back"
+    cue "hearth-boar-pitch-daub-turned-to-the-line"
+    cue "hearth-boar-head-dropping-to-the-knee"
+
+    // It puts its shoulder against the front fighter and leans, a ton of warm fat, until the line gives.
+    ability "hearth-boar-shouldering-lean" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=-1 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=32
+            }
+        }
+        telegraph at=0 cue="hearth-boar-steam-off-the-back" specificity=1
+        telegraph at=14 cue="hearth-boar-pitch-daub-turned-to-the-line" specificity=2
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The head drops and comes up sideways, and a tusk rakes a thigh as it goes by.
+    ability "hearth-boar-tusk-rake" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="hearth-boar-steam-off-the-back" specificity=1
+        telegraph at=12 cue="hearth-boar-head-dropping-to-the-knee" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "hearth-boar-shoulder" slot="jaws" natural=#true {
+        weapon family="carter-shove" power=6 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-51
+        grants "hearth-boar-shouldering-lean"
+        grants "hearth-boar-tusk-rake"
+    }
+
+    equipment "hearth-boar-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 2
+            protection "blunt" 5
+        }
+    }
+
+    // Steam off a bristled back on a cold morning is a Hearth Boar. It comes at a walk and leans, and a slash slides off the fat, so that only a deep thrust reaches anything. A broken tusk is given up whole.
+    species "hearth-boar" body="boar" doctrine="mob" bulk=1600 tags="beast boar bruiser" mirrors-monster="Hearth Boar" {
+        attribute "might" 17
+        attribute "agility" 8
+        attribute "endurance" 20
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hearth-boar-shoulder"
+        natural "hearth-boar-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hearth-boar-steam-off-the-back" "steam rising off a bristled back"
+    term "cue" "hearth-boar-pitch-daub-turned-to-the-line" "the smear of black pitch on the shoulder turning toward the line"
+    term "cue" "hearth-boar-head-dropping-to-the-knee" "the head dropping to the height of a knee"
+    term "ability" "hearth-boar-shouldering-lean" "shouldering lean"
+    term "ability" "hearth-boar-tusk-rake" "tusk rake"
+    term "equipment" "hearth-boar-shoulder" "shoulder"
+    term "species" "hearth-boar" "hearth boar" plural="hearth boars"
+}

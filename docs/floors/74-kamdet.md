@@ -443,3 +443,50 @@ child's line.
   shrimp paste, honey, wax and hide from 73. The sketch's shadow-tracing is kept, and the figure's tail goes the way of its face.
 - **Against the spine.** None. The water goes by the Funnel to 73 as the spine has it, the cones go over the rim, the sand comes
   from the plateau above, the day is the lords' procession, and the trace is one worn figure on a roadside rock.
+- **The stair.** The hand file can land a stair only in a town, so the stair from the floor below comes up in Kamdet and not at
+  the Stair Kerb. The Kerb stands in the first bowl of the Sun Clearings with its drum post and bench, and the codex says
+  nothing of a stair there.
+- **Zones.** Four zone cards hold the six grounds: the Lords' Seat (the rim, its fir stands and the sand), the Sun Clearings
+  (the six bowls and the Retainers' Road along their lips, with the lesser seats and pit sheds), the Beech Wood (the Noon Cut and
+  the leaf pits) and the Mast Grove (the core, where the Old Mast Bear bars the Foot Flight). The Low Wood is not a zone: the
+  Funnel is a water fished from the Sun Clearings, its grikes a trap there. The Cold Mouths are fished from Kamdet and the Mast
+  Water from the Beech Wood. The boss room is the **Hall Floor** and the three flights are the **Foot Flight**, the **Warders'
+  Flight** and the **Lords' Flight**; the Old Mast Bear's false story is imported as **The Long Memory** and the Seat Lord's
+  as **The Shuttered Window**.
+- **Moves.** Creature weapons carry no reach and a doctrine reads no hour, ground, hood or sling. The Stone-Bearer's stone does
+  not cool: its swing has a cooldown of 380 ticks, and a cut sling lays no burning ground, only gives up the sling at the
+  right hand. The Patch Skirmisher is hasted for a spell after a lunge and not only in a coin of sun. The Seat Hounds are met as
+  a pair that both hold by the sleeve; the hound that stands off for a Skirmisher is a cue and not a second creature, and no
+  Skirmisher comes to the held man. The Seat Eagle has no idle state: it stoops at the head and stuns, and the hood is its head, which gives it up
+  broken. The Gate Warden is met on the first and third flights as well as at the gate, and its blow is a heavy with a
+  cooldown of 400 ticks. The Seat Warden is a `vanguard`, so its own two moves never fire and its halberd thrust is the family's.
+  The Hearth Boar's hide is high against a slash and low against a thrust, and nothing makes a cut bleed it faster.
+- **The bosses.** No body plan has a seat, so the Seat Lord's bed-stone chip is the key of his right hand, the one that grips
+  the hot stone in *Held Stone*; the cold seat is the first phase and the warm seat is the second, which begins at 650
+  permille and is hasted, not lit by the sun. The Held Stone phase calls one Stone-Bearer. A move cannot put `mending` on its
+  user, so the Old Mast Bear's mast meal is a heal and the heap at the foot of the Old Beech is not a part: the raid cannot
+  scatter it. Her second phase, *Off the Tree*, begins at 450 and calls two Hearth Boars that have wandered to the mast.
+- **Remedies and shelf.** The fourth remedy, a slow draught, is the Boar Pit Broth, since the flower's leaf is the bearers'
+  secret and has no name to sell. The Fir Pitch Dressing, Fir-Tip Tea and Ground Charcoal Draught stand for the book's pitch on
+  a cut, tea for a cough and charcoal for the flux; the flasks are pitch and charcoal smoke. The shop weapons are a halberd, a
+  flail, a spear, a hand-axe and a shortbow, and the boss's is a greatsword; the boar spear is the old floor-3 tool, and the
+  Hunting Bow stays a tool at the general store.
+- **Words.** The Slab Room cooks ham with beech nuts, a dumpling of nut meal with garlic, roe in its own fat, bilberry cakes
+  sweetened with honey bought from below and the sour turnip from the barrel, and pours fir-tip ale and beech-leaf cordial;
+  the grouse is a food of the web and not a dish, since no grouse is stalked. Detmalt's tavern is the **Seventh Pit**, a name
+  the book gives no tavern: it is the pit-tender's shed at the head of the steps. Grove Garlic and Beech Bolete are finds with
+  their doubles beside them, Grove Garlic is also a crop whose stray is the Grove Lily, and the Clearing Turnip stands for the
+  book's Turnips, which every floor's staple already holds under that name; its row is added to the judgement table beside the
+  book's.
+- **Game and fish.** The Clearing Hare is stalked on the Sun Clearings all year, the Beech Roe on the Lords' Seat in autumn
+  and winter between hours 4 and 8 (one span, dawn only), and the Wood Boar in the Beech Wood in autumn. The Hall Trout rises
+  to stone larva bait between hours 1 and 5 under an overcast sky and the Funnel Pike to pool worm bait between hours 11 and 13
+  in clear weather; the Funnel's tench and roach are taken between hours 11 and 19, the hours the pool is full. Both legends
+  need the Funnel-Lip Rod.
+- **Keys.** The sixteen keys are one to a piece of gear: eight creature keys and the two boss keys (a claw and the bed-stone
+  chip), the Hall Trout's scale and the Funnel Pike's tooth, three chest keys (one to a flight) and the drum-peg an errand
+  gives. The epic halberd takes the bed-stone chip and the pike's tooth together; the three furnishings and the rod take the
+  chest keys and the peg.
+- **Moments and dungeon.** Twenty-four moments, four to each flavour. The trace is the worn figure on the road in the Sun
+  Clearings and what falls is the combed sand on the rim rocks, a keepsake; the flower on the ash tips is another. Two hidden
+  rooms: the warm cave at the end of the Cold Mouths (quiet) and the lee of the biggest rim rock (a rest).

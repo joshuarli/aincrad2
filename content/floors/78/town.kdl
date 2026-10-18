@@ -1,0 +1,206 @@
+pack "world"
+
+floor-life "78" {
+    weather "fog" 430
+    weather "clear" 220
+    weather "wind" 170
+    weather "overcast" 180
+    weather-note "The mist is the floor's own weather: it comes in off the curtain at the rim as a bank that lies on the groves like water in a dish and stops at the Mist Line, so that the morning is grey and wet under the crowns and dry and bright on the slopes above the step. The wind off the open side drives it and tears it in gaps, and the only rain is the drip from the crowns, which falls on the basins and on whoever stands beneath."
+    scarce "wood"
+    tempering-key "Red Billy's Horn"
+    tempering-key "Basin Gecko's Pad"
+    tempering-key "Gum Goat's Horn-Gum"
+}
+
+location "Rahtala" {
+    kind "town"
+    safe #true
+    level-min 89
+    level-max 89
+    inn-price 47412
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1080 1200
+    tavern-session 1200 1320
+}
+
+location "Mashkama" {
+    kind "village"
+    safe #true
+    level-min 89
+    level-max 89
+    inn-price 47412
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1110 1260
+}
+
+edge "floor-78-stair" {
+    from "Crown Rim"
+    to "Rahtala"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-78-yards-road" {
+    from "Rahtala"
+    to "Mashkama"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+town "Rahtala" {
+    tavern "The Whorl Room"
+    describe "The low hall under the Yards' east awning where the buyers argue the grain of a tear, with a long table of Scarp stone worn red along its edge by the baskets and a clay bowl of pale tears at every elbow. Goat's cheese is baked in ash on the hearth at the back, and every guest is given a pale tear to chew with it."
+    house-dish "Ash-Baked Goat Cheese"
+    house-drink "Windfall Wine"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Eggs"
+}
+
+town "Mashkama" {
+    tavern "The Beam-Holders' Table"
+    describe "The table at the near end of the cellar's long hall, under the great bronze Beam where it hangs from the vault, at which the Beam-Holders eat what the cistern gives. It is cold and dry as the rest of the rock, and the whey is brought hot in clay cups from the side halls."
+    house-dish "Whey-Stewed Kid"
+    house-drink "Hot Whey"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Eggs"
+}
+
+vendor "rahtala-tavern" {
+    location "Rahtala"
+    smith #false
+    stock "Small Beer" price=40
+    stock "Table Wine" price=380
+    stock "Windfall Wine" price=5900
+}
+
+vendor "rahtala-grocer" {
+    location "Rahtala"
+    smith #false
+    stock "Flour" price=130
+    stock "Salt" price=260
+    stock "Milk" price=7
+    stock "Butter" price=15
+    stock "Ghee" price=18
+    stock "Whey" price=6
+    stock "Goat Cheese" price=6200
+    stock "Pit Barley Seed" price=5
+    stock "Pit Lentil Seed" price=5
+    stock "Rock Pomegranate Cuttings" price=19
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "rahtala-smith" {
+    location "Rahtala"
+    smith #true
+}
+
+vendor "rahtala-armorer" {
+    location "Rahtala"
+    smith #false
+}
+
+vendor "rahtala-general" {
+    location "Rahtala"
+    smith #false
+    stock "Aloe Gel Draught" price=141200
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Cellar Crumb Bait" price=4300
+    stock "Runnel Shrimp Bait" price=4300
+    stock "Pith and Peg" price=133000
+    stock "Billet and Hook" price=190000
+    stock "Hide and Rattan" price=133000
+    stock "The Whorl Room Slate" price=114000
+    stock "Whey and Windfall" price=133000
+    stock "Basin, Sink and Cistern" price=76200
+}
+
+vendor "rahtala-apothecary" {
+    location "Rahtala"
+    smith #false
+}
+
+vendor "mashkama-tavern" {
+    location "Mashkama"
+    smith #false
+    stock "Small Beer" price=42
+    stock "Table Wine" price=396
+    stock "Hot Whey" price=2400
+}
+
+vendor "mashkama-grocer" {
+    location "Mashkama"
+    smith #false
+    stock "Flour" price=136
+    stock "Salt" price=270
+    stock "Milk" price=7
+    stock "Butter" price=15
+    stock "Ghee" price=18
+    stock "Whey" price=6
+    stock "Goat Cheese" price=6400
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Crown Edge at Sunset" {
+    location "The Rim Groves"
+    describe "The tallest tree of the floor stands nearest the curtain, scarred in a spiral from its root, and the sun comes level through the falling water so that it stands lit from the side like a sheet of red glass a hundred metres high. The crowns beside it are black against it and the cloud below the rim lies red, with the flank of the castle going down into it."
+    best-at "dusk"
+}
+
+vista "The Scarp at Noon" {
+    location "The Goat Slopes"
+    describe "The Scarp stands pale and forty paces high over the stony fans, the incense trees grey and crooked on its ledges and the white beads of gum standing out on every scored cut. The roof of the mist is a bright grey overhead, and a hawk hangs on the edge of it above the bank."
+    best-at "noon"
+}
+
+errand "hides-for-the-sleeves" {
+    title "Hides for the Sleeves"
+    giver "Rahtala"
+    summary "A hand that reaches into a cut wears a leather sleeve to the shoulder, and the Cut Shop boils each one in red resin until it rings. It has run short of hide: it wants the gummed hides of the billies that rub on the trees and the fleece of the nannies in the crowns for the quilting, and pays in ghee."
+    needs "Gum-Caked Goat Hide" 6
+    needs "Crown Goat Fleece" 4
+    reward-ingredient "Ghee"
+    reward-col 138400
+}
+
+errand "husks-for-the-carver" {
+    title "Husks for the Carver"
+    giver "Mashkama"
+    summary "A carver's agent in the cellar buys bone by the piece, and the husk of a scorpion and the tip of its pincer are hard, light and take a point. He has used up what the tappers bring and pays in thumb-stamped tears, which a buyer who reads whorls will take at their weight."
+    needs "Cut Scorpion Husk" 6
+    needs "Scorpion Pincer-Tip" 3
+    reward-key "Thumb-Stamped Tear"
+    reward-col 131200
+}
+
+errand "down-and-quills-for-the-quilting" {
+    title "Down and Quills for the Quilting"
+    giver "Rahtala"
+    summary "A coat of resin-hardened hide is worn over a quilt of flax, and a tailor of the Terrace stuffs her quilts with whatever is light and warm and stitches them with needles of bone. She has flax and nothing to stuff it with, and wants the down of the bird in the tower and the quills of the hawks that hunt the gaps, to be cut into needles; she pays in the book of the longest rib."
+    needs "Gap Hawk Quill" 4
+    needs "Stair Boomer Down" 6
+    reward-book "Rib and Feather"
+    reward-col 144900
+}

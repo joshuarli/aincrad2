@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Seat Hound. A tall grey hound the lords keep at their seats, trained from the pup to hold quarry for a lizard-man and not to kill it. They are met in pairs, one at the sleeve and one standing off with its head turned along the road toward the nearest village.
+
+world {
+    monster "Seat Hound" {
+        level 86
+        col-min 402000
+        col-max 409000
+        drop "Seat Hound Ruff" chance=580 quantity=1
+        drop "Hound Collar Stud" chance=210 quantity=1
+    }
+}
+
+battle {
+    cue "seat-hound-head-turned-along-the-road"
+    cue "seat-hound-teeth-closing-on-a-sleeve"
+
+    // It closes on a fighter's sleeve and sits back on its haunches, and will not let go while he pulls.
+    ability "seat-hound-sleeve-hold" tags="melee skill pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=144
+            }
+        }
+        telegraph at=0 cue="seat-hound-head-turned-along-the-road" specificity=1
+        telegraph at=8 cue="seat-hound-teeth-closing-on-a-sleeve" specificity=3
+        interrupt by="stagger"
+        cooldown 150
+    }
+
+    // It shakes its head once on the sleeve it holds, and the arm inside it is drawn about.
+    ability "seat-hound-sleeve-worry" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=24
+            }
+        }
+        telegraph at=0 cue="seat-hound-head-turned-along-the-road" specificity=1
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "seat-hound-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "seat-hound-sleeve-hold"
+        grants "seat-hound-sleeve-worry"
+    }
+
+    equipment "seat-hound-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // A hound standing off with its head turned the wrong way is the one that waits; its mate takes a fighter by the sleeve and holds him, and does little harm doing it. A broken head gives up the collar stud whole.
+    species "seat-hound" body="quadruped" doctrine="warden" bulk=800 tags="beast quadruped packhunter" mirrors-monster="Seat Hound" {
+        attribute "might" 14
+        attribute "agility" 16
+        attribute "endurance" 13
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "seat-hound-jaws"
+        natural "seat-hound-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "seat-hound-head-turned-along-the-road" "one grey hound standing off with its head turned along the road to the village"
+    term "cue" "seat-hound-teeth-closing-on-a-sleeve" "the teeth closing on a sleeve and the hound sitting back on its haunches"
+    term "ability" "seat-hound-sleeve-hold" "sleeve hold"
+    term "ability" "seat-hound-sleeve-worry" "sleeve worry"
+    term "equipment" "seat-hound-jaws" "jaws"
+    term "species" "seat-hound" "seat hound" plural="seat hounds"
+}

@@ -1,0 +1,204 @@
+pack "world"
+
+item "Windfall" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Mist Sorrel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Basin Arum" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Rock Aloe" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Windfall" {
+    group "fruit"
+    from how="forage" id="The Rim Groves"
+}
+
+find "Windfall" {
+    location "The Rim Groves"
+    hours 6 18
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+ingredient "Mist Sorrel" {
+    group "greens"
+    from how="forage" id="The Old Groves"
+}
+
+ingredient "Basin Arum" {
+    group "greens"
+    from how="forage" id="The Old Groves"
+    raw-risk "violent-sickness"
+}
+
+find "Mist Sorrel" {
+    location "The Old Groves"
+    hours 5 18
+    rule "wakes" amount=180 condition="alert"
+    look-alike "Basin Arum" cooked-as="Basin Arum Stew" difficulty=560 chance=350 harm="violent-sickness" trained="Mist Sorrel is the thin sour leaf of the basin lips; Basin Arum grows beside it with the same leaf, thicker and glossier, and a leaf of it held on the tongue stings and swells the throat before it is swallowed."
+}
+
+ingredient "Rock Aloe" {
+    group "greens"
+    from how="forage" id="The Goat Slopes"
+    raw-risk "food-poisoned"
+    prepare "dress"
+}
+
+find "Rock Aloe" {
+    location "The Goat Slopes"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+item "Windfall Packet" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Windfall Packet" {
+    savour "sweet"
+    price 18
+    keeps #true
+}
+
+fare-rule "Windfall Packet" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "windfall-packet" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Windfall Packet" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Windfall" 3
+    servings 2
+}
+
+item "Steeped Mist Sorrel" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Steeped Mist Sorrel" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Steeped Mist Sorrel" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "steeped-mist-sorrel" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Steeped Mist Sorrel" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mist Sorrel" 3
+    servings 2
+}
+
+item "Cold Aloe Gel" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cold Aloe Gel" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Cold Aloe Gel" {
+    rule "ends-hangover"
+}
+
+recipe "cold-aloe-gel" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cold Aloe Gel" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rock Aloe" 2
+    step "dress"
+    servings 2
+}
+
+item "Basin Arum Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Basin Arum Stew" {
+    savour "greens"
+    price 18
+}
+
+recipe "basin-arum-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Basin Arum Stew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Basin Arum" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Gum Goat" {
+    loves "Salt" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A billy on his way to a bleeding trunk will stop for a handful of salt thrown down on the stone and lick the rock for as long as it lasts. Vinegar splashed on the trunk turns him from it and sends him off along the groves."
+}
+
+creature-taste "Litter Skink" {
+    loves "Windfall" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A carpet of skinks will let go of a fight for a windfall split open on the leaf and run to it in a stream. Vinegar poured on the litter drives the carpet out from under the crown."
+}
+
+creature-taste "Tear Beetle" {
+    loves "Sugar" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A beetle in its tear will come to the lip of the shell for a pinch of sugar laid on the resin and work at it for as long as it lasts. Black pepper in the air round the tear sends it back inside."
+}
+
+gift-rule "Windfall" {
+    welcome "sociability" 0
+}
+
+gift-rule "Basin Arum" {
+    slight "curiosity" 0
+}

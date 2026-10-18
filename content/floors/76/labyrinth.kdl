@@ -1,0 +1,61 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 76 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Weeping Flight" {
+    entrance "floor-76-labyrinth-door"
+    level "Weeping Flight" stair="floor-76-level-1-stair" difficulty=540 barred-by="The Great Cairn" {
+        describe "The lowest flight, a stair in a gutter on the lee face of the Needle where the cloud condenses and runs, with a door to a blind recess on nearly every landing. The treads of one flight are worn to hollows by feet and each holds a cupful of black water ringed by drips; the treads of the other flights are flat and shed theirs."
+        holds "The way on is the flight whose treads are worn into hollows that each hold a cup of black water ringed by drips; the flights with flat treads shed theirs and lead to blind recesses."
+    }
+    level "Spine Flight" stair="floor-76-level-2-stair" difficulty=580 {
+        describe "The second flight, a stair in a slit of the rock, cold and dim, where the pale spines of the floor above lie in the corners of the treads. Among them lie brown husks the size of a fist, and a boot that lands on the wrong one cracks it."
+        holds "The way on is the flight where the pale spines lie thick in the tread corners, as in a loft where a sack has been shaken out; the flights that are clean of them lead nowhere."
+    }
+    level "Cloud Chimney" stair="floor-76-level-3-stair" difficulty=620 {
+        describe "The top flight, a stair up the inside of the Needle's head with the cloud pouring down it from the open top as a cold white stream that lies on the treads like flour. The air is still and clear on every flight but one, and the sound of the frogs comes down the shaft from the Round."
+        holds "The way on is the flight the cloud comes down, white on the treads like flour; the flights that are still and clear of it lead nowhere."
+    }
+}
+
+ground "The Gate Slots" {
+    is "loose-footing"
+    is "narrow"
+    note "The passages are floored with packed white sand under a crust that breaks like sugar, with a block of rock the height of a barn on either hand and the same sand and the same blocks at both ends; a fighter driven back finds the way behind him no different from the way ahead."
+}
+
+ground "The Dry Shelves" {
+    is "open"
+    is "overlooked"
+    note "The benches are bare rock that rings under a heel, slick with algae in the hollows, with the cloud lifted far enough to see thirty paces; every pool has a ledge over it, and whatever sits on a ledge has the party below in sight."
+}
+
+ground "The Black Pools" {
+    is "deep-water"
+    is "narrow"
+    note "The way is a line of stepping stones across the sedge bog between pools, with black water on both sides that shows nothing below the first hand; a fighter who leaves the stones stands in water, and a pool's lip is soft where the sedge has rotted."
+}
+
+ground "The Needle Slots" {
+    is "narrow"
+    is "dark"
+    note "The slots are tall and dark with the cloud lying on the walls like wool, and a crack in the sand of nearly every one; a fighter can see six paces, and a step to either side is a step into a wall."
+}
+
+ground "Weeping Flight" {
+    is "narrow"
+    is "loose-footing"
+}
+
+ground "Spine Flight" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Cloud Chimney" {
+    is "narrow"
+    is "heights"
+}
+

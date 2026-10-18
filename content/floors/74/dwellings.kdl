@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Charcoal Clamp Loft" {
+    location "Kamdet"
+    rung "let-room"
+    rent-weekly 303700
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over the burners' shed at the edge of the Pitch Yard, reached by a ladder, with a bench worn black where the men who tend the clamps sit down. The boards are warm from the beech burning under them and the whole loft smells of charcoal smoke."
+    drawback "The clamps are raked out at first light, and the fine black dust of it comes up through the boards whatever is shut."
+}
+
+dwelling "The Warm Table Room" {
+    location "Kamdet"
+    rung "let-room"
+    rent-weekly 409700
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room over the shops at the cool end of the Warm Table, with a window along the slab to the lords' end and across the Moot Floor to the foot of the Seat Stair. On a clear noon the sun runs down the Noon Cut and lights the sill before it lights the Table."
+    drawback "The market opens the moment the Table is warm to the hand, and the lodger has the business of the upland called under the window from the first hour."
+}
+
+dwelling "The Ham Keeper's House" {
+    location "Kamdet"
+    rung "lease"
+    rent-weekly 2063400
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "The house of the household that keeps one of the Ham Lofts, built against the loft's limewashed wall with a kitchen over a pit hearth and a cellar whose floor stays open to the breath of the Cold Mouths. A plot of red clay lies behind it under the bluff, and the hams hang over the lane by the hock from fir poles."
+    drawback "The draught that cures the hams comes up through the cellar floor, and a household that shuts it spoils the season's hams."
+}
+
+dwelling "The Stair Foot House" {
+    location "Kamdet"
+    rung "deed"
+    price 184065000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "A house of three rooms at the edge of the Moot Floor, with its back to the bluff and its front window on the foot of the Seat Stair, a cellar cut into the limestone and a plot of red clay between the kitchen door and the rock. The house is low, roofed in dark slab and turfed, with a pit in the middle room and a smoke-hole over it."
+    drawback "The house stands under the Stair, and whatever the lords are hearing on the paving comes down the rows and in at the front window."
+}
+
+dwelling "The Step-Keeper's Room" {
+    location "Detmalt"
+    rung "let-room"
+    rent-weekly 261200
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A small room at the end of the shed on the lowest step, with a warm slab for a bed and an iron hook for the tongs. The pit below it is fed day and night with beech charcoal, and the slab is never cold."
+    drawback "The pits are fed through the night, and the door is knocked on at every change of charcoal."
+}
+
+dwelling "The Tong-Smith's House" {
+    location "Detmalt"
+    rung "lease"
+    rent-weekly 1756800
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of the smith who works at the lowest step with black-sand steel, built against the forge's back wall with a kitchen over a pit hearth and a cellar cut into the dark rock. The pit tongs of the whole village hang on pegs by the door, each with its household's mark."
+    drawback "The forge shares the back wall, and the anvil is struck from the first light."
+}

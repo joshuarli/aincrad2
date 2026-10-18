@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Gum Goat. A billy past his second year that has taken to rubbing on bleeding trunks, until his coat is a red crust and his horns are two lumps of gum with the points through. A blade that bites him sticks, and the horns catch the guard of the front fighter and push him back.
+
+world {
+    monster "Gum Goat" {
+        level 89
+        col-min 482000
+        col-max 490000
+        drop "Gum-Caked Goat Hide" chance=600 quantity=1
+        drop "Gummed Horn-Tip" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "gum-goat-horns-ticking-on-the-rock"
+    cue "gum-goat-red-brow-lowered-to-the-guard"
+
+    // The head comes down and the two gummed horns close on the front fighter's guard and hold it, and the billy walks him back a pace into whatever stands behind.
+    ability "gum-goat-lock-and-walk" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=70
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="gum-goat-horns-ticking-on-the-rock" specificity=2
+        telegraph at=15 cue="gum-goat-red-brow-lowered-to-the-guard" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // A shove with the red-crusted shoulder that comes from the same ticking approach as the lock, without the horns lowered.
+    ability "gum-goat-gummed-shoulder" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=31
+            }
+        }
+        telegraph at=0 cue="gum-goat-horns-ticking-on-the-rock" specificity=1
+        interrupt by="stagger"
+        cooldown 130
+    }
+
+    equipment "gum-goat-horns" slot="jaws" natural=#true {
+        weapon family="butting-horn" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "gum-goat-lock-and-walk"
+        grants "gum-goat-gummed-shoulder"
+    }
+
+    equipment "gum-goat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // Listen for the horns ticking on the rock like a hard tear on a plate: the head comes down on the front fighter's guard and the gum holds it, and the blade that bites him is held in the crust until it is struck free. The horns carry both the lock and the shove; break them and the billy has the one blow left.
+    species "gum-goat" body="ox" doctrine="warden" bulk=900 tags="beast ox bruiser" mirrors-monster="Gum Goat" {
+        attribute "might" 17
+        attribute "agility" 10
+        attribute "endurance" 17
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "gum-goat-horns"
+        natural "gum-goat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "gum-goat-horns-ticking-on-the-rock" "the horns ticking on the rock as the head comes down"
+    term "cue" "gum-goat-red-brow-lowered-to-the-guard" "the red brow lowered to the front fighter's guard"
+    term "ability" "gum-goat-lock-and-walk" "lock and walk"
+    term "ability" "gum-goat-gummed-shoulder" "gummed shoulder"
+    term "equipment" "gum-goat-horns" "horns"
+    term "species" "gum-goat" "gum goat" plural="gum goats"
+}

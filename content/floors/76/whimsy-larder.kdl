@@ -1,0 +1,221 @@
+pack "world"
+
+item "Heath Leaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Rosette Heart" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Shelf Tripe" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Slot Chive" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Slot Camas" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Heath Leaf" {
+    group "spice"
+    from how="forage" id="The Dry Shelves"
+}
+
+find "Heath Leaf" {
+    location "The Dry Shelves"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+ingredient "Rosette Heart" {
+    group "greens"
+    from how="forage" id="The Dry Shelves"
+}
+
+find "Rosette Heart" {
+    location "The Dry Shelves"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+ingredient "Shelf Tripe" {
+    group "greens"
+    from how="forage" id="The Dry Shelves"
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+
+find "Shelf Tripe" {
+    location "The Dry Shelves"
+    hours 0 23
+    rule "fills-more" amount=2
+}
+
+ingredient "Slot Chive" {
+    group "greens"
+    from how="forage" id="The Gate Slots"
+}
+
+ingredient "Slot Camas" {
+    group "greens"
+    from how="forage" id="The Gate Slots"
+    raw-risk "poisoning"
+}
+
+find "Slot Chive" {
+    location "The Gate Slots"
+    hours 6 18
+    rule "wakes" amount=180 condition="alert"
+    look-alike "Slot Camas" cooked-as="Slot Camas Pot" difficulty=560 chance=350 harm="poisoning" trained="Slot Chive grows in a tuft of hollow green blades on the damp north wall and smells of onion where a blade is nipped; Slot Camas grows in the same tuft with flat blades and a pale bulb at the root, and smells of nothing at all."
+}
+
+item "Boiled Rosette Heart" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Rosette Heart" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Boiled Rosette Heart" {
+    rule "settles-stomach"
+}
+
+recipe "boiled-rosette-heart" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Rosette Heart" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rosette Heart" 3
+    servings 2
+}
+
+item "Raw Chive Tuft" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Raw Chive Tuft" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Raw Chive Tuft" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "raw-chive-tuft" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Raw Chive Tuft" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Slot Chive" 3
+    servings 2
+}
+
+item "Soaked Shelf Tripe" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Soaked Shelf Tripe" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Soaked Shelf Tripe" {
+    rule "fills-more" amount=2
+}
+
+recipe "soaked-shelf-tripe" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Soaked Shelf Tripe" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Shelf Tripe" 3
+    step "soak"
+    servings 2
+}
+
+item "Slot Camas Pot" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Slot Camas Pot" {
+    savour "greens"
+    price 18
+}
+
+recipe "slot-camas-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Slot Camas Pot" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Slot Camas" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Roll Frog" {
+    loves "Pool Midge Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A cluster on its ledge will stop for a twist of midge larvae dropped under it and work at them for as long as they last. Vinegar splashed on the lip of the ledge sends it rolling along the rock and away from the pool."
+}
+
+creature-taste "Maze Spider" {
+    loves "Slot Beetle Bait" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A spider in its niche will come down its anchor line for a pot of beetles left at the foot of the wall, and eat for as long as they last. Pepper in the air of the junction sends it up into the dark."
+}
+
+creature-taste "Water Spider" {
+    loves "Pool Tetra" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A spider on the bottom will let go of a fighter at the lip for a tetra thrown out over the pool, and go down with it. Vinegar poured on the water above its bell turns it off the ledge and into the deep."
+}
+
+gift-rule "Rosette Heart" {
+    welcome "longing" 0
+}
+
+gift-rule "Slot Camas" {
+    slight "sociability" 0
+}

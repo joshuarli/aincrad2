@@ -1,0 +1,63 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 75 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Cell Ring" {
+    entrance "floor-75-labyrinth-door"
+    level "Cell Ring" stair="floor-75-level-1-stair" difficulty=540 barred-by="The Marshal of the Pits" {
+        describe "A curved gallery under the outer band of the sand, lit by iron gratings in the roof that lay bars of light on the floor, with a cell at every few paces, each a vault with a trough and a post. Over each cell door a tally is cut, a notch for each games a beast was let up from it, and the oldest lintels are cut to the edge."
+        holds "One lintel has no notches. It has a jar mark cut in it, a round mouth and a line, and the way on is the door behind it."
+    }
+    level "Cistern Galleries" stair="floor-75-level-2-stair" difficulty=580 {
+        describe "The upper storeys of the wall, a gallery round the lips of the wall cisterns, arch after arch opening on black water, with the drip of the roof and the run of the channels sounding in every arch. The Water Bearer stands on the steps of the nearest, and red-veined pitchers grow in the cracks of the stone."
+        holds "The sound is in every arch but one, where it stops as a hand stops a mouth, and the way on is the arch where the sound stops."
+    }
+    level "Husk Passages" stair="floor-75-level-3-stair" difficulty=620 {
+        describe "The top level, the vaults above the cisterns and under the roof, whose floors are strewn with the pale cast skins of centipedes, each a hollow husk with its head-plate on. A cold white mist lies in the passages with no draught to carry it, and the drip stands in puddles as black as ink."
+        holds "The cast skins all lie with their heads toward the Crown, the way they were cast, and the way on is the passage they point along. A husk lying across a passage was not cast there."
+    }
+}
+
+ground "The White Rim" {
+    is "open"
+    is "loose-footing"
+    note "The pavement is bright and wide open, and the cracks in it take a boot to the ankle and turn it; the esparto grows in rings that never touch, so that a fighter driven off the stone finds wire-hard grey tussock and no cover but a juniper in a cleft and the wall of the arena far off."
+}
+
+ground "The Outer Wall" {
+    is "overlooked"
+    is "narrow"
+    note "The foot of the wall is a strip of cut stone between the arches and the plateau, with the upper arches looking down on all of it and the passage of the Great Gate a narrow vault with a niche every few paces along both sides of it."
+}
+
+ground "The Sand" {
+    is "open"
+    is "loose-footing"
+    is "overlooked"
+    note "The grit is a hand deep and squeaks underfoot, and it is laid in rings that give way beneath a boot; the whole oval lies open to the tiers above it, and the only firm ground is the Margin under the lowest tier."
+}
+
+ground "The Cistern Steps" {
+    is "narrow"
+    is "dark"
+    note "The steps are cut in white stone and black with wet, narrow enough that two fighters cannot stand abreast on them, and the lid over the water shuts out the light a flight below the top."
+}
+
+ground "Cell Ring" {
+    is "dark"
+    is "narrow"
+}
+
+ground "Cistern Galleries" {
+    is "dark"
+    is "overlooked"
+}
+
+ground "Husk Passages" {
+    is "narrow"
+    is "dark"
+    is "heights"
+}
+

@@ -1,0 +1,189 @@
+// Imported from content cards.
+// The weapons and armor of floor 74: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A halberd with a head of black-sand steel drawn out by the smith at the lowest step of Detmalt and a hook on the back for the pull, on a haft of beech, the butt shod with a plate of the dark slab that rings on the road. The retainers of the seats carry it standing at the foot of the steps.
+    item "Retainer's Slab Halberd" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 273000
+        sell-price 91000
+    }
+
+    // A pole as long as the man who carries it, with a swingle of fir wood on a short chain at its head and a leather sling hung from it for a plate of the dark rock. The leather is fir-bark red and smells of old smoke, and the iron of the chain is the smith's nail iron.
+    item "Bearer's Sling Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "flail"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 255000
+        sell-price 85000
+    }
+
+    // A short spear for the villages' lizard-men, a leaf head of black-sand steel on a beech shaft no longer than a man's arm and a half, balanced to be thrown from a sun patch and drawn back at once. The grip is bound in boar leather.
+    item "Skirmisher's Beech Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 249000
+        sell-price 83000
+    }
+
+    // The axe that keeps the Noon Cut clear of every sapling, a broad head on a beech haft with a nail hole worn smooth at the eye. The lords' woodmen sharpen it on the dark slab of the road and carry it hung from the belt by the head.
+    item "Woodman's Felling Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 243000
+        sell-price 81000
+    }
+
+    // A short bow cut from a fir stave and backed with sinew, strung with gut, light enough to draw in the leaf pits of the wood. It is the hunters' bow of the retainers, for the hare of the bowls and the roe at the wood's edge.
+    item "Fir-Stave Shortbow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 261000
+        sell-price 87000
+    }
+
+    // A long blade of black-sand steel edged with a plate of the dark rock that holds heat, forged to the lords' length and cut down to what a man can lift. A hand laid on the flat of it in the morning finds it warm, and it is the only edge on the floor that is.
+    item "Slab-Edged Greatsword" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 505000
+    }
+
+    // A mantle cut from the hide of the Old Mast Bear and worked over a season with beech-mast oil, the grey fur left on the outside and the inside tanned in fir bark to the red-brown of the country. A ring of the Old Beech's rubbed bark is sewn into the collar for a clasp.
+    item "Mast-Greased Bearhide Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 346500
+    }
+
+    // Sleeves of boar hide tanned in fir bark to a stiff red-brown, quilted with plain cloth inside and faced on the outer arm with plates of the dark slab stitched down with sinew. The slab turns a blow and warms in the sun, and the retainers wear them to the elbow.
+    item "Boar-Hide Retainer's Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 850500
+        sell-price 283500
+    }
+
+    // Leggings of roe hide tanned in fir bark and laced up the outside of the leg, cut loose at the knee so that a bearer can run in them with a sling smoking at his side. The seams are waxed with the wax that comes up from the creeks of the floor below.
+    item "Fir-Bark-Tanned Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 395
+        buy-price 945000
+        sell-price 315000
+    }
+
+}
+
+battle {
+    equipment "retainers-slab-halberd" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Retainer's Slab Halberd" {
+        weapon family="halberd" power=32 channel="slash" penetration=200 reach=1 hands=2 block=5
+    }
+
+    equipment "bearers-sling-pole" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Bearer's Sling Pole" {
+        weapon family="flail" power=33 channel="blunt" penetration=180 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "skirmishers-beech-spear" slot="main-hand" integrity=366 encumbrance=5 tags="able-to-parry" mirrors-item="Skirmisher's Beech Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=160 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "woodmans-felling-axe" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Woodman's Felling Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=140 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "fir-stave-shortbow" slot="main-hand" integrity=350 encumbrance=4 tags="able-to-parry" mirrors-item="Fir-Stave Shortbow" {
+        weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "slab-edged-greatsword" slot="main-hand" integrity=372 encumbrance=10 tags="able-to-parry" mirrors-item="Slab-Edged Greatsword" {
+        weapon family="greatsword" power=35 channel="slash" penetration=300 reach=1 hands=2 block=5
+    }
+
+    equipment "mast-greased-bearhide-mantle" slot="torso" integrity=420 encumbrance=7 mirrors-item="Mast-Greased Bearhide Mantle" {
+        armor layer=1 {
+            covers "torso" 840
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "boar-hide-retainers-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Boar-Hide Retainer's Sleeves" {
+        armor layer=1 {
+            covers "arm" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "fir-bark-tanned-leggings" slot="legs" integrity=395 encumbrance=4 mirrors-item="Fir-Bark-Tanned Leggings" {
+        armor layer=1 {
+            covers "leg" 790
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "retainers-slab-halberd" "Retainer's Slab Halberd"
+    term "equipment" "bearers-sling-pole" "Bearer's Sling Pole"
+    term "equipment" "skirmishers-beech-spear" "Skirmisher's Beech Spear"
+    term "equipment" "woodmans-felling-axe" "Woodman's Felling Axe"
+    term "equipment" "fir-stave-shortbow" "Fir-Stave Shortbow"
+    term "equipment" "slab-edged-greatsword" "Slab-Edged Greatsword"
+    term "equipment" "mast-greased-bearhide-mantle" "Mast-Greased Bearhide Mantle"
+    term "equipment" "boar-hide-retainers-sleeves" "Boar-Hide Retainer's Sleeves"
+    term "equipment" "fir-bark-tanned-leggings" "Fir-Bark-Tanned Leggings"
+}

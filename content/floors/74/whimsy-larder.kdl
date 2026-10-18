@@ -1,0 +1,196 @@
+pack "world"
+
+item "Beech Bolete" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Blood Bolete" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Grove Garlic" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Grove Lily" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Beech Bolete" {
+    group "mushroom"
+    from how="forage" id="The Beech Wood"
+    raw-risk "food-poisoned"
+}
+
+ingredient "Blood Bolete" {
+    group "mushroom"
+    from how="forage" id="The Beech Wood"
+    raw-risk "poisoning"
+}
+
+ingredient "Grove Garlic" {
+    group "greens"
+    from how="forage" id="The Mast Grove"
+}
+
+ingredient "Grove Lily" {
+    group "greens"
+    from how="forage" id="The Mast Grove"
+    raw-risk "poisoning"
+}
+
+find "Beech Bolete" {
+    location "The Beech Wood"
+    hours 7 18
+    rule "fills-more" amount=2
+    look-alike "Blood Bolete" cooked-as="Blood Bolete Fry" difficulty=580 chance=350 harm="poisoning" trained="Beech Bolete has a fat brown cap with pale pores that stay pale when a thumb is pressed on them; Blood Bolete has a yellow cap with red pores that bruise blue where they are touched."
+}
+
+find "Grove Garlic" {
+    location "The Mast Grove"
+    hours 6 17
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Grove Lily" cooked-as="Grove Lily Dumplings" difficulty=560 chance=350 harm="poisoning" trained="Grove Garlic is a pair of broad leaves from separate stalks and smells of garlic when a leaf is crushed; Grove Lily is a pair of broad leaves from one stalk, and a crushed leaf of it smells of nothing."
+}
+
+item "Bolete on the Slab" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bolete on the Slab" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Bolete on the Slab" {
+    rule "fills-more" amount=2
+}
+
+recipe "bolete-on-the-slab" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bolete on the Slab" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Beech Bolete" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Blood Bolete Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Blood Bolete Fry" {
+    savour "greens"
+    price 18
+}
+
+recipe "blood-bolete-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Blood Bolete Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Blood Bolete" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Garlic Pottage" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Garlic Pottage" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Garlic Pottage" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "garlic-pottage" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Garlic Pottage" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Grove Garlic" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Grove Lily Dumplings" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Grove Lily Dumplings" {
+    savour "grain"
+    price 18
+}
+
+recipe "grove-lily-dumplings" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Grove Lily Dumplings" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Grove Lily" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+creature-taste "Hearth Boar" {
+    loves "Beech Nut" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A boar at the mast will stop and work at a Beech Nut dropped before it for as long as it lasts, and lean on nothing meanwhile. Pepper in the air sends it round and off along the leaf pits."
+}
+
+creature-taste "Seat Hound" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A pair of hounds will let go of a party for a hare laid on the road, the one at the sleeve and the one standing off alike, and take it back toward the seat. Vinegar splashed on the paving turns them off along the road."
+}
+
+creature-taste "Seat Eagle" {
+    loves "Venison" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "An eagle off its perch will drop on a strip of roe laid on a stone and stay on it until it is eaten. Vinegar sprinkled on the stone sends it up and off over the rim rocks."
+}
+
+gift-rule "Beech Bolete" {
+    welcome "loyalty" 0
+}
+
+gift-rule "Blood Bolete" {
+    slight "sociability" 0
+}

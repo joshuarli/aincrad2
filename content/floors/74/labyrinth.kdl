@@ -1,0 +1,62 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 74 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Foot Flight" {
+    entrance "floor-74-labyrinth-door"
+    level "Foot Flight" stair="floor-74-level-1-stair" difficulty=540 barred-by="The Old Mast Bear" {
+        describe "The retainers' seats, row on row of dark slab cut into the face of the bluff above the Moot Floor, with a narrow stair through the side of the rows and the bearers' stone doors shut behind every seat. At the head of the flight a beam of fir as thick as a man's thigh lies across the passage in two iron-shod sockets, with a pale keeper of stone standing beside it."
+        holds "The way on is the barred gate at the head of the flight, whose bar is lifted from the seat below with a bast rope run through the iron eye worn bright in the vault above it, so that no hand is put to the bar and the keeper does not wake; the retainers keep a coil of the rope on a peg under the lowest row."
+    }
+    level "Warders' Flight" stair="floor-74-level-2-stair" difficulty=580 {
+        describe "The wardens' seats in the middle of the bluff, a long pitch of rows with a warden's place at the head of every pitch and the galleries hot and sooty behind. Every seat arm is cut with the noon shadow of its sitter, a hand's width longer for each row up, so that the flight reads as a ledger of bulk."
+        holds "The way on is the stone door behind the one seat whose notch is shorter than the notch of the row below it, because the door-warden sits where his door is, whatever his bulk."
+    }
+    level "Lords' Flight" stair="floor-74-level-3-stair" difficulty=620 {
+        describe "The top seats, of dark slab, facing the great seat's hall across a high arch, with a slot cut clean through the face of the bluff above the arch on the line of the Noon Cut. The galleries behind the rows are choked with scorch and soot, and their false stairs are clean."
+        holds "The way on is the stair whose treads carry crescents of black the size of a flat hand, where the bearers rest a stone to change their grip; it comes out on the Hall Floor behind the great arch."
+    }
+}
+
+ground "The Lords' Seat" {
+    is "open"
+    is "heights"
+    is "overlooked"
+    note "The turf is thin over limestone and heaves into knuckles of rock, with the wind coming in off the open side so hard that the firs lean inward, and nothing between a fighter and the edge but the next rim rock; every ridge of raked sand lies clean and shows a boot."
+}
+
+ground "The Sun Clearings" {
+    is "open"
+    is "overlooked"
+    note "The bowls are bare red clay with frost on it until the middle of the morning, round and open with the wood standing over them like a wall, so that a party in a bowl is seen from every lip; the road along the lips is paved and ringing under a boot."
+}
+
+ground "The Beech Wood" {
+    is "wooded"
+    is "loose-footing"
+    note "The litter is coppery and ankle-deep over the leaf pits, the husks of the mast crackle under every step, and the light comes down in coins that move; a trunk is cover and a coin of sun is the only open ground."
+}
+
+ground "The Mast Grove" {
+    is "wooded"
+    is "dark"
+    note "The great beeches stand close and the canopy shuts out the sky; the mast lies a hand deep under them, the air is cold and still, and the light reaches the ground only along the Noon Cut."
+}
+
+ground "Foot Flight" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "Warders' Flight" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Lords' Flight" {
+    is "heights"
+    is "dark"
+}
+

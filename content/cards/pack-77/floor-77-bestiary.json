@@ -1,0 +1,2498 @@
+{
+  "part": "floor-77-bestiary",
+  "cards": [
+    {
+      "card": "move",
+      "id": "thorn-spider-strung-line",
+      "name": "strung line",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "thorn-spider-bright-thread-across-the-track",
+          "looks_like": "a bright thread strung across the track at the height of a man's head",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "thorn-spider-back-turned-at-the-end-of-the-line",
+          "looks_like": "a grey-white back turned to the track at one end of the thread",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "thorn-spider-line-pulled-taut-from-thorn-to-thorn",
+          "looks_like": "the thread pulled taut from thorn to thorn across the track",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "netted",
+        "snared",
+        "wound in"
+      ],
+      "description": "The spider hauls on the line it has strung from thorn to thorn at head height, and the first fighter through it is wound in the thread."
+    },
+    {
+      "card": "move",
+      "id": "thorn-spider-line-descent",
+      "name": "line descent",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "thorn-spider-flat-body-sliding-down-the-line",
+          "looks_like": "a flat grey body running down the thread toward the man it holds",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "came down on",
+        "bit",
+        "pricked"
+      ],
+      "description": "It runs down its own line to the man it has netted and bites him where he is held."
+    },
+    {
+      "card": "move",
+      "id": "well-scorpion-lip-sting",
+      "name": "lip sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 1,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "well-scorpion-dust-trembling-on-the-lip",
+          "looks_like": "the dust on the lip of the well trembling",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "well-scorpion-clean-ledge-and-tail-lifting",
+          "looks_like": "a tail lifting out of the dark above a ledge scoured bare",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "well-scorpion-sting-curling-over-the-edge",
+          "looks_like": "the sting curling over the edge of the lip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "struck",
+        "pricked"
+      ],
+      "description": "From the dark below the lip the tail rises and goes over the edge, and the sting goes into the man standing nearest it."
+    },
+    {
+      "card": "move",
+      "id": "well-scorpion-claw-snatch",
+      "name": "claw snatch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "well-scorpion-claws-opening-at-the-edge",
+          "looks_like": "two grey-green claws opening at the edge of the ledge",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snatched",
+        "pinched",
+        "caught"
+      ],
+      "description": "A claw reaches over the edge and closes on a leg or an arm, and holds it for a breath."
+    },
+    {
+      "card": "move",
+      "id": "dry-coil-uncoil",
+      "name": "uncoil",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2900,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dry-coil-root-with-no-rootlets-or-cut-ends",
+          "looks_like": "a dead root on the path with no rootlets and no cut ends",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "dry-coil-skin-of-dust-cracking-along-its-length",
+          "looks_like": "the skin of dust cracking along the whole length of the root",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "dry-coil-paired-feet-unfolding-from-the-grooves",
+          "looks_like": "a row of paired feet unfolding from the grooves of the flanks",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "uncoiled on",
+        "slammed",
+        "threw down"
+      ],
+      "description": "The twisted root lengthens in one quick heavy move and the whole body goes through the nearest fighter's footing."
+    },
+    {
+      "card": "move",
+      "id": "dry-coil-foot-rake",
+      "name": "foot rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dry-coil-rows-of-feet-lifting-along-the-flank",
+          "looks_like": "the rows of paired feet lifting along its flank",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "scored",
+        "gashed"
+      ],
+      "description": "Once it is up it runs its paired feet along the fighter and opens him."
+    },
+    {
+      "card": "move",
+      "id": "thorn-boa-crown-lift",
+      "name": "crown lift",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "thorn-boa-branch-rubbed-bare-of-spine",
+          "looks_like": "a branch rubbed bare of spine for a forearm's length",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "thorn-boa-hole-in-the-clicking-that-does-not-move",
+          "looks_like": "a hole in the clicking of the spines that does not move",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "thorn-boa-tail-turning-round-the-branch",
+          "looks_like": "a tail turning round the branch above the fighter's arm",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lifted",
+        "took by the arm",
+        "coiled round"
+      ],
+      "description": "The boa hangs by its tail and takes the fighter below it by the arm, lifting him up among the thorns."
+    },
+    {
+      "card": "move",
+      "id": "thorn-boa-thorn-drag",
+      "name": "thorn drag",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "thorn-boa-coil-tightening-among-the-spines",
+          "looks_like": "the coil tightening among the spines of the crown",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged through",
+        "cut on",
+        "scraped"
+      ],
+      "description": "It draws the held man through the thorns, and the thorns do the cutting."
+    },
+    {
+      "card": "move",
+      "id": "spiny-chameleon-tongue-lash",
+      "name": "tongue lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 3,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spiny-chameleon-eye-turning-on-a-thorn",
+          "looks_like": "one eye turning on a thorn when nothing else in the stand moves",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "spiny-chameleon-jaws-parting-on-a-club-of-tongue",
+          "looks_like": "the jaws parting on a tongue as long as the body, clubbed at the end",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "spiny-chameleon-tongue-uncoiling-toward-the-hand",
+          "looks_like": "the tongue uncoiling toward the hand that holds the weapon",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed",
+        "cracked across",
+        "snapped at"
+      ],
+      "description": "The tongue shoots out and the club at its end cracks across the hand that holds the weapon, and the whole arm goes with it."
+    },
+    {
+      "card": "move",
+      "id": "spiny-chameleon-club-flick",
+      "name": "club flick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spiny-chameleon-crest-lifting-along-the-spine",
+          "looks_like": "the crest of paired spines lifting along its back",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flicked",
+        "tapped",
+        "cuffed"
+      ],
+      "description": "A short flick of the clubbed tongue to the head, quick enough to ring a man's ears."
+    },
+    {
+      "card": "move",
+      "id": "midden-lizard-plate-crush",
+      "name": "plate crush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "midden-lizard-clink-in-the-white-fan",
+          "looks_like": "a clink among the broken shells of the white fan",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "midden-lizard-head-turning-to-the-most-metal",
+          "looks_like": "the broad head turning to the fighter in the most metal",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "midden-lizard-whole-length-gathering-for-the-lunge",
+          "looks_like": "the whole length of the body gathering for the lunge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "crushed",
+        "bit through",
+        "lunged at"
+      ],
+      "description": "It lunges its whole length at the fighter in the most metal, takes the lower edge of his plate or mail in its flat teeth and crushes it."
+    },
+    {
+      "card": "move",
+      "id": "midden-lizard-flesh-nip",
+      "name": "flesh nip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "midden-lizard-flat-teeth-showing-at-the-fan",
+          "looks_like": "the flat round teeth showing at the edge of the fan",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "bit",
+        "gnawed"
+      ],
+      "description": "When there is no metal to take it bites flesh, for little, and goes back to its midden."
+    },
+    {
+      "card": "move",
+      "id": "reaching-hawk-leg-reach",
+      "name": "leg reach",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 3,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reaching-hawk-shadow-running-along-the-cobbles",
+          "looks_like": "a shadow running along the cobbles below the thorn tops",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "reaching-hawk-bank-of-spines-going-quiet",
+          "looks_like": "the clicking of the bank going quiet where the bird flies",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "reaching-hawk-long-leg-bending-both-ways",
+          "looks_like": "a long leg bending both ways at the knee",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "reached",
+        "hooked",
+        "struck"
+      ],
+      "description": "The hawk comes in low beneath the pillar tops and puts one long leg out, bent both ways at the knee, to open the fighter in the gap of his guard."
+    },
+    {
+      "card": "move",
+      "id": "reaching-hawk-hollow-pick",
+      "name": "hollow pick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reaching-hawk-yellow-face-dipping-low",
+          "looks_like": "the bare yellow face dipping low to the ground",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "picked at",
+        "raked",
+        "clawed"
+      ],
+      "description": "It drops to the ground and picks at the fighter's legs with the talons of the other foot."
+    },
+    {
+      "card": "move",
+      "id": "stair-billy-wound-hook",
+      "name": "wound hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-billy-head-going-down",
+          "looks_like": "the long-haired head going down",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "stair-billy-forefoot-paring-the-tread",
+          "looks_like": "one forefoot paring the tread",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "stair-billy-left-horn-swinging-to-the-wound",
+          "looks_like": "the left horn swinging toward the open wound",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "gored",
+        "charged"
+      ],
+      "description": "The billy drops his head and drives the longer horn at the fighter who is already bleeding."
+    },
+    {
+      "card": "move",
+      "id": "stair-billy-landing-shove",
+      "name": "landing shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-billy-shoulder-dropping",
+          "looks_like": "the rank shoulder dropping toward the fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved",
+        "butted",
+        "barged"
+      ],
+      "description": "With the horn turned aside he puts his shoulder into the fighter and shoves him off his feet."
+    },
+    {
+      "card": "move",
+      "id": "the-well-mother-ledge-sting",
+      "name": "ledge sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-well-mother-dust-of-the-lip-trembling",
+          "looks_like": "the dust of the lip trembling",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-well-mother-tail-uncurling-up-the-flask-wall",
+          "looks_like": "the tail uncurling up the flask wall toward the mouth",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "the-well-mother-sting-over-the-lip",
+          "looks_like": "the sting coming over the lip of the well",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "speared",
+        "struck"
+      ],
+      "description": "She hauls the tail up the flask wall as long as a boat and drives the sting down on the fighter at the edge of the Ledge."
+    },
+    {
+      "card": "move",
+      "id": "the-well-mother-ledge-sweep",
+      "name": "ledge sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-well-mother-claws-spread-across-the-ledge",
+          "looks_like": "the claws spread across the whole width of the Ledge",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "the-well-mother-tail-sweeping-the-width-of-the-ledge",
+          "looks_like": "the tail sweeping the width of the Ledge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "knocked down",
+        "raked"
+      ],
+      "description": "The tail comes round the whole width of the Ledge at once and takes every fighter standing on it."
+    },
+    {
+      "card": "move",
+      "id": "the-well-mother-claw-hold",
+      "name": "claw hold",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-well-mother-both-claws-closing",
+          "looks_like": "both claws closing",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "the-well-mother-claw-reaching-into-the-passage-mouth",
+          "looks_like": "a claw reaching into the mouth of the Root Passage",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "the-well-mother-grey-green-body-filling-the-passage",
+          "looks_like": "the grey-green body filling the passage behind the claw",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "seized",
+        "held",
+        "crushed"
+      ],
+      "description": "In the narrow place of the passage both claws close on one fighter and hold him there."
+    },
+    {
+      "card": "move",
+      "id": "the-well-mother-narrow-sting",
+      "name": "narrow sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-well-mother-tail-folding-in-the-narrow-place",
+          "looks_like": "the long tail folding to fit the narrow place",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "pricked",
+        "nipped"
+      ],
+      "description": "With her claws on one fighter, the folded tail stings at the one beside him."
+    },
+    {
+      "card": "move",
+      "id": "the-well-mother-drinking-heave",
+      "name": "drinking heave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-well-mother-dust-of-the-lip-trembling",
+          "looks_like": "the dust of the lip trembling",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-well-mother-body-lowering-to-the-water",
+          "looks_like": "the great body lowering toward the black water",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "the-well-mother-ledge-sting",
+      "verbs": [
+        "heaved",
+        "rolled onto",
+        "slumped on"
+      ],
+      "description": "The scorpion that has drunk is said to roll over a fighter, swollen and slow; she never does."
+    },
+    {
+      "card": "move",
+      "id": "the-hollow-hawk-low-pass",
+      "name": "low pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-hollow-hawk-shadow-crossing-the-limbs",
+          "looks_like": "a shadow crossing the limbs behind the raid",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept over",
+        "raked",
+        "clawed"
+      ],
+      "description": "She comes along the limb low and fast, and rakes the last man in the file."
+    },
+    {
+      "card": "move",
+      "id": "the-hollow-hawk-reach-past-the-shield",
+      "name": "reach past the shield",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 4,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-hollow-hawk-grey-wings-low-along-the-limb",
+          "looks_like": "grey wings low along the limb",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-hollow-hawk-leg-swinging-round-the-edge-of-a-shield",
+          "looks_like": "a leg swinging round the edge of a shield",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "the-hollow-hawk-leg-bending-both-ways",
+          "looks_like": "a long leg bending both ways at the knee",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "reached",
+        "hooked",
+        "tore"
+      ],
+      "description": "The long leg comes round the raised shield and into the gap of the armour behind it, and opens the fighter there."
+    },
+    {
+      "card": "move",
+      "id": "the-hollow-hawk-stair-pull",
+      "name": "stair pull",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-hollow-hawk-shadow-crossing-the-knotholes",
+          "looks_like": "her shadow crossing the knotholes of the trunk wall",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "the-hollow-hawk-shadow-in-the-coin-nearest-the-stair",
+          "looks_like": "her shadow in the coin of light nearest the stair",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "the-hollow-hawk-leg-coming-through-the-knothole",
+          "looks_like": "a leg coming through the knothole",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pulled",
+        "dragged out",
+        "seized"
+      ],
+      "description": "A leg comes through the nearest knothole and takes the last man on the stair, pulling him out of the file."
+    },
+    {
+      "card": "move",
+      "id": "the-hollow-hawk-knothole-pass",
+      "name": "knothole pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-hollow-hawk-coins-of-light-going-dark-one-by-one",
+          "looks_like": "the coins of light in the trunk wall going dark one by one",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "passed",
+        "scored",
+        "clawed"
+      ],
+      "description": "She goes round the inside of the trunk and each knothole darkens in turn as she passes it."
+    },
+    {
+      "card": "move",
+      "id": "the-hollow-hawk-trunk-beat",
+      "name": "trunk beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-hollow-hawk-wings-filling-the-throat-of-the-trunk",
+          "looks_like": "her wings filling the open throat of the trunk",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "the-hollow-hawk-dust-falling-down-the-stair",
+          "looks_like": "dust falling down the stair",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "buffeted",
+        "beat down",
+        "shook"
+      ],
+      "description": "Her wings beat in the throat of the trunk and the whole stair shakes under the raid."
+    },
+    {
+      "card": "move",
+      "id": "the-hollow-hawk-crown-climb",
+      "name": "crown climb",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hasted",
+          "ticks": 200,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-hollow-hawk-wings-beating-up-out-of-the-hollow",
+          "looks_like": "her wings beating up out of the hollow",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "climbed",
+        "rose",
+        "beat upward"
+      ],
+      "description": "She climbs out of the hollow in a few wing-beats and is above the crown before the raid has looked up."
+    },
+    {
+      "card": "move",
+      "id": "the-hollow-hawk-crown-stoop",
+      "name": "crown stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3600,
+      "accuracy": 3,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 220,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-hollow-hawk-small-above-the-crown",
+          "looks_like": "a dark shape small above the crown",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "the-hollow-hawk-wings-folding-over-the-raid",
+          "looks_like": "her wings folding over the raid",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "the-hollow-hawk-both-legs-dropping-together",
+          "looks_like": "both legs dropping together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "struck",
+        "tore at"
+      ],
+      "description": "She stoops once from above the crown with her legs together, on the middle of the raid."
+    },
+    {
+      "card": "move",
+      "id": "the-hollow-hawk-crown-rake",
+      "name": "crown rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-hollow-hawk-legs-trailing-low-across-the-rim",
+          "looks_like": "her legs trailing low across the rim",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed",
+        "cut"
+      ],
+      "description": "Pulling out of the stoop she drags both legs across the rim and rakes whoever stands on it."
+    },
+    {
+      "card": "move",
+      "id": "the-hollow-hawk-shield-face-peck",
+      "name": "shield-face peck",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-hollow-hawk-grey-wings-low-along-the-limb",
+          "looks_like": "grey wings low along the limb",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-hollow-hawk-beak-lifted-over-a-wall-of-shields",
+          "looks_like": "the beak lifted over a wall of locked shields",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "the-hollow-hawk-reach-past-the-shield",
+      "verbs": [
+        "pecked",
+        "hammered",
+        "struck"
+      ],
+      "description": "The bird that cannot get through a wall of shields is said to peck at the face of it; she never does."
+    },
+    {
+      "card": "monster",
+      "id": "thorn-spider",
+      "name": "Thorn Spider",
+      "plural": "Thorn Spiders",
+      "floor": 77,
+      "zones": [
+        "the-stands",
+        "the-bed",
+        "root-cistern"
+      ],
+      "level": 88,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 350,
+      "attributes": {
+        "might": 14,
+        "agility": 15,
+        "endurance": 13,
+        "perception": 17,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "thorn-spider-fangs",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "thorn-spider-strung-line",
+        "thorn-spider-line-descent"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits at the end of a line strung from thorn to thorn at head height; the first fighter through it is netted, and the spider comes down the line to bite him."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "abdomen",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "spider-line-silk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "spine-shell-chip",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 462000,
+      "col_max": 470000,
+      "world": {
+        "hp": 4224,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A spider the width of a hand, flat, with a back plate of spines grown from its shell and as grey-white as the pillar it sits on. It strings a line across the track at head height in the dark hours and sits at one end of it with its back to the track.",
+      "tell": "A bright thread across the track at head height is a Thorn Spider's line, and the first fighter through it is netted. The spider comes down the line to bite him. A broken back plate comes away whole.",
+      "verbs": [
+        "bit",
+        "netted",
+        "pricked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "well-scorpion",
+      "name": "Well Scorpion",
+      "plural": "Well Scorpions",
+      "floor": 77,
+      "zones": [
+        "the-nine",
+        "the-ledge",
+        "root-cistern"
+      ],
+      "level": 88,
+      "role": "guardian",
+      "body": "scorpion",
+      "bulk": 700,
+      "attributes": {
+        "might": 15,
+        "agility": 11,
+        "endurance": 16,
+        "perception": 12,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "well-scorpion-sting",
+          "name": "sting",
+          "type": "scorpion-sting",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 200
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "well-scorpion-lip-sting",
+        "well-scorpion-claw-snatch"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Holds the ledge of its own well and does not leave it, stinging over the lip and snatching with the claws at whoever stands at the edge."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "wet-rock-chitin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "ledge-claw-tip",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 466000,
+      "col_max": 476000,
+      "world": {
+        "hp": 4224,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A scorpion the size of a dog, grey-green as wet rock, that keeps the ledge of one sinkhole and the water under it, one to a well of the Nine. The lip of a kept well is scoured bare by its tail, and leaf lying on a ledge means no scorpion.",
+      "tell": "A ledge scoured bare and the dust on the lip trembling a breath before the tail comes over are a Well Scorpion's. Its sting poisons, and it stays on the ledge it keeps. A broken tail gives up the sting whole.",
+      "verbs": [
+        "stung",
+        "struck",
+        "snatched"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dry-coil",
+      "name": "Dry Coil",
+      "plural": "Dry Coils",
+      "floor": 77,
+      "zones": [
+        "the-stands",
+        "the-nine",
+        "the-ledge",
+        "root-cistern"
+      ],
+      "level": 88,
+      "role": "ambusher",
+      "body": "crawler",
+      "bulk": 900,
+      "attributes": {
+        "might": 16,
+        "agility": 14,
+        "endurance": 15,
+        "perception": 9,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dry-coil-jaws",
+          "name": "jaws",
+          "type": "centipede-jaws",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "dry-coil-uncoil",
+        "dry-coil-foot-rake"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies on the path as a dead twisted root and comes up in one move at the nearest fighter, then rakes with its paired feet."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "coil-root-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "coil-leg-spur",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 470000,
+      "col_max": 480000,
+      "world": {
+        "hp": 4224,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A red-brown centipede thick as an arm and two paces long, that lies through the dry months in the paths as a dead twisted root with a row of paired feet folded in grooves down its flanks. Water wakes it: rain, a cup poured, a skin that leaks.",
+      "tell": "A root on a path that has no rootlets and no cut ends is a Dry Coil. It comes up in one quick heavy move and then rakes with its feet. A broken head gives up the head-plate whole.",
+      "verbs": [
+        "uncoiled on",
+        "raked",
+        "slammed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "thorn-boa",
+      "name": "Thorn Boa",
+      "plural": "Thorn Boas",
+      "floor": 77,
+      "zones": [
+        "the-stands",
+        "the-nine",
+        "root-cistern"
+      ],
+      "level": 89,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 17,
+        "agility": 11,
+        "endurance": 16,
+        "perception": 12,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "thorn-boa-coil",
+          "name": "coil",
+          "type": "snake-coil",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "thorn-boa-crown-lift",
+        "thorn-boa-thorn-drag"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs by its tail in the crown of a stand, takes the nearest fighter by the arm from above and drags him through the thorns."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "boa-slough",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "boa-rib",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 474000,
+      "col_max": 484000,
+      "world": {
+        "hp": 4272,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A smooth grey boa on which the thorns turn as rain does, that hangs by its tail from a branch in the crown of a stand and does not bite. It lifts a man by the arm into the thorns, and the thorns do the cutting.",
+      "tell": "A branch rubbed bare of spine for a forearm's length, with a hole in the clicking under it that does not move, is a Thorn Boa's. It lifts a fighter by the arm and holds him while the thorns cut him. A broken tail gives up the keeled scale whole.",
+      "verbs": [
+        "lifted",
+        "dragged",
+        "coiled round"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "spiny-chameleon",
+      "name": "Spiny Chameleon",
+      "plural": "Spiny Chameleons",
+      "floor": 77,
+      "zones": [
+        "the-stands",
+        "the-bed",
+        "root-cistern"
+      ],
+      "level": 88,
+      "role": "skirmisher",
+      "body": "lizard",
+      "bulk": 250,
+      "attributes": {
+        "might": 9,
+        "agility": 17,
+        "endurance": 11,
+        "perception": 18,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "spiny-chameleon-tongue",
+          "name": "tongue",
+          "type": "lashing-tongue",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 4,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "spiny-chameleon-tongue-lash",
+        "spiny-chameleon-club-flick"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 500,
+        "retreat_below": 250,
+        "focus": "threat",
+        "notes": "Sits colourless on a thorn and strikes with its tongue at the most dangerous fighter, at the hand that holds his weapon, then flicks and taps; it leaves the fight when badly hurt."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "chameleon-hide-scrap",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "two-finger-foot-bone",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 478000,
+      "col_max": 488000,
+      "world": {
+        "hp": 4224,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A lizard the length of a forearm, with a crest of paired spines that passes for the pillar's own, that turns the colour of the stem it sits on and closes its two-fingered feet round a spine as round a twig. Its tongue is as long as its body and ends in a club.",
+      "tell": "An eye that turns on a thorn when nothing else in the stand moves is a Spiny Chameleon's. Its tongue cracks across the hand that holds the weapon and throws the fighter off balance. A broken head gives up the club of the tongue whole.",
+      "verbs": [
+        "lashed",
+        "cracked across",
+        "cuffed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "midden-lizard",
+      "name": "Midden Lizard",
+      "plural": "Midden Lizards",
+      "floor": 77,
+      "zones": [
+        "the-bed",
+        "the-nine"
+      ],
+      "level": 89,
+      "role": "ambusher",
+      "body": "lizard",
+      "bulk": 500,
+      "attributes": {
+        "might": 15,
+        "agility": 8,
+        "endurance": 16,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "midden-lizard-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 300
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "midden-lizard-plate-crush",
+        "midden-lizard-flesh-nip"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Waits in the middle of its fan of broken shells and lunges at the nearest fighter, cracking armour with the heavy bite and nipping flesh between."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "broad-head-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "round-crushing-tooth",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 482000,
+      "col_max": 492000,
+      "world": {
+        "hp": 4272,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A stout grey-white lizard the length of an arm, with a head too broad for it and flat round teeth in a jaw set like a paved floor, that sits in a white fan of broken snail shells at the mouth of a crack in the pavement. It has met nothing in its life but shells that held water, and it takes a breastplate for one.",
+      "tell": "A white fan of broken shells on the grey slab before a crack, with a clink in it as the lizard turns, is a Midden Lizard's. Its heavy bite cracks armour, and it nips flesh for little. A broken head gives up the jaw plate whole.",
+      "verbs": [
+        "crushed",
+        "nipped",
+        "lunged at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "reaching-hawk",
+      "name": "Reaching Hawk",
+      "plural": "Reaching Hawks",
+      "floor": 77,
+      "zones": [
+        "the-bed",
+        "root-cistern"
+      ],
+      "level": 89,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 500,
+      "attributes": {
+        "might": 12,
+        "agility": 18,
+        "endurance": 11,
+        "perception": 17,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "reaching-hawk-talons",
+          "name": "talons",
+          "type": "harrier-talons",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 220
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "reaching-hawk-leg-reach",
+        "reaching-hawk-hollow-pick"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 450,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Comes in low along the Bed beneath the pillar tops, strikes the weakest fighter with its long leg and breaks off to come again."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "legs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "grey-hawk-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "hawk-shin-bone",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 486000,
+      "col_max": 496000,
+      "world": {
+        "hp": 4272,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A long-tailed grey harrier-hawk with a bare yellow face and legs that bend both ways at the knee, which lives by putting a leg into a hole it cannot get its body into and drawing out what is in it. It comes in low along the Bed beneath the pillar tops.",
+      "tell": "A shadow running along the cobbles below the thorn tops, and the clicking of the bank going quiet where the bird flies, are a Reaching Hawk's. Its long leg hits hard and bleeds the fighter, and it breaks off between passes. A broken knee gives up the knee whole.",
+      "verbs": [
+        "reached",
+        "hooked",
+        "clawed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stair-billy",
+      "name": "Stair Billy",
+      "plural": "Stair Billies",
+      "floor": 77,
+      "zones": [
+        "root-cistern"
+      ],
+      "level": 89,
+      "role": "bruiser",
+      "body": "ox",
+      "bulk": 1500,
+      "attributes": {
+        "might": 17,
+        "agility": 11,
+        "endurance": 17,
+        "perception": 11,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stair-billy-horns",
+          "name": "horns",
+          "type": "butting-horn",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "stair-billy-wound-hook",
+        "stair-billy-landing-shove"
+      ],
+      "behavior": {
+        "doctrine": "carrion",
+        "boldness": 500,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Stands apart from the fight on his landing until the party has bled, then goes for the most hurt fighter alone; he leaves the fight when he is badly hurt."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "horns",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "rank-billy-wool",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "gum-caked-horn-cap",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 490000,
+      "col_max": 500000,
+      "world": {
+        "hp": 4272,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "An old long-haired billy of the resin groves, rank, who came down the stair after bark, with horns caked red with gum that he leaves on the stair walls where he rubs. He herds nothing and follows nobody.",
+      "tell": "A head going down and one forefoot paring the tread are the billy's. He waits apart until blood has been drawn, then charges the most hurt fighter alone. A broken horn gives up the left horn whole.",
+      "verbs": [
+        "hooked",
+        "shoved",
+        "gored"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-well-mother",
+      "title": "The Well Mother",
+      "floor": 77,
+      "room": "the-ledge",
+      "creature": {
+        "id": "the-well-mother",
+        "name": "The Well Mother",
+        "plural": "Well Mothers",
+        "floor": 77,
+        "zones": [
+          "the-ledge"
+        ],
+        "level": 88,
+        "role": "field-boss",
+        "body": "scorpion",
+        "bulk": 4800,
+        "attributes": {
+          "might": 20,
+          "agility": 8,
+          "endurance": 19,
+          "perception": 12,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-well-mother-sting",
+            "name": "sting",
+            "type": "scorpion-sting",
+            "power": 10,
+            "channel": "pierce",
+            "accuracy": 2,
+            "penetration": 250
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 5,
+          "fire": 0
+        },
+        "moves": [
+          "the-well-mother-ledge-sting",
+          "the-well-mother-ledge-sweep",
+          "the-well-mother-claw-hold",
+          "the-well-mother-narrow-sting",
+          "the-well-mother-drinking-heave"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the Ledge of the Great Well: in the first part of the fight she stings and sweeps from the lip, and drawn into the narrow place of the Root Passage she holds with both claws and stings while two Dry Coils uncoil from the roots."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "tail",
+            "drop": "the-well-mother-s-tail-joint",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 14100,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest Well Scorpion, long as a boat, grey-green and wet-looking as the chamber wall she lies against, with her tail curled up the flask wall toward the mouth and her claws spread across the Ledge. The way to the Root Passage and the Fat Tree runs past her.",
+        "tell": "Dust on the lip trembling a breath before the tail comes over is the Well Mother's. On the Ledge she stings whoever stands at the edge and sweeps its whole width; in the narrow place of the passage she holds with both claws and stings. A broken tail gives up its last joint whole.",
+        "verbs": [
+          "stung",
+          "swept",
+          "seized"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "On the Ledge",
+          "moves": [
+            "the-well-mother-ledge-sting",
+            "the-well-mother-ledge-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lies on the Ledge with her claws spread and her tail curled up the flask wall, stinging whoever stands at the edge and sweeping the width of the Ledge with her tail."
+        },
+        {
+          "below": 450,
+          "pattern": "Off the Ledge",
+          "moves": [
+            "the-well-mother-claw-hold",
+            "the-well-mother-narrow-sting"
+          ],
+          "adds": {
+            "monster": "dry-coil",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Follows a fighter into the mouth of the Root Passage and fights there with both claws and the sting, holding one man while two Dry Coils uncoil from the roots of the passage beside her."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Drinking Scorpion",
+        "moves": [
+          "the-well-mother-drinking-heave"
+        ]
+      },
+      "reward": "well-mother-carapace-coat",
+      "recommended_party": 8,
+      "recommended_level": 89
+    },
+    {
+      "card": "boss",
+      "id": "the-hollow-hawk",
+      "title": "The Hollow Hawk",
+      "floor": 77,
+      "room": "crown-rim",
+      "creature": {
+        "id": "the-hollow-hawk",
+        "name": "The Hollow Hawk",
+        "plural": "Hollow Hawks",
+        "floor": 77,
+        "zones": [
+          "crown-rim"
+        ],
+        "level": 89,
+        "role": "field-boss",
+        "body": "bird",
+        "bulk": 9500,
+        "attributes": {
+          "might": 18,
+          "agility": 20,
+          "endurance": 17,
+          "perception": 20,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-hollow-hawk-talons",
+            "name": "talons",
+            "type": "harrier-talons",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 3,
+            "penetration": 300
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 4,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "the-hollow-hawk-low-pass",
+          "the-hollow-hawk-reach-past-the-shield",
+          "the-hollow-hawk-stair-pull",
+          "the-hollow-hawk-knothole-pass",
+          "the-hollow-hawk-trunk-beat",
+          "the-hollow-hawk-crown-climb",
+          "the-hollow-hawk-crown-stoop",
+          "the-hollow-hawk-crown-rake",
+          "the-hollow-hawk-shield-face-peck"
+        ],
+        "behavior": {
+          "doctrine": "harry",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Nests on the rim of the Nest Bowl and fights in three parts: low passes along the limbs, passes through the knotholes of the trunk with two Reaching Hawks beside her, and a climb to stoop on the crown."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "legs",
+            "drop": "the-hollow-hawk-s-knee-bone",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 37800,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A Reaching Hawk grown to the size of a calf, nesting on the rim of the Nest Bowl in the open crown of the Fat Tree, where the stair comes out of the trunk. She reaches into hollows for what is in them, and nothing on the stair goes unseen by her.",
+        "tell": "Her shadow crossing the coins of light in the trunk wall, one after another round the stair, is the Hollow Hawk's, a breath before the leg comes through the nearest. She makes low passes along the limbs, pulls fighters out of the stair and stoops once from above the crown. A broken knee gives up the knee-bone whole.",
+        "verbs": [
+          "reached",
+          "pulled",
+          "stooped on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "On the Branches",
+          "moves": [
+            "the-hollow-hawk-low-pass",
+            "the-hollow-hawk-reach-past-the-shield"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Makes low passes along the limbs at the backs of the raid and strikes hard with the leg that bends both ways."
+        },
+        {
+          "below": 650,
+          "pattern": "In the Hollow",
+          "moves": [
+            "the-hollow-hawk-stair-pull",
+            "the-hollow-hawk-knothole-pass",
+            "the-hollow-hawk-trunk-beat"
+          ],
+          "adds": {
+            "monster": "reaching-hawk",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Goes down into the open throat of the trunk and pulls the rear of the raid out of the stair, while two Reaching Hawks come through the knotholes beside her."
+        },
+        {
+          "below": 300,
+          "pattern": "Over the Crown",
+          "moves": [
+            "the-hollow-hawk-crown-climb",
+            "the-hollow-hawk-crown-stoop",
+            "the-hollow-hawk-crown-rake"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Climbs out of the hollow and stoops on the raid from above the crown, hard, with both legs dropping together."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Shield Wall",
+        "moves": [
+          "the-hollow-hawk-shield-face-peck"
+        ]
+      },
+      "reward": "hollow-knee-pick",
+      "recommended_party": 20,
+      "recommended_level": 89
+    },
+    {
+      "card": "armor",
+      "id": "well-mother-carapace-coat",
+      "name": "Well Mother Carapace Coat",
+      "floor": 77,
+      "rarity": "rare",
+      "slot": "torso",
+      "class": "scale",
+      "protection": {
+        "slash": 9,
+        "pierce": 9,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 840,
+      "encumbrance": 7,
+      "durability": 430,
+      "buy_price": null,
+      "sell_price": 560000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-well-mother"
+        }
+      ],
+      "flavor": "A coat of grey-green plates cut from the carapace of the Well Mother, each laid over the one below on a backing of boa-skin tanned in the guides' tannin, wet-looking even when it is dry. The plates are cold to the hand in the hottest hour of the day."
+    }
+  ]
+}

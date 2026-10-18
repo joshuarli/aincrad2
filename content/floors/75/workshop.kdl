@@ -1,0 +1,1067 @@
+world {
+    material "Ruff Scar-Hide" {
+        stock "hide"
+        worth 150
+    }
+
+    material "Collar Strap Leather" {
+        stock "hide"
+        worth 152
+    }
+
+    material "Rake Bronze Flake" {
+        stock "metal"
+        worth 154
+    }
+
+    material "Wet Marble Chip" {
+        stock "bone"
+        worth 156
+    }
+
+    material "Niche Dust" {
+        stock "bone"
+        worth 158
+    }
+
+    material "Pale Scorpion Husk" {
+        stock "hide"
+        worth 160
+    }
+
+    material "Cast Husk Plate" {
+        stock "hide"
+        worth 162
+    }
+
+    material "Pitcher Wax Scale" {
+        stock "fibre"
+        worth 164
+    }
+
+    material "Lion Dewclaw" {
+        stock "bone"
+        worth 240
+    }
+
+    material "Iron Collar Link" {
+        stock "metal"
+        worth 256
+    }
+
+    material "Rake Tine Stub" {
+        stock "metal"
+        worth 272
+    }
+
+    material "Jar Rim Sherd" {
+        stock "bone"
+        worth 288
+    }
+
+    material "Sting Barb" {
+        stock "bone"
+        worth 304
+    }
+
+    material "Husk Leg-Hook" {
+        stock "bone"
+        worth 320
+    }
+
+    material "Pitcher Stem-Fibre" {
+        stock "fibre"
+        worth 336
+    }
+
+    item "Juniper Rod" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lime-Scraper Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Esparto Ring Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Wedge Mallet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Kennel Hook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Quilted Esparto Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Esparto Brow-Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sheepskin Cuffs" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Esparto Round Shield" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "shield"
+        defense 24
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Arena Lion's Scarred Ruff" {
+        from how="drop" id="Arena Lion"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Pit Hound's Collar Spike" {
+        from how="drop" id="Pit Hound"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Sand Raker's Rake-Head" {
+        from how="drop" id="Sand Raker"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Water Bearer's Jar-Handle" {
+        from how="drop" id="Water Bearer"
+        harvest part="left-arm" state="broken"
+        chance 300
+    }
+
+    key "Niche Champion's Stone Sword" {
+        from how="drop" id="Niche Champion"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    key "Sand Scorpion's Pale Sting" {
+        from how="drop" id="Sand Scorpion"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    key "Husk Centipede's Head-Plate" {
+        from how="drop" id="Husk Centipede"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    key "Crack Pitcher's Waxed Lip" {
+        from how="drop" id="Crack Pitcher"
+        harvest part="bulb" state="broken"
+        chance 300
+    }
+
+    key "The Marshal's Staff" {
+        from how="boss-part" id="The Marshal of the Pits"
+        harvest part="right-arm" state="broken"
+        chance 1000
+    }
+
+    key "The Skull Reaper's Scythe" {
+        from how="boss-part" id="The Skull Reaper"
+        harvest part="right-forelimb" state="broken"
+        chance 1000
+    }
+
+    item "Drain Eel's Black Skin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Drain Eel's Black Skin" {
+        from how="fish" id="The Well Shafts"
+        chance 1000
+    }
+
+    item "First Carp's Gold Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "First Carp's Gold Scale" {
+        from how="fish" id="The Wall Cisterns"
+        chance 1000
+    }
+
+    item "Jar-Marked Lintel Chip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Jar-Marked Lintel Chip" {
+        from how="chest" id="cell-ring-bare-lintel-box"
+        chance 1000
+    }
+
+    item "Stopped-Arch Peg" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Stopped-Arch Peg" {
+        from how="chest" id="cistern-galleries-silent-arch-box"
+        chance 1000
+    }
+
+    item "Cast Skin Pointer" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Cast Skin Pointer" {
+        from how="chest" id="husk-passages-pointing-husk-box"
+        chance 1000
+    }
+
+    item "Foot Cut Chip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Foot Cut Chip" {
+        from how="quest" id="edges-for-the-cutters"
+        chance 1000
+    }
+
+    recipe "shape-rim-juniper-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "The Juniper Stint"
+    }
+
+    recipe "fit-pick-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Pick and Wedge"
+    }
+
+    recipe "make-juniper-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Juniper Rod" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "The Juniper Stint"
+    }
+
+    recipe "make-lime-scraper-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Lime-Scraper Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "The Juniper Stint"
+    }
+
+    recipe "make-esparto-ring-sling" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Esparto Ring Sling" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 614
+        fuel "bone" 214
+        part "fittings" 1
+        in-book "The Juniper Stint"
+    }
+
+    recipe "make-wedge-mallet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Wedge Mallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Pick and Wedge"
+    }
+
+    recipe "make-kennel-hook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Kennel Hook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Pick and Wedge"
+    }
+
+    recipe "make-quilted-esparto-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Quilted Esparto Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 740
+        fuel "hide" 120
+        part "fittings" 1
+        in-book "Esparto and Fleece"
+    }
+
+    recipe "make-esparto-brow-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Esparto Brow-Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Esparto and Fleece"
+    }
+
+    recipe "make-sheepskin-cuffs" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Sheepskin Cuffs" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "fibre" 260
+        part "fittings" 1
+        in-book "Esparto and Fleece"
+    }
+
+    recipe "make-esparto-round-shield" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Esparto Round Shield" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Esparto and Fleece"
+    }
+
+    item "Juniper Trestle Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Juniper Trestle Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-juniper-trestle-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Juniper Trestle Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "The Juniper Stint"
+    }
+
+    item "Esparto-Wick Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Esparto-Wick Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-esparto-wick-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Esparto-Wick Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Pick and Wedge"
+    }
+
+    item "Jar-Mark Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Jar-Mark Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-jar-mark-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Jar-Mark Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Jar-Marked Lintel Chip" 1
+        in-book "Rods and Lamps"
+    }
+
+    item "Silent-Arch Lamp-Stand" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Silent-Arch Lamp-Stand" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-silent-arch-lamp-stand" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Silent-Arch Lamp-Stand" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Stopped-Arch Peg" 1
+        in-book "Pick, Rake and Jar"
+    }
+
+    item "Foot Cut Mantel" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Foot Cut Mantel" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-foot-cut-mantel" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Foot Cut Mantel" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Foot Cut Chip" 1
+        in-book "Rods and Lamps"
+    }
+
+    item "Wall Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Wall Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-wall-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Wall Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "The Juniper Stint"
+    }
+
+    item "Husk-Line Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Husk-Line Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Drain Eel"
+        opens "The First Carp"
+    }
+
+    recipe "make-husk-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Husk-Line Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Cast Skin Pointer" 1
+        in-book "Rods and Lamps"
+    }
+
+    item "Collar-Spike Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-collar-spike-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Collar-Spike Pick" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Pit Hound's Collar Spike" 1
+        in-book "Pick, Rake and Jar"
+    }
+
+    item "Rake-Tine Halberd" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-rake-tine-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Rake-Tine Halberd" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Sand Raker's Rake-Head" 1
+        in-book "Pick, Rake and Jar"
+    }
+
+    item "Jar-Handle Mace" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-jar-handle-mace" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Jar-Handle Mace" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Water Bearer's Jar-Handle" 1
+        in-book "Pick, Rake and Jar"
+    }
+
+    item "Niche Sword" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "sword"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-niche-sword" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Niche Sword" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Niche Champion's Stone Sword" 1
+        in-book "Pick, Rake and Jar"
+    }
+
+    item "Pale Sting Rapier" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pale-sting-rapier" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Pale Sting Rapier" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Sand Scorpion's Pale Sting" 1
+        in-book "Pick, Rake and Jar"
+    }
+
+    item "Marshal's Gate-Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-marshal-s-gate-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Marshal's Gate-Staff" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "The Marshal's Staff" 1
+        in-book "Rods and Lamps"
+    }
+
+    item "Scar-Ruff Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-scar-ruff-mantle" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Scar-Ruff Mantle" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Arena Lion's Scarred Ruff" 1
+        in-book "Ruff and Collar"
+    }
+
+    item "Gold-Scale Jerkin" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-gold-scale-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Gold-Scale Jerkin" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "First Carp's Gold Scale" 1
+        in-book "Ruff and Collar"
+    }
+
+    item "Head-Plate Cap" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-head-plate-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Head-Plate Cap" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Husk Centipede's Head-Plate" 1
+        in-book "Ruff and Collar"
+    }
+
+    item "Waxed-Lip Targe" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 30
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-waxed-lip-targe" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Waxed-Lip Targe" qty=1
+        difficulty 840
+        minutes 270
+        fuel "fibre" 1411
+        fuel "hide" 353
+        part "fittings" 1
+        key "Crack Pitcher's Waxed Lip" 1
+        in-book "Ruff and Collar"
+    }
+
+    item "Scythe-Leg Greataxe" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-scythe-leg-greataxe" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Scythe-Leg Greataxe" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "grip" 1
+        key "The Skull Reaper's Scythe" 1
+        key "Drain Eel's Black Skin" 1
+        in-book "The Reaper's Cut"
+    }
+
+}
+
+battle {
+    equipment "juniper-rod" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Juniper Rod" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "lime-scraper-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Lime-Scraper Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "esparto-ring-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Esparto Ring Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "wedge-mallet" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Wedge Mallet" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "kennel-hook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Kennel Hook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "quilted-esparto-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Quilted Esparto Coat" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "esparto-brow-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Esparto Brow-Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "sheepskin-cuffs" slot="arms" integrity=410 encumbrance=4 mirrors-item="Sheepskin Cuffs" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "esparto-round-shield" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Esparto Round Shield" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "collar-spike-pick" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Collar-Spike Pick" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=340 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "rake-tine-halberd" slot="main-hand" integrity=360 encumbrance=9 tags="able-to-parry" mirrors-item="Rake-Tine Halberd" {
+        weapon family="halberd" power=34 channel="slash" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+
+    equipment "jar-handle-mace" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Jar-Handle Mace" {
+        weapon family="mace" power=34 channel="blunt" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "niche-sword" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Niche Sword" {
+        weapon family="sword" power=34 channel="slash" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "pale-sting-rapier" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Pale Sting Rapier" {
+        weapon family="rapier" power=34 channel="pierce" penetration=390 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "marshal-s-gate-staff" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Marshal's Gate-Staff" {
+        weapon family="staff" power=34 channel="blunt" penetration=90 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "scythe-leg-greataxe" slot="main-hand" integrity=380 encumbrance=10 tags="able-to-parry" mirrors-item="Scythe-Leg Greataxe" {
+        weapon family="greataxe" power=37 channel="slash" penetration=200 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "scar-ruff-mantle" slot="torso" integrity=440 encumbrance=8 mirrors-item="Scar-Ruff Mantle" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "gold-scale-jerkin" slot="torso" integrity=440 encumbrance=8 mirrors-item="Gold-Scale Jerkin" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "head-plate-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Head-Plate Cap" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "waxed-lip-targe" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Waxed-Lip Targe" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "juniper-rod" "Juniper Rod"
+    term "equipment" "lime-scraper-knife" "Lime-Scraper Knife"
+    term "equipment" "esparto-ring-sling" "Esparto Ring Sling"
+    term "equipment" "wedge-mallet" "Wedge Mallet"
+    term "equipment" "kennel-hook" "Kennel Hook"
+    term "equipment" "quilted-esparto-coat" "Quilted Esparto Coat"
+    term "equipment" "esparto-brow-cap" "Esparto Brow-Cap"
+    term "equipment" "sheepskin-cuffs" "Sheepskin Cuffs"
+    term "equipment" "esparto-round-shield" "Esparto Round Shield"
+    term "equipment" "collar-spike-pick" "Collar-Spike Pick"
+    term "equipment" "rake-tine-halberd" "Rake-Tine Halberd"
+    term "equipment" "jar-handle-mace" "Jar-Handle Mace"
+    term "equipment" "niche-sword" "Niche Sword"
+    term "equipment" "pale-sting-rapier" "Pale Sting Rapier"
+    term "equipment" "marshal-s-gate-staff" "Marshal's Gate-Staff"
+    term "equipment" "scythe-leg-greataxe" "Scythe-Leg Greataxe"
+    term "equipment" "scar-ruff-mantle" "Scar-Ruff Mantle"
+    term "equipment" "gold-scale-jerkin" "Gold-Scale Jerkin"
+    term "equipment" "head-plate-cap" "Head-Plate Cap"
+    term "equipment" "waxed-lip-targe" "Waxed-Lip Targe"
+}

@@ -1,0 +1,230 @@
+pack "world"
+
+// Imported from content cards.
+
+// The thicket on either side of the paths cut through it: grey Spine Pillars a boot apart, thick as a thigh and as tall as three men, armed from foot to top with paired spines the length of a finger, and Milk Thorns forking like candlesticks among them and bleeding a white sap that burns the eyes. For nine months of the year there is not a leaf in it, and the thorn piles by the Gate lie in it.
+location "The Stands" {
+    kind "field"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Stands"
+}
+
+// The Tala's dry channel, twenty paces wide, floored with round white cobbles and flat grey mud baked to plates, with a stand of pillar on each bank. It runs from the Gate past the Laying Ground and the squat baobab at the Elbow to the Spine Edge, a morning's walk, and the Stair Cave stands a bowshot inland of the Edge.
+location "The Bed" {
+    kind "field"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Bed"
+}
+
+// Nine narrow shafts in a ring across the core, two to four paces across, each with a Well Scorpion on its ledge and each told from the others by the quarter of the ring it stands in. The lip of every one is within the tail and scoured bare by it, and the pavement round them is white limestone with red dust in the cracks.
+location "The Nine" {
+    kind "field"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Nine"
+}
+
+// The Ledge of the Great Well, as wide as a cart, running round the black water at the foot of the flask below the covered mouth. The Flask Stair is cut down the throat of the mouth from the lip behind a door that stays barred, and the Root Passage opens on the far side of the water.
+location "The Ledge" {
+    kind "field"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Ledge"
+}
+
+// The rim of the Nest Bowl, the open crown of the Fat Tree, where the Trunk Stair comes out beside the hawk's nest of dry sticks and bark. Five limbs go out of the wood into the air, the wind off the open rim tilts every spine below and the roof stone hangs close above.
+location "Crown Rim" {
+    kind "boss"
+    safe #false
+    level-min 89
+    level-max 89
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A round pool of brown water filling the root-chamber of the Fat Tree, reached from the Ledge by the Root Passage, with a walk round it and five stairs rising from the walk. Four of them begin dry.
+location "Root Cistern" {
+    kind "labyrinth"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Root Cistern"
+}
+
+// A spiral wound up the inside of the trunk's wall in three strands that part and rejoin at every turn, with knotholes that let the light in in coins.
+location "Trunk Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Trunk Stair"
+}
+
+// The open top of the hollow: a bowl of living wood twelve paces across with five limbs going out of its rim into the air, and the roof stone close above.
+location "Nest Bowl" {
+    kind "labyrinth"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Nest Bowl"
+}
+
+edge "floor-77-route-0" {
+    from "The Stands"
+    to "Umivo"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-77-route-1" {
+    from "The Bed"
+    to "The Stands"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-77-route-2" {
+    from "The Nine"
+    to "The Stands"
+    minutes 70
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-77-route-3" {
+    from "The Bed"
+    to "Umivo"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-77-route-4" {
+    from "The Ledge"
+    to "Umivo"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-77-labyrinth-door" {
+    from "Root Cistern"
+    to "The Ledge"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-77-level-1-stair" {
+    from "Root Cistern"
+    to "Trunk Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-77-level-2-stair" {
+    from "Nest Bowl"
+    to "Trunk Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-77-level-3-stair" {
+    from "Crown Rim"
+    to "Nest Bowl"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Stands" {
+    group "Thorn Spider" count=1 weight=25
+    group "Dry Coil" count=1 weight=25
+    group "Thorn Boa" count=1 weight=25
+    group "Spiny Chameleon" count=1 weight=16
+    group "Spiny Chameleon" count=2 weight=8
+}
+
+encounter-table "The Bed" {
+    group "Reaching Hawk" count=1 weight=20
+    group "Reaching Hawk" count=2 weight=10
+    group "Spiny Chameleon" count=1 weight=25
+    group "Midden Lizard" count=1 weight=25
+    group "Thorn Spider" count=1 weight=20
+}
+
+encounter-table "The Nine" {
+    group "Well Scorpion" count=1 weight=26
+    group "Well Scorpion" count=2 weight=13
+    group "Midden Lizard" count=1 weight=25
+    group "Thorn Boa" count=1 weight=20
+    group "Dry Coil" count=1 weight=15
+}
+
+encounter-table "The Ledge" {
+    group "Well Scorpion" count=1 weight=50
+    group "Dry Coil" count=1 weight=33
+    group "Dry Coil" count=2 weight=16
+}
+
+encounter-table "Root Cistern" {
+    group "Well Scorpion" count=1 weight=35
+    group "Dry Coil" count=1 weight=23
+    group "Dry Coil" count=2 weight=11
+    group "Thorn Spider" count=1 weight=30
+}
+
+encounter-table "Trunk Stair" {
+    group "Stair Billy" count=1 weight=40
+    group "Thorn Boa" count=1 weight=30
+    group "Spiny Chameleon" count=1 weight=20
+    group "Spiny Chameleon" count=2 weight=10
+}
+
+encounter-table "Nest Bowl" {
+    group "Reaching Hawk" count=1 weight=30
+    group "Reaching Hawk" count=2 weight=15
+    group "Thorn Boa" count=1 weight=30
+    group "Stair Billy" count=1 weight=25
+}
+

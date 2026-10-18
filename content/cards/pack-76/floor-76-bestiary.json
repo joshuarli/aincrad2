@@ -1,0 +1,2481 @@
+{
+  "part": "floor-76-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "corkscrew-weed",
+      "name": "Corkscrew Weed",
+      "plural": "Corkscrew Weeds",
+      "floor": 76,
+      "zones": [
+        "needle-slots",
+        "weeping-flight"
+      ],
+      "level": 88,
+      "role": "ambusher",
+      "body": "plant",
+      "bulk": 300,
+      "attributes": {
+        "might": 15,
+        "agility": 4,
+        "endurance": 16,
+        "perception": 12,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "corkscrew-weed-hairs",
+          "name": "hairs",
+          "type": "plant-lash",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "corkscrew-weed-hair-grip",
+        "corkscrew-weed-hairs-stand"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 300,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Never moves from its crack: it takes the foot that goes in with one heavy grip of the hairs and tightens them on it between grips."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "roots",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pale-weed-root",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "spiral-hair-tuft",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 441000,
+      "col_max": 449000,
+      "world": {
+        "hp": 4224,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale root-weed that is never seen, only its line in the sand: a dark damp slit a hand wide, with a spiral channel under the wet rock lined with hairs that all point down it. A foot that goes into the slit is gripped by the hairs, and the weed lies where it is and waits for the next.",
+      "tell": "Where the sand round a slit a hand wide is dry and the slit is dark and damp, a weed lies under it, and a red pitcher stands at its mouth. The grip is one heavy hold with a long wind-up, and a fighter it has pinned is held a good while; the hairs tighten on him between holds. It does not move, and nothing in the crack follows a party out of it.",
+      "verbs": [
+        "gripped",
+        "held fast",
+        "tightened on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lure-pitcher",
+      "name": "Lure Pitcher",
+      "plural": "Lure Pitchers",
+      "floor": 76,
+      "zones": [
+        "gate-slots",
+        "needle-slots",
+        "weeping-flight"
+      ],
+      "level": 88,
+      "role": "ambusher",
+      "body": "plant",
+      "bulk": 80,
+      "attributes": {
+        "might": 6,
+        "agility": 5,
+        "endurance": 12,
+        "perception": 13,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lure-pitcher-lid",
+          "name": "lid",
+          "type": "pitcher-leaves",
+          "power": 2,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "lure-pitcher-plum-scent",
+        "lure-pitcher-wet-lip"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 300,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands at the mouth of a crack and hurts nobody: its scent draws the nearest fighter toward it for a short count, and a wet lip draws him again between scents."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "bulb",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "red-pitcher-lid",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "red-vein-strip",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 438000,
+      "col_max": 445000,
+      "world": {
+        "hp": 4224,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A red-veined pitcher no bigger than a boot, with its lip wet with nectar and a scent of ripe plum with a cellar under it. It stands at the mouth of a Corkscrew Weed's crack and has no blow worth the name.",
+      "tell": "The scent comes first, ripe plum over a cellar, and the fighter nearest the pitcher is drawn toward it for a short count, which is the walk to the crack beside it. It does nothing else to him; put it down first and no one is drawn to the crack.",
+      "verbs": [
+        "drew",
+        "pulled toward it",
+        "slapped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "maze-spider",
+      "name": "Maze Spider",
+      "plural": "Maze Spiders",
+      "floor": 76,
+      "zones": [
+        "gate-slots",
+        "dry-shelves",
+        "needle-slots",
+        "weeping-flight"
+      ],
+      "level": 89,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 140,
+      "attributes": {
+        "might": 11,
+        "agility": 17,
+        "endurance": 9,
+        "perception": 17,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "maze-spider-fangs",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "maze-spider-sheet-haul",
+        "maze-spider-anchor-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits in a niche at a junction and lets the party by; it casts the sheet over the nearest fighter in one heavy throw and bites from the niche between throws."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "maze-spider-silk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "maze-spider-fang",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 452000,
+      "col_max": 462000,
+      "world": {
+        "hp": 4272,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A long-legged spider the span of a man's arm, with a pale back the grey of the sand, one to a junction of the slots. It spins nothing across the way ahead, and behind the last man it spins a sheet from wall to wall on anchor lines laid in the night.",
+      "tell": "A line of beads along the top of the slot wall at a junction is cloud on its anchor lines, and the pale back sits in the niche above it. It throws the sheet in one heavy cast that nets the fighter it takes, with a long wind-up, and bites between casts; the spinnerets carry the lines.",
+      "verbs": [
+        "netted",
+        "cast the sheet over",
+        "bit from the niche"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "water-spider",
+      "name": "Water Spider",
+      "plural": "Water Spiders",
+      "floor": 76,
+      "zones": [
+        "dry-shelves",
+        "black-pools"
+      ],
+      "level": 89,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 220,
+      "attributes": {
+        "might": 14,
+        "agility": 14,
+        "endurance": 12,
+        "perception": 16,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "water-spider-fangs",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 140
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "water-spider-drag-under",
+        "water-spider-bell-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 550,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies on the bottom of a black pool below the ledge and rises at the fighter nearest the water in one heavy rush that takes him under, and holds him between rushes with a bite."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "abdomen",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "black-pool-silk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "water-spider-fang",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 462000,
+      "col_max": 474000,
+      "world": {
+        "hp": 4272,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A spider that lives under black water in a bell of silk that it carries down full of air, on the bottom below the ledge where the frogs sing. It rushes up at a fighter at the pool's edge and drags him under while it breathes from its bell.",
+      "tell": "The peeping over a pool stops when something is in it, and the black water humps at the lip before the rush. The rush is one heavy drag that holds the fighter under, with a long wind-up, and the bite holds him between; keep off the lip of a pool that has gone quiet. The bell is its abdomen.",
+      "verbs": [
+        "dragged under",
+        "rose out of the pool at",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "roll-frog",
+      "name": "Roll Frog",
+      "plural": "Roll Frogs",
+      "floor": 76,
+      "zones": [
+        "dry-shelves",
+        "black-pools",
+        "weeping-flight"
+      ],
+      "level": 88,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 200,
+      "attributes": {
+        "might": 9,
+        "agility": 9,
+        "endurance": 14,
+        "perception": 10,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "roll-frog-bodies",
+          "name": "rolling bodies",
+          "type": "toad-bodies",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "roll-frog-ledge-roll",
+        "roll-frog-black-stream"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "A cluster fights as one body: it rolls off its ledge in one heavy black stream onto whoever is under it, and again when the ledge is struck."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-flank",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "roll-frog-bladder",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "frog-rolling-bone",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 436000,
+      "col_max": 444000,
+      "world": {
+        "hp": 4224,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A thumb-sized black frog with a bitter skin that cannot hop and rolls, in thousands on the ledges over every pool. A cluster over a party is one body, and its peeping is the one sound of the floor.",
+      "tell": "A black sheen on the lip of a ledge, wet when the rock about it is dry, is a cluster hanging over you. Struck, it rolls off in a black stream and each frog is a small bruise that dazes whoever is under it; a party that passes under quietly is not touched.",
+      "verbs": [
+        "rolled over",
+        "streamed down on",
+        "bruised"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tarn-skin",
+      "name": "Tarn Skin",
+      "plural": "Tarn Skins",
+      "floor": 76,
+      "zones": [
+        "dry-shelves",
+        "black-pools"
+      ],
+      "level": 89,
+      "role": "ambusher",
+      "body": "ooze",
+      "bulk": 600,
+      "attributes": {
+        "might": 14,
+        "agility": 3,
+        "endurance": 17,
+        "perception": 8,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tarn-skin-fold",
+          "name": "fold",
+          "type": "pseudopod",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 1,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "tarn-skin-knee-close",
+        "tarn-skin-digesting-fold"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 300,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies flat in a hollow and does not move except to close: it takes the fighter who steps on it to the knee in one heavy fold and digests him between folds."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "pseudopods",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "black-film-scrap",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "skin-rim-gum",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 455000,
+      "col_max": 466000,
+      "world": {
+        "hp": 4272,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A thin black skin laid flat on a hollow of the benches with the grey of the cloud in it, that passes for a pool. A fighter who steps onto it is held to the knee and the skin begins to digest him.",
+      "tell": "A real pool takes a dropped stone as a ring that spreads; the Tarn Skin takes it with no ring and dimples like cloth, and the frogs round it are silent. The fold that closes on a fighter's leg is one heavy blow that pins him, and the poison follows between folds. It has no hide against a blade.",
+      "verbs": [
+        "closed on",
+        "folded over",
+        "digested"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cairn-thing",
+      "name": "Cairn Thing",
+      "plural": "Cairn Things",
+      "floor": 76,
+      "zones": [
+        "gate-slots",
+        "black-pools",
+        "needle-slots"
+      ],
+      "level": 88,
+      "role": "guardian",
+      "body": "valved",
+      "bulk": 1800,
+      "attributes": {
+        "might": 18,
+        "agility": 5,
+        "endurance": 19,
+        "perception": 9,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cairn-thing-stones",
+          "name": "stones",
+          "type": "wall-slab",
+          "power": 8,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 7,
+        "pierce": 6,
+        "blunt": 1,
+        "fire": 1
+      },
+      "moves": [
+        "cairn-thing-stones-rise",
+        "cairn-thing-slab-shove"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 350,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits at the mouth of a dead branch as a heap of stones and rises behind whoever walks past it: one heavy slam, and a shove of the slab between."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front-plate",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pale-cairn-stone",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "cement-cake",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 458000,
+      "col_max": 470000,
+      "world": {
+        "hp": 4224,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A heap of pale stones to a man's waist, laid in neat courses and bound with a grey cement of its own, that sits where a guide's cairn is expected at the mouth of a dead branch. What is inside is a pale soft grub the size of a dog.",
+      "tell": "A guide's cairn is dry cobbles that clatter when a pebble is thrown on them; a Cairn Thing rings like a pot. It stands up behind a party that has walked past it and slams once, heavily, with a long wind-up that stuns; its stones turn a blade, so only a blunt blow opens it.",
+      "verbs": [
+        "slammed",
+        "rose over",
+        "shoved"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "spine-pod",
+      "name": "Spine Pod",
+      "plural": "Spine Pods",
+      "floor": 76,
+      "zones": [
+        "weeping-flight"
+      ],
+      "level": 88,
+      "role": "ambusher",
+      "body": "fungus",
+      "bulk": 25,
+      "attributes": {
+        "might": 7,
+        "agility": 6,
+        "endurance": 7,
+        "perception": 10,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "spine-pod-spines",
+          "name": "spines",
+          "type": "shoal-spines",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "spine-pod-cracked-fan",
+        "spine-pod-spent-prick"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies on the treads among its own spines and bursts once, at the front rank, when a boot lands on it; what it has after that is a prick."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "cap",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pod-spine",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "pod-husk-plate",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 435000,
+      "col_max": 441000,
+      "world": {
+        "hp": 4224,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A brown dry husk the size of a fist from the spiny forest above, lying on the steps of the Spine Flight among its own spines, so that it passes for the husk of something spent. It is a seed pod, and it is not spent.",
+      "tell": "The spines that fell from above lie anyhow in the tread corners, and a pod's lie in a tidy ring round it with the points out. A boot that lands on it cracks it, and it throws a fan of spines at the front rank that bleeds; the cap is the husk that carries the fan, and a pod with its cap broken throws none.",
+      "verbs": [
+        "burst over",
+        "threw a fan of spines at",
+        "pricked"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-great-cairn",
+      "title": "The Great Cairn",
+      "floor": 76,
+      "room": "needle-slots",
+      "creature": {
+        "id": "the-great-cairn",
+        "name": "The Great Cairn",
+        "plural": "Great Cairns",
+        "floor": 76,
+        "zones": [
+          "needle-slots"
+        ],
+        "level": 88,
+        "role": "field-boss",
+        "body": "valved",
+        "bulk": 5500,
+        "attributes": {
+          "might": 19,
+          "agility": 6,
+          "endurance": 20,
+          "perception": 11,
+          "will": 14,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-great-cairn-heap",
+            "name": "heaped stones",
+            "type": "wall-slab",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 8,
+          "pierce": 7,
+          "blunt": 2,
+          "fire": 2
+        },
+        "moves": [
+          "great-cairn-standing-slam",
+          "great-cairn-heap-shove",
+          "great-cairn-stone-ring",
+          "great-cairn-fallen-courses",
+          "great-cairn-belly-wake"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 600,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Sits against the foot of the Needle as a cairn and slams the fighter who comes within a pace; walking, it sheds its stones as it is struck, and scattered it throws them round the party in a ring."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "foot",
+            "drop": "great-cairn-s-pale-hide",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 14784,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A heap of pale stones as high as a house against the foot of the Needle beside the door of the stair, the oldest Cairn Thing on the table, with a soft pale body in the middle of its stones as big as a cart. Every party takes it for the stair's own cairn.",
+        "tell": "It sits as a cairn until a fighter comes within a pace, and then one heavy slam stuns him; the stones fall from it as it is struck and show the pale soft body under them. Hurt, it throws itself apart into a ring round the party that nets whoever is in it. Its stones turn a blade and give to a blunt blow.",
+        "verbs": [
+          "slammed down on",
+          "shoved aside",
+          "closed the ring on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Standing",
+          "moves": [
+            "great-cairn-standing-slam",
+            "great-cairn-heap-shove"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Sits as a cairn against the foot of the Needle and brings the heap down on the fighter within a pace, with a shove of the heap between slams."
+        },
+        {
+          "below": 500,
+          "pattern": "Walking and Scattered",
+          "moves": [
+            "great-cairn-stone-ring",
+            "great-cairn-fallen-courses"
+          ],
+          "adds": {
+            "monster": "cairn-thing",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Stands and walks with its courses falling off it, and throws what is left into a ring round the raid that closes, while two Cairn Things rise from the heaps it has shed."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Lee of the Cairn",
+        "moves": [
+          "great-cairn-belly-wake"
+        ]
+      },
+      "reward": "cement-flecked-mantle",
+      "recommended_party": 8,
+      "recommended_level": 89
+    },
+    {
+      "card": "boss",
+      "id": "the-diving-matron",
+      "title": "The Diving Matron",
+      "floor": 76,
+      "room": "the-round",
+      "creature": {
+        "id": "the-diving-matron",
+        "name": "The Diving Matron",
+        "plural": "Diving Matrons",
+        "floor": 76,
+        "zones": [
+          "the-round"
+        ],
+        "level": 89,
+        "role": "field-boss",
+        "body": "spider",
+        "bulk": 9500,
+        "attributes": {
+          "might": 20,
+          "agility": 14,
+          "endurance": 19,
+          "perception": 17,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-diving-matron-fangs",
+            "name": "great fangs",
+            "type": "spider-fangs",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 2,
+            "penetration": 250
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 3,
+          "fire": 1
+        },
+        "moves": [
+          "matron-edge-rush",
+          "matron-bell-nip",
+          "matron-wall-drop",
+          "matron-ceiling-line",
+          "matron-wall-bite",
+          "matron-dry-rush",
+          "matron-sheet-sweep",
+          "matron-last-bite",
+          "matron-bell-return"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Rushes the edge of her pool and drags a fighter under; driven out of the water she fights from the wall and ceiling, and she breathes air like any spider."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "abdomen",
+            "drop": "diving-matron-s-lamp-bell",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 38448,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest Water Spider of the floor, big as an ox, in the round chamber at the head of the Cloud Stair where the cloud pours in over the open top and a black pool fills the floor. Her bell hangs under the surface like a lamp, the one bell on the table that shows.",
+        "tell": "The peeping stops and the bell rises under the water before she rushes the edge; the rush is a heavy drag that holds a fighter under, and the nip between holds him there. She leaves the water as her life falls, and from the wall and ceiling she drops on the raid and throws her silk over it. The bell is her abdomen.",
+        "verbs": [
+          "dragged under",
+          "dropped on",
+          "cast her silk over"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "In the Pool",
+          "moves": [
+            "matron-edge-rush",
+            "matron-bell-nip"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lies under the black water with her bell showing like a lamp and rushes the edge at the nearest fighter, dragging him under, with a nip of the fangs between rushes."
+        },
+        {
+          "below": 600,
+          "pattern": "On the Wall",
+          "moves": [
+            "matron-wall-drop",
+            "matron-ceiling-line",
+            "matron-wall-bite"
+          ],
+          "adds": {
+            "monster": "water-spider",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Leaves the pool and fights from the dripping wall and ceiling, dropping on the raid and throwing silk down over it between bites, while two of the small water spiders of the pools come up the wall behind her."
+        },
+        {
+          "below": 280,
+          "pattern": "Dry and Fast",
+          "moves": [
+            "matron-dry-rush",
+            "matron-sheet-sweep",
+            "matron-last-bite"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Fights on the floor of the Round with the pool at her back, harder and faster than in the water: a rush along the floor, a sweep of silk across the whole raid and a last bite that goes deep."
+        }
+      ],
+      "rumor": {
+        "phase": 3,
+        "believed": "The Held Breath",
+        "moves": [
+          "matron-bell-return"
+        ]
+      },
+      "reward": "matrons-fang-spear",
+      "recommended_party": 20,
+      "recommended_level": 89
+    },
+    {
+      "card": "armor",
+      "id": "cement-flecked-mantle",
+      "name": "Cement-Flecked Mantle",
+      "floor": 76,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 9,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 780,
+      "encumbrance": 5,
+      "durability": 424,
+      "buy_price": null,
+      "sell_price": 345700,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-great-cairn"
+        }
+      ],
+      "flavor": "A mantle cut from the pale soft hide of a Cairn Thing's body, flecked grey where the cement set on it, and heavy and cold on the shoulders; the cement does not come off, and it turns the edge of a blade as the heap turned it."
+    },
+    {
+      "card": "move",
+      "id": "corkscrew-weed-hair-grip",
+      "name": "hair grip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 220,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "corkscrew-weed-damp-slit-in-dry-sand",
+          "looks_like": "a dark damp slit a hand wide in sand that is dry round it",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "corkscrew-weed-hairs-lying-flat-under-the-foot",
+          "looks_like": "the hairs of the channel lying flat down it under the foot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gripped",
+        "held fast",
+        "drew into the crack"
+      ],
+      "description": "The hairs of the channel close on the foot that has gone into the slit and hold it there a long while."
+    },
+    {
+      "card": "move",
+      "id": "corkscrew-weed-hairs-stand",
+      "name": "hairs stand",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        },
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "corkscrew-weed-damp-slit-in-dry-sand",
+          "looks_like": "a dark damp slit a hand wide in sand that is dry round it",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tightened on",
+        "stood the hairs on",
+        "held"
+      ],
+      "description": "The hairs tighten on a leg already in the crack, and the leg is held the harder."
+    },
+    {
+      "card": "move",
+      "id": "lure-pitcher-plum-scent",
+      "name": "plum scent",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "drawn",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lure-pitcher-nectar-wet-on-the-red-lip",
+          "looks_like": "nectar wet on the pitcher's red lip",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "lure-pitcher-plum-scent-coming-off-the-lid",
+          "looks_like": "the lid lifting on its stem and the plum scent coming off it",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drew",
+        "pulled toward the crack",
+        "wafted over"
+      ],
+      "description": "The scent of the nectar pulls the nearest fighter toward the pitcher for a short count."
+    },
+    {
+      "card": "move",
+      "id": "lure-pitcher-wet-lip",
+      "name": "wet lip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "drawn",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lure-pitcher-nectar-wet-on-the-red-lip",
+          "looks_like": "nectar wet on the pitcher's red lip",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slapped",
+        "drew back",
+        "brushed"
+      ],
+      "description": "The wet lip is laid against the nearest fighter, who is drawn a step toward it."
+    },
+    {
+      "card": "move",
+      "id": "maze-spider-sheet-haul",
+      "name": "sheet haul",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "maze-spider-beads-along-the-wall-top",
+          "looks_like": "a line of beads along the top of the slot wall at a junction",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "maze-spider-pale-back-leaving-the-niche",
+          "looks_like": "the pale back leaving its niche",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "netted",
+        "cast the sheet over",
+        "hauled down"
+      ],
+      "description": "The sheet comes down on the nearest fighter from wall to wall and holds him in it."
+    },
+    {
+      "card": "move",
+      "id": "maze-spider-anchor-bite",
+      "name": "anchor bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "maze-spider-beads-along-the-wall-top",
+          "looks_like": "a line of beads along the top of the slot wall at a junction",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "struck from the niche",
+        "poisoned"
+      ],
+      "description": "The spider comes down its anchor line to the nearest fighter, bites and goes back up it."
+    },
+    {
+      "card": "move",
+      "id": "water-spider-drag-under",
+      "name": "drag under",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "held-under",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "water-spider-peeping-gone-quiet-over-the-pool",
+          "looks_like": "the peeping gone quiet over the pool",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "water-spider-black-water-humping-at-the-lip",
+          "looks_like": "the black water humping at the lip of the pool",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged under",
+        "rose out of the pool at",
+        "took under"
+      ],
+      "description": "The spider comes up out of the black water at the fighter nearest the edge and takes him under."
+    },
+    {
+      "card": "move",
+      "id": "water-spider-bell-bite",
+      "name": "bell bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "held-under",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "water-spider-peeping-gone-quiet-over-the-pool",
+          "looks_like": "the peeping gone quiet over the pool",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "held down",
+        "nipped under"
+      ],
+      "description": "The spider bites a fighter it has under and keeps him there a moment longer."
+    },
+    {
+      "card": "move",
+      "id": "roll-frog-ledge-roll",
+      "name": "ledge roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "roll-frog-black-sheen-on-the-ledge-lip",
+          "looks_like": "a black sheen on the lip of the ledge, wet when the rock about it is dry",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "roll-frog-ledge-tipping-over-the-party",
+          "looks_like": "the cluster tipping off the ledge over the party",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled over",
+        "bruised",
+        "came down on"
+      ],
+      "description": "The whole cluster rolls off its ledge in one black stream, and each frog is a small bruise on whoever is under it."
+    },
+    {
+      "card": "move",
+      "id": "roll-frog-black-stream",
+      "name": "black stream",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "roll-frog-black-sheen-on-the-ledge-lip",
+          "looks_like": "a black sheen on the lip of the ledge, wet when the rock about it is dry",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "roll-frog-stream-running-off-the-ledge",
+          "looks_like": "the black stream running off the ledge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "streamed down on",
+        "bruised",
+        "rolled over"
+      ],
+      "description": "What is left of the cluster runs off the ledge in a thinner stream and bruises the fighter it lands on."
+    },
+    {
+      "card": "move",
+      "id": "tarn-skin-knee-close",
+      "name": "knee close",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 1,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 220,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tarn-skin-grey-of-the-cloud-lying-still-in-the-hollow",
+          "looks_like": "the grey of the cloud lying still in a hollow that takes no ring",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "tarn-skin-rim-drawing-in-round-the-leg",
+          "looks_like": "the rim of the skin drawing in round the leg",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed on",
+        "folded over",
+        "took to the knee"
+      ],
+      "description": "The skin closes up the leg of the fighter who has stepped onto it and holds him to the knee."
+    },
+    {
+      "card": "move",
+      "id": "tarn-skin-digesting-fold",
+      "name": "digesting fold",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 1,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tarn-skin-grey-of-the-cloud-lying-still-in-the-hollow",
+          "looks_like": "the grey of the cloud lying still in a hollow that takes no ring",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "digested",
+        "folded over",
+        "soaked into"
+      ],
+      "description": "The skin takes another fold over the leg it holds and begins to digest it."
+    },
+    {
+      "card": "move",
+      "id": "cairn-thing-stones-rise",
+      "name": "stones rise",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cairn-thing-grey-cement-between-the-courses",
+          "looks_like": "grey cement between the courses of a heap that rings like a pot",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "cairn-thing-top-courses-lifting",
+          "looks_like": "the top courses of the heap lifting",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slammed",
+        "rose over",
+        "brought down on"
+      ],
+      "description": "The heap stands up behind the fighter who has passed it and comes down on him in one slam."
+    },
+    {
+      "card": "move",
+      "id": "cairn-thing-slab-shove",
+      "name": "slab shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cairn-thing-grey-cement-between-the-courses",
+          "looks_like": "grey cement between the courses of a heap that rings like a pot",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved",
+        "knocked aside",
+        "leaned on"
+      ],
+      "description": "A slab of the heap is shoved into the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "spine-pod-cracked-fan",
+      "name": "cracked fan",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 18,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 400,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spine-pod-husk-splitting-under-a-boot",
+          "looks_like": "the dry husk splitting under a boot",
+          "specificity": 2
+        },
+        {
+          "at": 9,
+          "cue": "spine-pod-ring-of-points-lifting",
+          "looks_like": "the ring of points round the husk lifting",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst over",
+        "threw a fan of spines at",
+        "stuck"
+      ],
+      "description": "The husk splits and throws a fan of spines at the front rank."
+    },
+    {
+      "card": "move",
+      "id": "spine-pod-spent-prick",
+      "name": "spent prick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 6,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 200
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spine-pod-ring-of-points-lifting",
+          "looks_like": "the ring of points round the husk lifting",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pricked",
+        "scratched",
+        "stuck"
+      ],
+      "description": "A few spines still in the husk prick the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "great-cairn-standing-slam",
+      "name": "standing slam",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-cairn-heap-sitting-still-with-a-fighter-in-reach",
+          "looks_like": "the heap sitting still as a cairn with a fighter within a pace of it",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "great-cairn-top-courses-rolling-forward",
+          "looks_like": "the top courses of the heap rolling forward",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slammed down on",
+        "brought the heap down on",
+        "stunned"
+      ],
+      "description": "The heap comes down on the fighter within a pace of it with the weight of all its stones."
+    },
+    {
+      "card": "move",
+      "id": "great-cairn-heap-shove",
+      "name": "heap shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-cairn-heap-sitting-still-with-a-fighter-in-reach",
+          "looks_like": "the heap sitting still as a cairn with a fighter within a pace of it",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved aside",
+        "leaned on",
+        "knocked back"
+      ],
+      "description": "The heap leans its weight into whoever stands nearest and shoves him off his feet."
+    },
+    {
+      "card": "move",
+      "id": "great-cairn-stone-ring",
+      "name": "stone ring",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-cairn-heap-coming-apart",
+          "looks_like": "the heap coming apart into a ring of stones",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "great-cairn-stones-closing-round-the-party",
+          "looks_like": "the stones closing round the party",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed the ring on",
+        "hemmed in",
+        "threw the stones round"
+      ],
+      "description": "The heap throws itself apart into a ring of stones round the party and the ring closes."
+    },
+    {
+      "card": "move",
+      "id": "great-cairn-fallen-courses",
+      "name": "fallen courses",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-cairn-heap-coming-apart",
+          "looks_like": "the heap coming apart into a ring of stones",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "buried",
+        "dropped courses on",
+        "pinned under stones"
+      ],
+      "description": "Courses of stone fall from the walking heap onto the fighter nearest it."
+    },
+    {
+      "card": "move",
+      "id": "great-cairn-belly-wake",
+      "name": "belly wake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-cairn-heap-sitting-still-with-a-fighter-in-reach",
+          "looks_like": "the heap sitting still as a cairn with a fighter within a pace of it",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "great-cairn-hollow-under-the-overhang-opening",
+          "looks_like": "the hollow under the overhang of the heap opening",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "great-cairn-standing-slam",
+      "verbs": [
+        "woke under",
+        "slammed down on",
+        "rose out of the lee at"
+      ],
+      "description": "The slam the raid expects only after the second rest, struck at the first with the same lift of the heap as the standing slam."
+    },
+    {
+      "card": "move",
+      "id": "matron-edge-rush",
+      "name": "edge rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "held-under",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "matron-peeping-gone-quiet-and-bell-rising",
+          "looks_like": "the peeping gone quiet and the bell rising under the black water like a lamp",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "matron-black-water-humping-at-the-edge",
+          "looks_like": "the black water humping at the edge of the pool",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged under",
+        "rushed the edge at",
+        "took under"
+      ],
+      "description": "The Matron rushes the edge of her pool and takes the nearest fighter under."
+    },
+    {
+      "card": "move",
+      "id": "matron-bell-nip",
+      "name": "bell nip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "matron-peeping-gone-quiet-and-bell-rising",
+          "looks_like": "the peeping gone quiet and the bell rising under the black water like a lamp",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "bit",
+        "poisoned"
+      ],
+      "description": "A quick snap of the fangs at the fighter standing nearest the water, from under the lip of the pool."
+    },
+    {
+      "card": "move",
+      "id": "matron-wall-drop",
+      "name": "wall drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "matron-great-legs-spread-on-the-dripping-wall",
+          "looks_like": "the great legs spread on the dripping wall over the raid",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "matron-body-letting-go-of-the-wall",
+          "looks_like": "the body letting go of the wall",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "brought down",
+        "fell on"
+      ],
+      "description": "She lets go of the wall and comes down on a fighter of the raid with all her weight."
+    },
+    {
+      "card": "move",
+      "id": "matron-ceiling-line",
+      "name": "ceiling line",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "matron-silk-paying-out-from-the-roof-stone",
+          "looks_like": "silk paying out from the roof stone",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "matron-lines-dropping-across-the-raid",
+          "looks_like": "the lines dropping across the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "netted",
+        "cast her lines across",
+        "entangled"
+      ],
+      "description": "Silk lines drop from the ceiling across the whole raid."
+    },
+    {
+      "card": "move",
+      "id": "matron-wall-bite",
+      "name": "wall bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "matron-great-legs-spread-on-the-dripping-wall",
+          "looks_like": "the great legs spread on the dripping wall over the raid",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "struck down from the wall",
+        "tore"
+      ],
+      "description": "Hanging by a leg from the dripping wall, she reaches down and sinks her fangs in whoever is under her."
+    },
+    {
+      "card": "move",
+      "id": "matron-dry-rush",
+      "name": "dry rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3600,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "matron-legs-gathering-on-the-dry-floor",
+          "looks_like": "the great legs gathering on the dry floor of the Round",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "matron-body-low-and-coming-across-the-floor",
+          "looks_like": "the body low and coming across the floor",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "rushed across the floor at",
+        "bore down"
+      ],
+      "description": "She runs along the floor of the Round at the nearest fighter and bears him down."
+    },
+    {
+      "card": "move",
+      "id": "matron-sheet-sweep",
+      "name": "sheet sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "matron-hind-legs-drawing-silk",
+          "looks_like": "the hind legs drawing silk off the spinnerets",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "matron-sheet-sweeping-the-whole-floor",
+          "looks_like": "the sheet sweeping the whole floor of the Round",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "netted",
+        "threw her silk across"
+      ],
+      "description": "She sweeps a sheet of silk across the whole floor of the Round."
+    },
+    {
+      "card": "move",
+      "id": "matron-last-bite",
+      "name": "last bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 12,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "matron-legs-gathering-on-the-dry-floor",
+          "looks_like": "the great legs gathering on the dry floor of the Round",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit deep",
+        "poisoned",
+        "tore"
+      ],
+      "description": "A bite that goes deep into the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "matron-bell-return",
+      "name": "bell return",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "held-under",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "matron-legs-gathering-on-the-dry-floor",
+          "looks_like": "the great legs gathering on the dry floor of the Round",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "matron-great-body-turning-toward-the-pool",
+          "looks_like": "the great body turning toward the pool",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "matron-dry-rush",
+      "verbs": [
+        "went back for her bell",
+        "dragged under",
+        "rushed the edge at"
+      ],
+      "description": "The rush the raid expects when she must get back to her bell, with the same lift as the rush from the pool."
+    }
+  ]
+}

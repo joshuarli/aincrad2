@@ -1,0 +1,188 @@
+pack "world"
+
+item "The Juniper Stint" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 114700
+    sell-price 28675
+}
+
+book "The Juniper Stint" {
+    craft "carpentry"
+    teaches "shape-rim-juniper-haft"
+    teaches "make-juniper-rod"
+    teaches "make-lime-scraper-knife"
+    teaches "make-esparto-ring-sling"
+    teaches "make-juniper-trestle-table"
+    teaches "make-wall-line-rod"
+    min-proficiency 0
+    from how="shop" id="collinia-general"
+    price 114700
+}
+
+item "Pick and Wedge" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 163800
+    sell-price 40950
+}
+
+book "Pick and Wedge" {
+    craft "smithing"
+    teaches "fit-pick-fittings"
+    teaches "make-wedge-mallet"
+    teaches "make-kennel-hook"
+    teaches "make-esparto-wick-lamp"
+    min-proficiency 0
+    from how="shop" id="collinia-general"
+    price 163800
+}
+
+item "Esparto and Fleece" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 114700
+    sell-price 28675
+}
+
+book "Esparto and Fleece" {
+    craft "tailoring"
+    teaches "make-quilted-esparto-coat"
+    teaches "make-esparto-brow-cap"
+    teaches "make-sheepskin-cuffs"
+    teaches "make-esparto-round-shield"
+    min-proficiency 0
+    from how="shop" id="collinia-general"
+    price 114700
+}
+
+item "The Sash House Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 98300
+    sell-price 24575
+}
+
+book "The Sash House Board" {
+    craft "cooking"
+    teaches "pocket-barley-bread"
+    teaches "hare-braised-in-figs"
+    teaches "pigeon-in-fig-leaves"
+    teaches "cliff-sheep-on-the-spit"
+    teaches "ward-carp-in-salt"
+    teaches "bean-and-onion-stew"
+    teaches "arch-pigeon-pie"
+    teaches "dried-tier-figs"
+    teaches "pressed-fig-cake"
+    min-proficiency 0
+    from how="shop" id="collinia-general"
+    price 98300
+}
+
+item "Fig Wine and Savory" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 114700
+    sell-price 28675
+}
+
+book "Fig Wine and Savory" {
+    craft "mixing"
+    teaches "tier-fig-wine"
+    teaches "savory-tea"
+    min-proficiency 0
+    from how="shop" id="collinia-general"
+    price 114700
+}
+
+item "Ruff and Collar" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Ruff and Collar" {
+    craft "tailoring"
+    teaches "make-scar-ruff-mantle"
+    teaches "make-gold-scale-jerkin"
+    teaches "make-head-plate-cap"
+    teaches "make-waxed-lip-targe"
+    min-proficiency 760
+    from how="chest" id="outer-wall-niche-sweepings-box"
+    copies 1
+}
+
+item "Pick, Rake and Jar" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Pick, Rake and Jar" {
+    craft "smithing"
+    teaches "make-collar-spike-pick"
+    teaches "make-rake-tine-halberd"
+    teaches "make-jar-handle-mace"
+    teaches "make-niche-sword"
+    teaches "make-pale-sting-rapier"
+    teaches "make-silent-arch-lamp-stand"
+    min-proficiency 760
+    from how="chest" id="sand-margin-pebble-box"
+    copies 2
+}
+
+item "Rods and Lamps" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Rods and Lamps" {
+    craft "carpentry"
+    teaches "make-marshal-s-gate-staff"
+    teaches "make-husk-line-rod"
+    teaches "make-jar-mark-shelf"
+    teaches "make-foot-cut-mantel"
+    min-proficiency 760
+    from how="quest" id="sherds-for-the-standard-jar"
+}
+
+item "The Reaper's Cut" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Reaper's Cut" {
+    craft "smithing"
+    teaches "make-scythe-leg-greataxe"
+    min-proficiency 890
+    from how="find" id="Hypogeum Crown"
+    copies 1
+}
+
+item "Well, Cistern and Trough" {
+    rarity "common"
+    kind "book"
+    buy-price 65700
+    sell-price 16425
+}
+
+book "Well, Cistern and Trough" {
+    fact "The Well Shafts is in The Sand and begins a fresh day with sixty catches."
+    fact "Well cavefish lies pale and blind on the bottom of the shafts, and The Drain Eel takes trough larva bait in the rain between hours 0 and 4."
+    fact "The Wall Cisterns is in Collinia and begins a fresh day with one hundred catches."
+    fact "Ward carp is kept in the cisterns of the wall and cistern bleak shoals under the lamp, and The First Carp takes cistern weed bait in clear weather between hours 4 and 7."
+    fact "The Rim Trough is in The White Rim and begins a fresh day with one hundred and ten catches."
+    fact "Trough minnow takes the midge larvae of the Trough and trough loach turns the grit for them."
+    fact "Neither The Drain Eel nor The First Carp can be held on any rod but the Husk-Line Rod."
+    fact "Esparto hare lies out in the esparto of The White Rim all year, and arch pigeon keeps to the upper arches of The Outer Wall in spring and summer."
+    fact "Cliff sheep comes down to the Trough at The White Rim in autumn and winter, and is taken only between hours 4 and 8."
+    min-proficiency 0
+    from how="shop" id="collinia-general"
+    price 65700
+}
