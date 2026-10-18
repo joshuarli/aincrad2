@@ -1,0 +1,83 @@
+// Imported from content cards.
+// Basin Hind. A hind of the Cold Ring and the Green Runs, grey-brown with a white rump, who keeps to a bull's flank through the rut and to the Run Sedge through the winter. She does little harm and she does not leave him.
+
+world {
+    monster "Basin Hind" {
+        level 70
+        col-min 198900
+        col-max 200700
+        drop "Basin Hind Hide" chance=640 quantity=1
+    }
+}
+
+battle {
+    cue "basin-hind-head-turning-to-the-bull"
+    cue "basin-hind-forelegs-gathering"
+
+    // The hind moves in front of the bull's flank and takes the blow that was meant for him.
+    ability "basin-hind-step-in-front" tags="melee counter blunt natural" {
+        intent "defense"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=6
+        effect "apply-status" "guarding" ticks=1 who="actor"
+        effect "apply-status" "protecting" ticks=100 who="actor"
+        telegraph at=0 cue="basin-hind-head-turning-to-the-bull" specificity=2
+        cooldown 200
+    }
+
+    // Rearing a little, the hind brings both forehooves down together on the fighter nearest her mate.
+    ability "basin-hind-twin-forehoof-stamp" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=24
+            }
+        }
+        telegraph at=0 cue="basin-hind-forelegs-gathering" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "basin-hind-hooves" slot="jaws" natural=#true {
+        weapon family="cow-elk-hooves" power=3 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "basin-hind-step-in-front"
+        grants "basin-hind-twin-forehoof-stamp"
+    }
+
+    equipment "basin-hind-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // She does not begin a fight and her stamp is light; the danger is the bull she stays beside, and the longer she is let live the longer the bull has someone to stand him up. Take her down when the bull is hurt and she will break off.
+    species "basin-hind" body="ox" doctrine="support" bulk=1300 tags="beast ox fodder" mirrors-monster="Basin Hind" {
+        attribute "might" 12
+        attribute "agility" 15
+        attribute "endurance" 12
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "basin-hind-hooves"
+        natural "basin-hind-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "basin-hind-head-turning-to-the-bull" "her head turning to the bull's flank"
+    term "cue" "basin-hind-forelegs-gathering" "the forelegs gathering under her"
+    term "ability" "basin-hind-step-in-front" "step in front"
+    term "ability" "basin-hind-twin-forehoof-stamp" "twin forehoof stamp"
+    term "equipment" "basin-hind-hooves" "hooves"
+    term "species" "basin-hind" "basin hind" plural="basin hinds"
+}

@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Pool Coil. A snake as thick as a leg that lies in the warm pools of the Sinter Hill and takes whatever sits or steps in them. The water it holds a man in is hot, and the hold scalds as it tightens.
+
+world {
+    monster "Pool Coil" {
+        level 71
+        col-min 200400
+        col-max 202900
+        drop "Pool Coil Hide" chance=580 quantity=1
+        drop "Pool Coil Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "pool-coil-head-drawing-under"
+    cue "pool-coil-loop-opening-in-the-water"
+    cue "pool-coil-body-sliding-along-the-ledge"
+
+    // A loop closes round a fighter's legs in the hot water of the pool and holds him there, scalding him for as long as it holds.
+    ability "pool-coil-hot-hold" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=144
+                effect "apply-status" "burning" ticks=70
+            }
+        }
+        telegraph at=0 cue="pool-coil-head-drawing-under" specificity=1
+        telegraph at=16 cue="pool-coil-loop-opening-in-the-water" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The heavy body swings round on the ledge and a wet loop of it slaps across the nearest fighter, hot from the pool.
+    ability "pool-coil-slow-loop" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "burning" ticks=54
+            }
+        }
+        telegraph at=0 cue="pool-coil-body-sliding-along-the-ledge" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "pool-coil-coils" slot="jaws" natural=#true {
+        weapon family="snake-coil" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "pool-coil-hot-hold"
+        grants "pool-coil-slow-loop"
+    }
+
+    equipment "pool-coil-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 3
+            protection "fire" 3
+        }
+    }
+
+    // A pool whose frogs have left the rim has a coil in it. Its hold binds a fighter and burns him for the length of it, so keep the fighter nearest the water ready to be cut free; a broken tail yields a scale that comes away whole.
+    species "pool-coil" body="serpent" doctrine="lurk" bulk=1000 tags="serpent ambusher" mirrors-monster="Pool Coil" {
+        attribute "might" 15
+        attribute "agility" 10
+        attribute "endurance" 15
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pool-coil-coils"
+        natural "pool-coil-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pool-coil-head-drawing-under" "the head drawing under the surface"
+    term "cue" "pool-coil-loop-opening-in-the-water" "a loop opening in the water round a fighter's legs"
+    term "cue" "pool-coil-body-sliding-along-the-ledge" "the thick body sliding along the ledge"
+    term "ability" "pool-coil-hot-hold" "hot hold"
+    term "ability" "pool-coil-slow-loop" "slow loop"
+    term "equipment" "pool-coil-coils" "coils"
+    term "species" "pool-coil" "pool coil" plural="pool coils"
+}

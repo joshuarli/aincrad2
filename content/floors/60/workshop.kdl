@@ -54,16 +54,6 @@ world {
         worth 130
     }
 
-    material "Basin Otter Pelt" {
-        stock "hide"
-        worth 132
-    }
-
-    material "Basin Egret Plume" {
-        stock "fibre"
-        worth 134
-    }
-
     material "Steam Bear Claw" {
         stock "bone"
         worth 190

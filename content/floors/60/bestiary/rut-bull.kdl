@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Rut Bull. A bull elk in the rut, grey to the belly from the mud of the Pot Flat's edge, where he wallows until he is the colour of the ground. His bugle is a rising whistle of three notes that carries half a valley.
+
+world {
+    monster "Rut Bull" {
+        level 71
+        col-min 200800
+        col-max 203000
+        drop "Rut Bull Hide" chance=600 quantity=1
+        drop "Rut Bull Antler" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "rut-bull-first-note-rising"
+    cue "rut-bull-second-note-higher"
+    cue "rut-bull-third-note-carrying"
+    cue "rut-bull-rack-lowering"
+    cue "rut-bull-forefeet-stamping"
+    cue "rut-bull-line-opening-ahead"
+
+    // A whistle of three rising notes that carries half a valley, and the fighters who hear it to the end are shaken.
+    ability "rut-bull-three-note-bugle" tags="melee heavy pointed area natural" {
+        intent "control" "area"
+        phases startup=30 resolve=1 recovery=36
+        cost stamina=8
+        selector "enemy" shape="row(front)"
+        effect "apply-status" "shaken" ticks=96
+        telegraph at=0 cue="rut-bull-first-note-rising" specificity=1
+        telegraph at=10 cue="rut-bull-second-note-higher" specificity=2
+        telegraph at=20 cue="rut-bull-third-note-carrying" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // After the third note the bull runs down the line with the rack low, hooking and trampling whoever is in the way, and he does not stop at the end of it.
+    ability "rut-bull-down-the-line-rush" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="rut-bull-rack-lowering" specificity=1
+        telegraph at=14 cue="rut-bull-forefeet-stamping" specificity=2
+        telegraph at=22 cue="rut-bull-line-opening-ahead" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "rut-bull-rack" slot="jaws" natural=#true {
+        weapon family="elk-rack" power=6 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "rut-bull-three-note-bugle"
+        grants "rut-bull-down-the-line-rush"
+    }
+
+    equipment "rut-bull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // Three notes rise before he comes, each higher than the last, and the third is the one that shakes a fighter's nerve. A party that has steadied itself takes the rush that follows on its feet; the rush knocks a fighter back and off his balance, and the rack he carries is worth breaking for the tine.
+    species "rut-bull" body="ox" doctrine="mob" bulk=1900 tags="beast ox bruiser" mirrors-monster="Rut Bull" {
+        attribute "might" 17
+        attribute "agility" 13
+        attribute "endurance" 16
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rut-bull-rack"
+        natural "rut-bull-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rut-bull-first-note-rising" "a first note rising from the grey bull"
+    term "cue" "rut-bull-second-note-higher" "a second note higher than the first"
+    term "cue" "rut-bull-third-note-carrying" "a third note carrying down the Flat"
+    term "cue" "rut-bull-rack-lowering" "the rack lowering"
+    term "cue" "rut-bull-forefeet-stamping" "the forefeet stamping in the grey mud"
+    term "cue" "rut-bull-line-opening-ahead" "the rack swinging toward one end of the line"
+    term "ability" "rut-bull-three-note-bugle" "three-note bugle"
+    term "ability" "rut-bull-down-the-line-rush" "down-the-line rush"
+    term "equipment" "rut-bull-rack" "rack"
+    term "species" "rut-bull" "rut bull" plural="rut bulls"
+}

@@ -1,0 +1,313 @@
+// Imported from content cards.
+// Throat Serpent, lord of floor 60. A serpent thick as a cask that lives in the throat of the Boiler and rises with each surge of the water, into the round hall at the top of the Boiler Stair. Nothing hunts it, and it eats what each surge brings down the throat.
+
+world {
+    pattern "Below the Play" {
+    }
+
+    pattern "At the Play" {
+    }
+
+    pattern "After" {
+    }
+
+    pattern "The Play Rise" {
+    }
+
+    boss "Throat Serpent" {
+        location "Throat Court"
+        sentinel "Steam Adder"
+        reward "Boiler-Throat Spear"
+        recommended-power 28400
+        xp 5128700
+        col 1320970
+        raid-min-level 71
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Below the Play" hp=4500
+        phase 2 below-hp=700 pattern="At the Play" hp=5250
+        phase 3 below-hp=350 pattern="After" hp=5250
+    }
+}
+
+battle {
+    cue "throat-serpent-treads-creaking-underfoot"
+    cue "throat-serpent-steps-drawing-in"
+    cue "throat-serpent-coil-closing-on-one"
+    cue "throat-serpent-stair-flexing"
+    cue "throat-serpent-water-roaring-up-the-well"
+    cue "throat-serpent-steam-filling-the-court"
+    cue "throat-serpent-shadow-in-the-steam"
+    cue "throat-serpent-head-coming-out-of-the-white"
+    cue "throat-serpent-throat-swelling"
+    cue "throat-serpent-water-standing-at-the-top-of-the-well"
+    cue "throat-serpent-head-lifting-with-the-fall"
+    cue "throat-serpent-jaws-opening-on-the-court"
+    cue "throat-serpent-falling-water-hammering"
+    cue "throat-serpent-body-swinging-across-the-court"
+    cue "throat-serpent-wet-coil-flicking"
+    cue "throat-serpent-head-lifting-at-the-height-of-the-water"
+
+    // The steps themselves tighten, one coil of the serpent come up through the treads, and close on a climber and hold him.
+    ability "throat-serpent-stair-coil" tags="melee heavy blunt natural below-the-play" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=144
+            }
+        }
+        telegraph at=0 cue="throat-serpent-treads-creaking-underfoot" specificity=1
+        telegraph at=18 cue="throat-serpent-steps-drawing-in" specificity=2
+        telegraph at=26 cue="throat-serpent-coil-closing-on-one" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The stair flexes under the whole raid and throws the nearest climber off his feet.
+    ability "throat-serpent-step-tighten" tags="melee skill blunt natural below-the-play" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="throat-serpent-stair-flexing" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // The rising water throws a wall of steam across the whole court, hot and white, and no fighter can see across it.
+    ability "throat-serpent-steam-curtain" tags="melee area fire natural at-the-play" {
+        intent "damage" "area"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="fire" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=56
+                effect "apply-status" "burning" ticks=40
+            }
+        }
+        telegraph at=0 cue="throat-serpent-water-roaring-up-the-well" specificity=1
+        telegraph at=14 cue="throat-serpent-steam-filling-the-court" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A shape in the steam comes at one fighter, the head out of the white all at once, and the fangs go in before the fighter has seen it.
+    ability "throat-serpent-blind-strike" tags="melee heavy pointed natural at-the-play" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="throat-serpent-shadow-in-the-steam" specificity=1
+        telegraph at=20 cue="throat-serpent-head-coming-out-of-the-white" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A jet of scalding water from the swollen throat, thin and quick, on the nearest fighter.
+    ability "throat-serpent-scald-spit" tags="melee skill fire natural at-the-play" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=54
+            }
+        }
+        telegraph at=0 cue="throat-serpent-throat-swelling" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // As the water drops the serpent comes up with it, and the head goes out across the court at whoever is standing where the water was.
+    ability "throat-serpent-falling-water-strike" tags="melee heavy pointed natural after" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="throat-serpent-water-standing-at-the-top-of-the-well" specificity=1
+        telegraph at=16 cue="throat-serpent-head-lifting-with-the-fall" specificity=2
+        telegraph at=24 cue="throat-serpent-jaws-opening-on-the-court" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The long body swings across the court on the last of the water and sweeps the raid off its feet.
+    ability "throat-serpent-after-play-slam" tags="melee area blunt natural after" {
+        intent "damage" "area"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=180
+                effect "apply-status" "off-balance" ticks=56
+            }
+        }
+        telegraph at=0 cue="throat-serpent-falling-water-hammering" specificity=1
+        telegraph at=14 cue="throat-serpent-body-swinging-across-the-court" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The wet end of the body flicks across the floor of the court and leaves the legs of the nearest fighter scalded.
+    ability "throat-serpent-wet-lash" tags="melee skill fire natural after" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=45
+            }
+        }
+        telegraph at=0 cue="throat-serpent-wet-coil-flicking" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The strike the old story promises, at the top of the play. It has never come then.
+    ability "throat-serpent-top-of-the-play-strike" tags="melee heavy pointed natural the-play-rise" {
+        intent "defense"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=10
+        telegraph at=0 cue="throat-serpent-water-standing-at-the-top-of-the-well" specificity=1
+        telegraph at=16 cue="throat-serpent-head-lifting-at-the-height-of-the-water" specificity=3
+        cooldown 300
+    }
+
+    equipment "throat-serpent-jet" slot="jaws" natural=#true {
+        weapon family="steam-jet" power=7 channel="fire" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "throat-serpent-stair-coil"
+        grants "throat-serpent-step-tighten"
+        grants "throat-serpent-steam-curtain"
+        grants "throat-serpent-blind-strike"
+        grants "throat-serpent-scald-spit"
+        grants "throat-serpent-falling-water-strike"
+        grants "throat-serpent-after-play-slam"
+        grants "throat-serpent-wet-lash"
+        grants "throat-serpent-top-of-the-play-strike"
+    }
+
+    equipment "throat-serpent-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 5
+            protection "fire" 6
+        }
+    }
+
+    // The water standing at the top of the well is not the moment to go in or to stand off: the strike comes when it begins to fall, and a raid in the court then is in the one place he has been waiting for. The head comes out of the white without a sound, so read the steam, and break the head and the throat scale comes away whole.
+    species "throat-serpent" body="serpent" doctrine="bold" bulk=11000 tags="serpent boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 12
+        attribute "endurance" 20
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4401
+        scale "blood" 3300
+        scale "shock" 2200
+        scale "poise" 2200
+        natural "throat-serpent-jet"
+        natural "throat-serpent-hide"
+        ability "advance"
+    }
+
+    // Lies at the bottom of the well while the raid climbs, and the stair is his coil: the treads draw in round whoever is climbing and hold him, and the flex of the whole stair throws the nearest off his feet.
+    doctrine "throat-serpent-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="throat-serpent-stair-coil" target="highest(threat)"
+        rule do="throat-serpent-step-tighten" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The water comes up the throat and steam fills the court so that nobody can see across it; he is in the steam and strikes out of it at one fighter at a time, while the adders that live in the throat come up with the water.
+    doctrine "throat-serpent-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="throat-serpent-blind-strike" target="highest(threat)"
+        rule do="throat-serpent-scald-spit" target="highest(threat)"
+        rule do="throat-serpent-steam-curtain"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The water falls and he comes up with it, striking across the court as it drops, then sweeping the whole raid with the long body on the last of the water.
+    doctrine "throat-serpent-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="throat-serpent-falling-water-strike" target="highest(threat)"
+        rule do="throat-serpent-wet-lash" target="highest(threat)"
+        rule do="throat-serpent-after-play-slam"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Throat Serpent" species="throat-serpent" sentinel="steam-adder" {
+        phase below=1000 doctrine="throat-serpent-phase-1"
+        phase below=700 doctrine="throat-serpent-phase-2" adds=2
+        phase below=350 doctrine="throat-serpent-phase-3"
+        pattern "Below the Play" tag="below-the-play"
+        pattern "At the Play" tag="at-the-play"
+        pattern "After" tag="after"
+        pattern "The Play Rise" tag="the-play-rise"
+        drop part="head" item="Throat Serpent's Throat Scale"
+    }
+}
+
+text {
+    term "cue" "throat-serpent-treads-creaking-underfoot" "the treads creaking underfoot"
+    term "cue" "throat-serpent-steps-drawing-in" "the steps drawing in round the climbers"
+    term "cue" "throat-serpent-coil-closing-on-one" "a coil of the stair closing on one climber"
+    term "cue" "throat-serpent-stair-flexing" "the stair flexing under the raid"
+    term "cue" "throat-serpent-water-roaring-up-the-well" "the water roaring up the well"
+    term "cue" "throat-serpent-steam-filling-the-court" "steam filling the court to the roof"
+    term "cue" "throat-serpent-shadow-in-the-steam" "a shadow moving in the steam"
+    term "cue" "throat-serpent-head-coming-out-of-the-white" "the head coming out of the white at one fighter"
+    term "cue" "throat-serpent-throat-swelling" "the throat swelling"
+    term "cue" "throat-serpent-water-standing-at-the-top-of-the-well" "the water standing at the top of the well"
+    term "cue" "throat-serpent-head-lifting-with-the-fall" "the head lifting out of the well as the water drops"
+    term "cue" "throat-serpent-jaws-opening-on-the-court" "the jaws opening on the whole court"
+    term "cue" "throat-serpent-falling-water-hammering" "the last of the water hammering down the well"
+    term "cue" "throat-serpent-body-swinging-across-the-court" "the body swinging across the court"
+    term "cue" "throat-serpent-wet-coil-flicking" "the wet coil flicking across the floor"
+    term "cue" "throat-serpent-head-lifting-at-the-height-of-the-water" "the head lifting out of the well at the very height of the water"
+    term "ability" "throat-serpent-stair-coil" "stair coil"
+    term "ability" "throat-serpent-step-tighten" "step tighten"
+    term "ability" "throat-serpent-steam-curtain" "steam curtain"
+    term "ability" "throat-serpent-blind-strike" "strike from the steam"
+    term "ability" "throat-serpent-scald-spit" "scald spit"
+    term "ability" "throat-serpent-falling-water-strike" "falling-water strike"
+    term "ability" "throat-serpent-after-play-slam" "after-play slam"
+    term "ability" "throat-serpent-wet-lash" "wet lash"
+    term "ability" "throat-serpent-top-of-the-play-strike" "top-of-the-play strike"
+    term "equipment" "throat-serpent-jet" "jet"
+    term "species" "throat-serpent" "throat serpent" plural="throat serpents"
+}

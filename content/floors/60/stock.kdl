@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 60 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "bathers-basin-apothecary" {
+    stock "Alum Felt Dressing" price=50400
+    stock "Steamed Roe Broth" price=56200
+    stock "Sulphur and Bilberry Salve" price=62200
+    stock "Pine Nut Tonic" price=52000
+    stock "Sulphur Smoke Jar" price=53400
+    stock "Fulled Wool Net" price=58800
+}
+
+shelf "bathers-basin-armorer" {
+    stock "Pool-Felt Bracers" price=438000
+    stock "Felt and Elk Leggings" price=477000
+}
+
+shelf "bathers-basin-smith" {
+    stock "Turner's Iron-Shoed Staff" price=120900
+    stock "Pool Hook" price=123600
+    stock "Cutters' Maul" price=126300
+    stock "Whitecut Wedge Hammer" price=129000
+    stock "Snag-Shafted Spear" price=131700
+    stock "Sulphur Digger's Pick" price=134400
+    stock "Vat Paddle" price=137100
+}
+

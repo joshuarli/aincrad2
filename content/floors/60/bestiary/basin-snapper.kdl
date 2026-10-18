@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Basin Snapper. A snapping turtle of the warm pools, broad as a shield, with Pool Mat so thick on its back that it is a lump of colour under a ledge with two eyes in it. It eats fish and drowned things from under the ledges.
+
+world {
+    monster "Basin Snapper" {
+        level 71
+        col-min 201000
+        col-max 203600
+        drop "Basin Snapper Scute" chance=560 quantity=1
+        drop "Basin Snapper Beak" chance=210 quantity=1
+    }
+}
+
+battle {
+    cue "basin-snapper-ledge-shadow-widening"
+    cue "basin-snapper-jaws-opening-under-the-mat"
+    cue "basin-snapper-neck-stretching"
+
+    // The jaws come out from under the ledge and close on a limb and hang there, holding the fighter where he stands.
+    ability "basin-snapper-hanging-bite" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=144
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="basin-snapper-ledge-shadow-widening" specificity=1
+        telegraph at=18 cue="basin-snapper-jaws-opening-under-the-mat" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The neck shoots out from under the shell, a bite that lets go again at once.
+    ability "basin-snapper-ledge-lunge" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=-2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=32
+            }
+        }
+        telegraph at=0 cue="basin-snapper-neck-stretching" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "basin-snapper-head" slot="jaws" natural=#true {
+        weapon family="terrapin-head" power=6 channel="pierce" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "basin-snapper-hanging-bite"
+        grants "basin-snapper-ledge-lunge"
+    }
+
+    equipment "basin-snapper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // The shadow under a ledge widens before the bite. The bite holds a fighter and bleeds him, and the shell turns an edge or a point so well that a hammer is the better answer; a shell broken in the fight comes away whole.
+    species "basin-snapper" body="turtle" doctrine="lurk" bulk=1300 tags="turtle guardian" mirrors-monster="Basin Snapper" {
+        attribute "might" 15
+        attribute "agility" 6
+        attribute "endurance" 18
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "basin-snapper-head"
+        natural "basin-snapper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "basin-snapper-ledge-shadow-widening" "the shadow under the ledge widening"
+    term "cue" "basin-snapper-jaws-opening-under-the-mat" "the jaws opening under the colour of the mat"
+    term "cue" "basin-snapper-neck-stretching" "the neck stretching out from under the shell"
+    term "ability" "basin-snapper-hanging-bite" "hanging bite"
+    term "ability" "basin-snapper-ledge-lunge" "ledge lunge"
+    term "equipment" "basin-snapper-head" "head"
+    term "species" "basin-snapper" "basin snapper" plural="basin snappers"
+}

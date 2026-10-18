@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Mud Pot. A bubbling mud pot like the hundred on the Pot Flat, and a creature. It sits in a pool of mud it has made for itself and has found that things come to look at a pot.
+
+world {
+    monster "Mud Pot" {
+        level 71
+        col-min 200600
+        col-max 203100
+        drop "Pot Clay Cake" chance=600 quantity=1
+        drop "Pot Crust Flake" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "mud-pot-bubbling-in-threes"
+    cue "mud-pot-surface-heaving"
+
+    // A lump of boiling mud is thrown across the band, and it sticks where it lands and goes on burning after it has been wiped off.
+    ability "mud-pot-hot-mud-lob" tags="melee heavy fire natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=-2 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=140
+            }
+        }
+        telegraph at=0 cue="mud-pot-bubbling-in-threes" specificity=1
+        telegraph at=14 cue="mud-pot-surface-heaving" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The pot flicks a thin spray of hot mud at the nearest fighter, quick and light, a few drops that burn.
+    ability "mud-pot-spatter" tags="melee skill fire natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=40
+            }
+        }
+        telegraph at=0 cue="mud-pot-bubbling-in-threes" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "mud-pot-mud" slot="natural" natural=#true {
+        weapon family="cairn-boulders" power=5 channel="fire" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "mud-pot-hot-mud-lob"
+        grants "mud-pot-spatter"
+    }
+
+    equipment "mud-pot-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 1
+            protection "fire" 6
+        }
+    }
+
+    // The real pots bubble without pattern, stink of eggs and have dry rims; this one bubbles in threes, smells of nothing and has a wet rim. Its lob sticks and burns on, and the count it takes to cool is the time to close.
+    species "mud-pot" body="ooze" doctrine="thrower" bulk=1400 tags="ooze skirmisher" mirrors-monster="Mud Pot" {
+        attribute "might" 16
+        attribute "agility" 4
+        attribute "endurance" 18
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "mud-pot-mud"
+        natural "mud-pot-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "mud-pot-bubbling-in-threes" "the mud bubbling in threes"
+    term "cue" "mud-pot-surface-heaving" "the surface of the pot heaving up"
+    term "ability" "mud-pot-hot-mud-lob" "hot mud lob"
+    term "ability" "mud-pot-spatter" "spatter"
+    term "equipment" "mud-pot-mud" "mud"
+    term "species" "mud-pot" "mud pot" plural="mud pots"
+}

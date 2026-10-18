@@ -1,0 +1,156 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 60 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "The Two-Trough Room" {
+    location "Bathers' Basin"
+    rung "let-room"
+    rent-weekly 132800
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room over two channels of used bath water, the slab floor warm underfoot and the bed a shelf of terrace stone laid with felt, in a stone box under a roof of fleece dressed with wool-fat."
+    drawback "The knock of the turn-cup at the next bath comes through the wall every watch, and the lodger learns to wake at it."
+}
+
+dwelling "The Cut Gate Room" {
+    location "Bathers' Basin"
+    rung "let-room"
+    rent-weekly 149700
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room beside the row of gates where the Cut comes into the town, the sound of the water at the stone sills in the wall, and a bed of felt on a shelf by the window."
+    drawback "The gates are opened and shut in the turner's proportion from first light, and every change of it is heard in the room as a change in the water."
+}
+
+dwelling "The Old Bath View Room" {
+    location "Bathers' Basin"
+    rung "let-room"
+    rent-weekly 194000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room on the terrace above the town with a window on the Old Bath, where the lame wait their turn along the edge, and a bench of the white stone under the sill."
+    drawback "The old and the lame come before light to take their places on the edge, and the talk of the waiting comes up through the window."
+}
+
+dwelling "The Boiling Row Bay" {
+    location "Bathers' Basin"
+    rung "let-room"
+    rent-weekly 233000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A bay beside the town gate where the ten square pools of the Boiling Row steam, with a bench the length of the wall and a bed that is warm all night from the pool on the other side of it."
+    drawback "The steam of the pools lies in the bay from first light, and the cooks' calling of the numbers does not stop."
+}
+
+dwelling "The Whitecut Stack House" {
+    location "Bathers' Basin"
+    rung "lease"
+    rent-weekly 860000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house of terrace slab under a felt roof on poles of rim pine, with a kitchen over the warm trough, a cellar cut in the sinter that never needs to be kept cold or hot and a long bench for the work of a household, the slabs of a season's cutting stacked to harden by the door."
+    drawback "The yard is stacked with wet slabs from first light and the wedges are driven in at the next stack, and the house hears every ring."
+}
+
+dwelling "The Egg Pool House" {
+    location "Bathers' Basin"
+    rung "lease"
+    rent-weekly 930000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house at the lower end of the Boiling Row with a hatch for the sale of eggs from the pools and pupfish dried on the warm sinter, a rack under the eaves and a larder dug into the terrace behind the hearth trough."
+    drawback "The hatch is shut against the steam and opened when the pools are skimmed, and the house is damp to the rafters."
+}
+
+dwelling "The Soda Vat Room" {
+    location "Dyers' Steps"
+    rung "let-room"
+    rent-weekly 119000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room against the wall of the first vat, where the wool is scoured in water soft with soda, with a plank bed and a floor warm from the channel under it."
+    drawback "The vat is let and drawn every day, and the lodger wakes to the slap of the fleeces."
+}
+
+dwelling "The Alum Bench Room" {
+    location "Dyers' Steps"
+    rung "let-room"
+    rent-weekly 151900
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room over the alum vat with a bench along the wall where the crust of the Yellow Ground is crushed, and a bed of felt in the corner that smells of mineral."
+    drawback "The grey alum dust drifts through every board, and the blankets stand stiff with it."
+}
+
+dwelling "The Pan Wall Room" {
+    location "Dyers' Steps"
+    rung "let-room"
+    rent-weekly 187000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room on the wall of the settling pan with a window on the floor of the pan, where the ribbons of blue, red and yellow lie a finger thick, one for each year."
+    drawback "The colour of the water changes with the week's dyeing, and the light that comes through the window changes with it."
+}
+
+dwelling "The Vat Hook Bay" {
+    location "Dyers' Steps"
+    rung "let-room"
+    rent-weekly 227000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A bay at the head of the Steps with a rack of long iron vat hooks along the wall and a bench below it, where the hooks are straightened after a day's lifting, and a bed over the warm channel."
+    drawback "The hooks ring on the rack when they are hung up, and the last of them is hung a long time after dark."
+}
+
+dwelling "The Yellow Ring House" {
+    location "Dyers' Steps"
+    rung "lease"
+    rent-weekly 830000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house with a vent of its own at the back where the flower of the sulphur ring is picked, a kitchen over the warm trough, a cellar in the terrace for the bales and a long bench for the fixing of a colour."
+    drawback "The vent smells of struck flint in the yard, and the picker's board and wet cloth hang by the door."
+}
+
+dwelling "The Pan Edge House" {
+    location "Dyers' Steps"
+    rung "lease"
+    rent-weekly 901000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house at the edge of the second settling pan with a hatch for the sale of dyed thread and soaked tench, a rack under the eaves for the skeins and a larder in the terrace."
+    drawback "The skeins are hung out to dry on the rack in the steam, and everything in the house is the colour of the week."
+}
+

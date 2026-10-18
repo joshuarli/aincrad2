@@ -1,0 +1,726 @@
+{
+  "part": "floor-60-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "lower-flue",
+      "name": "The Lower Flue",
+      "floor": 60,
+      "labyrinth": "lower-flue",
+      "order": 1,
+      "level_min": 70,
+      "level_max": 71,
+      "stair_difficulty": 560,
+      "barred_by": "sinter-bear",
+      "describe": "The foot of the Boiler Stair, a damp white cave hung with stone drips and open to passages on every side. The false passages have a mat on the floor, orange or green, because mat grows where steam stands still.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "steam-adder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "pool-coil",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "sinter-crab",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "spring-newt",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the passage with a bare white tread, scalded clean by steam that moves."
+    },
+    {
+      "card": "level",
+      "id": "refuge-stair",
+      "name": "The Refuge Stair",
+      "floor": 60,
+      "labyrinth": "lower-flue",
+      "order": 2,
+      "level_min": 70,
+      "level_max": 71,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "The middle of the tower, a spiral up a stack of narrow flues into which the small play of the Boiler surges with a hiss. A niche deep enough to stand in is cut into the wall at every turn of the true stair, and the rock knocks a count before each surge.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "mat-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "mud-pot",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "basin-snapper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "steam-adder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the stair that has niches in its walls at every turn, and the false stairs have none."
+    },
+    {
+      "card": "level",
+      "id": "court-stair",
+      "name": "The Court Stair",
+      "floor": 60,
+      "labyrinth": "lower-flue",
+      "order": 3,
+      "level_min": 70,
+      "level_max": 71,
+      "stair_difficulty": 640,
+      "barred_by": null,
+      "describe": "The last steps coiling up to the Throat Court from the landing under it, where the drip of the roof runs in runnels across the sinter and the first lime blossom comes down the stair in thin drifts. The air is warm and wet, and the cold of the flight above comes down it in a steady draught.",
+      "ground": [
+        "narrow",
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "pool-coil",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "sinter-crab",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "mat-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "mud-pot",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the stair that carries the deepest drift of blossom, for the draught that brings it down comes from the flight."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "sinter-terraces",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "White sinter that dents under a nail while it is wet, with the film of hot water running over every lip, a pool at every step and no cover but the lip of the next terrace."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "rim-basin",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The last lip of the hill with the far side of the pool open to the sky and the steam standing over the water, in which a fighter cannot see across the pool."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "cold-ring",
+      "ground": [
+        "open",
+        "wooded"
+      ],
+      "note": "Short turf between stands of rim pine, with snow lying on it from the first frost, and a trunk to put at a fighter's back."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "green-runs",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "note": "Warm channels with green banks of sedge between them, ground that gives under a boot at the edge of every run, and runs too narrow to turn in."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "pot-flat",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "A crust over boiling mud with a dry rim and a wet middle, grey and pink and cream, where the real pots bubble without pattern and a boot goes through where it looks sound."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 60,
+      "of": [
+        {
+          "creature": "steam-bear",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "lean-bear",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "rut-bull",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "basin-hind",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "steam-adder",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "pool-coil",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "basin-snapper",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "sinter-crab",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "spring-newt",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "mat-frog",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "mud-pot",
+          "kinds": [
+            "ooze"
+          ]
+        },
+        {
+          "creature": "sinter-bear",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "throat-serpent",
+          "kinds": [
+            "serpent"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "alum-felt-dressing",
+      "name": "Alum Felt Dressing",
+      "floor": 60,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A pad of fulled felt soaked in a strong alum bath and dried, bound over a bleeding cut so that the alum draws the blood to a stop. It closes a wound, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 50400,
+      "sold_by": [
+        "bathers-basin-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          },
+          {
+            "stock": "hide",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "steamed-roe-broth",
+      "name": "Steamed Roe Broth",
+      "floor": 60,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "A joint of roe boiled in a net bag in the fourth pool with a peeled bath radish, and the liquor drunk from a horn cup. It mends a body slowly after a mauling or a scald, and leaves poison and open cuts to other remedies.",
+      "heals": 4380,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 56200,
+      "sold_by": [
+        "bathers-basin-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 450,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "red-meat",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sulphur-bilberry-salve",
+      "name": "Sulphur and Bilberry Salve",
+      "floor": 60,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Sulphur scraped from the crust of the Yellow Ground and ground into a paste of rim bilberries, swallowed in a spoonful by whoever has eaten the wrong shoot. It draws a poison out of the blood, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 62200,
+      "sold_by": [
+        "bathers-basin-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 470,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "pine-nut-tonic",
+      "name": "Pine Nut Tonic",
+      "floor": 60,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Rim pine nuts crushed and steeped with bilberries in water from the Cut and drunk standing at the gate before a morning on the Ways. It steadies the feet and quiets the breath for the length of a long round.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 52000,
+      "sold_by": [
+        "bathers-basin-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "grain",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "sulphur-smoke-jar",
+      "name": "Sulphur Smoke Jar",
+      "floor": 60,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "Sulphur dust packed round the wick of a tallow lamp in a stopped jar, so that it smoulders into a yellow smoke. Thrown, the jar breaks and the smoke blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 53400,
+      "sold_by": [
+        "bathers-basin-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "fulled-wool-net",
+      "name": "Fulled Wool Net",
+      "floor": 60,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net of wool cord fulled in the pools until it is stiff and does not stretch, knotted wide and weighted at the edge with lumps of white terrace stone. It wraps the legs of whatever it is thrown on and holds them while the cord is taken in.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 58800,
+      "sold_by": [
+        "bathers-basin-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "bathers-basin-two-trough-room",
+      "name": "The Two-Trough Room",
+      "floor": 60,
+      "zone": "bathers-basin",
+      "rung": "let-room",
+      "rent_weekly": 132800,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room over two channels of used bath water, the slab floor warm underfoot and the bed a shelf of terrace stone laid with felt, in a stone box under a roof of fleece dressed with wool-fat.",
+      "drawback": "The knock of the turn-cup at the next bath comes through the wall every watch, and the lodger learns to wake at it."
+    },
+    {
+      "card": "dwelling",
+      "id": "bathers-basin-cut-gate-room",
+      "name": "The Cut Gate Room",
+      "floor": 60,
+      "zone": "bathers-basin",
+      "rung": "let-room",
+      "rent_weekly": 149700,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room beside the row of gates where the Cut comes into the town, the sound of the water at the stone sills in the wall, and a bed of felt on a shelf by the window.",
+      "drawback": "The gates are opened and shut in the turner's proportion from first light, and every change of it is heard in the room as a change in the water."
+    },
+    {
+      "card": "dwelling",
+      "id": "bathers-basin-old-bath-view-room",
+      "name": "The Old Bath View Room",
+      "floor": 60,
+      "zone": "bathers-basin",
+      "rung": "let-room",
+      "rent_weekly": 194000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room on the terrace above the town with a window on the Old Bath, where the lame wait their turn along the edge, and a bench of the white stone under the sill.",
+      "drawback": "The old and the lame come before light to take their places on the edge, and the talk of the waiting comes up through the window."
+    },
+    {
+      "card": "dwelling",
+      "id": "bathers-basin-boiling-row-bay",
+      "name": "The Boiling Row Bay",
+      "floor": 60,
+      "zone": "bathers-basin",
+      "rung": "let-room",
+      "rent_weekly": 233000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A bay beside the town gate where the ten square pools of the Boiling Row steam, with a bench the length of the wall and a bed that is warm all night from the pool on the other side of it.",
+      "drawback": "The steam of the pools lies in the bay from first light, and the cooks' calling of the numbers does not stop."
+    },
+    {
+      "card": "dwelling",
+      "id": "bathers-basin-whitecut-stack-house",
+      "name": "The Whitecut Stack House",
+      "floor": 60,
+      "zone": "bathers-basin",
+      "rung": "lease",
+      "rent_weekly": 860000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house of terrace slab under a felt roof on poles of rim pine, with a kitchen over the warm trough, a cellar cut in the sinter that never needs to be kept cold or hot and a long bench for the work of a household, the slabs of a season's cutting stacked to harden by the door.",
+      "drawback": "The yard is stacked with wet slabs from first light and the wedges are driven in at the next stack, and the house hears every ring."
+    },
+    {
+      "card": "dwelling",
+      "id": "bathers-basin-egg-pool-house",
+      "name": "The Egg Pool House",
+      "floor": 60,
+      "zone": "bathers-basin",
+      "rung": "lease",
+      "rent_weekly": 930000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house at the lower end of the Boiling Row with a hatch for the sale of eggs from the pools and pupfish dried on the warm sinter, a rack under the eaves and a larder dug into the terrace behind the hearth trough.",
+      "drawback": "The hatch is shut against the steam and opened when the pools are skimmed, and the house is damp to the rafters."
+    },
+    {
+      "card": "dwelling",
+      "id": "dyers-steps-soda-vat-room",
+      "name": "The Soda Vat Room",
+      "floor": 60,
+      "zone": "dyers-steps",
+      "rung": "let-room",
+      "rent_weekly": 119000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room against the wall of the first vat, where the wool is scoured in water soft with soda, with a plank bed and a floor warm from the channel under it.",
+      "drawback": "The vat is let and drawn every day, and the lodger wakes to the slap of the fleeces."
+    },
+    {
+      "card": "dwelling",
+      "id": "dyers-steps-alum-bench-room",
+      "name": "The Alum Bench Room",
+      "floor": 60,
+      "zone": "dyers-steps",
+      "rung": "let-room",
+      "rent_weekly": 151900,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room over the alum vat with a bench along the wall where the crust of the Yellow Ground is crushed, and a bed of felt in the corner that smells of mineral.",
+      "drawback": "The grey alum dust drifts through every board, and the blankets stand stiff with it."
+    },
+    {
+      "card": "dwelling",
+      "id": "dyers-steps-pan-wall-room",
+      "name": "The Pan Wall Room",
+      "floor": 60,
+      "zone": "dyers-steps",
+      "rung": "let-room",
+      "rent_weekly": 187000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room on the wall of the settling pan with a window on the floor of the pan, where the ribbons of blue, red and yellow lie a finger thick, one for each year.",
+      "drawback": "The colour of the water changes with the week's dyeing, and the light that comes through the window changes with it."
+    },
+    {
+      "card": "dwelling",
+      "id": "dyers-steps-vat-hook-bay",
+      "name": "The Vat Hook Bay",
+      "floor": 60,
+      "zone": "dyers-steps",
+      "rung": "let-room",
+      "rent_weekly": 227000,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A bay at the head of the Steps with a rack of long iron vat hooks along the wall and a bench below it, where the hooks are straightened after a day's lifting, and a bed over the warm channel.",
+      "drawback": "The hooks ring on the rack when they are hung up, and the last of them is hung a long time after dark."
+    },
+    {
+      "card": "dwelling",
+      "id": "dyers-steps-yellow-ring-house",
+      "name": "The Yellow Ring House",
+      "floor": 60,
+      "zone": "dyers-steps",
+      "rung": "lease",
+      "rent_weekly": 830000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house with a vent of its own at the back where the flower of the sulphur ring is picked, a kitchen over the warm trough, a cellar in the terrace for the bales and a long bench for the fixing of a colour.",
+      "drawback": "The vent smells of struck flint in the yard, and the picker's board and wet cloth hang by the door."
+    },
+    {
+      "card": "dwelling",
+      "id": "dyers-steps-pan-edge-house",
+      "name": "The Pan Edge House",
+      "floor": 60,
+      "zone": "dyers-steps",
+      "rung": "lease",
+      "rent_weekly": 901000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house at the edge of the second settling pan with a hatch for the sale of dyed thread and soaked tench, a rack under the eaves for the skeins and a larder in the terrace.",
+      "drawback": "The skeins are hung out to dry on the rack in the steam, and everything in the house is the colour of the week."
+    }
+  ]
+}

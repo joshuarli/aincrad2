@@ -1,0 +1,68 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 60 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "The Lower Flue" {
+    entrance "floor-60-labyrinth-door"
+    level "The Lower Flue" stair="floor-60-level-1-stair" difficulty=560 barred-by="Sinter Bear" {
+        describe "The foot of the Boiler Stair, a damp white cave hung with stone drips and open to passages on every side. The false passages have a mat on the floor, orange or green, because mat grows where steam stands still."
+        holds "The way on is the passage with a bare white tread, scalded clean by steam that moves."
+    }
+    level "The Refuge Stair" stair="floor-60-level-2-stair" difficulty=600 {
+        describe "The middle of the tower, a spiral up a stack of narrow flues into which the small play of the Boiler surges with a hiss. A niche deep enough to stand in is cut into the wall at every turn of the true stair, and the rock knocks a count before each surge."
+        holds "The way on is the stair that has niches in its walls at every turn, and the false stairs have none."
+    }
+    level "The Court Stair" stair="floor-60-level-3-stair" difficulty=640 {
+        describe "The last steps coiling up to the Throat Court from the landing under it, where the drip of the roof runs in runnels across the sinter and the first lime blossom comes down the stair in thin drifts. The air is warm and wet, and the cold of the flight above comes down it in a steady draught."
+        holds "The way on is the stair that carries the deepest drift of blossom, for the draught that brings it down comes from the flight."
+    }
+}
+
+ground "The Sinter Terraces" {
+    is "open"
+    is "loose-footing"
+    note "White sinter that dents under a nail while it is wet, with the film of hot water running over every lip, a pool at every step and no cover but the lip of the next terrace."
+}
+
+ground "The Rim Basin" {
+    is "open"
+    is "heights"
+    note "The last lip of the hill with the far side of the pool open to the sky and the steam standing over the water, in which a fighter cannot see across the pool."
+}
+
+ground "The Cold Ring" {
+    is "open"
+    is "wooded"
+    note "Short turf between stands of rim pine, with snow lying on it from the first frost, and a trunk to put at a fighter's back."
+}
+
+ground "The Green Runs" {
+    is "narrow"
+    is "loose-footing"
+    note "Warm channels with green banks of sedge between them, ground that gives under a boot at the edge of every run, and runs too narrow to turn in."
+}
+
+ground "The Pot Flat" {
+    is "open"
+    is "loose-footing"
+    note "A crust over boiling mud with a dry rim and a wet middle, grey and pink and cream, where the real pots bubble without pattern and a boot goes through where it looks sound."
+}
+
+ground "The Lower Flue" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Refuge Stair" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "The Court Stair" {
+    is "narrow"
+    is "dark"
+    is "loose-footing"
+}
+

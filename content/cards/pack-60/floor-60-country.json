@@ -1,0 +1,509 @@
+{
+  "part": "floor-60-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "sinter-terraces",
+      "name": "The Sinter Terraces",
+      "floor": 60,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 70,
+      "level_max": 71,
+      "description": "The lower stair of the Sinter Hill below the town, shallow pools no deeper than a hand, each held by a smooth white lip and each cooler than the one above, the film of water running over every lip in a sheet. The edges of the pools are yellow, orange, green and brown by the heat, and a stone on a terrace that is warm and wet and was somewhere else yesterday is not a stone.",
+      "connects": [
+        {
+          "to": "bathers-basin",
+          "minutes": 25
+        },
+        {
+          "to": "rim-basin",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "steam-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "basin-snapper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "sinter-crab",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "spring-newt",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "rim-basin",
+      "name": "The Rim Basin",
+      "floor": 60,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 70,
+      "level_max": 71,
+      "description": "The highest bath anyone has walled, a round pool in the last lip of the hill with its far side open to the sky and the cloud at the feet of whoever sits on the top step. Above it the water breaks from the ground too hot to bear, white-crusted at the edge, and the steam of it stands over the lip.",
+      "connects": [
+        {
+          "to": "sinter-terraces",
+          "minutes": 40
+        },
+        {
+          "to": "cold-ring",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "steam-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "pool-coil",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "sinter-crab",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "mat-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "cold-ring",
+      "name": "The Cold Ring",
+      "floor": 60,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 70,
+      "level_max": 71,
+      "description": "The outer belt the heat does not reach, short turf and stands of rim pine with snow lying from the first frost to the thaw, where the Ways run out as far as the roe. The elk graze the ring grass in summer, and the cones of the pines lie split on the turf where the grouse have worked them.",
+      "connects": [
+        {
+          "to": "bathers-basin",
+          "minutes": 60
+        },
+        {
+          "to": "rim-basin",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "lean-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "rut-bull",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "basin-hind",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "green-runs",
+      "name": "The Green Runs",
+      "floor": 60,
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 70,
+      "level_max": 71,
+      "description": "The used water of the Sinter Hill running on across the core in warm channels between green banks of coarse sedge that stays green under snow. The elk winter here, the newts sit at the edge of every run, and a hand put into the water to feel its heat is a hand put into the run of an adder.",
+      "connects": [
+        {
+          "to": "dyers-steps",
+          "minutes": 30
+        },
+        {
+          "to": "pot-flat",
+          "minutes": 60
+        },
+        {
+          "to": "lower-flue",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "lean-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "basin-hind",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "steam-adder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "spring-newt",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "pot-flat",
+      "name": "The Pot Flat",
+      "floor": 60,
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 70,
+      "level_max": 71,
+      "description": "A basin of boiling mud a mile across in grey, pink and cream, bubbling in a hundred places and stinking of eggs, with a dry rim and a wet middle and the clay at its edge that the dyers cut to line their vats. The bull elk wallows here in autumn until he is the colour of the ground.",
+      "connects": [
+        {
+          "to": "bathers-basin",
+          "minutes": 90
+        },
+        {
+          "to": "green-runs",
+          "minutes": 60
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "rut-bull",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "basin-hind",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "mud-pot",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "throat-court",
+      "name": "Throat Court",
+      "floor": 60,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 71,
+      "level_max": 71,
+      "description": "The round hall at the top of the Boiler Stair, white to the roof with the lime the steam lays on the walls, the throat of the geyser a well in the middle of the floor and the stair coiling round it and out through the roof. Lime blossom lies in drifts on the steps, and a basin of the clean warm drip stands in every wall niche.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "turners-iron-shoed-staff",
+      "name": "Turner's Iron-Shoed Staff",
+      "type": "staff",
+      "floor": 60,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 120900,
+      "sell_price": 40300,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bathers-basin-smith"
+        }
+      ],
+      "flavor": "A staff of rim pine shod at the foot with iron, that the turners of the baths carry at the gates to test the ground of a lip and to prod a pool before a child is put into it, and that has never been laid across a back in the Basin."
+    },
+    {
+      "card": "weapon",
+      "id": "pool-hook",
+      "name": "Pool Hook",
+      "type": "billhook",
+      "floor": 60,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 362,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 123600,
+      "sell_price": 41200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bathers-basin-smith"
+        }
+      ],
+      "flavor": "An iron hook on a long pole of rim pine, that draws a floating thing to the bank and turns a crab onto its back, and is carried down every Way by a wayleader at the morning round."
+    },
+    {
+      "card": "weapon",
+      "id": "cutters-maul",
+      "name": "Cutters' Maul",
+      "type": "maul",
+      "floor": 60,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 110,
+      "durability": 366,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 126300,
+      "sell_price": 42100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bathers-basin-smith"
+        }
+      ],
+      "flavor": "The iron maul of the Whitecut, swung to drive the wedges into the wet stone, with a head worn bright on both faces and a handle rubbed black by the cutters' wool gloves."
+    },
+    {
+      "card": "weapon",
+      "id": "wedge-hammer",
+      "name": "Whitecut Wedge Hammer",
+      "type": "hammer",
+      "floor": 60,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 129000,
+      "sell_price": 43000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bathers-basin-smith"
+        }
+      ],
+      "flavor": "A short hammer with an iron head, that taps the line of the cut before the bars go in and rings differently on sound stone and on stone with water in it."
+    },
+    {
+      "card": "weapon",
+      "id": "snag-shafted-spear",
+      "name": "Snag-Shafted Spear",
+      "type": "spear",
+      "floor": 60,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 140,
+      "durability": 358,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 131700,
+      "sell_price": 43900,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bathers-basin-smith"
+        }
+      ],
+      "flavor": "A spear on a shaft of pale snag, the pine killed by the water and left white and hard in the hot ground, that does not rot and does not warp and is cut in the dry months from a stand the wayleaders know."
+    },
+    {
+      "card": "weapon",
+      "id": "sulphur-diggers-pick",
+      "name": "Sulphur Digger's Pick",
+      "type": "war-pick",
+      "floor": 60,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 220,
+      "durability": 356,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 134400,
+      "sell_price": 44800,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bathers-basin-smith"
+        }
+      ],
+      "flavor": "A pick with a head of iron on a rim pine haft, that scrapes the yellow crust off a vent and is carried on the Yellow Ground by a digger who works with a rope round his waist and a partner on the other end."
+    },
+    {
+      "card": "weapon",
+      "id": "vat-paddle",
+      "name": "Vat Paddle",
+      "type": "mace",
+      "floor": 60,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 140,
+      "durability": 368,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 137100,
+      "sell_price": 45700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bathers-basin-smith"
+        }
+      ],
+      "flavor": "A heavy paddle of rim pine with an iron-bound end, that turns a fleece in the vat and lifts it out dripping, and in the hands of a dyer's apprentice is the thing that wards off a stray dog."
+    },
+    {
+      "card": "weapon",
+      "id": "boiler-throat-spear",
+      "name": "Boiler-Throat Spear",
+      "type": "spear",
+      "floor": 60,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 270,
+      "durability": 380,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 295000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "throat-serpent"
+        }
+      ],
+      "flavor": "A spear whose long head is a single scale of the Throat Serpent, set in a shaft of pale snag and bound with wet felt, that strikes as the water falls and is carried by those who have stood in the Court at the fall and left it."
+    },
+    {
+      "card": "armor",
+      "id": "pool-felt-bracers",
+      "name": "Pool-Felt Bracers",
+      "floor": 60,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 438000,
+      "sell_price": 146000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bathers-basin-armorer"
+        }
+      ],
+      "flavor": "Bracers of wool fulled in the hot pools until the felt turns an edge, lined with elk hide tawed in alum, with a scale of a Pool Coil sewn along the shoulder where the pole of a wayleader rests."
+    },
+    {
+      "card": "armor",
+      "id": "felt-and-elk-leggings",
+      "name": "Felt and Elk Leggings",
+      "floor": 60,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 402,
+      "buy_price": 477000,
+      "sell_price": 159000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "bathers-basin-armorer"
+        }
+      ],
+      "flavor": "Leggings of pool-felt over a lining of tawed elk hide, laced down the outer seam with gut, that keep the scald of a warm run off the shin and are worn over the felt boots with the double sole of elk."
+    }
+  ]
+}
