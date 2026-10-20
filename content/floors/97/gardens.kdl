@@ -1,0 +1,122 @@
+pack "world"
+
+plot "Lawn Garlic Bed" {
+    location "The Middle Court"
+    rent 5
+    area 3
+    soil "loam"
+}
+
+plot "Round Basin Lip" {
+    location "The Middle Court"
+    rent 2
+    area 2
+    soil "loam"
+}
+
+plot "Tomb Chicory Troughs" {
+    location "Sculptors' Lodge"
+    rent 4
+    area 2
+    soil "sand"
+}
+
+item "Plinth Garlic Cloves" {
+    rarity "common"
+    kind "seed"
+    buy-price 120
+    sell-price 30
+}
+item "Plinth Crocus Bulbs" {
+    rarity "common"
+    kind "seed"
+    buy-price 100
+    sell-price 25
+}
+item "Tomb Chicory Roots" {
+    rarity "common"
+    kind "seed"
+    buy-price 140
+    sell-price 35
+}
+item "Basin Mint Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 100
+    sell-price 25
+}
+
+item "Plinth Garlic" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 180
+    sell-price 45
+}
+ingredient "Plinth Garlic" {
+    group "greens"
+    from how="garden"
+}
+item "Plinth Crocus" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 60
+    sell-price 15
+}
+ingredient "Plinth Crocus" {
+    group "greens"
+    from how="garden"
+    raw-risk "poisoning"
+}
+item "Tomb Chicory" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 220
+    sell-price 55
+}
+ingredient "Tomb Chicory" {
+    group "greens"
+    from how="garden"
+}
+item "Basin Mint" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 190
+    sell-price 48
+}
+ingredient "Basin Mint" {
+    group "spice"
+    from how="garden"
+}
+
+crop "Plinth Garlic" {
+    seed "Plinth Garlic Cloves"
+    days 80
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=900
+    hardy #true
+    thirst 2
+    blight 3
+}
+
+crop "Tomb Chicory" {
+    seed "Tomb Chicory Roots"
+    days 65
+    yield 4
+    season "winter" yield=1000
+    season "spring" yield=700
+    hardy #false
+    thirst 2
+    blight 3
+}
+
+crop "Basin Mint" {
+    seed "Basin Mint Cuttings"
+    days 50
+    yield 5
+    season "spring" yield=1000
+    season "summer" yield=1000
+    hardy #true
+    thirst 4
+    blight 4
+}

@@ -1,0 +1,76 @@
+pack "world"
+
+floor-life "97" {
+    weather "clear" 810
+    weather "overcast" 150
+    weather "rain" 40
+    weather-note "The court sees no rain. Water arrives through the Mask in a brown flood a day or two after rain above, then thins to a clear trickle. The Lodge reads the jets and drinks at the Round Basin's Steps-side lip."
+    scarce "wood"
+}
+
+location "Sculptors' Lodge" {
+    kind "town"
+    safe #true
+    level-min 98
+    level-max 98
+    inn-price 180000
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1080 1200
+    tavern-session 1200 1380
+}
+
+edge "floor-97-stair" {
+    from "The Quench Gallery"
+    to "Sculptors' Lodge"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+town "Sculptors' Lodge" {
+    tavern "The Whiting Room"
+    describe "A cold room off the Yard, roofed in lead and walled in marble a pace thick. The Lodge's mallet hangs by the door; whoever carries it speaks for the household that week."
+    house-dish "Hare with Bay and Garlic"
+    house-drink "Mint Water"
+    kitchen-fee 8
+    market-day 5
+}
+
+vendor "sculptors-lodge-tavern" {
+    location "Sculptors' Lodge"
+    smith #false
+    stock "Mint Water" price=3000
+    stock "Bay Tea" price=3400
+    stock "Cider" price=8200
+}
+
+vendor "sculptors-lodge-grocer" {
+    location "Sculptors' Lodge"
+    smith #false
+    stock "Flour" price=6200
+    stock "Apple Cheese" price=9800
+    stock "Stockfish" price=25000
+}
+
+vendor "sculptors-lodge-smith" {
+    location "Sculptors' Lodge"
+    smith #true
+}
+
+vendor "sculptors-lodge-armorer" {
+    location "Sculptors' Lodge"
+    smith #false
+}
+
+vendor "sculptors-lodge-general" {
+    location "Sculptors' Lodge"
+    smith #false
+}
+
+vendor "sculptors-lodge-apothecary" {
+    location "Sculptors' Lodge"
+    smith #false
+}

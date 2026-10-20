@@ -1,0 +1,113 @@
+pack "codex"
+
+place "Sculptors' Lodge" "The cold plaster store above the stair from the Armoury, where the household's mallet hangs by the door."
+place "The Whiting Room" "The old sifting room and the Lodge's tavern, its long table set beneath the sifter's frame."
+place "The Moulding Loft" "A long sleeping room over the Lodge, beds laid between the racks where plaster casts once stood."
+place "The Tool Wall" "The Lodge's back wall, hung with the steel points, claws, chisels, rasps and mallets that stone wears away."
+place "The Middle Court" "The Plinth Walk, Fountain Court and Sculptors' Yard within one ring: polished flags, the falling water and the still-cut stone."
+place "Statuary Walk" "White gravel behind the Court Balustrade, with hollow figures facing the cloud and open backs full of plaster hair."
+place "The Mausoleum and Vault" "The domed house of kings above a cold brick vault; a drain runs down the Tomb Stair to the Sump."
+place "Mould Cellar" "A hidden vault beneath the Cast Gallery, stacked with waste plaster moulds hollowed from within."
+place "Warden's Chamber" "The round room under the lantern, whose bronze niche-doors bear the names of the royal dead."
+place "Round Basin" "The wide basin below the Fountain Steps, where the ring of jets plays only during a flood."
+place "Fountain Steps" "Small basins spill into one another below the Mask; sand fills the lowest three."
+place "Sump" "A stone pit at the low end of the vault, black water beneath the drain's mouth."
+
+item "Balustrade Caper" "A bitter pale bud from a trailing shrub rooted in the Balustrade joints, gathered for pickling in cider vinegar."
+item "Plinth Garlic" "Broad spring leaves of a strong-smelling garlic on the plinths' shaded north side."
+item "Balustrade Spurge" "Balustrade Spurge bears a caper-like bud beside the Balustrade Caper, but it is milk-sapped and purgative; its poison is not prepared away."
+item "Plinth Crocus" "Plinth Crocus’s spring leaf resembles Plinth Garlic but has no garlic smell; its bulb poison survives preparation."
+item "Tomb Chicory" "A bitter shoot blanched in sand-filled troughs under the Mask, from roots dug on the Lawn."
+item "Basin Mint" "A fragrant mint growing at the Round Basin's lip, cut for cold water."
+item "Court Bay" "Aromatic laurel leaf clipped from the hedge along the Lawn."
+item "The Lead Carp" "A Round Basin fish of legend, said to lie below the central jet with a lead ring through its gill-cover. Nobody has landed it."
+item "The Tomb Eel" "A Sump fish of legend, said to be as long as the drain and heard turning below the flagged channel. Nobody has landed it."
+item "Basin Carp" "A carp from the Round Basin, feeding on its midge larvae and green film."
+item "Basin Tench" "A bottom-working tench from the Round Basin, where it arrived with the weed."
+item "Step Stickleback" "A small fish netted in the spill of the Fountain Steps."
+item "Step Bleak" "A pale fish taking what the Fountain Steps send down."
+item "Sump Shrimp" "A small shrimp living on what the drain brings into the Sump."
+item "Sump Cavefish" "A blanched cavefish that came from the Basin as fry and feeds on Sump Shrimp."
+creature "Court Pigeon" {
+    says "A grey pigeon eats acanthus and caper seed and nests in the Cast Gallery roof and Mausoleum lantern."
+    sign "Seed husks and soft grey feathers gather beneath the roof ledges."
+    eats "Yard Acanthus" "Balustrade Caper"
+}
+creature "Plinth Hare" {
+    says "A small hare grazes the Lawn's clover and young Court Bay shoots."
+    sign "Nipped bay shoots and a narrow trail through the close turf mark its path."
+    eats "Plinth Clover" "Court Bay"
+}
+item "Flower Seed" "The unnamed pale cup flowering in the Tomb Stair's mortar; its gritty seed is chewed by cutters to clear dust from the chest."
+item "Roughed Keeper Point" "A worked point broken from the Roughed Keeper's head, a key for gear made on the Tool Wall."
+item "Heir Dead Sword" "The burial sword released from an Heir Dead's right hand."
+item "Murmur Bat Wing" "A wing from the colony roosting in a hollow statue's plaster hair."
+item "Basket Cobra Hood" "The hood of the stray cobra kept in the lead-lined coffer on the Lantern Stair."
+item "Pointing Frame Needle" "A brass needle from the Pointing Frame's jointed measuring arms."
+item "Tomb-Warden Key" "A key from the coat worn by the Warden who keeps the Last Door."
+item "Yard Marble Chip" "A clean white chip broken from the unfinished marble in the Stack."
+item "Burial Bronze" "A small bronze fitting worked loose from royal burial dress."
+item "Plaster Hair" "Wind-caught animal hair packed into a statue's open back, beaten into mould plaster or plaited as cord."
+item "Hare with Bay and Garlic" "Hare stewed with aromatic Court Bay and the broad spring leaf of Plinth Garlic."
+item "Pigeon with Caper Sauce" "Court Pigeon cooked with a sharp sauce of pickled Balustrade Caper buds."
+item "Basin Carp with Mint and Bay" "Basin Carp baked with Basin Mint and aromatic Court Bay."
+item "Fried Step Bleak" "Step Bleak fried whole and eaten while the skin is crisp."
+item "Chicory with Apple Cheese" "Bitter blanched Tomb Chicory braised in cider and finished with apple cheese."
+item "Flatbread on a Hot Slab" "Flour baked on a heated stone slab until its edges are dry and browned."
+item "Stockfish with Caper" "Stockfish soaked and stewed with pickled Balustrade Caper."
+
+creature "Roughed Keeper" {
+    says "A white-marble gate figure left with the point marks across its head and limbs. It holds its lower block at a Fountain Gate."
+    sign "The Keeper stands square at its gate, its unfinished head turned toward the fresh cut."
+    eats-nothing
+}
+creature "Heir Dead" {
+    says "A royal corpse in dry burial dress, standing beside its king in the brick vault's banks of niches."
+    sign "The slow sword rises from a niche as the dead steps out to a blow."
+    eats-nothing
+}
+creature "Murmur Bat" {
+    says "A small brown bat roosting in plaster hair in the hollow statues, streaming out at dusk to hunt basin midges and Tomb Moths."
+    sign "The many-voiced murmur of the Balustrade falls to one note before the colony leaves the statues."
+    eats "Basin Midge" "Tomb Moths"
+}
+creature "Basket Cobra" {
+    says "A stray cobra lives in a lead-lined coffer on the Lantern Stair, where the pipe that once trained it is gone."
+    sign "A voice carries up the dome, the coffer rings, and the hood opens toward the loudest caller."
+    eats "Stack Mouse" "Court Pigeon"
+}
+creature "The Pointing Frame" {
+    says "An oak gantry with jointed brass needles measures a fighter before its carving arm cuts the place beneath it."
+    sign "The needles descend in a measured count; when two touch, the Frame is marking two places."
+    eats-nothing
+}
+creature "The Tomb-Warden" {
+    says "The royal household's last servant, still standing in the Last Door beneath the lantern with a coat of keys, staff and hooded lamp."
+    sign "His staff lifts at the end of a name, and a bronze niche-door opens for an heir."
+    eats-nothing
+}
+fodder "Basin Midge" "The small insect hatching in the Round Basin and the Sump's mouth, food for fish, bats and swift over the water."
+fodder "Tomb Moths" "Pale moths rising from the damp Tomb Stair, taken by Murmur Bats at dusk."
+fodder "Stack Mouse" "A small mouse feeding on acanthus seed, fallen caper and the Lodge's crumbs."
+fodder "Plinth Clover" "The short turf grass eaten by Plinth Hares along the Lawn."
+item "Mason's Mallet" "The Lodge's stone-headed mallet, one of the tools hung on the Tool Wall for dressing marble."
+item "Lifting Bar" "An iron bar for levering and lifting a cut block from its bed."
+item "Long Point" "A long steel point set on a haft for cutting a narrow mark into stone."
+item "Stone Claw" "A steel claw used to catch and lift the edge of a slab."
+item "Stone Hammer" "A heavy hammer for working the Yard's marble blocks."
+item "Felt Arming Coat" "Leather over a quilt of felt, made for the Yard's stonework."
+item "Leather Slit-Mask" "A leather mask with narrow eye slits that cuts the reflected glare of the Yard."
+item "Acanthus Leaf Poultice" "A cool dressing of crushed Yard Acanthus, laid on a burn or bruise."
+item "Basin Mint Water" "Cold water steeped with Basin Mint, sipped for a troubled stomach."
+item "Bay Cold Water" "Court Bay steeped in hot water and sipped against a cold."
+item "Flower Seed Pinch" "A pinch of the unnamed Tomb Stair flower's gritty seed, chewed to clear dust from the chest."
+item "Slit-Mask" "A leather mask with narrow openings that protects a cutter from the Yard's reflected glare."
+item "Stone-Cutter's Claw" "A steel claw filed to lift the edge of a cut block."
+item "The Ledger of Reigns" "A record of the kings whose names are cut beneath the sarcophagi of the Hall of Reigns."
+
+item "Statuary Cypress" "Narrow dark trees along the Lawn's edge; only dead limbs are taken for timber."
+item "Yard Acanthus" "Deep-green leaves growing among the Yard's offcuts and the joints of the Stack."
+item "Plinth Snail" "A snail grazing the orange lichen on the marble figures."
+item "Anvil Thrush" "A thrush that cracks Plinth Snails against the stone steps at dawn."
+item "Cornice Swift" "A swift taking midges above the Round Basin by day."
+item "Lantern Owl" "An owl nesting in the Mausoleum dome, hunting Stack Mice and bats after dusk."

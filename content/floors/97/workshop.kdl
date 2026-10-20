@@ -1,0 +1,122 @@
+world {
+    item "Mason's Mallet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 108
+        per-plus 4
+        max-plus 6
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+    item "Lifting Bar" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 105
+        per-plus 4
+        max-plus 6
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+    item "Long Point" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 112
+        per-plus 4
+        max-plus 9
+        durability 350
+        buy-price 0
+        sell-price 0
+    }
+    item "Stone Claw" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 109
+        per-plus 4
+        max-plus 9
+        durability 330
+        buy-price 0
+        sell-price 0
+    }
+    item "Stone Hammer" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 116
+        per-plus 4
+        max-plus 9
+        durability 390
+        buy-price 0
+        sell-price 0
+    }
+    item "Felt Arming Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+    item "Leather Slit-Mask" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 18
+        durability 370
+        buy-price 0
+        sell-price 0
+    }
+}
+
+world {
+    material "Yard Marble Chip" {
+        stock "metal"
+        worth 80
+    }
+    material "Burial Bronze" {
+        stock "metal"
+        worth 85
+    }
+    material "Plaster Hair" {
+        stock "fibre"
+        worth 90
+    }
+}
+
+world {
+    key "Roughed Keeper Point" {
+        from how="drop" id="Roughed Keeper"
+        harvest part="head" state="broken"
+        chance 350
+    }
+
+    key "Heir Dead Sword" {
+        from how="drop" id="Heir Dead"
+        harvest part="right-hand" state="broken"
+        chance 350
+    }
+
+    key "Murmur Bat Wing" {
+        from how="drop" id="Murmur Bat"
+        harvest part="left-wing" state="broken"
+        chance 350
+    }
+
+    key "Pointing Frame Needle" {
+        from how="boss-part" id="Pointing Frame"
+        harvest part="right-arm" state="broken"
+        chance 1000
+    }
+
+    key "Tomb-Warden Key" {
+        from how="boss-part" id="The Tomb-Warden"
+        harvest part="right-hand" state="broken"
+        chance 1000
+    }
+}

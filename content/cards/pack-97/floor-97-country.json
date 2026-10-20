@@ -1,0 +1,298 @@
+{
+  "part": "floor-97-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "statuary-walk",
+      "name": "Statuary Walk",
+      "floor": 97,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 98,
+      "level_max": 98,
+      "description": "White gravel runs behind the Court Balustrade. Three dozen hollow statues face the cloud with their open backs to the court, where plaster hair catches in the wind and the murmur changes with each gust.",
+      "connects": [
+        {
+          "to": "middle-court",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "murmur-bat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "middle-court",
+      "name": "The Middle Court",
+      "floor": 97,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 98,
+      "level_max": 99,
+      "description": "The Plinth Walk, Fountain Court and Sculptors' Yard lie within one bright ring. Polished flags flank the lawn; brown water settles through the Mask and steps into the Round Basin, while the saw-lined Yard stands under the dusty Stack.",
+      "connects": [
+        {
+          "to": "statuary-walk",
+          "minutes": 15
+        },
+        {
+          "to": "core-mausoleum",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "roughed-keeper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "core-mausoleum",
+      "name": "The Mausoleum and Vault",
+      "floor": 97,
+      "kind": "labyrinth",
+      "safe": false,
+      "hidden": false,
+      "level_min": 98,
+      "level_max": 99,
+      "description": "The Mausoleum rises above the royal vault. Its stair passes the Hall of Reigns, the Sleepers' Gallery and the smoke-dark Lantern Stair; below the Tomb Gate, the drain descends beside the banks of royal niches to the Sump.",
+      "connects": [
+        {
+          "to": "middle-court",
+          "minutes": 20
+        },
+        {
+          "to": "wardens-chamber",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "heir-dead",
+          "count_min": 1,
+          "count_max": 4,
+          "weight": 75
+        },
+        {
+          "monster": "basket-cobra",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "mason-mallet",
+      "name": "Mason's Mallet",
+      "type": "mace",
+      "floor": 97,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 360,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 740000,
+      "sell_price": 246666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sculptors-lodge-smith"
+        }
+      ],
+      "flavor": "A stone-headed mallet for dressing marble blocks."
+    },
+    {
+      "card": "weapon",
+      "id": "lifting-bar",
+      "name": "Lifting Bar",
+      "type": "mace",
+      "floor": 97,
+      "rarity": "common",
+      "power": 10,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 100,
+      "durability": 420,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 765000,
+      "sell_price": 255000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sculptors-lodge-smith"
+        }
+      ],
+      "flavor": "An iron bar for levering and lifting a cut block from its bed."
+    },
+    {
+      "card": "weapon",
+      "id": "long-point",
+      "name": "Long Point",
+      "type": "spear",
+      "floor": 97,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": -1,
+      "penetration": 190,
+      "durability": 360,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 790000,
+      "sell_price": 263333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sculptors-lodge-smith"
+        }
+      ],
+      "flavor": "A long steel point set on a haft for cutting a narrow mark in stone."
+    },
+    {
+      "card": "weapon",
+      "id": "stone-claw",
+      "name": "Stone Claw",
+      "type": "war-pick",
+      "floor": 97,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 170,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 835000,
+      "sell_price": 278333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sculptors-lodge-smith"
+        }
+      ],
+      "flavor": "A steel claw filed to catch and lift the edge of a cut block."
+    },
+    {
+      "card": "weapon",
+      "id": "stone-hammer",
+      "name": "Stone Hammer",
+      "type": "hammer",
+      "floor": 97,
+      "rarity": "common",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 130,
+      "durability": 390,
+      "encumbrance": 10,
+      "upgrade_cap": 5,
+      "buy_price": 810000,
+      "sell_price": 270000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sculptors-lodge-smith"
+        }
+      ],
+      "flavor": "A heavy hammer for working the Yard's marble blocks."
+    },
+    {
+      "card": "armor",
+      "id": "felt-arming-coat",
+      "name": "Felt Arming Coat",
+      "floor": 97,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "coverage": 650,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 2600000,
+      "sell_price": 866666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sculptors-lodge-armorer"
+        }
+      ],
+      "flavor": "A quilted felt coat worn beneath the leather aprons used in the Yard."
+    },
+    {
+      "card": "armor",
+      "id": "leather-slit-mask",
+      "name": "Leather Slit-Mask",
+      "floor": 97,
+      "rarity": "common",
+      "slot": "head",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "coverage": 650,
+      "encumbrance": 1,
+      "durability": 400,
+      "buy_price": 2600000,
+      "sell_price": 866666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sculptors-lodge-armorer"
+        }
+      ],
+      "flavor": "A leather mask with narrow eye slits, worn against the Yard’s reflected glare."
+    },
+    {
+      "card": "zone",
+      "id": "wardens-chamber",
+      "name": "Warden's Chamber",
+      "floor": 97,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 99,
+      "level_max": 99,
+      "description": "A round room under the Mausoleum lantern, ringed by small bronze niche-doors with names cut below them. The Warden stands in the Last Door with his back to the stair on.",
+      "connects": [
+        {
+          "to": "core-mausoleum",
+          "minutes": 30
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    }
+  ]
+}

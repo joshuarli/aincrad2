@@ -1,0 +1,1245 @@
+{
+  "part": "floor-97-bestiary",
+  "cards": [
+    {
+      "id": "roughed-keeper",
+      "name": "Roughed Keeper",
+      "plural": "Roughed Keepers",
+      "floor": 97,
+      "zones": [
+        "middle-court"
+      ],
+      "level": 98,
+      "role": "guardian",
+      "body": "roughed-statue",
+      "bulk": 1800,
+      "attributes": {
+        "might": 17,
+        "agility": 5,
+        "endurance": 18,
+        "perception": 7,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "roughed-keeper-slab",
+          "name": "stone slab",
+          "type": "wall-slab",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "roughed-keeper-point-finish",
+        "roughed-keeper-block-shoulder"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "It holds a Fountain Gate and does not leave its block."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "lower-block",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "yard-marble-chip",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1207504,
+      "col_max": 1332683,
+      "world": {
+        "hp": 4704,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A gate keeper roughed from white marble, with the point marks still across its head and limbs. It stands on the lower block where the cutters left it and turns its face toward a blow.",
+      "tell": "The head is still a blocked lump; watch the point marks and the stone shoulder before stepping into reach.",
+      "verbs": [
+        "shoved with its slab",
+        "drove its point into a seam"
+      ],
+      "card": "monster"
+    },
+    {
+      "id": "heir-dead",
+      "name": "Heir Dead",
+      "plural": "Heir Dead",
+      "floor": 97,
+      "zones": [
+        "core-mausoleum",
+        "mausoleum"
+      ],
+      "level": 98,
+      "role": "guardian",
+      "body": "skeletal-humanoid",
+      "bulk": 900,
+      "attributes": {
+        "might": 14,
+        "agility": 4,
+        "endurance": 16,
+        "perception": 8,
+        "will": 13,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "heir-dead-sword",
+          "name": "burial sword",
+          "type": "hedger-billhook",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": -1,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "heir-dead-rank-chop",
+        "heir-dead-king-cut"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "The dead stand to a blow. They are slow and hold their niche."
+      },
+      "group_min": 1,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "heir-burial-bronze",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1207504,
+      "col_max": 1332683,
+      "world": {
+        "hp": 4704,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dry royal corpse in burial dress, laid beside its king in a brick vault niche. It steps out when struck and brings its sword down slowly.",
+      "tell": "The heirs stand in order of the niche; the king at the end is stronger than those before him.",
+      "verbs": [
+        "cut across the rank",
+        "brought the sword down"
+      ],
+      "card": "monster"
+    },
+    {
+      "id": "murmur-bat",
+      "name": "Murmur Bat",
+      "plural": "Murmur Bats",
+      "floor": 97,
+      "zones": [
+        "statuary-walk"
+      ],
+      "level": 98,
+      "role": "swarm",
+      "body": "bat",
+      "bulk": 60,
+      "attributes": {
+        "might": 5,
+        "agility": 17,
+        "endurance": 8,
+        "perception": 16,
+        "will": 10,
+        "experience": 17
+      },
+      "natural_weapons": [
+        {
+          "id": "murmur-bat-fangs",
+          "name": "small fangs",
+          "type": "gallery-bat-fangs",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "murmur-bat-row-murmur",
+        "murmur-bat-cloak-drop"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "It roosts in the statues' open backs. A blow to one statue wakes the colony in the court."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bat-plaster-hair",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1207504,
+      "col_max": 1332683,
+      "world": {
+        "hp": 4704,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small brown bat roosting in the plaster hair packed into a hollow statue. At the dimming it streams from the mouth and takes midges over the Round Basin.",
+      "tell": "The murmur lifting by one note is the sign that a colony is coming out of a statue.",
+      "verbs": [
+        "swerved down from the mouth",
+        "closed in a cloak"
+      ],
+      "card": "monster"
+    },
+    {
+      "card": "boss",
+      "id": "pointing-frame",
+      "title": "Pointing Frame",
+      "floor": 97,
+      "room": "middle-court",
+      "creature": {
+        "id": "pointing-frame",
+        "name": "Pointing Frame",
+        "plural": "Pointing Frames",
+        "floor": 97,
+        "zones": [
+          "middle-court"
+        ],
+        "level": 98,
+        "role": "field-boss",
+        "body": "statue",
+        "bulk": 2600,
+        "attributes": {
+          "might": 16,
+          "agility": 8,
+          "endurance": 16,
+          "perception": 18,
+          "will": 12,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "pointing-frame-carving-arm",
+            "name": "carving arm",
+            "type": "wall-slab",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 1,
+            "penetration": 150
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "pointing-frame-measure",
+          "pointing-frame-cut-place",
+          "pointing-frame-pair-count",
+          "pointing-frame-single-measure",
+          "pointing-frame-false-mark"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "The gantry spans the Mausoleum Way and measures the fighter who leads the raid."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-arm",
+            "drop": "pointing-frame-needle",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 1207504,
+        "col_max": 1332683,
+        "world": {
+          "hp": 15840,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "An oak gantry in the Pointing House holds a hundred brass needles on jointed arms. It measures a fighter, then cuts the place where the fighter stood.",
+        "tell": "The needles touching are the sign that the Frame has measured two at once; moving after the count only moves its cut to the next fighter.",
+        "verbs": [
+          "measured the line",
+          "cut the place",
+          "lowered its needles"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Measure",
+          "moves": [
+            "pointing-frame-measure",
+            "pointing-frame-cut-place"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "It measures the leader, then cuts the place where the leader stood.",
+          "ground": null
+        },
+        {
+          "below": 450,
+          "pattern": "The Pair",
+          "moves": [
+            "pointing-frame-pair-count",
+            "pointing-frame-single-measure",
+            "pointing-frame-false-mark"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "It measures two at once; the needles touching are the tell. Breaking the arms leaves it measuring one at a time.",
+          "ground": null
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Measured Man",
+        "moves": [
+          "pointing-frame-false-mark"
+        ]
+      },
+      "reward": "pointing-frame-needle",
+      "recommended_party": 1,
+      "recommended_level": 98
+    },
+    {
+      "card": "boss",
+      "id": "the-tomb-warden",
+      "title": "The Tomb-Warden",
+      "floor": 97,
+      "room": "wardens-chamber",
+      "creature": {
+        "id": "the-tomb-warden",
+        "name": "The Tomb-Warden",
+        "plural": "Tomb-Wardens",
+        "floor": 97,
+        "zones": [
+          "wardens-chamber"
+        ],
+        "level": 99,
+        "role": "guardian",
+        "body": "skeletal-humanoid",
+        "bulk": 1800,
+        "attributes": {
+          "might": 18,
+          "agility": 9,
+          "endurance": 19,
+          "perception": 16,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-tomb-warden-staff",
+            "name": "staff",
+            "type": "elder-staff",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 2,
+            "penetration": 100
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "the-tomb-warden-doorway-staff",
+          "the-tomb-warden-door-sweep",
+          "the-tomb-warden-key-turn",
+          "the-tomb-warden-call-the-roll",
+          "the-tomb-warden-niche-cut",
+          "the-tomb-warden-lamp-down",
+          "the-tomb-warden-dark-staff",
+          "the-tomb-warden-open-door",
+          "the-tomb-warden-staff-lift"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 750,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "He holds the Last Door and does not leave the Warden's Chamber."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-hand",
+            "drop": "the-tomb-warden-key",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 42768,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The royal household's last servant stands in a coat of keys at the head of the Lantern Stair. He keeps the Last Door with a staff and a hooded lamp.",
+        "tell": "When the staff lifts at the end of a name, a niche opens and an heir stands. The keys are the part that calls the roll.",
+        "verbs": [
+          "struck along the doorway",
+          "called a name",
+          "set down the lamp"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Door",
+          "moves": [
+            "the-tomb-warden-doorway-staff",
+            "the-tomb-warden-door-sweep",
+            "the-tomb-warden-key-turn"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "He stands in the Last Door and strikes along the narrow doorway.",
+          "ground": null
+        },
+        {
+          "below": 650,
+          "pattern": "The Roll",
+          "moves": [
+            "the-tomb-warden-call-the-roll",
+            "the-tomb-warden-niche-cut",
+            "the-tomb-warden-staff-lift"
+          ],
+          "adds": {
+            "monster": "heir-dead",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "He calls the names from the head of his staff. Each name opens a niche and an heir stands.",
+          "ground": null
+        },
+        {
+          "below": 300,
+          "pattern": "The Lamp",
+          "moves": [
+            "the-tomb-warden-lamp-down",
+            "the-tomb-warden-dark-staff",
+            "the-tomb-warden-open-door"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "He sets down the hooded lamp. The chamber dims around its small pool of light.",
+          "ground": "dim"
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Open Door",
+        "moves": [
+          "the-tomb-warden-open-door"
+        ]
+      },
+      "reward": "the-tomb-warden-key",
+      "recommended_party": 3,
+      "recommended_level": 99
+    },
+    {
+      "card": "move",
+      "id": "roughed-keeper-point-finish",
+      "name": "point finish",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1450,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 27,
+      "stamina": 15,
+      "cooldown": 145,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "roughed-keeper-point-at-the-joint",
+          "looks_like": "the keeper lowering its point to a joint",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove the point through"
+      ],
+      "description": "It turns the point toward a seam in the figure and drives through the cut edge."
+    },
+    {
+      "card": "move",
+      "id": "roughed-keeper-block-shoulder",
+      "name": "block shoulder",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2850,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 18,
+      "cooldown": 250,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "roughed-keeper-stone-shoulder-lifts",
+          "looks_like": "the keeper lifting one shoulder of stone",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept the block across"
+      ],
+      "description": "The keeper turns its unfinished shoulder and brings the block across the space in front of it."
+    },
+    {
+      "card": "move",
+      "id": "heir-dead-rank-chop",
+      "name": "rank chop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 15,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 14,
+      "cooldown": 150,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heir-dead-sword-rises-from-niche",
+          "looks_like": "a sword rising from a niche",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut across the rank"
+      ],
+      "description": "The dead take one measured step from the niche and cut across the space before them."
+    },
+    {
+      "card": "move",
+      "id": "heir-dead-king-cut",
+      "name": "king cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 27,
+      "active": 2,
+      "recovery": 37,
+      "stamina": 18,
+      "cooldown": 250,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heir-dead-king-turns-the-blade",
+          "looks_like": "the last dead turning its blade",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "brought the sword down"
+      ],
+      "description": "The king turns the sword toward the fighter before him and brings it down with both hands."
+    },
+    {
+      "card": "move",
+      "id": "murmur-bat-row-murmur",
+      "name": "row murmur",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 12,
+      "cooldown": 180,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 40,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "murmur-bat-statues-take-one-note",
+          "looks_like": "the statues taking one note",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shook the court"
+      ],
+      "description": "The row of statues speaks together; the sound shakes anyone within the court."
+    },
+    {
+      "card": "move",
+      "id": "murmur-bat-cloak-drop",
+      "name": "cloak drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 13,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 14,
+      "cooldown": 150,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 30,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "murmur-bat-brown-cloak-leaves-a-mouth",
+          "looks_like": "a brown cloak pouring from a statue mouth",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed around the striker"
+      ],
+      "description": "The colony pours from one statue mouth and closes around the fighter who struck it."
+    },
+    {
+      "card": "move",
+      "id": "pointing-frame-measure",
+      "name": "measure",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 14,
+      "cooldown": 150,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pointing-frame-needles-lower-in-a-count",
+          "looks_like": "needles lowering in a count",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "marked the fighter"
+      ],
+      "description": "The brass needles descend in turn and mark the fighter standing beneath the frame."
+    },
+    {
+      "card": "move",
+      "id": "pointing-frame-cut-place",
+      "name": "cut the place",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2900,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 2,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 290,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 50,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pointing-frame-carving-arm-drops",
+          "looks_like": "the carving arm dropping",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut the place"
+      ],
+      "description": "The carving arm comes down on the measured place and cuts whoever stands there."
+    },
+    {
+      "card": "move",
+      "id": "pointing-frame-pair-count",
+      "name": "pair count",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 31,
+      "stamina": 16,
+      "cooldown": 210,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pointing-frame-two-needles-touch",
+          "looks_like": "two needles touching",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept between two marks"
+      ],
+      "description": "Two arms close on separate marks and the frame sweeps between them."
+    },
+    {
+      "card": "move",
+      "id": "pointing-frame-single-measure",
+      "name": "single measure",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 14,
+      "cooldown": 160,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pointing-frame-one-needle-stays-down",
+          "looks_like": "one needle staying down",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut from the far side"
+      ],
+      "description": "A single needle holds its mark while the frame cuts from the opposite side."
+    },
+    {
+      "card": "move",
+      "id": "pointing-frame-false-mark",
+      "name": "false mark",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 15,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 13,
+      "cooldown": 175,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pointing-frame-needles-lower-in-a-count",
+          "looks_like": "needles lowering in a count",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "pointing-frame-measure",
+      "verbs": [
+        "cut the unmeasured place"
+      ],
+      "description": "The frame shifts its cut toward the fighter who steps into the place it did not measure."
+    },
+    {
+      "card": "move",
+      "id": "the-tomb-warden-doorway-staff",
+      "name": "doorway staff",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1550,
+      "accuracy": 0,
+      "startup": 15,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 14,
+      "cooldown": 155,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tomb-warden-staff-levels-in-the-door",
+          "looks_like": "the staff level in the door",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck down the doorway"
+      ],
+      "description": "The Warden strikes down the narrow doorway from the Last Door."
+    },
+    {
+      "card": "move",
+      "id": "the-tomb-warden-door-sweep",
+      "name": "door sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2750,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 2,
+      "recovery": 39,
+      "stamina": 18,
+      "cooldown": 250,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tomb-warden-staff-crosses-the-threshold",
+          "looks_like": "the staff crossing the threshold",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept the threshold"
+      ],
+      "description": "The staff sweeps across the threshold and catches the front of the file."
+    },
+    {
+      "card": "move",
+      "id": "the-tomb-warden-key-turn",
+      "name": "key turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 13,
+      "cooldown": 145,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tomb-warden-keys-turn-at-the-hip",
+          "looks_like": "keys turning at the Warden’s hip",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned with the keys"
+      ],
+      "description": "The coat of keys turns as the Warden pivots and strikes at the fighter beside the door."
+    },
+    {
+      "card": "move",
+      "id": "the-tomb-warden-call-the-roll",
+      "name": "call the roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1000,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 15,
+      "cooldown": 190,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 45,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tomb-warden-staff-lifts-at-a-name",
+          "looks_like": "the staff lifting at a name",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "called the dead"
+      ],
+      "description": "The staff rises at the end of a name. A niche opens and an heir steps into the room."
+    },
+    {
+      "card": "move",
+      "id": "the-tomb-warden-niche-cut",
+      "name": "niche cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 27,
+      "active": 2,
+      "recovery": 37,
+      "stamina": 18,
+      "cooldown": 240,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tomb-warden-heir-steps-from-bronze",
+          "looks_like": "an heir stepping from a bronze niche",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut from the niche"
+      ],
+      "description": "An heir leaves the open niche and cuts across the space before it."
+    },
+    {
+      "card": "move",
+      "id": "the-tomb-warden-lamp-down",
+      "name": "lamp down",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1000,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 200,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 45,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tomb-warden-lamp-sets-on-the-stone",
+          "looks_like": "the lamp settling on stone",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dimmed the chamber"
+      ],
+      "description": "The Warden sets the hooded lamp down; its narrow light leaves the chamber dim."
+    },
+    {
+      "card": "move",
+      "id": "the-tomb-warden-dark-staff",
+      "name": "dark staff",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1550,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 14,
+      "cooldown": 150,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tomb-warden-staff-shows-at-the-lamp-edge",
+          "looks_like": "the staff appearing at the edge of light",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck at the edge of light"
+      ],
+      "description": "He strikes from the dark beyond the lamp’s small pool."
+    },
+    {
+      "card": "move",
+      "id": "the-tomb-warden-open-door",
+      "name": "open door",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2850,
+      "accuracy": 0,
+      "startup": 29,
+      "active": 2,
+      "recovery": 39,
+      "stamina": 18,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tomb-warden-door-opens-behind-him",
+          "looks_like": "the Last Door opening behind him",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "held the open doorway"
+      ],
+      "description": "The Warden holds the doorway while the Last Door opens behind his back."
+    },
+    {
+      "card": "move",
+      "id": "the-tomb-warden-staff-lift",
+      "name": "staff lift",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1450,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 14,
+      "cooldown": 170,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-tomb-warden-staff-rises-at-the-end-of-a-name",
+          "looks_like": "the staff rising after a name",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "brought the staff down"
+      ],
+      "description": "At the end of a name the staff lifts and comes down toward the fighter closest to the niche."
+    }
+  ]
+}

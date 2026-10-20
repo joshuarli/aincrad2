@@ -1,0 +1,22 @@
+pack "world"
+
+game "Court Pigeon" {
+    location "The Middle Court"
+    meat "Game Bird"
+    stock 8
+    regrow 2
+    wariness 240
+    hide 1
+}
+
+game "Plinth Hare" {
+    location "The Middle Court"
+    meat "Field Hare"
+    stock 7
+    regrow 2
+    wariness 300
+    season "autumn"
+    season "winter"
+    from-hour 5
+    to-hour 9
+}

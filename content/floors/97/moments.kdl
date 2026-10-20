@@ -1,0 +1,307 @@
+pack "world"
+
+moment "The Mask Takes the Flood" {
+    title "The Mask takes the flood"
+    describe "Brown water comes through the marble face at the head of the Fountain Court. It runs straw-coloured into the settling basins, then clears as it spills down the steps."
+    location "The Middle Court"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 18
+    days 0 65535
+    notice 420
+    weather "rain"
+}
+
+moment "The Basin Jets Rise" {
+    title "The Basin jets rise"
+    describe "The Round Basin's jets play only while the flood is running. Their thin arcs catch the court's white light, and water goes over the steps-side lip toward the Tomb Gate."
+    location "The Middle Court"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 18
+    days 0 65535
+    notice 440
+    weather "rain"
+}
+
+moment "A Hollow Flag Answers" {
+    title "A hollow flag answers"
+    describe "A heel crosses a chalked corner and the flag gives a note like a struck pot. The sound runs beneath the paving before the draught carries it toward the Tomb Stair."
+    location "The Middle Court"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 450
+}
+
+moment "The Plinth Row" {
+    title "The plinth row"
+    describe "The figures stand in the order the Yard cut them, all facing the rim. One polished block has no figure, though the numbers on its neighbours pass through it without a gap."
+    location "The Middle Court"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 7 17
+    days 0 65535
+    notice 430
+}
+
+moment "The Blank Plinth Stays Clean" {
+    title "The blank plinth stays clean"
+    describe "The Lodge's besoms sweep the empty plinth and the flags around it with the rest of the Walk. By evening, no mark lies on its polished top."
+    location "The Middle Court"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 16 18
+    days 0 65535
+    notice 400
+}
+
+moment "The Yard Holds Its Dust" {
+    title "The Yard holds its dust"
+    describe "Saw-lines cross the flagged Yard. A dry skin of white marble dust settles between them, while the Stack's squared blocks sit under hair rope at the court's north side."
+    location "The Middle Court"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 16
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Grit Runs Beneath the Saw" {
+    title "Grit runs beneath the saw"
+    describe "The frame-saw draws its toothless blade through wet grit. The cut advances slowly through the block, and the slurry runs into a channel at the shed's edge."
+    location "The Middle Court"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 16
+    days 0 65535
+    notice 400
+}
+
+moment "The Cast Gallery's Quiet" {
+    title "The Cast Gallery's quiet"
+    describe "Plaster faces and limbs stand in rows along the Gallery shelves. Half the casts lie down, chalk-white and still in the cold light coming through the Yard door."
+    location "The Middle Court"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 16
+    days 0 65535
+    notice 380
+}
+
+moment "The Murmur Turns" {
+    title "The murmur turns"
+    describe "Wind enters the hollow statues along the Balustrade and leaves through their carved mouths. Their separate notes rise and fall just short of words."
+    location "Statuary Walk"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 17
+    days 0 65535
+    notice 440
+    weather "wind"
+}
+
+moment "The Back That Does Not Speak" {
+    title "The back that does not speak"
+    describe "In the Balustrade's line, one statue has a closed back. The wind passes over its shoulders without drawing a note from its stone mouth."
+    location "Statuary Walk"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 15 18
+    days 0 65535
+    notice 450
+}
+
+moment "Plaster Hair in the Open Back" {
+    title "Plaster hair in the open back"
+    describe "A tuft of tawny hair is caught in the hollow behind a statue. The same musk hangs in the fibres as in the wind from the upper roof."
+    location "Statuary Walk"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 17
+    days 0 65535
+    notice 410
+    weather "wind"
+}
+
+moment "Dust Over the Rim" {
+    title "Dust over the rim"
+    describe "Fine white dust and marble chips drift through a gap in the Balustrade. Far below, they settle on the long roof of the ice house."
+    location "Statuary Walk"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 15 18
+    days 0 65535
+    notice 460
+    weather "wind"
+}
+
+moment "The Hedge Along the Lawn" {
+    title "The hedge along the Lawn"
+    describe "The clipped Court Bay hedge follows the turf's edge. Its glossy leaves hold their sharp scent where the shade of the plinths reaches the grass."
+    location "The Middle Court"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 17
+    days 0 65535
+    notice 380
+}
+
+moment "A Hare at the Bay Shoots" {
+    title "A hare at the bay shoots"
+    describe "A Plinth Hare nips a young bay shoot on the Lawn, then pauses between the hedge and the finished stone figures before it returns to the clover."
+    location "The Middle Court"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 8
+    days 0 65535
+    notice 400
+}
+
+moment "Snail Shell on the Steps" {
+    title "Snail shell on the steps"
+    describe "An Anvil Thrush taps a Plinth Snail against the stone step. A bright chip of shell falls, and the bird takes the soft body from it."
+    location "The Middle Court"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 8
+    days 0 65535
+    notice 400
+}
+
+moment "Pigeons in the Gallery Roof" {
+    title "Pigeons in the Gallery roof"
+    describe "Court Pigeons settle along the Cast Gallery's roofline, then drop into the Yard for acanthus seed among the offcut heaps."
+    location "The Middle Court"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 17
+    days 0 65535
+    notice 390
+}
+
+moment "The Stepside Lip" {
+    title "The stepside lip"
+    describe "At the lip where the Lodge drinks, the Round Basin's water is clear. The jets at the far side are still, and the covered drain begins beyond the Tomb Gate."
+    location "The Middle Court"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 17
+    days 0 65535
+    notice 390
+}
+
+moment "A Net in the Spill" {
+    title "A net in the spill"
+    describe "A length of mask-cloth is held in the falling water at one basin lip. When it lifts, Step Sticklebacks flick against the wet weave."
+    location "The Middle Court"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 17
+    days 0 65535
+    notice 400
+}
+
+moment "The Draught at the Landing" {
+    title "The draught at the landing"
+    describe "Cool air runs up from the Tomb Stair along the drain channel. The lamps in the brick vault burn straight above the black water of the Sump."
+    location "The Mausoleum and Vault"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 450
+}
+
+moment "Names Beneath the Niches" {
+    title "Names beneath the niches"
+    describe "A king and three heirs lie in each bank of the royal vault. Each name is cut below the niche, with the king at the row's end."
+    location "The Mausoleum and Vault"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 7 17
+    days 0 65535
+    notice 430
+}
+
+moment "A Lamp in the Lantern" {
+    title "A lamp in the lantern"
+    describe "A small lamp burns in the dome's lantern after the court below has gone dark. Its light holds steady above the Mausoleum's lead roof."
+    location "The Mausoleum and Vault"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 20 23
+    days 0 65535
+    notice 450
+}
+
+moment "Moths Over the Drain" {
+    title "Moths over the drain"
+    describe "Pale Tomb Moths rise from the wet stair and drift toward the Round Basin. As dusk comes on, Murmur Bats cross low over the water after them."
+    location "The Middle Court"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 18 20
+    days 0 65535
+    notice 410
+}
+
+moment "The Owl Leaves the Dome" {
+    title "The Owl leaves the dome"
+    describe "After the bats stream out, the Lantern Owl leaves its perch in the Mausoleum dome. It crosses toward the Yard, where the Stack Mouse comes for the fallen seed."
+    location "The Mausoleum and Vault"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 19 21
+    days 0 65535
+    notice 420
+}
+
+moment "The Gate in the First Light" {
+    title "The Gate in the first light"
+    describe "The Tomb Gate stands open at the foot of the Round Basin. A cold, steady draught runs out across the court and the statues speak in one note."
+    location "The Middle Court"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 7
+    days 0 65535
+    notice 500
+}
+
+moment "Besoms Bound with Hair" {
+    title "Besoms bound with hair"
+    describe "The Lodge sweeps from the open Tomb Gate toward the rim, working abreast over every flag and plinth. The besoms are bound with the animal hair gathered from the statues."
+    location "The Middle Court"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 7 15
+    days 0 65535
+    notice 450
+}
