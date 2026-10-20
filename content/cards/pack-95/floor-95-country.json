@@ -1,0 +1,477 @@
+{
+  "part": "floor-95-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-stove-house",
+      "floor": 95,
+      "name": "The Stove-House",
+      "kind": "town",
+      "safe": true,
+      "hidden": false,
+      "level_min": 97,
+      "level_max": 98,
+      "description": "A stone stokehold over the Litter Pit, with a cast-iron drum above the flue and a brick bench warm along the floor. The stair from the Herbarium yard comes up through the Stair Light beside the sweating Overflow pipe.",
+      "connects": [
+        {
+          "to": "the-box-walks",
+          "minutes": 20
+        },
+        {
+          "to": "the-long-range",
+          "minutes": 10
+        },
+        {
+          "to": "the-glass-end",
+          "minutes": 18
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 400000
+    },
+    {
+      "card": "zone",
+      "id": "the-box-walks",
+      "floor": 95,
+      "name": "The Box Walks",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 97,
+      "level_max": 97,
+      "description": "Crushed-brick paths pass between box hedges clipped to a hip's height, then open onto lawns cut to a thumbnail. Nothing flowers here; the Straw Walk and the Long Range hold all the blossoms behind glass.",
+      "connects": [
+        {
+          "to": "the-long-range",
+          "minutes": 15
+        },
+        {
+          "to": "the-stove-house",
+          "minutes": 20
+        },
+        {
+          "to": "the-glass-end",
+          "minutes": 12
+        },
+        {
+          "to": "the-straw-walk",
+          "minutes": 8
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-long-range",
+      "floor": 95,
+      "name": "The Long Range",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 97,
+      "level_max": 98,
+      "description": "The glasshouse runs from the Glass End to the Palm Court. Thirty-three panes line the Bole Wall, with the Water House and Vinery in the middle and the Palm Court at the core.",
+      "connects": [
+        {
+          "to": "the-box-walks",
+          "minutes": 15
+        },
+        {
+          "to": "the-glass-end",
+          "minutes": 12
+        },
+        {
+          "to": "the-water-house",
+          "minutes": 10
+        },
+        {
+          "to": "the-palm-court",
+          "minutes": 18
+        },
+        {
+          "to": "the-stack",
+          "minutes": 25
+        },
+        {
+          "to": "the-stove-house",
+          "minutes": 10
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pane-bee",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        },
+        {
+          "monster": "aphid-shepherd",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "orchid-mantis",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        },
+        {
+          "monster": "putty-termite",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-glass-end",
+      "floor": 95,
+      "name": "The Glass End",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 97,
+      "level_max": 97,
+      "description": "The first pane and its mended gable stand over the Straw Walk. The Burr Vine and Wing Tree grow inside the sash, and their ripe seed rides the open vent over the rim.",
+      "connects": [
+        {
+          "to": "the-box-walks",
+          "minutes": 12
+        },
+        {
+          "to": "the-straw-walk",
+          "minutes": 6
+        },
+        {
+          "to": "the-long-range",
+          "minutes": 12
+        },
+        {
+          "to": "the-stove-house",
+          "minutes": 18
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pane-bee",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 75
+        },
+        {
+          "monster": "aphid-shepherd",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-straw-walk",
+      "floor": 95,
+      "name": "The Straw Walk",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 97,
+      "level_max": 97,
+      "description": "Short turf and scattered straw lie between the Glass End and the clipped box hedges. Nothing blooms beyond the glass, and the stokers sweep the fallen packing toward the gable store.",
+      "connects": [
+        {
+          "to": "the-box-walks",
+          "minutes": 8
+        },
+        {
+          "to": "the-glass-end",
+          "minutes": 6
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-water-house",
+      "floor": 95,
+      "name": "The Water House",
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 97,
+      "level_max": 98,
+      "description": "The Lily Tank fills the square glass house with wet air. Tank Lilies spread flat leaves over the warm water, where the Tank Rudd shoal at the surface and Lily Tench root in the mud.",
+      "connects": [
+        {
+          "to": "the-long-range",
+          "minutes": 10
+        },
+        {
+          "to": "the-palm-court",
+          "minutes": 8
+        },
+        {
+          "to": "the-forcing-dark",
+          "minutes": 5
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-palm-court",
+      "floor": 95,
+      "name": "The Palm Court",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 97,
+      "level_max": 98,
+      "description": "The tallest glass house holds palms in tubs around an iron floor grate and a drain-fed pitcher tub. A roof lantern lets the cold reach the Pot-Bound Nepent when its vent is open.",
+      "connects": [
+        {
+          "to": "the-long-range",
+          "minutes": 18
+        },
+        {
+          "to": "the-water-house",
+          "minutes": 8
+        },
+        {
+          "to": "the-dead-cistern",
+          "minutes": 6
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pane-bee",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-dead-cistern",
+      "floor": 95,
+      "name": "The Dead Cistern",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 97,
+      "level_max": 97,
+      "description": "A lead-lined brick tank behind the Palm Court that has never held water. Sash Mice winter in it among the dry seams.",
+      "connects": [
+        {
+          "to": "the-palm-court",
+          "minutes": 6
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-forcing-dark",
+      "floor": 95,
+      "name": "The Forcing Dark",
+      "kind": "cave",
+      "safe": false,
+      "hidden": true,
+      "level_min": 97,
+      "level_max": 97,
+      "description": "A brick cellar beneath the Water House, entered by a hatch behind the Melt Cistern. Flues warm the dark where pale rhubarb is forced, and a candle is the only light.",
+      "connects": [
+        {
+          "to": "the-water-house",
+          "minutes": 5
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-glass-gallery",
+      "floor": 95,
+      "name": "The Glass Gallery",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 98,
+      "level_max": 98,
+      "description": "A glazed lantern round the head of the Stack, where the oldest skep stands under a louvre at the glass roof's peak. The iron stair ends before the hive, and the roof's draught draws through the gallery.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "straw-bound-vent-pole",
+      "name": "Straw-Bound Vent Pole",
+      "type": "staff",
+      "floor": 95,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 100,
+      "durability": 370,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 652020,
+      "sell_price": 217340,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stove-house-smith"
+        }
+      ],
+      "flavor": "A long iron hook is bound to a straw-wrapped shaft with bramble cord, for drawing a louvre down from the path."
+    },
+    {
+      "card": "weapon",
+      "id": "glaziers-lead-hammer",
+      "name": "Glazier's Lead Hammer",
+      "type": "hammer",
+      "floor": 95,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 150,
+      "durability": 370,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 710000,
+      "sell_price": 236667,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stove-house-smith"
+        }
+      ],
+      "flavor": "A cast-lead head sits on a short ash handle, heavy enough to crack putty from a sash bar."
+    },
+    {
+      "card": "weapon",
+      "id": "budding-knife",
+      "name": "Budding Knife",
+      "type": "knife",
+      "floor": 95,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 100,
+      "durability": 350,
+      "encumbrance": 1,
+      "upgrade_cap": 5,
+      "buy_price": 652020,
+      "sell_price": 217340,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stove-house-smith"
+        }
+      ],
+      "flavor": "A narrow knife with a short hook at its point, made for cutting a bud clean from a branch."
+    },
+    {
+      "card": "armor",
+      "id": "skep-straw-smock",
+      "name": "Skep-Straw Smock",
+      "floor": 95,
+      "rarity": "common",
+      "slot": "torso",
+      "class": "cloth",
+      "protection": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "coverage": 700,
+      "encumbrance": 2,
+      "durability": 420,
+      "buy_price": 2147276,
+      "sell_price": 715759,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stove-house-smith"
+        }
+      ],
+      "flavor": "Flax canvas quilted with skep straw, closed at the wrist so a bee cannot reach the skin."
+    },
+    {
+      "card": "armor",
+      "id": "straw-hackled-veil",
+      "name": "Straw-Hackled Veil",
+      "floor": 95,
+      "rarity": "common",
+      "slot": "head",
+      "class": "cloth",
+      "protection": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "coverage": 600,
+      "encumbrance": 1,
+      "durability": 360,
+      "buy_price": 2147276,
+      "sell_price": 715759,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stove-house-smith"
+        }
+      ],
+      "flavor": "Silk gauze hangs from a deep straw hat and keeps the face behind a mesh."
+    },
+    {
+      "card": "weapon",
+      "id": "stove-house-beater",
+      "name": "Beater",
+      "type": "beater",
+      "floor": 95,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 100,
+      "durability": 360,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": 680000,
+      "sell_price": 226667,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stove-house-smith"
+        }
+      ],
+      "flavor": "A flat board with a short handle, brought up from the Rack at Ashgreen."
+    }
+  ]
+}
