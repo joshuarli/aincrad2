@@ -59,9 +59,8 @@ fn rarity(rarity: Rarity) -> &'static str {
     match rarity { Rarity::Common => "common", Rarity::Uncommon => "uncommon", Rarity::Rare => "rare", Rarity::Epic | Rarity::Unique => "epic" }
 }
 
-/// The world has five kinds of place; a cave or a marsh is a field to it.
 fn place(kind: ZoneKind) -> &'static str {
-    match kind { ZoneKind::Town => "town", ZoneKind::Village => "village", ZoneKind::Labyrinth => "labyrinth", ZoneKind::BossRoom => "boss", _ => "field" }
+    match kind.world_ground() { crate::cards::Ground::Town => "town", crate::cards::Ground::Village => "village", crate::cards::Ground::Field => "field", crate::cards::Ground::Labyrinth => "labyrinth", crate::cards::Ground::BossRoom => "boss" }
 }
 
 fn protection(out: &mut String, indent: &str, protection: &Protection) {

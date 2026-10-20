@@ -1318,6 +1318,33 @@ mod tests {
     }
 
     #[test]
+    fn harvested_sources_use_compiled_fields_games_and_crop_output_rules() {
+        let at = At { part: "floor-91", kind: Kind::Ingredient, id: "harvest" };
+        let mut have = Inventory::default();
+        have.zones.push(crate::cards::Zone { id: "pack-field".to_owned(), name: "Pack Field".to_owned(), ground: crate::cards::Ground::Field, hidden: false });
+        have.games.push(crate::cards::GameAnimal { id: "pack-game".to_owned(), name: "Pack Game".to_owned() });
+        let pack = Pack::of(&[]);
+        let mut report = Report::default();
+        for source_card in [
+            Source { how: How::Forage, id: Some("pack-field".to_owned()) },
+            Source { how: How::Game, id: Some("pack-game".to_owned()) },
+            Source { how: How::Garden, id: None },
+        ] {
+            source(at, &source_card, &pack, &have, &mut report);
+        }
+        assert!(report.problems.is_empty(), "{:#?}", report.problems);
+
+        let mut report = Report::default();
+        source(at, &Source { how: How::Forage, id: Some("missing-field".to_owned()) }, &pack, &have, &mut report);
+        source(at, &Source { how: How::Game, id: Some("missing-game".to_owned()) }, &pack, &have, &mut report);
+        source(at, &Source { how: How::Garden, id: Some("named-garden".to_owned()) }, &pack, &have, &mut report);
+        assert_eq!(report.problems.len(), 3);
+        assert!(report.problems.iter().any(|problem| problem.contains("forage `missing-field` is not a field that exists")));
+        assert!(report.problems.iter().any(|problem| problem.contains("game `missing-game` is not a game animal that exists")));
+        assert!(report.problems.iter().any(|problem| problem.contains("garden `named-garden` is not a garden source without an id")));
+    }
+
+    #[test]
     fn every_kind_of_mistake_is_named_where_it_is() {
         for (find, replace, expected) in [
             // Stats off the closed list, and arguments off theirs.
