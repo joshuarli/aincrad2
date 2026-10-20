@@ -62,7 +62,7 @@ world {
     item "Waxed Still-Room Apron" {
         rarity "common"
         kind "armor"
-        armor-slot "cloak"
+        armor-slot "torso"
         defense 19
         durability 400
         buy-price 0
@@ -126,7 +126,7 @@ battle {
             protection "blunt" 4
         }
     }
-    equipment "waxed-still-room-apron" slot="cloak" integrity=400 encumbrance=4 mirrors-item="Waxed Still-Room Apron" {
+    equipment "waxed-still-room-apron" slot="torso" integrity=400 encumbrance=4 mirrors-item="Waxed Still-Room Apron" {
         armor layer=1 {
             covers "torso" 450
             protection "slash" 4

@@ -71,14 +71,14 @@ dish "Wall Morello Pickle" {
     keeps #true
 }
 
-item "Mint Tea" {
+item "Rill Mint Tea" {
     rarity "common"
     kind "drink"
     buy-price 180000
     sell-price 45000
 }
 
-drink "Mint Tea" {
+drink "Rill Mint Tea" {
     kind "soft"
     strength 0
 }

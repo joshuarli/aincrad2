@@ -42,7 +42,7 @@ vendor "still-room-servery" {
     location "The Still-Room"
     smith #false
     stock "Plum Cordial" price=420000
-    stock "Mint Tea" price=180000
+    stock "Rill Mint Tea" price=180000
     stock "Balm Tea" price=190000
 }
 

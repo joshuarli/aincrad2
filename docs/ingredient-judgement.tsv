@@ -2205,3 +2205,29 @@ Beck Minnow	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond 
 Beck Bullhead	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Rain Carp	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Cleft Burbot	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Wall Plum	fruit	92	safe-raw				the fruit of the walls and the orchard
+Windfall Plum	fruit	92	safe-raw				the fruit of the walls and the orchard
+Wall Morello	fruit	92	safe-raw				the fruit of the walls and the orchard
+Espalier Pear	fruit	92	safe-raw				the fruit of the walls and the orchard
+Cordon Apple	fruit	92	safe-raw				the fruit of the walls and the orchard
+Quarter Gooseberry	fruit	92	safe-raw				the fruit of the walls and the orchard
+Quarter Leek	greens	92	safe-raw				the produce of the beds, the rhubarb stalk only
+Quarter Beet	greens	92	safe-raw				the produce of the beds, the rhubarb stalk only
+Quarter Kale	greens	92	safe-raw				the produce of the beds, the rhubarb stalk only
+Quarter Marrow	greens	92	safe-raw				the produce of the beds, the rhubarb stalk only
+Frame Cucumber	greens	92	safe-raw				the produce of the beds, the rhubarb stalk only
+Forced Rhubarb	greens	92	safe-raw				the produce of the beds, the rhubarb stalk only
+Rope Onion	greens	92	safe-raw				the plaited bulbs of the Onion Quarter
+Rope Garlic	greens	92	safe-raw				the plaited bulbs of the Onion Quarter
+Rill Mint	spice	92	safe-raw				the herbs of the rills
+Still Balm	spice	92	safe-raw				the herbs of the rills
+Pole Bean	grain	92	dangerous-unless-prepared	food-poisoned		boil	the runner bean holds a lectin that upsets the gut raw
+Spotted Bean	grain	92	poisonous-raw	poisoning		none	the mottled seed of the border plant, whose poison survives any cooking
+Head Orfe	fish	92	safe-raw				the general parasite caution only
+Head Bleak	fish	92	safe-raw				the general parasite caution only
+Tank Stickleback	fish	92	safe-raw				the general parasite caution only
+Tank Bitterling	fish	92	safe-raw				the general parasite caution only
+Ditch Ruffe	fish	92	safe-raw				the general parasite caution only
+The Pipe Sturgeon	fish	92	safe-raw				the general parasite caution only
+The Drain Pike	fish	92	safe-raw				the general parasite caution only
+Ditch Weatherfish	fish	92	dangerous-unless-prepared	food-poisoned		cook-through	a mud feeder that holds the ditch's gut germs

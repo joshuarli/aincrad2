@@ -10,12 +10,10 @@ place "The Fruit Store" "The store rises out of the Quarters. Apple racks, the S
 item "Pole Bean" "The runner bean climbs a cane and hangs a smooth pod above the row. the runner bean holds a lectin that upsets the gut raw"
 item "Spotted Bean" "The border plant's mottled seed is close in size and colour to the Pole Bean, but its pod is prickly. the mottled seed of the border plant, whose poison survives any cooking"
 item "Ditch Weatherfish" "The weatherfish feeds on what the Orchard Ditches carry down. a mud feeder that holds the ditch's gut germs"
-item "Field Hare" "Wild hare can carry rabbit fever and must be dressed clean and cooked through."
-item "Game Bird" "Wild birds carry salmonella and campylobacter in the gut, and the meat must be cooked through."
 item "Plum Cordial" "Windfall plums are pressed into cordial in the Copper House, then cut with brook water at the Servery."
 item "Plum Preserve" "Windfall plums and sugar are set into preserve for the winter shelves."
 item "Wall Morello Pickle" "The sour black cherries of the Melt Wall are pickled and bottled."
-item "Mint Tea" "Rill Mint steeped in hot water is taken for the gut after a mishap."
+item "Rill Mint Tea" "Rill Mint steeped in hot water is taken for the gut after a mishap."
 item "Balm Tea" "Still Balm steeped in hot water is drunk in the Servery."
 item "Receipt Book" "The Servery keeps the stained Receipt Book open on a lectern. Its preserve, pickle and cordial receipts are read by anyone who needs them."
 

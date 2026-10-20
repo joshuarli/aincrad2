@@ -72,34 +72,6 @@ ingredient "Quarter Gooseberry" {
     from how="garden"
 }
 
-item "Field Hare" {
-    rarity "common"
-    kind "ingredient"
-    buy-price 0
-    sell-price 12000
-}
-
-ingredient "Field Hare" {
-    group "game"
-    from how="game" id="Quarter Hare"
-    raw-risk "violent-sickness" chance=400
-    prepare "boil"
-}
-
-item "Game Bird" {
-    rarity "common"
-    kind "ingredient"
-    buy-price 0
-    sell-price 10000
-}
-
-ingredient "Game Bird" {
-    group "game"
-    from how="game" id="Wall Pigeon"
-    raw-risk "violent-sickness" chance=400
-    prepare "boil"
-}
-
 item "Pole Bean" {
     rarity "common"
     kind "ingredient"
@@ -558,11 +530,11 @@ recipe "make-plum-cordial" {
     in-book "The Receipt Book"
 }
 
-recipe "mint-tea" {
+recipe "rill-mint-tea" {
     craft "cooking"
     station "kitchen"
     tier "common"
-    makes "Mint Tea" qty=1
+    makes "Rill Mint Tea" qty=1
     difficulty 420
     minutes 20
     ingredient "Rill Mint" 2
