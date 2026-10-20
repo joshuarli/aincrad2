@@ -27,7 +27,7 @@ breaks in 200 of 200 company fights. The narration corpus shows 33 beat kinds an
 storylets firing, with no unresolved or ambiguous pronoun, gauge prose, grammar slip or
 restated sentence over 100 fights.
 
-`battlelab audit --check` passes (2110 production contracts have complete semantic review
+`battlelab audit --check` passes (2,461 production contracts have complete semantic review
 evidence). `battlelab check --docs` passes. `battlelab measure --seeds 1..20` reports zero
 for every lint column on the fifteen standard scenarios.
 
