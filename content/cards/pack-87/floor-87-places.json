@@ -1,0 +1,116 @@
+{
+  "part": "floor-87-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-chimney-labyrinth",
+      "name": "The Pegged Wall",
+      "floor": 87,
+      "labyrinth": "the-chimney-labyrinth",
+      "order": 1,
+      "level_min": 93,
+      "level_max": 93,
+      "stair_difficulty": 560,
+      "barred_by": "the-bell-frog",
+      "describe": "The open east wall of the Doline rises from the Plunge Basin ledge to the Chimney mouth. Two bristlecone peg lines end at the swiftlet ledges; the clean iron line continues into the shaft.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 1,
+      "chests": [],
+      "holds": "The iron pegs climb into the shaft while the pale bristlecone lines end among the droppings."
+    },
+    {
+      "card": "level",
+      "id": "seven-ladders",
+      "name": "The Seven Ladders",
+      "floor": 87,
+      "labyrinth": "the-chimney-labyrinth",
+      "order": 2,
+      "level_min": 93,
+      "level_max": 94,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "Seven bristlecone ladders are lashed to the iron pegs inside the shaft. Each reaches a landing with fissures where a held lamp flame either lays over into the true climb or stands still in a blind cleft.",
+      "ground": [
+        "narrow",
+        "dark",
+        "heights"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 1,
+      "chests": [],
+      "holds": "At the true fissure, the cold from above bends the flame down the passage."
+    },
+    {
+      "card": "level",
+      "id": "crust-flight",
+      "name": "The Crust Flight",
+      "floor": 87,
+      "labyrinth": "the-chimney-labyrinth",
+      "order": 3,
+      "level_min": 94,
+      "level_max": 94,
+      "stair_difficulty": 660,
+      "barred_by": null,
+      "describe": "Sixty steps cut into the shaft split into three flights. A thin white salt skin lies on the true treads, while the other two are wet and black; the stair ends at the Chimney Head.",
+      "ground": [
+        "narrow",
+        "heights",
+        "loose-footing"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 1,
+      "chests": [],
+      "holds": "The white crust follows the stair whose draught comes down from the floor above."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-nest-hall",
+      "ground": [
+        "narrow",
+        "dark",
+        "loose-footing"
+      ],
+      "note": "The gravel Road narrows to a stride above the cold river, the ledges of flowstone slope toward the edge, and lamps cannot light the roof."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 87,
+      "of": [
+        {
+          "creature": "nest-swiftlet",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "ledge-spider",
+          "kinds": [
+            "crawler"
+          ]
+        },
+        {
+          "creature": "hall-frog",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "the-bell-frog",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "the-roof-centipede",
+          "kinds": [
+            "insect"
+          ]
+        }
+      ]
+    }
+  ]
+}

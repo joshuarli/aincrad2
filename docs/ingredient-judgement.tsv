@@ -2205,3 +2205,18 @@ Beck Minnow	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond 
 Beck Bullhead	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Rain Carp	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Cleft Burbot	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Basin Catfish	fish	87	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Basin Eel	fish	87	dangerous-unless-prepared	violent-sickness		cook-through	Raw eel blood holds a toxin that cooking breaks down.
+Doline Sculpin	fish	87	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Doline Taro	grain	87	dangerous-unless-prepared	food-poisoned		boil	Raw Doline Taro burns the mouth and must be boiled.
+Doline Trout	fish	87	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Guano Cap	mushroom	87	dangerous-unless-prepared	food-poisoned		cook-through	Raw Guano Cap can irritate the gut and must be cooked through.
+Hall Cricket Meat	fish	87	dangerous-unless-prepared	food-poisoned		cook-through	Raw arthropod flesh can hold gut germs and is cooked through.
+Plunge Fern	greens	87	dangerous-unless-prepared	food-poisoned		boil	Raw Plunge Fern fronds gripe the gut and must be boiled.
+Shelf Chub	fish	87	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Shelf Loach	fish	87	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Slope Cap	mushroom	87	poisonous-raw	poisoning		none	Slope Cap poison survives cooking, so it is never eaten.
+Spray Fig	fruit	87	safe-raw				The soft purple fig of wet rock; eaten from the cracks by the hamlet.
+The Dumb Pike	fish	87	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Salt Eel	fish	87	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Tile Salt	spice	87	safe-raw				Salt from the plates that fall on the Doorstep.

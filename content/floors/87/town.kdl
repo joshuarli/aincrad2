@@ -1,0 +1,55 @@
+pack "world"
+
+floor-life "87" {
+    weather "clear" 350
+    weather "overcast" 320
+    weather "fog" 220
+    weather "rain" 110
+    weather-note "The Doline cloud forms where the warm air from the Skylight meets the cold draught down the Chimney. It drizzles most mornings, thins at noon, and gathers again through the afternoon; on the cave-rain day it holds and falls over the Hall and Doline until dusk."
+}
+
+edge "floor-87-stair" {
+    from "The Hold"
+    to "Lampmouth"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+town "Lampmouth" {
+    tavern "The Picking Table"
+    describe "A stone table forty paces long stands under the first four windows, with a bowl of nests before each place and bone tweezers beside it. The cooks serve broken-nest broth, roast cricket with tile salt, boiled taro, fern with fish, figs, flatbread and fig wine; a stranger is given a bowl and expected to pick it clean."
+    house-dish "Broken Nest Broth"
+    house-drink "Lampmouth Fig Wine"
+    kitchen-fee 8
+}
+
+vista "The Doorstep at Dusk" {
+    location "Lampmouth"
+    describe "The river crosses the broken slabs and goes over the rim beside the houses, its sound arriving after the water is out of sight. Swiftlets come home from the south along the castle flank, small dark shapes ticking over the lip; behind them the cave cloud climbs and hides the last of the stream, until the Mouth shows yellow from within at every lit window."
+    best-at "dusk"
+}
+
+vista "The Sun Bar" {
+    location "The Nest Hall"
+    describe "A bar of sun crosses the gravel beneath the Skylight, west wall in the morning and east wall at evening. The pale flower at its head turns with the light, and at the Chimney's foot it gives the hour when a lamp has gone out."
+    best-at "noon"
+}
+
+vendor "iron-shelf" {
+    location "Lampmouth"
+    smith #false
+    stock "Window Lamp" price=153697
+    stock "Seal Oil" price=367760
+    stock "Plaited Hair Rope" price=153697
+    stock "Nest-Iron" price=220000
+    stock "Feeling Stick" price=90000
+    stock "Climber's Hook" price=180000
+    stock "Bone Tweezers" price=24000
+    stock "Felt Gloves" price=145000
+    stock "Lampmouth Knife" price=441312
+    stock "Lampmouth Spear" price=551640
+    stock "Quilted Felt Coat" price=1453358
+    stock "Lampmouth Felt Cap" price=1810000
+    stock "Bristlecone-Hoop Felt Shield" price=2168884
+}
