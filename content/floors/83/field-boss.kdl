@@ -13,7 +13,7 @@ world {
 
     boss "The Tide Leopard" {
         location "The Leopard Pool"
-        sentinel "Kelp Shrimp"
+        sentinel "Wallow Heap"
         reward "Tooth-Studded Sealskin Cap"
         recommended-power 14720
         xp 96529600
@@ -71,7 +71,7 @@ battle {
         cooldown 140
     }
 
-    // Hauled out, the leopard crosses the wet sand at a run on its foreflippers and puts its whole length into the fighter in front.
+    // Its full weight lands across the fighter and breaks his footing.
     ability "tide-leopard-run-on-the-sand" tags="melee heavy blunt natural across-the-sand" {
         intent "damage" "single"
         phases startup=24 resolve=3 recovery=38
@@ -172,7 +172,7 @@ battle {
         boldness 1000
     }
 
-    // Hauls out onto the wet sand and crosses it at a run on its foreflippers, and the shrimp of the churned wrack spring up round the raid's feet.
+    // Hurt, it hauls itself clear of the pool and makes the exposed shore its ground.
     doctrine "the-tide-leopard-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="tide-leopard-run-on-the-sand" target="highest(threat)"
@@ -182,9 +182,9 @@ battle {
         boldness 1000
     }
 
-    boss mirrors-boss="The Tide Leopard" species="the-tide-leopard" sentinel="kelp-shrimp" {
+    boss mirrors-boss="The Tide Leopard" species="the-tide-leopard" sentinel="wallow-heap" {
         phase below=1000 doctrine="the-tide-leopard-phase-1"
-        phase below=450 doctrine="the-tide-leopard-phase-2" adds=3
+        phase below=450 doctrine="the-tide-leopard-phase-2"
         pattern "At the Lip (The Tide Leopard)" tag="at-the-lip-the-tide-leopard"
         pattern "Across the Sand" tag="across-the-sand"
         pattern "The Ten Paces" tag="the-ten-paces"

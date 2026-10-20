@@ -161,24 +161,6 @@ world {
         chance 300
     }
 
-    key "Blade Snail's Spiral" {
-        from how="drop" id="Blade Snail"
-        harvest part="shell" state="broken"
-        chance 300
-    }
-
-    key "Turf Beetle's Head-Horn" {
-        from how="drop" id="Turf Beetle"
-        harvest part="head" state="broken"
-        chance 300
-    }
-
-    key "Pit Midge's Brood-Cluster" {
-        from how="drop" id="Pit Midge"
-        harvest part="front" state="broken"
-        chance 300
-    }
-
     key "Old Grazer's Hind Plate" {
         from how="boss-part" id="The Old Grazer"
         harvest part="hindlegs" state="broken"
@@ -610,32 +592,6 @@ world {
         in-book "Claw and Plate"
     }
 
-    item "Beetle-Horn Mace" {
-        rarity "rare"
-        kind "weapon"
-        weapon-type "mace"
-        attack 110
-        per-plus 4
-        max-plus 26
-        durability 360
-        buy-price 0
-        sell-price 0
-    }
-
-    recipe "make-beetle-horn-mace" {
-        craft "smithing"
-        station "forge"
-        tier "rare"
-        makes "Beetle-Horn Mace" qty=1
-        difficulty 840
-        minutes 270
-        fuel "metal" 919
-        fuel "bone" 215
-        part "grip" 1
-        key "Turf Beetle's Head-Horn" 1
-        in-book "Claw and Plate"
-    }
-
     item "Black-Scale Knife" {
         rarity "rare"
         kind "weapon"
@@ -710,54 +666,6 @@ world {
         fuel "hide" 353
         part "fittings" 1
         key "Tropicbird's Streamer" 1
-        in-book "Down and Dome"
-    }
-
-    item "Spiral-Whorl Round" {
-        rarity "rare"
-        kind "armor"
-        armor-slot "shield"
-        defense 30
-        durability 400
-        buy-price 0
-        sell-price 0
-    }
-
-    recipe "make-spiral-whorl-round" {
-        craft "tailoring"
-        station "loom"
-        tier "rare"
-        makes "Spiral-Whorl Round" qty=1
-        difficulty 840
-        minutes 270
-        fuel "hide" 1411
-        fuel "fibre" 353
-        part "fittings" 1
-        key "Blade Snail's Spiral" 1
-        in-book "Down and Dome"
-    }
-
-    item "Brood-Film Mittens" {
-        rarity "rare"
-        kind "armor"
-        armor-slot "arms"
-        defense 30
-        durability 410
-        buy-price 0
-        sell-price 0
-    }
-
-    recipe "make-brood-film-mittens" {
-        craft "tailoring"
-        station "loom"
-        tier "rare"
-        makes "Brood-Film Mittens" qty=1
-        difficulty 840
-        minutes 270
-        fuel "hide" 1411
-        fuel "fibre" 353
-        part "fittings" 1
-        key "Pit Midge's Brood-Cluster" 1
         in-book "Down and Dome"
     }
 
@@ -846,10 +754,6 @@ battle {
         weapon family="war-pick" power=34 channel="pierce" penetration=340 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=2
     }
-    equipment "beetle-horn-mace" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Beetle-Horn Mace" {
-        weapon family="mace" power=34 channel="blunt" penetration=190 reach=0 hands=1 block=7
-        modifier stat="accuracy" kind="flat" amount=1
-    }
     equipment "black-scale-knife" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Black-Scale Knife" {
         weapon family="knife" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=4
@@ -863,25 +767,6 @@ battle {
             covers "head" 840
             protection "slash" 8
             protection "pierce" 7
-            protection "blunt" 8
-            protection "fire" 1
-        }
-    }
-    equipment "spiral-whorl-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Spiral-Whorl Round" {
-        armor layer=2 {
-            covers "arm" 400
-            covers "torso" 300
-            protection "slash" 8
-            protection "pierce" 7
-            protection "blunt" 8
-            protection "fire" 1
-        }
-    }
-    equipment "brood-film-mittens" slot="arms" integrity=410 encumbrance=5 mirrors-item="Brood-Film Mittens" {
-        armor layer=2 {
-            covers "arm" 820
-            protection "slash" 8
-            protection "pierce" 8
             protection "blunt" 8
             protection "fire" 1
         }
@@ -908,11 +793,8 @@ text {
     term "equipment" "monitor-soled-felt-boots" "Monitor-Soled Felt Boots"
     term "equipment" "dome-plate-round" "Dome-Plate Round"
     term "equipment" "claw-tip-pick" "Claw-Tip Pick"
-    term "equipment" "beetle-horn-mace" "Beetle-Horn Mace"
     term "equipment" "black-scale-knife" "Black-Scale Knife"
     term "equipment" "great-claw-greataxe" "Great-Claw Greataxe"
     term "equipment" "streamer-plume-cap" "Streamer-Plume Cap"
-    term "equipment" "spiral-whorl-round" "Spiral-Whorl Round"
-    term "equipment" "brood-film-mittens" "Brood-Film Mittens"
     term "equipment" "hind-plate-greaves" "Hind-Plate Greaves"
 }

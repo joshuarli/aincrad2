@@ -407,9 +407,9 @@ one thread and one needle, and the stitching has never been mended.
   go over it, the tower shows dry air and lichen, the day is the pupping and the trace is the boat. The company
   is one walker here, as on every floor from 73 to 86.
 - **What the build departs on.**
-  - *Five creatures.* The card check asks for five ordinary creatures and the book gives three. The **Wallow Midge**, a
-    cloud of biting flies that breeds in the wallows, the tarns and the Run, and the **Kelp Shrimp**, the hoppers of
-    the wrack line, come from the book's own food web and fight as `harry` and `mob`.
+  - *Creature roster.* The cards keep the stratum's three ordinary creatures. The **Wallow Midge** remains in the food
+    web as a fly whose larvae feed the fish; the **Kelp Shrimp** remains food for the Bay Steamer and bay fish. Neither
+    is a fighting encounter.
   - *Two open zones.* The check asks for two. **The Tussock Bank** holds the bank, the Bank Walk, the Head, the
     wallows, the tarns, the Skua Mounds and the shingle below; **The Leopard Pool** holds the Colony, the Penguin
     Stair, the Sill, the Brink and the Pool, and is the field boss's room. The Warm Tarn and the Bone Gully are hidden
@@ -417,9 +417,9 @@ one thread and one needle, and the stitching has never been mended.
   - *The boss room.* The engine puts the boss room after the tower's three levels, so **The Harem Sand** is reached
     from the Dry Flight, where the book has the Beachmaster before the sea cave at the foot of the stair. The first
     level, the Surge Cave, is barred by the Tide Leopard.
-  - *Three phases.* A floor boss has three. The Beachmaster's are The Chest, The Bank and **Spent on the Bank**, in
-    which two Tussock Skuas, who eat what is left at a flensing, come down to the fight; the Tide Leopard's second
-    phase calls three Kelp Shrimp from the wrack it churns.
+  - *Three phases.* The Beachmaster's are The Chest, The Bank and **Spent on the Bank**, in which two Tussock Skuas,
+    who eat what is left at a flensing, come down to the fight. The Tide Leopard's second phase has no reinforcement;
+    Kelp Shrimp remain in the food web but do not join fights.
   - *What a card cannot say.* A move cannot apply `taunted` or pull a fighter, so the skua's lure and the Beachmaster's
     roar apply `shaken` and hold nobody. `soft` ground comes from rain in the engine and not from a wallow, so the
     pile's mud is a stamina drain in its heave. A penguin line has no middle to cut, a status given at a chance is

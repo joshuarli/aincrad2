@@ -69,19 +69,13 @@
           "monster": "grike-root",
           "count_min": 1,
           "count_max": 1,
-          "weight": 30
+          "weight": 46
         },
         {
           "monster": "cache-raven",
           "count_min": 1,
           "count_max": 1,
-          "weight": 35
-        },
-        {
-          "monster": "beck-midge",
-          "count_min": 1,
-          "count_max": 2,
-          "weight": 35
+          "weight": 54
         }
       ],
       "encounters_per_hour": 3,

@@ -11,6 +11,8 @@ fodder "Hare Leverets" "The young of the Fog Hare, sand-coloured and flat in the
 fodder "Lark Chicks" "The chicks of the Fog Lark, in their nests on the sheltered faces, that the sidewinder takes."
 fodder "The Drift" "What the fog lays down besides its water: salt, the finest grit of the Reef, flakes of dead lichen, and the small dead the blowholes throw into the air, husks and down and scales of shell. The Fog Beetle eats it where the dunes shelter it."
 fodder "Gallery Wall Film" "The film of lichen that the damp raises on the wall of the Sand Gallery, which the tortoise on the landing eats."
+fodder "Net Gecko" "The pale geckos of the net-posts and hamlet walls, prey for the sidewinder and the scorpion."
+fodder "Fog Beetle" "The beetle drinks the beads off its own back and eats the small dead the fog lays down; it is not eaten."
 creature "Sidewinder" {
     says "A pale horned adder a forearm and a half long, with a scale over each eye drawn up into a horn, that travels sidewise over damp sand in a loop and draws the rest of itself after. It never comes straight: it loops round to a fighter's flank, bites the leg there and sets him off balance, and loops back out of reach before it comes again from the other side; a second bite slows a fighter who is turning. It is met on the damp sand of the dunes and among the dead nets, and the horn-scale is taken from a broken eye."
     sign "A row of marks like a J lying on its side across the damp sand, the short foot of the J pointing to the place where the snake will come out."
@@ -19,22 +21,7 @@ creature "Sidewinder" {
 creature "Dune Scorpion" {
     says "A scorpion pale as bone and as long as a boot, thin in the claws and thick in the tail, that lies under a flat stone at the foot of a slip face where the fog beads on the stone and drips onto its back. It begins nothing, and a fighter who steps up to its stone has begun it: the tail rises over its back and holds, a bead hanging at the sting, and then falls on the fighter in front, the heaviest blow among the floor's ordinary creatures. The sting is drawn from a tail struck off."
     sign "A flat stone with a crescent of swept sand on its dune side, where the claws have shoved it square."
-    eats "Fog Beetle" "Net Gecko"
-}
-creature "Net Gecko" {
-    says "A pale gecko a hand long with webbed feet, that lives on the posts and cord of the nets and in the walls of the hamlet and licks the beads off its own eyes. It fights nothing and begins nothing. Struck or crowded, it drops from the cord onto a shoulder and clings and bites, a nuisance, and no more than that."
-    sign "A pale shape holding still on a net-post with a bead on its eye."
-    eats "Beetle Larvae" "Fog Beetle Husk"
-}
-creature "Fog Beetle" {
-    says "A black long-legged beetle the length of a thumb with a back dimpled like a thimble, so that the beads gather in the dimples and run to the mouth, standing head down in rows on the crests of the dunes. It fights nothing and is not eaten. A hand laid on one is answered by the beetle dropping to its feet, and a beetle that is pressed tips its back over the hand."
-    sign "A row of black dimpled backs raised on a crest, each bright with beads, and the dune silent."
-    eats "The Drift"
-}
-creature "Gallery Tortoise" {
-    says "A yearling tortoise no bigger than a pail, its shell the colour of the coral needles, on the landing at the end of the Sand Gallery. It is a stray from the Reef above that followed the smell of wet air down the stair. It does not fight: a party that walks past it is never touched, and when it is struck it draws in with a hiss and sits behind its shell, the hardest hide of the floor's ordinary creatures."
-    sign "A pink shell against the wall where the groove stops, and a clean patch of stone where the film has been eaten."
-    eats "Gallery Wall Film"
+    eats "Net Gecko"
 }
 item "Shard Knife" "A coral needle a finger long and hollow as a quill, hafted in a grip of bristlecone and bound with palm cord, the cheapest blade the shop has. It serves as a knife."
 item "Shard Spear" "A long pole of dead bristlecone with a pair of coral needles bound to its head. It serves as a spear."
