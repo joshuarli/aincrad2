@@ -85,5 +85,5 @@ inherits = "iteration"
 debug-assertions = true
 
 [patch.crates-io]
-laputa-hyper-futures-lite = { path = "../hyper-futures-lite" }
-laputa-h2-futures-lite = { path = "../h2-futures-lite" }
+laputa-hyper-futures-lite = { path = "../h12tiny/crates/laputa-hyper-futures-lite" }
+laputa-h2-futures-lite = { path = "../h12tiny/crates/laputa-h2-futures-lite" }
