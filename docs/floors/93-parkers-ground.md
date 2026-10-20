@@ -4,9 +4,8 @@ A deer park under snow: one fence round it, one gate in the fence, a warm brook 
 house inside the gate where climbers keep a book of tracks. The quiet floor of the Crown: nothing here begins a fight, and the
 danger is a household's rules, kept by a household that is not there.
 
-This book comes before the floor's content: there is no directory for floor 93 in the tree and `content/pack.kdl` does not list
-it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md); the words, cards
-and KDL are written from here, and this page keeps the design reasons they will not state.
+The Floor 93 cards and KDL are authored from this book. The interfaces are fixed in [SPINE.md](SPINE.md), and the roster is in
+[91-100-stratum.md](91-100-stratum.md). This page records the reasons for the content and the limits of its representation.
 
 ## The country
 
@@ -396,6 +395,14 @@ has no rust on it and every other iron on the Pale has.
   deer are never hunted; that the pale is a rail to show the lip of the drop in snow and not a defence; that the rides are kept by
   giants; that the brook comes warm from above and never freezes; and that the snow is the brook's own steam frozen on the roof.
 - **Canon.** Nothing: floor 93 has no place in the source, and Parker's Ground is the stratum's name.
+- **Implementation.** The three local residents stay in the book and have no monster or move cards because none begins a fight. The cards keep both authored bosses' two phases and no reinforcements. The tower encounter refers to the Seed Ape species owned by floor 94, without a duplicate species card. The hidden places have empty encounter lists because the book names no hostile encounters there.
+- **Names and parts.** The house dish is named Steam Cress Soup in content because Floor 36 already defines Cress Soup. The Head Parker's notched rail-end reward is attached to `right-arm`, the available breakable part in the shared giant body plan; the book describes breaking the rail's notch.
+- **Game and growing.** The Pine Roe is written for hours 5 to 7, the dawn window, because `game.kdl` allows one hour range and the book also names dusk. Game stock, regrowth and wariness; shop and seed prices; fish stock, weights, proficiency and exact hours; crop timing and yield; garden area and rent; and recipe quantities, difficulty and minutes are implementation values because the book gives no numbers for them. The Hunting Bow is the existing Floor 1 game tool and is stocked by the Tack Room rather than added as another weapon card.
+- **Food preparation.** `larder.kdl` maps the Belt Milkcap's `cook-through` judgement to `prepare "boil"`, the available preparation value. Cress Soup, Roe Broth and Stockfish and Cheese carry a `boil` step because their book descriptions require cooking; Stockfish and Cheese also carries `soak`.
+- **Medicines and tools.** The book names hip syrup for a cough, pine resin on a cut, and an hour on the Steam Bench. The remedy cards cannot express cough relief or rest at a place. A bandage card treats `bleeding`, which the book does not name as the resin's effect. The floor's single flower has no name. No remedy cards are authored because none maps to the book without changing its effect. The book gives no combat field tools, so none are added.
+- **Drops and stocks.** The authored boss rewards are the Head Parker's notch-end and the Unhunted Stag's tine, each represented as a key. The card request asks for a field-boss weapon or armor trophy, but the book gives only the Head Parker's key. The other keys mentioned in the design list have no modeled source here: their subjects are noncombat residents, the Floor 94 Seed Ape, or legend fish nobody has landed. No material drops are authored.
+- **Wildlife diet.** The Unhunted Stag's wall lichen, stair leaves and loft hay stay in the book. They are not represented as human food ingredients or as items in the codex food web.
+- **Beds.** The Beaters' Loft is one communal inn. The book gives no separate rentals or lease terms, so there are no dwelling cards.
 - **Against the stratum sketch.** The roster, the two bosses and their false stories, the tower's stray and the trade are as the
   sketch gives them. The book puts the Lodge at the Gate, where the sketch's zone table puts it at the core, and gives the core to
   the Close and the Hunting Tower; it gives the Head Parker a second pale, the Close Pale, where the sketch has him beside the

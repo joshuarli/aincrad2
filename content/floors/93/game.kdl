@@ -1,0 +1,29 @@
+pack "world"
+
+game "Bank Hare" {
+    location "The Middle"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 260
+}
+
+game "Pine Roe" {
+    location "The Middle"
+    meat "Venison"
+    stock 8
+    regrow 2
+    wariness 350
+    from-hour 5
+    to-hour 7
+}
+
+game "Belt Grouse" {
+    location "The Middle"
+    meat "Game Bird"
+    stock 8
+    regrow 2
+    wariness 320
+    season "autumn"
+    season "winter"
+}
