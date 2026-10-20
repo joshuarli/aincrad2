@@ -42,8 +42,7 @@ fn name_in(content:&a2_content::Content,beliefs:&[Belief],person:PlayerId)->a2_m
 }
 
 impl World {
-    /// Complete calendar-day fame, retained for dead subjects too. The last sample
-    /// follows the current minute; earlier samples are sealed when the clock advances.
+    /// Fame days since a subject entered the world, retained after death.
     pub fn fame_series(&self,person:PlayerId)->&[crate::state::FameDay] {&self.fame_days[person.index()]}
 
     /// Moving the clock seals the preceding day before any event in the next day.
@@ -108,7 +107,7 @@ impl World {
     }
 
     pub(crate) fn validate_fame_history(&self)->Result<(),String> {
-        if self.fame_totals.len()!=self.players.len()||self.fame_days.len()!=self.players.len() {return Err("fame subject slots disagree".into());}
+        if self.fame_totals.len()!=self.players.len()||self.fame_days.len()!=self.players.len()||self.fame_start_days.len()!=self.players.len() {return Err("fame subject slots disagree".into());}
         let mut expected=vec![0u32;self.players.len()];
         for holder in self.players.iter().filter(|holder|holder.is_alive()) {
             for (subject,weight) in self.held_fame(holder.id) {
@@ -118,7 +117,8 @@ impl World {
         }
         for player in &self.players {
             let days=&self.fame_days[player.id.index()];
-            if u32::try_from(days.len()).ok()!=self.time.day().checked_add(1)||days.iter().enumerate().any(|(day,sample)|usize::try_from(sample.day).ok()!=Some(day)) {return Err("fame calendar history is incomplete".into());}
+            let start=self.fame_start_days[player.id.index()];
+            if start>self.time.day()||u32::try_from(days.len()).ok()!=self.time.day().checked_sub(start).and_then(|elapsed|elapsed.checked_add(1))||days.iter().enumerate().any(|(index,sample)|start.checked_add(u32::try_from(index).unwrap_or(u32::MAX))!=Some(sample.day)) {return Err("fame calendar history is incomplete".into());}
             let total=self.fame_totals[player.id.index()];
             if days.last().is_none_or(|sample|sample.fame!=total)||total!=expected[player.id.index()] {return Err("fame history disagrees with held deeds".into());}
         }
@@ -130,8 +130,9 @@ impl World {
     #[cfg(test)]
     pub(crate) fn sync_fame_fixture(&mut self) {
         self.fame_totals=self.players.iter().map(|person|self.fame(person.id)).collect();
-        for (days,&fame) in self.fame_days.iter_mut().zip(&self.fame_totals) {
-            while days.len()<=usize::try_from(self.time.day()).expect("day fits") {days.push(crate::state::FameDay {day:u32::try_from(days.len()).expect("day fits"),fame});}
+        for (index,(days,&fame)) in self.fame_days.iter_mut().zip(&self.fame_totals).enumerate() {
+            let start=self.fame_start_days[index];
+            while start.checked_add(u32::try_from(days.len()).expect("day count fits")).is_some_and(|day|day<=self.time.day()) {let day=start.checked_add(u32::try_from(days.len()).expect("day count fits")).expect("day fits");days.push(crate::state::FameDay {day,fame});}
             days.last_mut().expect("a fame day exists").fame=fame;
         }
     }

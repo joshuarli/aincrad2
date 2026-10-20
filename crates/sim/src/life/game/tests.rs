@@ -27,7 +27,7 @@ fn world(at:&str,proficiency:i32,time:SimTime,tune:impl FnOnce(&mut Content))->W
     player.body.location=place(&world.content,at);player.slots[1]=Some(stalking);player.proficiency.insert(stalking,Permille::new(proficiency));
     world
 }
-fn stalk(world:&mut World,hours:u32,episode:u32)->u16 {world.complete_stalk(ME,hours*60,EpisodeId(episode));world.players[ME.index()].larder.stalking.taken}
+fn stalk(world:&mut World,hours:u32,episode:u32)->u16 {world.complete_stalk(ME,hours*60,EpisodeId(episode),&world.group_members(ME));world.players[ME.index()].larder.stalking.taken}
 
 #[test]
 fn game_is_stalked_only_in_a_field_that_has_it_and_for_whole_hours_up_to_six() {

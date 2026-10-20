@@ -868,10 +868,11 @@ The rule reads the policy, never the kind of controller, and a test fails if the
 names one (`the_engine_never_names_a_kind_of_controller`).
 
 Two execution paths share the engine. *Live sessions* (`a2-runtime`) retain an
-`ActiveEncounter` per fight (engine snapshot, participants, fine-time frontier, queued
-intentions, boundary receipts), step it with `Battle::advance_through(horizon, budget)`,
-settle it exactly once, and use the doctrine at that instant when no intention was queued
-in time, so an absent controller never pauses the world (see *Live sessions and fine
+`ActiveEncounter` per fight (engine snapshot, participants, fine-time frontier and
+boundary receipts). The runtime owns queued intentions, bound to an encounter and its
+scheduled readiness clock. Sessions step the encounter with
+`Battle::advance_through(horizon, budget)`, settle it exactly once, and use doctrine
+when no valid intention arrives in time, so an absent controller never pauses the world (see *Live sessions and fine
 time* in `docs/architecture.md`). *Legacy lockstep* (the `worldlab play` laboratory)
 tries the ending episode on a copy of the world and, when a fight stops for want of a
 choice, asks and replays the episode's earlier choices (`Chosen`).
@@ -1070,6 +1071,18 @@ A fight is reproduced from its pack, its `Setup` and the intents submitted. A sn
 carries everything later decisions read: the event queue, what each combatant knows, the
 habits it has watched and what it was told. Use `try_new`, `Setup::validate` and
 `try_restore` at untrusted boundaries; an incompatible frame fails explicitly.
+
+`BattleSnapshots` binds repeated decoding to an owned immutable pack and its verified
+fingerprint. `BattleSnapshotRead` projects timing and consumed supplies from a fully
+validated frame. Retained encounters reuse these projections only while both the exact
+frame bytes and pack identity match. Native caches are omitted from snapshots and world
+equality; their owned allocations enter the world census.
+
+`Battle::upcoming_choice(actor)` returns the actor's scheduled clock, generation and
+readiness tick with a view built from current knowledge. It executes no occurrences.
+`World::advance_encounters_with_intents` accepts transient runtime candidates and
+returns actual consumption results after ordinary boundary handling and native submit.
+The no-candidate `advance_encounters_through` path retains doctrine behavior.
 
 `Setup` (`setup.rs`) is everything that enters: the seed, structural `Limits`, the `Arena`
 (zones, number of bands), sides (objective and orders), combatants and a `script` of

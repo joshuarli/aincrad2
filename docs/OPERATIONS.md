@@ -20,11 +20,11 @@ The executable's BLAKE3 identity is bound to the realm: restore requires that ex
 executable and release, including its engine semantics identity. Archive both before
 booting a realm.
 
-The operator CLI is a trusted local boundary, not an authentication implementation or
-a public API: the principal argument is supplied by the operator and the database
-connection uses neither TLS nor a password. Do not expose the CLI or the database port
-to untrusted callers. Character creation, credentials, remote TLS and public transports
-are out of scope.
+The operator CLI and HTTP gateway serve trusted local controllers. Profile names are
+caller-selected gameplay identities; they carry no authentication. The database
+connection uses neither TLS nor a password. The gateway binds to loopback. Controller
+generations and actor-scoped observations still enforce the game's authority and
+subjective-knowledge rules.
 
 ## Database client
 
@@ -60,19 +60,83 @@ there is no upgrade path from an earlier development schema. The writer prints i
 ownership epoch after it verifies checkpoint and journal replay, then reads operator
 commands from stdin: `grant PRINCIPAL ACTOR`, `revoke PRINCIPAL ACTOR`,
 `advance MINUTE`, `advance-millis MINUTE MILLIS`, `checkpoint`, `digest`, `publish`,
-`pause`, `resume`, `drain`. Granting binds one existing simulated character to a
+`pause`, `resume`, `drain`, `claim PROFILE ACTOR`. Granting binds one existing simulated character to a
 principal; changing either does not inherit a grant. Control changes reach the session
 as ordered causal inputs in the same transaction as the grant.
 
-`serve DATABASE_URL REALM MAXIMUM_LAG_MILLISECONDS` paces continuously: one real
+`serve DATABASE_URL REALM MAXIMUM_LAG_MILLISECONDS [SOCKET_PATH]` paces continuously: one real
 millisecond permits one simulation millisecond, from a monotonic anchor created after
 recovery, so downtime and wall-clock corrections never cause catch-up. Stdin accepts
-`checkpoint`, `pause` and `drain`; a closed stdin leaves the daemon running. Maximum
+`checkpoint`, `pause`, `claim PROFILE ACTOR` and `drain`; a closed stdin leaves the daemon running. Maximum
 lag is at least 100 and is chosen per environment; exceeding it records a pause and
 stops the writer. `a2-server drain DATABASE_URL REALM` from another terminal takes a
 new fence, recovers and drains; the older daemon stops at its next mutation.
 `health` shows paused state, queue counts, publication backlog, committed horizon and
 position from one committed MVCC snapshot, without waiting on the writer's row lock.
+
+## Local gateway and SDK
+
+Pass `SOCKET_PATH` to `serve` to enable the private writer bridge, then start
+`a2-gateway SOCKET_PATH [LOOPBACK_ADDRESS]` in another terminal. The default address is
+`127.0.0.1:8080`. The gateway forwards requests to the existing writer; it does not
+load or advance another simulation. `claim PROFILE ACTOR` binds a profile to an
+uncontrolled seeded actor and its authority generation. Profile ownership is durable
+and unique within the realm.
+
+The HTTP prefix is `/v1/realms/REALM/profiles/PROFILE`. `GET` reads the profile,
+`/observation`, `/opportunities`, `/events`, or `/commands/REQUEST_ID`. Submit a
+command with `POST /commands` and an `Idempotency-Key` header. Responses identify the
+protocol, realm, release, actor, generation and committed position. Observation responses
+include the opportunities offered at that same committed position; the SDK runner chooses
+from this combined response. Separate opportunity reads remain available. Event polling
+accepts an opaque `cursor` and a `limit` from 1 to 64. HTTP failures use typed
+categories and status codes: invalid input 400, missing resources 404, conflicts 409,
+incompatible protocol 426, unavailable writer or capacity 503.
+
+The Bun SDK provides raw commands, bounded controller runs and helpers over the
+supplied subjective observation. Its [quickstart](../packages/sdk/README.md) and
+[API reference](../packages/sdk/docs/api.md) describe both HTTP and offline use.
+`worldlab sdk-session --release DIR --seed SEED` starts the framed offline host;
+`--checkpoint FILE` replaces `--seed`. It reads one compact JSON request per line,
+writes one response per line, and advances only on explicit requests. Use
+`--archive DIR` to retain replay inputs and
+`worldlab sdk-session-verify DIR` to verify the complete final session.
+
+`eval "$(make aincradbench-setup)"` rebuilds disposable benchmark tooling and standard
+Harbor task copies beneath `.work/`, then loads their paths into the current shell. See the [setup guide](../tools/sdk-server/README.md)
+for prerequisites, exported paths, isolated databases and the two-profile demo.
+It makes no model-provider calls.
+
+To join an ongoing realm with a fresh character, use an unused profile and a stable
+enrollment key:
+
+```sh
+curl --fail-with-body -X POST \
+  -H 'Content-Type: application/json' -H 'Idempotency-Key: first-entry' \
+  --data '{"protocol":46}' \
+  http://127.0.0.1:8080/v1/realms/local/profiles/new-player/join
+```
+
+The typed receipt is either `admitted` with the request ID and actor identity, or
+`refused` with `profile-used`, `capacity`, `no-name` or `realm-ended`. Gameplay
+refusals use HTTP 200; transport and malformed-request errors use the normal error
+envelope. Retrying the same key returns the original receipt, including while paused.
+Use the admitted identity with the normal observation and command routes.
+
+A profile owns one lifetime character per realm, including a seeded character bound
+by `claim`. Death and revoked control do not free that profile for another character.
+New entrants receive an unused, eligible authored name in deterministic order and
+ordinary starting equipment and knowledge at the current world time. They receive no
+past history or catch-up income. Dead characters count toward the admission limit:
+the smaller of 1,000 retained characters and the eligible authored name pool. A seeded
+realm above that limit remains readable and refuses new entrants.
+
+Admission is one authoritative normalized input. Its profile assignment, initial
+generation-1 grant, enrollment receipt, journal batch and publication commit together
+under the writer fence. Refusals leave actor-indexed state unchanged. Enrollment
+receipts are stored in `profile_join_requests`, keyed by realm, profile and request
+ID; they survive writer recovery. A lost commit acknowledgement requires recovery
+before retrying the same key.
 
 Structural limits (`MAX_COMMAND_BYTES`, `MAX_PENDING`, `MAX_BATCH`, `MAX_WORK`,
 `MAX_OUTBOX_PENDING`, `MAX_DATABASE_WAIT_MILLIS`, `MAX_DATABASE_SILENCE_MILLIS` in
@@ -98,6 +162,14 @@ A command is JSON with `actor`, `generation`, `not_before` (minute and
 conflicting request identities fail. Payload hashing ignores whitespace and field
 order. Dedupe is scoped to realm, principal and request identity, persists across
 restarts, and returns the original receipt on a retry even while paused.
+
+Receipts expose `normalized_order` once the writer assigns the causal input order.
+Actor-visible lifecycle events carry that order, actor, generation and opportunity.
+`started` identifies the episode and its participants; `completed` carries the
+originating actor's resolver evidence. `interrupted` distinguishes activity replacement
+from death. `immediate` and `refused` retain the turn report or typed refusal. Match
+these events to the receipt order rather than inferring completion from a later
+observation or a missing activity.
 
 | State | Meaning |
 |---|---|
@@ -137,7 +209,7 @@ session stays paused after recovery until an operator runs `resume`.
 
 ## Publication
 
-Outbox payloads are typed receipts or actor projection references. After each causal
+Outbox payloads are typed receipts, lifecycle events or actor projection references. After each causal
 batch or control change, a changed subjective observation publishes a reference
 (actor, authority generation, committed position, release) to the locked active
 grant. It exposes no world digest or truth; the recipient reads a normal current
@@ -179,7 +251,11 @@ the archived binary.
 Back up with `pg_dump` and copy the exact release directories and executable archives
 the database names. Restore into an isolated database with `pg_restore`, start the
 archived executable, and require checkpoint and journal verification plus receipt and
-outbox inspection before trusting the backup. An application crash with PostgreSQL
+outbox inspection before trusting the backup. Protocol 46, session format 4 and world
+save format 79 include lifecycle state and advance battle intentions, and reject older
+formats. Keep an initialized
+older realm's executable, release and database together until an operator selects a
+migration; the setup tool uses separate disposable databases. An application crash with PostgreSQL
 intact keeps every committed effect; database loss follows the backup or replication
 window, and no zero-loss guarantee is made.
 

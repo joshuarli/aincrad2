@@ -83,6 +83,21 @@ CREATE TABLE IF NOT EXISTS control_grants (
     active boolean NOT NULL,
     PRIMARY KEY (realm, actor)
 );
+CREATE TABLE IF NOT EXISTS controller_profiles (
+    realm text NOT NULL REFERENCES realm_head,
+    profile text NOT NULL CHECK (profile ~ '^[A-Za-z0-9._-]{1,128}$'),
+    actor bigint NOT NULL CHECK (actor >= 0 AND actor <= 4294967295),
+    PRIMARY KEY (realm, profile),
+    UNIQUE (realm, actor)
+);
+CREATE TABLE IF NOT EXISTS profile_join_requests (
+    realm text NOT NULL REFERENCES realm_head,
+    profile text NOT NULL CHECK (profile ~ '^[A-Za-z0-9._-]{1,128}$'),
+    request_id text NOT NULL CHECK (request_id ~ '^[A-Za-z0-9._-]{1,128}$'),
+    payload_digest bytea NOT NULL CHECK (octet_length(payload_digest) = 32),
+    receipt bytea NOT NULL CHECK (octet_length(receipt) <= 65536),
+    PRIMARY KEY (realm, profile, request_id)
+);
 CREATE TABLE IF NOT EXISTS ownership_history (
     realm text NOT NULL REFERENCES realm_head,
     epoch bigint NOT NULL,

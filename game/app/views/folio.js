@@ -100,14 +100,10 @@
     G.runfoot = (s, shut) => html`<span>Aincrad <em>· ${shut === 'begin' ? 'a chronicle, not yet begun' : html`the chronicle of ${D().me.name}`}</em></span><span><a href="#find" data-open="search" data-tip="Find\nA person, place or thing you know. Press /.">Find /</a><a href="#begin" data-do="reset" data-tip="Begin again\nDeal the person again.">Begin again</a><a href="#help" class="help" data-open="menu" data-tip="${HELP}" aria-haspopup="menu">Help ?</a></span>`;
 
 
-    // ---- the day's diary: the left leaf's default matter. A rail of times and dots by the kind of thing; what is ahead is drawn dashed. Every act and every realm event
+    // ---- the day's diary: the left leaf's default matter, in the report's day-log: a time, then what happened, ruled rows; what is ahead is its own head with muted rows. Every act and every realm event
     // the person can perceive is an entry of s.feed (state.js); a fight's line opens its sheet. 'The whole day' opens every line in a window. ---------------------------
-    const CATEGORY = { travel: 'travel', route: 'travel', place: 'travel', explore: 'travel', hunt: 'fight', fight: 'fight', boss: 'fight', buy: 'trade', sell: 'trade', make: 'trade',
-        message: 'social', lore: 'social', player: 'social', rest: 'rest', policy: 'rest', hurt: 'hurt', mend: 'hurt', death: 'hurt' };
-    const GLYPH_OF = { travel: 'travel', fight: 'hunt', trade: 'coin', social: 'talk', rest: 'rest', hurt: 'body', event: 'info' };
-    const DOT_OF = { travel: 'place', fight: 'fight', trade: 'trade', social: 'person', rest: 'rest', hurt: 'hurt', event: 'self' };
-    const categoryOf = (e) => CATEGORY[e.kind] || 'event';
-    ui.logKinds = GLYPH_OF;
+    // Experience gained keeps its colour wherever a line tells it (+80 XP), as in the report's day log.
+    const figures = (h) => raw(h.s.replace(/\+(\d[\d,]*) XP\b/g, '<span class="up xp">+$1 XP</span>'));
 
     // Consecutive minor entries of one kind on one day fold into one: 'Rested 8 hours', 'Waited 3 hours'.
     function foldDay(entries) {
@@ -143,22 +139,20 @@
         const items = [...entries.map((e) => ({ e })), ...(ahead.length ? [{ sep: true }] : []), ...ahead.map((a) => ({ a }))];
         const row = (it) => {
             if (it.sep) return html`<li class="sep" data-key="le-sep"><span class="sc">Ahead today</span></li>`;
-            if (it.a) return html`<li class="le ahead k-${DOT_OF[it.a.kind] || 'self'}" data-key="le-ahead-${it.a.t}"><span class="tm">${fmt.clock(it.a.t)}</span><span class="pt"></span><span class="tx">${it.a.html}</span></li>`;
-            const e = it.e, cat = categoryOf(e), hurt = !!e.hurt || e.kind === 'death';
-            const body = html`<span class="tm">${fmt.clock(e.t)}</span><span class="pt"></span><span class="tx">${ui.mentions(e.text, ix)}${e.n > 1 ? html` <span class="lf" data-tip="Folded\n${e.times.map(fmt.clock).join(' · ')}">×${e.n}</span>` : ''}</span>`;
-            const cls = `le k-${DOT_OF[cat] || 'self'}${hurt ? ' hurt' : ''}${latest && e === latest ? ' latest' : ''}${e.fight ? ' opens' : ''}${seenId !== undefined && e.id > seenId ? ' fresh' : ''}`;
+            if (it.a) return html`<li class="le ahead" data-key="le-ahead-${it.a.t}"><span class="tm">${fmt.clock(it.a.t)}</span><span class="tx">${it.a.html}</span></li>`;
+            const e = it.e, hurt = !!e.hurt || e.kind === 'death';
+            const body = html`<span class="tm">${fmt.clock(e.t)}</span><span class="tx">${figures(ui.mentions(e.text, ix))}${e.n > 1 ? html` <span class="lf" data-tip="Folded\n${e.times.map(fmt.clock).join(' · ')}">×${e.n}</span>` : ''}</span>`;
+            const cls = `le${hurt ? ' hurt' : ''}${latest && e === latest ? ' latest' : ''}${e.fight ? ' opens' : ''}${seenId !== undefined && e.id > seenId ? ' fresh' : ''}`;
             return e.fight ? html`<li class="${cls}" role="button" tabindex="0" data-ref="fight:${e.id}" data-key="le-${e.id}">${body}</li>` : html`<li class="${cls}" data-key="le-${e.id ?? e.t}-${e.i}">${body}</li>`;
         };
-        const title = d === today ? `The day so far · day ${d}` : `Day ${d}`;
+        const title = d === today ? 'The day so far' : `Day ${d}`;
         const arrows = quiet ? '' : html`<span class="fine dnav"><button type="button" class="step" data-ui='${JSON.stringify({ logDay: d - 1 })}'${d <= first ? ' disabled' : ''} aria-label="The day before">${ui.glyph('prev')}</button>${d === today ? '' : html`<button type="button" class="jump" data-ui='${JSON.stringify({ logDay: null })}'>today</button>`}<button type="button" class="step" data-ui='${JSON.stringify({ logDay: d + 1 })}'${d >= today ? ' disabled' : ''} aria-label="The day after">${ui.glyph('next')}</button></span>`;
-        return html`<section class="diary daylog${quiet ? ' quiet' : ''} fill" aria-label="The day's diary" data-key="diary"><div class="lh"><span class="sc">${title}</span>${arrows}</div>
+        return html`<section class="diary daylog${quiet ? ' quiet' : ''} fill" aria-label="The day's diary" data-key="diary"><div class="lh"><span class="sc">${title}</span>${d === today ? html`<span class="fine">Day ${d}</span>` : ''}${arrows}</div>
             ${items.length ? ui.tail(items, { key: 'log', tag: 'ol', bodyCls: 'day', render: row, all: 'The whole day', title: `Day ${d}` }) : html`<p class="unheard">Nothing yet this day.</p>`}</section>`;
     };
     G.dayLog = ui.diary;
 
     // ---- the composer: a view's props laid out as the two leaves --------------------------------------------------------------------------------------------
-    const CORNER = '<path d="M3 37V12Q3 3 12 3H37" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 37V17Q8 8 17 8H37" fill="none" stroke="currentColor" stroke-width=".8" opacity=".6"/><circle cx="14" cy="14" r="2.2" fill="currentColor"/><path d="M19 3q5 5 0 10q-5-5 0-10z" fill="currentColor" opacity=".55"/><path d="M3 19q5 5 10 0q-5-5-10 0z" fill="currentColor" opacity=".55"/>';
-    const corners = ['tl', 'tr', 'bl', 'br'].map((c) => `<svg class="cn ${c}" viewBox="0 0 40 40" aria-hidden="true">${CORNER}</svg>`).join('');
     // Returns {markup, ported, shut}. `out` is what the view returned; see router.js for the props.
     G.folio = (s, route, out) => {
         const ported = out.heading !== undefined || out.plate !== undefined;
@@ -174,12 +168,12 @@
             const side = [out.left, out.right].filter(Boolean);
             // The two old panels keep their old names (.lpanel and .ctx) so the lanes' own tests and styles still find them until the views are ported.
             if (side.length) { left = html`<div class="flowed">${out.left ? html`<div class="lpanel">${out.left}</div>` : ''}${out.right ? html`<div class="ctx">${ui.sideTabs([{ id: 'view', label: out.rightTitle || 'Log', body: out.right }, { id: 'day', label: 'Day', body: ui.diary(s) }], 'side')}</div>` : ''}</div>`; }
-            else { plate = ui.plate({ place: s.loc, ph: 150, phc: 100 }); left = ui.diary(s); wide = true; }
+            else { plate = ui.plate({ place: s.loc }); left = ui.diary(s); wide = true; }
         }
-        const head = ported && out.heading !== undefined ? html`${out.kind ? html`<span class="kind">${out.kind}</span>` : ''}<h1 class="title">${out.heading}</h1><div class="orn"><i class="s"></i><i></i><i class="s"></i></div>` : '';
+        const head = ported && out.heading !== undefined ? html`${out.kind ? html`<span class="kind">${out.kind}</span>` : ''}<h1 class="title">${out.heading}</h1>` : '';
         const footL = out.footL === false ? '' : out.footL !== undefined ? out.footL : G.footBody(s);
         const footR = out.footR === false ? '' : out.footR !== undefined ? out.footR : G.footHold(s);
-        const markup = html`${G.ribbons(s, route, { shut: !!shut })}${raw(corners)}
+        const markup = html`${G.ribbons(s, route, { shut: !!shut })}
             <section class="page verso" data-key="verso" aria-label="The left leaf"><div class="lplate" data-key="lplate">${plate}</div><div class="lbody" data-key="lbody">${left}</div>${footL}</section>
             <main class="page recto stage" id="stage" data-key="stage">${head}${also}${out.main}${footR}</main>
             ${G.sundial(s, { shut, until: out.until })}`;
@@ -269,6 +263,8 @@
         }
         return ui.graph({ nodes, edges, height: o.height || 180, cls: o.walk ? 'walk' : 'compact' });
     };
+    // The map as a figure of the left leaf: the graph flat in a hairline frame (no plate, no painted ground).
+    ui.mapFigure = (s, o = {}) => html`<div class="mapfig${o.compact ? ' compact' : ''}" data-key="mapfig">${ui.placeGraph(s, { walk: o.walk !== false, height: 300 })}</div>`;
     // The right column's map: the same graph, small. A click on a place opens what you know of it.
     ui.minimap = (s) => html`<section class="module minimap" aria-label="The map">${ui.placeGraph(s, { height: 190 })}</section>`;
 })();

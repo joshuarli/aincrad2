@@ -35,7 +35,7 @@ fn hungry(world: &mut World, id: PlayerId) {
     world.players[id.index()].conditions.clear();
     world.apply_condition(id, floor, 1);
 }
-fn forage(world: &mut World, id: PlayerId, episode: u32) { world.complete_forage(id, 60, EpisodeId(episode)); }
+fn forage(world: &mut World, id: PlayerId, episode: u32) { world.complete_forage(id, 60, EpisodeId(episode), &world.group_members(id)); }
 /// A turn of acts and a moment's wait, from someone with nothing already on their hands.
 fn turn(world: &mut World, id: PlayerId, acts: Vec<Act>) -> a2_protocol::TurnReport { world.players[id.index()].activity = None; world.apply(id, Turn { acts, action: Action::Wait { minutes: 1 } }) }
 fn pantry(world: &World, id: PlayerId, kind: ItemKindId) -> u16 { world.players[id.index()].larder.pantry.iter().filter(|held| held.kind == kind).map(|held| held.qty).sum() }

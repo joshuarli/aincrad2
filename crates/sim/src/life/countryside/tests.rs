@@ -71,7 +71,7 @@ fn foraging_acquires_the_timed_find_through_the_real_pantry_and_journal() {
     let at=world.content.countryside.finds.iter().find(|find|find.item==milk).unwrap().location;
     let content=std::sync::Arc::make_mut(&mut world.content);content.ingredients.retain(|ingredient|ingredient.item==milk);content.locations[at.index()].encounters_per_hour=0;content.medicine.forage_per_hour=1000;
     world.players[0].body.location=at;world.time=time_at(1,22);
-    world.complete_forage(me,60,EpisodeId(0));
+    world.complete_forage(me,60,EpisodeId(0),&world.group_members(me));
     assert!(world.players[0].larder.pantry.iter().any(|held|held.kind==milk&&held.qty>0));
     assert!(world.players[0].whimsy.has(a2_model::whimsy::First::Plant(milk)));
     assert!(world.players[0].larder.countryside.tally.timed_found>0);

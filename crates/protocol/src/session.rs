@@ -33,7 +33,7 @@ pub struct StandingPlan {
     pub commitments:Vec<CommitmentId>, pub combat:Policy, pub fallback:Action,
 }
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
-pub struct EncounterContext {pub episode:EpisodeId,pub index:u16,pub generation:u32}
+pub struct EncounterContext {pub episode:EpisodeId,pub index:u16,pub generation:u32,pub clock:u8,pub clock_generation:u32,pub ready_tick:u32}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct SessionOpportunity {
     pub id:u32, pub actor:PlayerId, pub generation:AuthorityGeneration,
@@ -43,6 +43,7 @@ pub struct SessionOpportunity {
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(rename_all="kebab-case")]
 pub enum SessionInput {
+    Admit {actor:PlayerId,name:NameId,population_limit:u16},
     TakeControl {actor:PlayerId,generation:AuthorityGeneration},
     RevokeControl {actor:PlayerId,generation:AuthorityGeneration},
     SetPlan {actor:PlayerId,generation:AuthorityGeneration,plan:StandingPlan},
@@ -76,6 +77,31 @@ mod outcome_result {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[derive(Deserialize,Serialize)]
+    struct SeededSessionCorpus {
+        protocol:u32,
+        session_format:u32,
+        save_format:u32,
+        seed:u64,
+        actor:PlayerId,
+        inputs:Vec<NormalizedInput>,
+        outcomes:Vec<InputOutcome>,
+        final_observation:crate::Observation,
+    }
+    #[test]
+    fn pre_bump_seeded_wire_corpus_roundtrips_through_rust_types() {
+        let full_value:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/full-observation-v43.json")).unwrap();
+        let full:crate::Observation=serde_json::from_value(full_value.clone()).unwrap();
+        assert_eq!(serde_json::to_value(full).unwrap(),full_value);
+        let corpus_value:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/seeded-session-outcomes-v43.json")).unwrap();
+        let corpus:SeededSessionCorpus=serde_json::from_value(corpus_value.clone()).unwrap();
+        assert_eq!((corpus.protocol,corpus.session_format,corpus.save_format,corpus.seed,corpus.actor),(43,2,77,51,PlayerId(0)));
+        assert_eq!(corpus.inputs.iter().map(|input|input.order).collect::<Vec<_>>(),[1,2]);
+        assert_eq!(corpus.outcomes.iter().map(|outcome|(outcome.order,outcome.stage)).collect::<Vec<_>>(),[(1,InputStage::Applied),(2,InputStage::Scheduled),(2,InputStage::Applied)]);
+        assert_eq!(corpus.final_observation.protocol,43);
+        assert!(corpus.final_observation.last_outcome.is_some());
+        assert_eq!(serde_json::to_value(corpus).unwrap(),corpus_value);
+    }
     #[test]
     fn input_outcomes_use_lowercase_result_tags_and_reject_capitalized_tags() {
         for (result,expected,capitalized) in [(Ok(None),serde_json::json!({"ok":null}),serde_json::json!({"Ok":null})),(Err("revoked".to_string()),serde_json::json!({"err":"revoked"}),serde_json::json!({"Err":"revoked"}))] {

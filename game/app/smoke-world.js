@@ -71,7 +71,7 @@
 
     // ---- the map and the realm
     seated(1); draw('#/map');
-    check('the map is the graph as the plate plus a line for each way: nodes, danger pips, unknown left hollow', !!document.querySelector('#app .plate .graph .gnode.here') && !!document.querySelector('#app .plate .graph .gnode.unseen') && !!document.querySelector('#app .plate .graph .danger') && document.querySelectorAll('#stage [data-pager="ways"] .go').length >= 3);
+    check('the map is the graph as a figure of the left leaf plus a line for each way: nodes, danger pips, unknown left hollow', !!document.querySelector('#app .mapfig .graph .gnode.here') && !!document.querySelector('#app .mapfig .graph .gnode.unseen') && !!document.querySelector('#app .mapfig .graph .danger') && document.querySelectorAll('#stage [data-pager="ways"] .go').length >= 3);
     check('clicking a node on the map walks the existing travel act', click('#app .graph .gnode.go') && S().loc === 0, S().loc);
     draw('#/map'); document.querySelector('#app .gatesrow [data-act="travel"]').click();
     check('a barred gate on the map is refused as route-barred and shown there', !!S().failure && S().failure.kind === 'route-barred' && /barred/.test(stage().textContent), S().failure);

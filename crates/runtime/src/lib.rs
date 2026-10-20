@@ -1,22 +1,30 @@
 //! The complete causal session root; hosts supply simulation horizons, never a clock.
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap,VecDeque};
 use serde::{Deserialize,Serialize};
 use a2_base::ids::*;
 use a2_content::Content;
 use a2_battle::BattlePack;
-use a2_protocol::{Action,Observation,Turn,TurnReport};
+use a2_protocol::{Action,LifecycleEvent,LifecycleHistoryError,LifecycleInterruption,LifecycleOutcome,LifecyclePage,LifecycleRefusal,Observation,Turn,TurnReport,MAX_EVENT_PAGE,MAX_RETAINED_LIFECYCLE_EVENTS};
 use a2_sim::{World,EventKind};
 use a2_sim::encounters::EncounterId;
 pub use a2_base::SimInstant;
 pub use a2_protocol::{ActivityCategory,AuthorityGeneration,PlanMode,StandingPlan,SessionInput,NormalizedInput,InputOutcome,InputStage,ResourceCeiling,EncounterContext};
 pub use a2_protocol::SessionOpportunity as Opportunity;
-pub const SESSION_FORMAT:u32=2;
+pub const SESSION_FORMAT:u32=4;
 const MAGIC:[u8;4]=*b"A2GS";
 
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 struct Control {generation:AuthorityGeneration,active:bool,plan:Option<StandingPlan>,spent:u32,resource_spent:BTreeMap<ItemKindId,u32>}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
-struct QueuedTurn {order:u32,actor:PlayerId,generation:AuthorityGeneration,turn:Turn}
+struct QueuedTurn {order:u32,actor:PlayerId,generation:AuthorityGeneration,decision:QueuedDecision}
+#[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
+enum QueuedDecision {Ordinary(Turn),Combat {turn:Turn,intent:a2_battle::ActionIntent}}
+impl QueuedDecision {
+    fn turn(&self)->&Turn {match self {Self::Ordinary(turn)|Self::Combat {turn,..}=>turn}}
+    fn into_turn(self)->Turn {match self {Self::Ordinary(turn)|Self::Combat {turn,..}=>turn}}
+}
+#[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
+struct LifecycleOrigin {order:u32,actor:PlayerId,generation:AuthorityGeneration,opportunity:u32,activity_action:Action,participants:Vec<PlayerId>,report:TurnReport}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 struct Slot {opportunity:Opportunity,wake_generation:u32}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
@@ -24,6 +32,7 @@ pub struct GameSession {
     pub world:World,
     now:SimInstant, controls:Vec<Control>, observed_debits:Vec<u64>, slots:Vec<Slot>,
     turns:BTreeMap<u32,QueuedTurn>, pending_inputs:Vec<NormalizedInput>,
+    lifecycle_history:VecDeque<LifecycleEvent>,lifecycle_last_sequence:Vec<u32>,lifecycle_dropped_through:Vec<u32>,lifecycle_origins:BTreeMap<(PlayerId,EpisodeId),LifecycleOrigin>,
     input_log:Vec<NormalizedInput>, encounter_resources:BTreeMap<(EncounterId,PlayerId),Vec<(ItemKindId,u16)>>, decisions:Vec<DecisionOutcome>, next_opportunity:u32,last_order:u32,position:u32,paused:bool,
 }
 /// One actor's authority as the session holds it: generation, activity, standing plan and spending.
@@ -38,13 +47,15 @@ pub struct SlotView {pub opportunity:Opportunity,pub wake_generation:u32}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct DecisionOutcome {pub at:SimInstant,pub actor:PlayerId,pub opportunity:Option<u32>,pub standing:bool,pub result:Result<TurnReport,String>}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
-pub struct AdvanceResult {pub now:SimInstant,pub work:u32,pub more_due:bool,pub outcomes:Vec<InputOutcome>,pub decisions:Vec<DecisionOutcome>}
+pub struct AdvanceResult {pub now:SimInstant,pub work:u32,pub more_due:bool,pub outcomes:Vec<InputOutcome>,pub lifecycle_events:Vec<LifecycleEvent>,pub decisions:Vec<DecisionOutcome>}
 impl GameSession {
     pub fn new(mut world:World)->Self {
         world.live_encounters=true;
+        world.enable_lifecycle_capture();
         let controls=world.players.iter().map(|player|Control {generation:AuthorityGeneration(0),active:matches!(player.controller,a2_sim::Controller::External(_)),plan:None,spent:0,resource_spent:BTreeMap::new()}).collect();
         let now=world.time.into();let observed_debits=world.wallet_debits.clone();
-        let mut session=Self {world,now,controls,observed_debits,slots:Vec::new(),turns:BTreeMap::new(),pending_inputs:Vec::new(),input_log:Vec::new(),encounter_resources:BTreeMap::new(),decisions:Vec::new(),next_opportunity:1,last_order:0,position:0,paused:false};
+        let population=world.players.len();
+        let mut session=Self {world,now,controls,observed_debits,slots:Vec::new(),turns:BTreeMap::new(),pending_inputs:Vec::new(),lifecycle_history:VecDeque::new(),lifecycle_last_sequence:vec![0;population],lifecycle_dropped_through:vec![0;population],lifecycle_origins:BTreeMap::new(),input_log:Vec::new(),encounter_resources:BTreeMap::new(),decisions:Vec::new(),next_opportunity:1,last_order:0,position:0,paused:false};
         session.refresh_slots();session
     }
     pub fn now(&self)->SimInstant {self.now}
@@ -61,7 +72,7 @@ impl GameSession {
     }
     /// Queued intentions ordered by opportunity id.
     pub fn turns(&self)->Vec<QueuedTurnView> {
-        self.turns.iter().map(|(opportunity,queued)|QueuedTurnView {opportunity:*opportunity,order:queued.order,actor:queued.actor,generation:queued.generation,turn:queued.turn.clone()}).collect()
+        self.turns.iter().map(|(opportunity,queued)|QueuedTurnView {opportunity:*opportunity,order:queued.order,actor:queued.actor,generation:queued.generation,turn:queued.decision.turn().clone()}).collect()
     }
     /// Admitted inputs not yet applied, ordered by `(at, order)`.
     pub fn pending_inputs(&self)->&[NormalizedInput] {&self.pending_inputs}
@@ -69,12 +80,23 @@ impl GameSession {
     pub fn input_log(&self)->&[NormalizedInput] {&self.input_log}
     pub fn encounter_resources(&self)->&BTreeMap<(EncounterId,PlayerId),Vec<(ItemKindId,u16)>> {&self.encounter_resources}
     pub fn decisions(&self)->&[DecisionOutcome] {&self.decisions}
+    pub fn lifecycle_events(&self,actor:PlayerId,after:u32,limit:u32)->Result<LifecyclePage,LifecycleHistoryError> {
+        let Some(last)=self.lifecycle_last_sequence.get(actor.index()).copied() else {return Err(LifecycleHistoryError::UnknownActor {actor});};
+        if limit==0||limit>MAX_EVENT_PAGE {return Err(LifecycleHistoryError::InvalidLimit {limit});}
+        if after>last {return Err(LifecycleHistoryError::FutureCursor {after,latest_sequence:last});}
+        let dropped=self.lifecycle_dropped_through[actor.index()];
+        if after<dropped {return Err(LifecycleHistoryError::HistoryUnavailable {after,oldest_sequence:dropped.checked_add(1).unwrap_or(u32::MAX)});}
+        let oldest_sequence=self.lifecycle_history.iter().find(|event|event.actor==actor).map_or_else(||dropped.checked_add(1).unwrap_or(u32::MAX),|event|event.sequence);
+        let events:Vec<_>=self.lifecycle_history.iter().filter(|event|event.actor==actor&&event.sequence>after).take(usize::try_from(limit).expect("event page limit fits")).cloned().collect();
+        let next_sequence=events.last().map_or(after,|event|event.sequence);
+        Ok(LifecyclePage {events,oldest_sequence,next_sequence})
+    }
     pub fn last_order(&self)->u32 {self.last_order}
     pub fn next_opportunity(&self)->u32 {self.next_opportunity}
     pub fn observe(&self,actor:PlayerId)->Result<Observation,String> {
         if actor.index()>=self.world.players.len() {return Err("unknown actor".into());}
         let mut observation=self.world.observe(actor);
-        if let Some((_,_,request))=self.world.live_battle_request(actor)? {observation.battle=Some(request);}
+        if let Some(offered)=self.world.live_battle_request(actor)? {observation.battle=Some(offered.request);}
         Ok(observation)
     }
     pub fn opportunities(&self)->Vec<Opportunity> {self.slots.iter().map(|slot|slot.opportunity.clone()).collect()}
@@ -91,16 +113,29 @@ impl GameSession {
     /// The authoritative world's census and immutable packs are accounted for separately.
     pub fn resident_state_bytes(&self)->u64 {
         fn backing<T>(values:&Vec<T>)->u64 {u64::try_from(values.capacity()).expect("capacity fits").checked_mul(u64::try_from(std::mem::size_of::<T>()).expect("width fits")).expect("resident census overflow")}
+        fn outcome_bytes(outcome:&a2_protocol::ActionOutcome)->u64 {backing(&outcome.loot)+backing(&outcome.learned)+backing(&outcome.events)+outcome.events.iter().map(|event|u64::try_from(event.capacity()).expect("event string fits")).sum::<u64>()}
+        fn report_bytes(report:&TurnReport)->u64 {backing(&report.act_failures)}
+        fn event_bytes(event:&LifecycleEvent)->u64 {match &event.outcome {
+            LifecycleOutcome::Started {participants,report,..}|LifecycleOutcome::Interrupted {participants,report,..}=>backing(participants)+report_bytes(report),
+            LifecycleOutcome::Completed {participants,report,evidence,..}=>backing(participants)+report_bytes(report)+outcome_bytes(evidence),
+            LifecycleOutcome::Immediate {report,..}=>report_bytes(report),
+            LifecycleOutcome::Refused {reason:LifecycleRefusal::Input {reason}|LifecycleRefusal::CombatFallback {reason}}=>u64::try_from(reason.capacity()).expect("refusal text fits"),
+            LifecycleOutcome::Refused {reason:LifecycleRefusal::Turn {report}}=>report_bytes(report),
+            LifecycleOutcome::Refused {reason:LifecycleRefusal::Superseded}=>0,
+        }}
+        fn origin_bytes(origin:&LifecycleOrigin)->u64 {a2_sim::memory::action_backing(&origin.activity_action)+backing(&origin.participants)+report_bytes(&origin.report)}
         fn plan_bytes(plan:&StandingPlan)->u64 {
             backing(&plan.allowed_activities)+backing(&plan.destinations)+backing(&plan.allowed_acts)+plan.allowed_acts.iter().map(a2_sim::memory::act_backing).sum::<u64>()+backing(&plan.resources)+backing(&plan.commitments)+a2_sim::memory::action_backing(&plan.fallback)
         }
         fn input_bytes(input:&NormalizedInput)->u64 {match &input.input {SessionInput::SetPlan {plan,..}=>plan_bytes(plan),SessionInput::Act {turn,..}=>a2_sim::memory::turn_backing(turn),_=>0}}
         let inline=std::mem::size_of::<Self>().checked_sub(std::mem::size_of::<World>()).expect("world is session member");
         u64::try_from(inline).expect("session size fits")+backing(&self.controls)+backing(&self.observed_debits)+self.controls.iter().map(|control|a2_sim::memory::tree_backing(&control.resource_spent)+control.plan.as_ref().map_or(0,plan_bytes)).sum::<u64>()
-            +backing(&self.slots)+a2_sim::memory::tree_backing(&self.turns)+self.turns.values().map(|queued|a2_sim::memory::turn_backing(&queued.turn)).sum::<u64>()
+            +backing(&self.slots)+a2_sim::memory::tree_backing(&self.turns)+self.turns.values().map(|queued|a2_sim::memory::turn_backing(queued.decision.turn())+match &queued.decision {QueuedDecision::Combat {intent:a2_battle::ActionIntent {targets:a2_battle::TargetSpec::Actors(actors),..},..}=>backing(actors),_=>0}).sum::<u64>()
             +backing(&self.pending_inputs)+self.pending_inputs.iter().map(input_bytes).sum::<u64>()+backing(&self.input_log)+self.input_log.iter().map(input_bytes).sum::<u64>()
             +a2_sim::memory::tree_backing(&self.encounter_resources)+self.encounter_resources.values().map(backing).sum::<u64>()
             +backing(&self.decisions)+self.decisions.iter().map(|decision|match &decision.result {Ok(report)=>backing(&report.act_failures),Err(error)=>u64::try_from(error.capacity()).expect("error size fits")}).sum::<u64>()
+            +u64::try_from(self.lifecycle_history.capacity()).expect("lifecycle capacity fits").checked_mul(u64::try_from(std::mem::size_of::<LifecycleEvent>()).expect("event width fits")).expect("lifecycle census overflow")+self.lifecycle_history.iter().map(event_bytes).sum::<u64>()
+            +backing(&self.lifecycle_last_sequence)+backing(&self.lifecycle_dropped_through)+a2_sim::memory::tree_backing(&self.lifecycle_origins)+self.lifecycle_origins.values().map(origin_bytes).sum::<u64>()
     }
     pub fn checkpoint(&self)->Vec<u8> {
         let mut bytes=Vec::from(MAGIC);bytes.extend_from_slice(&SESSION_FORMAT.to_le_bytes());
@@ -115,12 +150,41 @@ impl GameSession {
         let mut session:Self=postcard::from_bytes(&bytes[8..]).map_err(|error|error.to_string())?;
         session.world=World::restore_decoded(content,battle,session.world)?;
         if session.observed_debits.len()!=session.world.players.len()||session.observed_debits!=session.world.wallet_debits||session.controls.len()!=session.world.players.len()||session.now.minute!=session.world.time {return Err("session/world clock or population mismatch".into());}
+        if !session.world.lifecycle_capture||!session.world.episode_transitions.is_empty()||session.lifecycle_history.len()>usize::try_from(MAX_RETAINED_LIFECYCLE_EVENTS).expect("lifecycle retention fits")||session.lifecycle_last_sequence.len()!=session.world.players.len()||session.lifecycle_dropped_through.len()!=session.world.players.len() {return Err("session lifecycle state is inconsistent".into());}
+        let mut event_sequences=vec![0;session.world.players.len()];
+        for event in &session.lifecycle_history {
+            let Some(last)=event_sequences.get_mut(event.actor.index()) else {return Err("session lifecycle event actor is outside the population".into());};
+            if event.sequence<=*last||event.sequence>session.lifecycle_last_sequence[event.actor.index()]||event.sequence<=session.lifecycle_dropped_through[event.actor.index()]||event.normalized_order>session.last_order||event.at>session.now {return Err("session lifecycle event ordering is inconsistent".into());}
+            *last=event.sequence;
+        }
+        for index in 0..session.world.players.len() {
+            if session.lifecycle_dropped_through[index]>session.lifecycle_last_sequence[index] {return Err("session lifecycle retention watermark is inconsistent".into());}
+        }
+        for ((actor,episode),origin) in &session.lifecycle_origins {
+            let player=session.world.players.get(actor.index()).ok_or("session lifecycle origin actor is outside the population")?;
+            if !player.activity.as_ref().is_some_and(|activity|activity.id==*episode)||origin.actor!=*actor||origin.order>session.last_order||origin.opportunity>=session.next_opportunity||origin.report.action_failure.is_some() {return Err("session lifecycle origin is inconsistent".into());}
+        }
         if session.pending_inputs.windows(2).any(|pair|(pair[0].at,pair[0].order)>=(pair[1].at,pair[1].order))||session.pending_inputs.iter().any(|input|input.at<session.now||input.order>session.last_order) {return Err("session input ordering violated".into());}
         if session.input_log.windows(2).any(|pair|pair[0].order>=pair[1].order)||session.input_log.last().map_or(0,|input|input.order)!=session.last_order {return Err("session recorded ingress ordering violated".into());}
         if session.slots.windows(2).any(|pair|pair[0].opportunity.id>=pair[1].opportunity.id) {return Err("session opportunity ordering violated".into());}
+        for slot in &session.slots {
+            if let Some(context)=&slot.opportunity.encounter {
+                let control=session.controls.get(slot.opportunity.actor.index()).ok_or("combat opportunity actor is outside the population")?;
+                let offered=session.world.live_battle_request(slot.opportunity.actor)?.ok_or("combat opportunity has no scheduled clock")?;
+                if !control.active||slot.opportunity.generation!=control.generation||context!=&offered.context||slot.opportunity.cutoff!=offered.cutoff||slot.opportunity.revision!=context.ready_tick||slot.opportunity.category!=Some(ActivityCategory::Combat) {return Err("combat opportunity clock context violated".into());}
+            }
+        }
         for (id,turn) in &session.turns {
             let slot=session.slots.iter().find(|slot|slot.opportunity.id==*id).ok_or("queued intention has no opportunity")?;
             if slot.opportunity.actor!=turn.actor||slot.opportunity.generation!=turn.generation||turn.order>session.last_order {return Err("queued intention authority violated".into());}
+            match (&slot.opportunity.encounter,&turn.decision) {
+                (None,QueuedDecision::Ordinary(_))=>{},
+                (Some(_),QueuedDecision::Combat {turn,intent})=>{
+                    let Action::BattleMove {instance,..}=&turn.action else {return Err("queued combat intention contains an ordinary action".into());};
+                    if !turn.acts.is_empty()||intent.instance.0!=*instance||intent.ability.index()>=session.world.battle.abilities.len()||intent.stance.is_some()||matches!(&intent.targets,a2_battle::TargetSpec::Actors(actors) if actors.len()!=1) {return Err("queued combat intention source or target violated".into());}
+                },
+                _=>return Err("queued intention category differs from its opportunity".into()),
+            }
         }
         for (index,control) in session.controls.iter().enumerate() {
             if control.active&&!matches!(session.world.players[index].controller,a2_sim::Controller::External(_)) {return Err("session control/world controller mismatch".into());}
@@ -151,36 +215,102 @@ impl GameSession {
         let mut battle_slots=BTreeMap::new();
         for (index,control) in self.controls.iter().enumerate() {if control.active {
             let actor=PlayerId(u32::try_from(index).expect("actor fits"));
-            if let Some((id,generation,request))=self.world.live_battle_request(actor).expect("retained battle projection is valid") {
-                wanted.remove(&actor);battle_slots.insert(actor,(EncounterContext {episode:id.episode,index:id.index,generation},request.tick));
+            if self.world.encounter_for(actor).is_some() {wanted.remove(&actor);}
+            if let Some(offered)=self.world.live_battle_request(actor).expect("retained battle projection is valid") {
+                battle_slots.insert(actor,(offered.context,offered.cutoff));
             }
         }}
-        self.slots.retain(|slot|if let Some(context)=&slot.opportunity.encounter {battle_slots.get(&slot.opportunity.actor).is_some_and(|(current,tick)|context==current&&slot.opportunity.revision==*tick&&slot.opportunity.generation==self.controls[slot.opportunity.actor.index()].generation)}else {wanted.get(&slot.opportunity.actor).is_some_and(|(at,generation)|slot.opportunity.cutoff==SimInstant::from(*at)&&slot.wake_generation==*generation&&slot.opportunity.generation==self.controls[slot.opportunity.actor.index()].generation)});
+        self.slots.retain(|slot|if let Some(context)=&slot.opportunity.encounter {battle_slots.get(&slot.opportunity.actor).is_some_and(|(current,cutoff)|context==current&&slot.opportunity.cutoff==*cutoff&&slot.opportunity.generation==self.controls[slot.opportunity.actor.index()].generation)}else {wanted.get(&slot.opportunity.actor).is_some_and(|(at,generation)|slot.opportunity.cutoff==SimInstant::from(*at)&&slot.wake_generation==*generation&&slot.opportunity.generation==self.controls[slot.opportunity.actor.index()].generation)});
         for (actor,(cutoff,wake_generation)) in wanted {
             if self.slots.iter().any(|slot|slot.opportunity.actor==actor) {continue;}
             let id=self.next_opportunity;self.next_opportunity=self.next_opportunity.checked_add(1).expect("opportunity identity exhausted");
             self.slots.push(Slot {opportunity:Opportunity {id,actor,generation:self.controls[actor.index()].generation,opened:self.now,cutoff:cutoff.into(),revision:wake_generation,category:None,encounter:None},wake_generation});
         }
-        for (actor,(context,tick)) in battle_slots {
+        for (actor,(context,cutoff)) in battle_slots {
             if self.slots.iter().any(|slot|slot.opportunity.actor==actor) {continue;}
             let id=self.next_opportunity;self.next_opportunity=self.next_opportunity.checked_add(1).expect("opportunity identity exhausted");
-            self.slots.push(Slot {opportunity:Opportunity {id,actor,generation:self.controls[actor.index()].generation,opened:self.now,cutoff:self.now,revision:tick,category:Some(ActivityCategory::Combat),encounter:Some(context)},wake_generation:self.world.players[actor.index()].wake_gen});
+            self.slots.push(Slot {opportunity:Opportunity {id,actor,generation:self.controls[actor.index()].generation,opened:self.now,cutoff,revision:context.ready_tick,category:Some(ActivityCategory::Combat),encounter:Some(context)},wake_generation:self.world.players[actor.index()].wake_gen});
         }
         self.slots.sort_by_key(|slot|slot.opportunity.id);
     }
-    fn process_input(&mut self,input:&NormalizedInput,outcomes:&mut Vec<InputOutcome>)->Result<Option<TurnReport>,String> {
+    fn emit_lifecycle(&mut self,order:u32,actor:PlayerId,generation:AuthorityGeneration,opportunity:u32,outcome:LifecycleOutcome,events:&mut Vec<LifecycleEvent>)->Result<(),String> {
+        let sequence=self.lifecycle_last_sequence.get(actor.index()).copied().ok_or("lifecycle actor is outside the session population")?.checked_add(1).ok_or("lifecycle event sequence exhausted")?;
+        self.lifecycle_last_sequence[actor.index()]=sequence;
+        let event=LifecycleEvent {sequence,normalized_order:order,actor,generation,opportunity,at:self.now,outcome};
+        self.lifecycle_history.push_back(event.clone());
+        let limit=usize::try_from(MAX_RETAINED_LIFECYCLE_EVENTS).expect("lifecycle retention fits");
+        if self.lifecycle_history.len()>limit {
+            let removed=self.lifecycle_history.pop_front().expect("over-limit history has an oldest event");
+            let dropped=&mut self.lifecycle_dropped_through[removed.actor.index()];
+            *dropped=(*dropped).max(removed.sequence);
+        }
+        events.push(event);Ok(())
+    }
+    fn refused_input(&mut self,order:u32,actor:PlayerId,generation:AuthorityGeneration,opportunity:u32,reason:String,events:&mut Vec<LifecycleEvent>)->Result<(),String> {
+        self.emit_lifecycle(order,actor,generation,opportunity,LifecycleOutcome::Refused {reason:LifecycleRefusal::Input {reason}},events)
+    }
+    fn refused_turn(&mut self,order:u32,actor:PlayerId,generation:AuthorityGeneration,opportunity:u32,report:TurnReport,events:&mut Vec<LifecycleEvent>)->Result<(),String> {
+        self.emit_lifecycle(order,actor,generation,opportunity,LifecycleOutcome::Refused {reason:LifecycleRefusal::Turn {report}},events)
+    }
+    fn participants_for_episode(&self,episode:EpisodeId)->Vec<PlayerId> {
+        self.world.players.iter().filter(|player|player.activity.as_ref().is_some_and(|activity|activity.id==episode)).map(|player|player.id).collect()
+    }
+    fn record_turn_application(&mut self,order:u32,actor:PlayerId,generation:AuthorityGeneration,opportunity:u32,action:&Action,previous_episode:Option<EpisodeId>,report:TurnReport,events:&mut Vec<LifecycleEvent>)->Result<(),String> {
+        if report.action_failure.is_some() {return self.refused_turn(order,actor,generation,opportunity,report,events);}
+        let activity=self.world.players[actor.index()].activity.clone();
+        let is_battle_move=matches!(action,Action::BattleMove {..});
+        let Some(activity)=activity else {
+            return self.emit_lifecycle(order,actor,generation,opportunity,LifecycleOutcome::Immediate {episode:None,report},events);
+        };
+        let started=previous_episode!=Some(activity.id)&&activity.action==*action;
+        if !started&&!(is_battle_move&&previous_episode==Some(activity.id)) {
+            return self.emit_lifecycle(order,actor,generation,opportunity,LifecycleOutcome::Immediate {episode:None,report},events);
+        }
+        let participants=self.participants_for_episode(activity.id);
+        if participants.is_empty() {return Err("accepted lifecycle episode has no active participant".into());}
+        let outcome=if started {
+            let origin=LifecycleOrigin {order,actor,generation,opportunity,activity_action:activity.action.clone(),participants:participants.clone(),report:report.clone()};
+            if self.lifecycle_origins.insert((actor,activity.id),origin).is_some() {return Err("lifecycle episode already has an origin".into());}
+            LifecycleOutcome::Started {episode:activity.id,participants,report}
+        } else {LifecycleOutcome::Immediate {episode:Some(activity.id),report}};
+        self.emit_lifecycle(order,actor,generation,opportunity,outcome,events)
+    }
+    fn collect_episode_transitions(&mut self,events:&mut Vec<LifecycleEvent>)->Result<(),String> {
+        let transitions=self.world.take_episode_transitions();
+        for transition in transitions {
+            let Some(origin)=self.lifecycle_origins.remove(&(transition.player,transition.episode)) else {continue;};
+            let outcome=match &transition.outcome {
+                a2_sim::EpisodeTransitionOutcome::Completed {evidence}=>{
+                    if evidence.action!=origin.activity_action {return Err("completed evidence action differs from its started episode".into());}
+                    LifecycleOutcome::Completed {episode:transition.episode,participants:origin.participants,report:origin.report,evidence:evidence.clone()}
+                }
+                a2_sim::EpisodeTransitionOutcome::Interrupted=>LifecycleOutcome::Interrupted {episode:transition.episode,participants:origin.participants,report:origin.report,reason:LifecycleInterruption::ActivityInterrupted},
+                a2_sim::EpisodeTransitionOutcome::Death=>LifecycleOutcome::Interrupted {episode:transition.episode,participants:origin.participants,report:origin.report,reason:LifecycleInterruption::Death},
+            };
+            self.emit_lifecycle(origin.order,origin.actor,origin.generation,origin.opportunity,outcome,events)?;
+        }
+        Ok(())
+    }
+    fn process_input(&mut self,input:&NormalizedInput,outcomes:&mut Vec<InputOutcome>,events:&mut Vec<LifecycleEvent>)->Result<Option<TurnReport>,String> {
         match &input.input {
+            SessionInput::Admit {actor,name,population_limit}=>{
+                let slot=u16::try_from(actor.0).map_err(|_|"external slot exceeds limit")?;
+                self.world.admit_player(*actor,*name,*population_limit,slot)?;
+                self.controls.push(Control {generation:AuthorityGeneration(1),active:true,plan:None,spent:0,resource_spent:BTreeMap::new()});
+                self.observed_debits.push(0);
+                self.lifecycle_last_sequence.push(0);
+                self.lifecycle_dropped_through.push(0);
+            }
             SessionInput::TakeControl {actor,generation}=>{
                 let current=self.controls.get(actor.index()).ok_or("unknown actor")?;
                 if generation.0<=current.generation.0 {return Err("control generation must increase".into());}
                 self.world.setup_external(*actor,u16::try_from(actor.0).map_err(|_|"external slot exceeds limit")?)?;
-                self.controls[actor.index()]=Control {generation:*generation,active:true,plan:None,spent:0,resource_spent:BTreeMap::new()};self.world.external_consent[actor.index()]=None;let _=self.world.clear_encounter_intent(*actor);
+                self.controls[actor.index()]=Control {generation:*generation,active:true,plan:None,spent:0,resource_spent:BTreeMap::new()};self.world.external_consent[actor.index()]=None;
             }
             SessionInput::RevokeControl {actor,generation}=>{
                 let current=self.controls.get_mut(actor.index()).ok_or("unknown actor")?;
                 if generation.0<=current.generation.0 {return Err("revocation generation must increase".into());}
-                *current=Control {generation:*generation,active:false,plan:None,spent:0,resource_spent:BTreeMap::new()};self.world.external_consent[actor.index()]=None;let _=self.world.clear_encounter_intent(*actor);
-                // Revocation removes authority while the external character continues its baseline.
+                *current=Control {generation:*generation,active:false,plan:None,spent:0,resource_spent:BTreeMap::new()};self.world.external_consent[actor.index()]=None;
             }
             SessionInput::SetPlan {actor,generation,plan}=>{
                 self.authorized(*actor,*generation)?;self.validate_plan(plan)?;
@@ -193,7 +323,14 @@ impl GameSession {
                 self.authorized(*actor,*generation)?;
                 let slot=self.slots.iter().find(|slot|slot.opportunity.id==*opportunity).ok_or("opportunity has settled or does not exist")?;
                 if slot.opportunity.actor!=*actor||slot.opportunity.generation!=*generation||input.at<slot.opportunity.opened||input.at>slot.opportunity.cutoff {return Err("input outside its decision opportunity".into());}
-                if let Some(previous)=self.turns.insert(*opportunity,QueuedTurn {order:input.order,actor:*actor,generation:*generation,turn:turn.clone()}) {outcomes.push(InputOutcome {order:previous.order,at:self.now,stage:InputStage::Superseded,result:Err("intention superseded by a later admitted input".into())});}
+                let decision=if let Some(context)=&slot.opportunity.encounter {
+                    let intent=self.world.live_battle_intent(*actor,context,turn)?;
+                    QueuedDecision::Combat {turn:turn.clone(),intent}
+                } else {QueuedDecision::Ordinary(turn.clone())};
+                if let Some(previous)=self.turns.insert(*opportunity,QueuedTurn {order:input.order,actor:*actor,generation:*generation,decision}) {
+                    outcomes.push(InputOutcome {order:previous.order,at:self.now,stage:InputStage::Superseded,result:Err("intention superseded by a later admitted input".into())});
+                    self.emit_lifecycle(previous.order,previous.actor,previous.generation,*opportunity,LifecycleOutcome::Refused {reason:LifecycleRefusal::Superseded},events)?;
+                }
             }
             SessionInput::Pause {paused}=>self.paused=*paused,
         }
@@ -255,13 +392,20 @@ impl GameSession {
         Ok(report)
     }
 
-    fn settle_pending(&mut self,outcomes:&mut Vec<InputOutcome>) {
-        let Some(actor)=self.world.pending.as_ref().map(|pending|pending.player) else {return;};
+    fn settle_pending(&mut self,outcomes:&mut Vec<InputOutcome>,events:&mut Vec<LifecycleEvent>)->Result<(),String> {
+        let Some(actor)=self.world.pending.as_ref().map(|pending|pending.player) else {return Ok(());};
         self.refresh_slots();
         let slot=self.slots.iter().find(|slot|slot.opportunity.actor==actor).map(|slot|slot.opportunity.id);
         if let Some(id)=slot&&let Some(command)=self.turns.remove(&id) {
-            let result=self.authorized(actor,command.generation).and_then(|_|self.apply_turn(actor,command.turn));
+            let previous_episode=self.world.players[actor.index()].activity.as_ref().map(|activity|activity.id);
+            let action=command.decision.turn().action.clone();
+            let result=self.authorized(actor,command.generation).and_then(|_|self.apply_turn(actor,command.decision.into_turn()));
+            self.collect_episode_transitions(events)?;
             let stage=if result.is_ok(){InputStage::Applied}else{InputStage::Rejected};
+            match &result {
+                Ok(report)=>self.record_turn_application(command.order,actor,command.generation,id,&action,previous_episode,report.clone(),events)?,
+                Err(reason)=>self.refused_input(command.order,actor,command.generation,id,reason.clone(),events)?,
+            }
             self.decisions.push(DecisionOutcome {at:self.now,actor,opportunity:slot,standing:false,result:result.clone()});
             outcomes.push(InputOutcome {order:command.order,at:self.now,stage,result:result.map(Some)});
         }
@@ -292,8 +436,10 @@ impl GameSession {
                 if self.world.pending.is_some() {self.world.resolve_pending_by_habit();}
             }
         }
+        self.collect_episode_transitions(events)?;
         if let Some(id)=slot {self.slots.retain(|slot|slot.opportunity.id!=id);}
         self.refresh_slots();
+        Ok(())
     }
     fn sync_consent(&mut self,actor:PlayerId) {
         let control=&self.controls[actor.index()];
@@ -306,25 +452,42 @@ impl GameSession {
             self.observed_debits[index]=self.world.wallet_debits[index];
         }
     }
-    fn discard_orphaned_turns(&mut self,outcomes:&mut Vec<InputOutcome>) {
+    fn discard_orphaned_turns(&mut self,outcomes:&mut Vec<InputOutcome>,events:&mut Vec<LifecycleEvent>)->Result<(),String> {
         let orphaned:Vec<_>=self.turns.keys().copied().filter(|id|!self.slots.iter().any(|slot|slot.opportunity.id==*id)).collect();
-        for id in orphaned {let command=self.turns.remove(&id).expect("queued turn exists");outcomes.push(InputOutcome {order:command.order,at:self.now,stage:InputStage::Rejected,result:Err("decision opportunity invalidated".into())});}
+        for id in orphaned {let command=self.turns.remove(&id).expect("queued turn exists");self.refused_input(command.order,command.actor,command.generation,id,"decision opportunity invalidated".into(),events)?;outcomes.push(InputOutcome {order:command.order,at:self.now,stage:InputStage::Rejected,result:Err("decision opportunity invalidated".into())});}
+        Ok(())
     }
-    fn settle_live_commands(&mut self,outcomes:&mut Vec<InputOutcome>) {
+    fn live_candidates(&mut self,outcomes:&mut Vec<InputOutcome>,events:&mut Vec<LifecycleEvent>)->Result<Vec<a2_sim::encounters::LiveBattleIntent>,String> {
         let due:Vec<_>=self.slots.iter().filter(|slot|slot.opportunity.encounter.is_some()&&slot.opportunity.cutoff<=self.now).map(|slot|slot.opportunity.clone()).collect();
+        let mut candidates=Vec::new();
         for slot in due {
-            let Some(command)=self.turns.remove(&slot.id) else {continue;};
-            let context=slot.encounter.as_ref().expect("battle slot has context");
-            let result=self.authorized(command.actor,command.generation).and_then(|_|self.permits(command.actor,&command.turn)).and_then(|_|{
-                if !command.turn.acts.is_empty() {return Err("instant acts cannot accompany a committed battle choice".into());}
-                let Action::BattleMove {option,instance,target,aim}=command.turn.action else {return Err("battle opportunity requires a battle move".into());};
-                self.world.queue_live_battle_move(EncounterId {episode:context.episode,index:context.index},context.generation,command.actor,option,instance,target,aim.as_deref())?;
-                Ok(TurnReport {act_failures:Vec::new(),action_failure:None})
-            });
+            let Some(command)=self.turns.get(&slot.id) else {continue;};
+            let result=self.authorized(command.actor,command.generation).and_then(|_|self.permits(command.actor,command.decision.turn()));
+            if let Err(reason)=result {
+                let command=self.turns.remove(&slot.id).expect("queued command exists");
+                self.refused_input(command.order,command.actor,command.generation,slot.id,reason.clone(),events)?;
+                outcomes.push(InputOutcome {order:command.order,at:self.now,stage:InputStage::Rejected,result:Err(reason)});continue;
+            }
+            let QueuedDecision::Combat {intent,..}=&command.decision else {return Err("battle opportunity contains an ordinary queued turn".into());};
+            candidates.push(a2_sim::encounters::LiveBattleIntent {context:slot.encounter.expect("battle slot has context"),actor:command.actor,intent:intent.clone()});
+        }
+        Ok(candidates)
+    }
+
+    fn settle_live_consumptions(&mut self,consumptions:Vec<a2_sim::encounters::LiveBattleConsumption>,outcomes:&mut Vec<InputOutcome>,events:&mut Vec<LifecycleEvent>)->Result<(),String> {
+        for consumed in consumptions {
+            let slot=self.slots.iter().find(|slot|slot.opportunity.actor==consumed.actor&&slot.opportunity.encounter.as_ref()==Some(&consumed.context)).map(|slot|slot.opportunity.clone()).ok_or("consumed combat intention has no matching opportunity")?;
+            let command=self.turns.remove(&slot.id).ok_or("consumed combat intention has no queued command")?;
+            let result=consumed.result.map(|()|TurnReport {act_failures:Vec::new(),action_failure:None}).map_err(|reason|format!("combat intention replaced by doctrine: {reason:?}"));
             self.decisions.push(DecisionOutcome {at:self.now,actor:command.actor,opportunity:Some(slot.id),standing:false,result:result.clone()});
-            let stage=if result.is_ok(){InputStage::Applied}else{InputStage::Rejected};
+            let stage=if result.is_ok() {InputStage::Applied}else{InputStage::Rejected};
+            match &result {
+                Ok(report)=>self.emit_lifecycle(command.order,command.actor,command.generation,slot.id,LifecycleOutcome::Immediate {episode:Some(consumed.context.episode),report:report.clone()},events)?,
+                Err(reason)=>self.emit_lifecycle(command.order,command.actor,command.generation,slot.id,LifecycleOutcome::Refused {reason:LifecycleRefusal::CombatFallback {reason:reason.clone()}},events)?,
+            }
             outcomes.push(InputOutcome {order:command.order,at:self.now,stage,result:result.map(Some)});
         }
+        Ok(())
     }
     fn reconcile_encounter_resources(&mut self)->Result<(),String> {
         let bindings:Vec<_>=self.world.active_encounters.iter().flat_map(|encounter|encounter.participants.iter().map(|actor|(encounter.id,encounter.settled,*actor))).collect();
@@ -364,7 +527,7 @@ impl GameSession {
         SimInstant::new(horizon.minute,horizon.subminute_millis)?;
         if horizon<self.now {return Err("simulation horizon cannot rewind".into());}
         if budget==0 {return Err("work budget must be positive".into());}
-        let mut work=0;let mut outcomes=Vec::new();let decision_start=self.decisions.len();
+        let mut work=0;let mut outcomes=Vec::new();let mut lifecycle_events=Vec::new();let decision_start=self.decisions.len();
         while work<budget {
             let Some(next)=self.next_due().filter(|next|*next<=horizon) else {break;};
             if self.pending_inputs.first().is_some_and(|input|input.at<next&&input.after>self.position) {return Err("input causal application position cannot be reached at its instant".into());}
@@ -374,25 +537,29 @@ impl GameSession {
             }
             self.now=self.now.max(next);
             if self.pending_inputs.first().is_some_and(|input|input.at<=self.now&&input.after<=self.position) {
-                let input=self.pending_inputs.remove(0);let result=self.process_input(&input,&mut outcomes);
+                let input=self.pending_inputs.remove(0);let result=self.process_input(&input,&mut outcomes,&mut lifecycle_events);
+                if let Err(reason)=&result&&let SessionInput::Act {actor,generation,opportunity,..}=&input.input&&actor.index()<self.controls.len() {self.refused_input(input.order,*actor,*generation,*opportunity,reason.clone(),&mut lifecycle_events)?;}
                 let stage=if result.is_err(){InputStage::Rejected}else if matches!(input.input,SessionInput::Act {..}) {InputStage::Scheduled}else{InputStage::Applied};
-                outcomes.push(InputOutcome {order:input.order,at:self.now,stage,result});self.discard_orphaned_turns(&mut outcomes);work+=1;self.position=self.position.checked_add(1).expect("session causal position exhausted");continue;
+                outcomes.push(InputOutcome {order:input.order,at:self.now,stage,result});self.discard_orphaned_turns(&mut outcomes,&mut lifecycle_events)?;work+=1;self.position=self.position.checked_add(1).expect("session causal position exhausted");continue;
             }
-            if self.world.pending.is_some() {self.settle_pending(&mut outcomes);self.reconcile_debits();self.reconcile_encounter_resources()?;work+=1;self.position=self.position.checked_add(1).expect("session causal position exhausted");continue;}
+            if self.world.pending.is_some() {self.settle_pending(&mut outcomes,&mut lifecycle_events)?;self.reconcile_debits();self.reconcile_encounter_resources()?;work+=1;self.position=self.position.checked_add(1).expect("session causal position exhausted");continue;}
             if self.world.next_encounter_instant().is_some_and(|at|at<=self.now) {
-                self.settle_live_commands(&mut outcomes);
-                let used=self.world.advance_encounters_through(self.now,1)?;
+                let candidates=self.live_candidates(&mut outcomes,&mut lifecycle_events)?;
+                let advanced=self.world.advance_encounters_with_intents(self.now,1,&candidates)?;
+                self.settle_live_consumptions(advanced.consumptions,&mut outcomes,&mut lifecycle_events)?;
+                let used=advanced.work;
                 if used==0 {return Err("encounter reported due work without advancing".into());}work+=used;
-            }else {let used=self.world.advance_bounded(self.now.minute,1);if used==0 {return Err("scheduler reported due work without advancing".into());}work+=used;}
+                self.collect_episode_transitions(&mut lifecycle_events)?;
+            }else {let used=self.world.advance_bounded(self.now.minute,1);if used==0 {return Err("scheduler reported due work without advancing".into());}work+=used;self.collect_episode_transitions(&mut lifecycle_events)?;}
             self.position=self.position.checked_add(1).expect("session causal position exhausted");
-            self.reconcile_debits();self.reconcile_encounter_resources()?;self.refresh_slots();self.discard_orphaned_turns(&mut outcomes);
+            self.reconcile_debits();self.reconcile_encounter_resources()?;self.refresh_slots();self.discard_orphaned_turns(&mut outcomes,&mut lifecycle_events)?;
         }
         if self.pending_inputs.first().is_some_and(|input|input.at<=horizon&&input.after>self.position)&&self.next_due().is_none() {return Err("input causal application position has no preceding work".into());}
         let more_due=self.next_due().is_some_and(|next|next<=horizon);
         if !more_due&&!self.paused {
             self.world.advance_idle_clock(horizon.minute)?;self.now=horizon;self.refresh_slots();
         }
-        Ok(AdvanceResult {now:self.now,work,more_due,outcomes,decisions:self.decisions[decision_start..].to_vec()})
+        Ok(AdvanceResult {now:self.now,work,more_due,outcomes,lifecycle_events,decisions:self.decisions[decision_start..].to_vec()})
     }
 }
 #[cfg(test)] mod tests;

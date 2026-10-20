@@ -19,8 +19,9 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 derives for JSON and postcard. The wire rules are in the crate docs
 (`crates/protocol/src/lib.rs`) and [STRUCTURE.md](STRUCTURE.md). Every observation
 carries `PROTOCOL_VERSION` as `protocol`; nothing is migrated across versions.
-Fields marked `#[serde(default)]` may be omitted when decoding; every other field
-is required and unknown fields are rejected.
+Fields marked `#[serde(default)]` and optional fields may be omitted when decoding.
+Unknown-field behavior follows each Rust type's serde contract. Authoritative command
+ingress additionally rejects fields that Rust would discard during reserialization.
 
 ## 1. Lockstep
 
@@ -376,6 +377,9 @@ is the fine instant of [architecture.md](architecture.md#1-time); world calendar
 activity durations stay in integer minutes, and a retained encounter runs at the
 calibrated `battle_tick_millis`.
 
+Live observations carry exact `now: SimInstant`. Use it for deadlines; the displayed
+`Clock` starts at day 0, 18:00 and omits subminute precision.
+
 **Inputs.** A `NormalizedInput` records `at`, a strictly increasing ingress `order`, and
 `after`, the session's cumulative causal work ordinal assigned by authoritative ingress
 (clients never assign it; virtual scenarios may use `after: 0`, replays keep the
@@ -391,6 +395,20 @@ execution. `InputOutcome.stage` is `scheduled`, `applied`, `rejected` or `supers
 for rejection (capitalized tags are rejected; postcard indices are unchanged). Resolver
 failures stay in applied reports, and standing decisions and fallbacks are kept in the
 session's decision log.
+
+**Battle intentions.** An encounter opportunity binds its episode, index, generation,
+actor and readiness clock (`clock`, `clock_generation`, `ready_tick`). Its opening is
+the current session instant and its cutoff is the projected readiness instant.
+`Battle::upcoming_choice` builds choices from current subjective knowledge without
+executing future occurrences. A newly opened or immediately ready clock can still have
+no positive response window.
+
+Admission stores the canonical native intention in the runtime. At ordinary readiness,
+the encounter reducer applies intervening boundaries and attempts that intention.
+Only successful engine consumption produces `applied` and `immediate` evidence.
+Changed legality produces `refused` with `combat-fallback` and doctrine takes the
+choice. An invalidated clock or authority rejects the stale opportunity. Missing
+intentions also use doctrine, preserving combat timing and independent world progress.
 
 **Standing plans.** A `StandingPlan` has an expiry, permitted activity categories and
 destinations, exact permitted instant acts, named commitments, a cumulative spending
@@ -431,3 +449,36 @@ current causal instant, and publication cursors keep terminal settlement from ap
 them twice. Owner bindings, pending boundaries and cursors are checkpointed, including
 callbacks while a frame is being published. Post-combat grief uses the ordinary nerve
 rules once the engine relinquishes ownership.
+
+## 10. Local controller transports
+
+The loopback HTTP gateway forwards actor-scoped reads and commands to the durable
+writer's private Unix socket. A controller profile is a local gameplay identity. It
+has no credentials, and its durable actor and generation must match the active grant.
+The gateway returns the committed writer position with each actor response. It owns
+no simulation and publishes no global world view. The observation response includes the
+actor's exact simulation `now` and currently offered opportunities under the same
+identity and committed position.
+A controller can decide from that response while the writer continues pacing; separate
+observation and opportunity requests can span different commits.
+
+The [Bun SDK](../packages/sdk/README.md) exposes the generated Rust wire types and
+decoders, raw controller operations, bounded runs and subjective decision helpers.
+Observations, offered battle sources, quoted prices and held beliefs are the only
+inputs to those helpers. A receipt describes command processing; later activity
+completion requires correlated outcome evidence.
+
+Protocol 46 includes `LifecycleEvent`. Its `normalized_order` links it to a command
+receipt, and its outcome is `started`, `completed`, `interrupted`, `immediate` or
+`refused`. Completion carries the originating actor's resolver evidence; it reveals
+no other participant's private gains. The complete session retains a global ring of
+4,096 lifecycle events. Offline actor-scoped history queries return at most 64 events
+and distinguish an unavailable history from a future cursor. Live clients read the
+durable recipient-scoped outbox through the existing event cursor.
+
+`worldlab sdk-session` exposes the same `GameSession` through bounded NDJSON requests.
+It is an offline diagnostic host with explicit advancement, checkpoints and replayable
+archives. It supplies no wall-clock permission to the live writer. The
+[operator guide](OPERATIONS.md#local-gateway-and-sdk) covers startup and transport
+commands. `worldlab play --json` remains a human-oriented text client, with prompts
+and formatted output; it is not the SDK's framed transport.

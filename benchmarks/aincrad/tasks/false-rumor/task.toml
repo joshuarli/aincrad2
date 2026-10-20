@@ -1,0 +1,56 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "aincrad/false-rumor"
+version = "1.0.0"
+description = "Check a false danger rumor against firsthand Aincrad evidence"
+keywords = ["aincrad", "gameplay", "knowledge"]
+[[task.authors]]
+name = "aincrad"
+
+[metadata]
+difficulty = "medium"
+category = "gameplay"
+tags = ["sdk", "determinism"]
+expert_time_estimate_min = 10.0
+junior_time_estimate_min = 25.0
+
+[metadata.aincrad]
+scenario = "false-rumor"
+seed = 6102
+actor = 0
+deadline_minutes = 240
+max_commands = 64
+
+[verifier]
+timeout_sec = 120.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 900.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+mcp_servers = []
+
+[environment.env]
+AINCRAD_WORLDLAB = "/usr/local/bin/worldlab"
+AINCRAD_RELEASE = "/opt/aincrad/release"
+AINCRAD_CHECKPOINT = "/opt/aincrad/checkpoint.bin"
+AINCRAD_ARCHIVE = "/logs/aincrad/archive"
+AINCRAD_PROFILE = "benchmark-profile"
+AINCRAD_SCENARIO = "${AINCRAD_SCENARIO}"
+AINCRAD_ACTOR = "${AINCRAD_ACTOR}"
+AINCRAD_SEED = "${AINCRAD_SEED}"
+AINCRAD_DEADLINE_MINUTES = "${AINCRAD_DEADLINE_MINUTES}"
+AINCRAD_RELEASE_ID = "${AINCRAD_RELEASE_ID}"
+
+[solution.env]

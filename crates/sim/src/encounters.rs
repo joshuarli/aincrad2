@@ -9,6 +9,22 @@ use a2_content::DrawKind;
 use serde::{Serialize,Deserialize};
 use crate::{World,state::*,combat::{Met,PreparedEngagement},rng::RngTag};
 
+#[derive(Default)]
+pub(crate) struct EncounterReads(std::sync::Mutex<Vec<EncounterRead>>);
+struct EncounterRead {id:EncounterId,bytes:Vec<u8>,snapshots:a2_battle::engine::BattleSnapshots,read:std::sync::Arc<a2_battle::engine::BattleSnapshotRead>}
+impl Clone for EncounterReads {fn clone(&self)->Self {Self::default()}}
+impl PartialEq for EncounterReads {fn eq(&self,_other:&Self)->bool {true}}
+impl Eq for EncounterReads {}
+impl std::fmt::Debug for EncounterReads {fn fmt(&self,f:&mut std::fmt::Formatter<'_>)->std::fmt::Result {f.write_str("EncounterReads")}}
+impl EncounterReads {
+    fn lock(&self)->std::sync::MutexGuard<'_,Vec<EncounterRead>> {self.0.lock().expect("encounter projection cache lock poisoned")}
+    fn retain(&self,encounters:&[ActiveEncounter]) {self.lock().retain(|entry|encounters.iter().any(|encounter|encounter.id==entry.id));}
+    pub(crate) fn backing(&self)->u64 {
+        let entries=self.lock();
+        crate::memory::vec_backing(&entries)+entries.iter().map(|entry|crate::memory::vec_backing(&entry.bytes)+entry.read.resident_state_bytes()+u64::try_from(2*std::mem::size_of::<usize>()).expect("Arc header fits")).sum::<u64>()
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 pub struct EncounterId {pub episode:EpisodeId,pub index:u16}
 
@@ -69,6 +85,63 @@ mod tests {
         let id=EpisodeId(world.next_episode);world.next_episode+=1;
         world.players[player.index()].activity=Some(Activity {id,action:a2_protocol::Action::Hunt {hours:1},started:world.time,ends:world.time.plus_minutes(60),attribution:Default::default(),expedition:None});
         world.begin_live_episode(player);
+    }
+
+    #[test]
+    fn retained_encounter_admission_seals_each_crossed_fame_day() {
+        let mut world=live_world(1);world.move_clock(SimTime(359));hunt(&mut world,PlayerId(0));
+        world.live_episodes[0].encounters[0].at=SimTime(360).into();
+        assert_eq!(world.advance_encounters_through(SimTime(360).into(),1).unwrap(),1);
+        assert_eq!(world.time,SimTime(360));
+        assert_eq!(world.fame_series(PlayerId(0)),&[crate::state::FameDay {day:0,fame:0},crate::state::FameDay {day:1,fame:0}]);
+        let restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();
+        assert_eq!(restored.hash(),world.hash());
+    }
+
+    #[test]
+    fn retained_snapshot_decoder_matches_full_pack_verification_each_occurrence() {
+        let mut cached=live_world(1);hunt(&mut cached,PlayerId(0));
+        let mut verified=cached.clone();
+        let mut checked_accounting=false;
+        loop {
+            verified.battle_snapshots.0=None;
+            verified.encounter_reads.lock().clear();
+            let next=cached.next_encounter_instant().unwrap();
+            for encounter in &cached.active_encounters {
+                let engine=Battle::try_restore(&cached.battle,&encounter.engine_snapshot).unwrap();
+                let read=cached.encounter_read(encounter).unwrap();
+                assert_eq!(read.is_over(),engine.is_over());assert_eq!(read.due_tick(),engine.next_tick().unwrap_or(engine.now()));
+                for (slot,actor) in engine.carryover().iter().enumerate() {assert_eq!(read.consumed(ActorId(u16::try_from(slot).unwrap())).unwrap(),actor.consumed);}
+            }
+            if !checked_accounting&&!cached.encounter_reads.lock().is_empty() {
+                let backing=cached.encounter_reads.backing();assert!(backing>0);
+                let before=crate::memory::state_allocation_bound(&cached);
+                let held=std::mem::take(&mut *cached.encounter_reads.lock());
+                assert_eq!(before-crate::memory::state_allocation_bound(&cached),backing);
+                *cached.encounter_reads.lock()=held;checked_accounting=true;
+            }
+            assert_eq!(verified.next_encounter_instant(),Some(next));
+            cached.advance_encounters_through(next,1).unwrap();
+            verified.advance_encounters_through(next,1).unwrap();
+            assert_eq!(cached.snapshot(),verified.snapshot());
+            assert_eq!(cached,verified);
+            if !cached.active_encounters.is_empty()&&cached.active_encounters.iter().all(|encounter|encounter.settled) {break;}
+        }
+        assert!(checked_accounting);
+        cached.next_encounter_instant();
+        cached.encounter_read(&cached.active_encounters[0]).unwrap();
+        assert!(!cached.encounter_reads.lock().is_empty());
+        let retained=cached.active_encounters.remove(0);cached.next_encounter_instant();assert!(cached.encounter_reads.lock().is_empty());
+        cached.active_encounters.push(retained);
+        cached.encounter_read(&cached.active_encounters[0]).unwrap();
+        let original=cached.active_encounters[0].engine_snapshot.clone();cached.active_encounters[0].engine_snapshot[8]^=1;
+        assert!(cached.encounter_read(&cached.active_encounters[0]).is_err());cached.active_encounters[0].engine_snapshot=original;
+        let mut changed=cached.battle.clone();
+        std::sync::Arc::make_mut(&mut changed).tags.push("changed".into());
+        cached.battle=changed;
+        assert!(cached.encounter_read(&cached.active_encounters[0]).is_err());
+        assert!(cached.battle_snapshots().uses(&cached.battle));
+        assert!(cached.battle_snapshots().try_restore(&cached.active_encounters[0].engine_snapshot).is_err());
     }
 
     #[test]
@@ -205,14 +278,54 @@ mod tests {
     }
 
 
+    #[test]
+    fn live_intention_consumption_reports_actual_legality_and_preserves_doctrine_order() {
+        let mut world=live_world(1);hunt(&mut world,PlayerId(0));
+        let mut plain=world.clone();
+        let offered=loop {
+            if let Some(offered)=world.live_battle_request(PlayerId(0)).unwrap()&&offered.cutoff>world.active_encounters[0].frontier {break offered;}
+            let next=world.next_encounter_instant().expect("encounter continues");
+            let before=plain.advance_encounters_through(next,1).unwrap();
+            let after=world.advance_encounters_with_intents(next,1,&[]).unwrap();
+            assert_eq!(before,after.work);assert!(after.consumptions.is_empty());assert_eq!(plain.snapshot(),world.snapshot());
+        };
+        let LiveBattleOpportunity {context,cutoff,request}=offered;
+        let (option,offered)=request.options.iter().enumerate().find(|(_,option)|!option.sources.is_empty()&&!request.target_groups[option.target_group as usize].is_empty()).unwrap();
+        let target=request.target_groups[offered.target_group as usize][0].actor;
+        let turn=a2_protocol::Turn {acts:Vec::new(),action:a2_protocol::Action::BattleMove {option:option as u32,instance:offered.sources[0].instance,target,aim:None}};
+        let intent=world.live_battle_intent(PlayerId(0),&context,&turn).unwrap();
+        let before=&world.active_encounters[0].engine_snapshot;
+        let engine=Battle::try_restore(&world.battle,before).unwrap();let mut changed=engine.state().clone();
+        changed.actors[0].abilities[intent.instance.index()].ready_at=context.ready_tick+1;
+        let frame=postcard::to_extend(&changed,before[..40].to_vec()).unwrap();Battle::try_restore(&world.battle,&frame).unwrap();
+        world.active_encounters[0].engine_snapshot=frame;
+        let candidate=LiveBattleIntent {context:context.clone(),actor:PlayerId(0),intent};
+        let mut consumed=Vec::new();
+        loop {let advanced=world.advance_encounters_with_intents(cutoff,1,std::slice::from_ref(&candidate)).unwrap();let work=advanced.work;consumed.extend(advanced.consumptions);if work==0 {break;}}
+        assert_eq!(consumed.len(),1);assert_eq!(consumed[0].context,context);
+        assert_eq!(consumed[0].result,Err(a2_battle::Reject::IllegalIntent(a2_battle::LegalityReason::Cooldown)));
+        assert!(world.active_encounters[0].boundaries.iter().any(|boundary|matches!(boundary.event,BoundaryEvent::RejectedIntent {actor:ActorId(0),..})));
+        assert!(!world.active_encounters[0].choices.is_empty());
+        let restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();assert_eq!(restored.snapshot(),world.snapshot());
+    }
+
 }
+
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct LiveBattleOpportunity {pub context:a2_protocol::EncounterContext,pub cutoff:SimInstant,pub request:a2_protocol::BattleRequest}
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct LiveBattleIntent {pub context:a2_protocol::EncounterContext,pub actor:PlayerId,pub intent:ActionIntent}
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct LiveBattleConsumption {pub context:a2_protocol::EncounterContext,pub actor:PlayerId,pub result:Result<(),a2_battle::Reject>}
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct EncounterAdvance {pub work:u32,pub consumptions:Vec<LiveBattleConsumption>}
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct ActiveEncounter {
     pub id:EncounterId,pub generation:u32,pub battle_fingerprint:[u8;32],pub anchor:SimInstant,pub frontier:SimInstant,
     pub participants:Vec<PlayerId>,pub engine_snapshot:Vec<u8>,pub settled:bool,
     pub event_watermark:u32,pub choices:Vec<(ActorId,ActionIntent)>,
-    pub queued:Vec<(PlayerId,ActionIntent)>,pub boundaries:Vec<BoundaryReceipt>,
+    pub boundaries:Vec<BoundaryReceipt>,
     pub boss:Option<BossContinuation>,
     pub(crate) owner:EncounterOwner,
     pub(crate) nerve:crate::bridge::NervePublication,
@@ -288,7 +401,7 @@ impl World {
         self.retime_live_nerve(&pending.battle.pair,&mut pending.battle.setup,anchor);
         let engine_snapshot=Battle::try_new(&self.battle,&pending.battle.setup,Recorder::Log)?.snapshot();
         self.bind_encounter(id,&pending.battle.pair,anchor);
-        self.active_encounters.push(ActiveEncounter {id,generation:1,battle_fingerprint:self.battle_fp,anchor,frontier:anchor,participants:pending.battle.pair.to_vec(),engine_snapshot,settled:false,event_watermark:0,choices:Vec::new(),queued:Vec::new(),boundaries:Vec::new(),boss:None,owner:EncounterOwner::Players(pending),nerve:Default::default()});
+        self.active_encounters.push(ActiveEncounter {id,generation:1,battle_fingerprint:self.battle_fp,anchor,frontier:anchor,participants:pending.battle.pair.to_vec(),engine_snapshot,settled:false,event_watermark:0,choices:Vec::new(),boundaries:Vec::new(),boss:None,owner:EncounterOwner::Players(pending),nerve:Default::default()});
         self.active_encounters.sort_by_key(|encounter|encounter.id);Ok(id)
     }
     pub fn encounter_for(&self,player:PlayerId)->Option<&ActiveEncounter> {self.active_encounters.iter().find(|encounter|!encounter.settled&&encounter.participants.contains(&player))}
@@ -300,10 +413,19 @@ impl World {
         }
     }
 
+    fn encounter_read(&self,encounter:&ActiveEncounter)->Result<std::sync::Arc<a2_battle::engine::BattleSnapshotRead>,String> {
+        let mut entries=self.encounter_reads.lock();
+        if let Some(entry)=entries.iter().find(|entry|entry.id==encounter.id&&entry.bytes==encounter.engine_snapshot&&entry.snapshots.uses(&self.battle)) {return Ok(entry.read.clone());}
+        let snapshots=self.battle_snapshots();
+        let read=std::sync::Arc::new(snapshots.read(&encounter.engine_snapshot)?);
+        entries.retain(|entry|entry.id!=encounter.id&&self.active_encounters.iter().any(|held|held.id==entry.id));
+        entries.push(EncounterRead {id:encounter.id,bytes:encounter.engine_snapshot.clone(),snapshots,read:read.clone()});
+        Ok(read)
+    }
     fn encounter_due(&self,encounter:&ActiveEncounter)->SimInstant {
-        let engine=Battle::try_restore(&self.battle,&encounter.engine_snapshot).expect("retained encounter is valid");
-        if engine.is_over() {return encounter.frontier;}
-        let due=tick_instant(encounter.anchor,engine.next_tick().unwrap_or(engine.now()),self.battle_tick_millis).expect("encounter timeline fits").max(encounter.frontier);
+        let read=self.encounter_read(encounter).expect("retained encounter is valid");
+        if read.is_over() {return encounter.frontier;}
+        let due=tick_instant(encounter.anchor,read.due_tick(),self.battle_tick_millis).expect("encounter timeline fits").max(encounter.frontier);
         self.encounter_boundaries.iter().filter(|boundary|boundary.id==encounter.id).map(|boundary|boundary.at).min().map_or(due,|boundary|due.min(boundary))
     }
 
@@ -327,8 +449,8 @@ impl World {
     pub fn encounter_consumed(&self,id:EncounterId,player:PlayerId)->Result<Vec<(ItemKindId,u16)>,String> {
         let encounter=self.active_encounters.iter().find(|encounter|encounter.id==id).ok_or("encounter is unknown")?;
         let slot=encounter.participants.iter().position(|member|*member==player).ok_or("player is not an encounter participant")?;
-        let engine=Battle::try_restore(&self.battle,&encounter.engine_snapshot)?;
-        engine.carryover()[slot].consumed.iter().map(|(item,quantity)|{
+        let read=self.encounter_read(encounter)?;
+        read.consumed(ActorId(u16::try_from(slot).map_err(|_|"encounter actor slot exceeds domain")?))?.iter().map(|(item,quantity)|{
             let kind=self.links.consumables.iter().position(|linked|*linked==Some(*item)).ok_or("battle consumable has no world counterpart")?;
             Ok((ItemKindId(u16::try_from(kind).expect("item kind fits")),*quantity))
         }).collect()
@@ -355,8 +477,9 @@ impl World {
         let attributes=self.combatant(player,actor,false,&[]).attributes;
         let species=self.bridge().player_species;
         let instant=self.encounter_owners.iter().flatten().map(|owner|owner.instant).max().unwrap_or(self.time.into()).max(self.time.into());
+        let snapshots=self.battle_snapshots();
         let encounter=&mut self.active_encounters[at];
-        let mut engine=Battle::try_restore(&self.battle,&encounter.engine_snapshot).expect("active encounter restores");
+        let mut engine=snapshots.try_restore(&encounter.engine_snapshot).expect("active encounter restores");
         let tick=boundary_tick(encounter.anchor,instant,self.battle_tick_millis).expect("condition boundary fits battle time");let first_tests=engine.state().nerve_tests.len();
         let mut events=Vec::new();
         if let Some(status)=self.links.conditions[condition.index()] {events.push(BoundaryEvent::CarriedStatus {actor,status,stacks});}
@@ -374,8 +497,9 @@ impl World {
 
     pub(crate) fn sync_encounter_weather(&mut self) {
         let instant=self.encounter_owners.iter().flatten().map(|owner|owner.instant).max().unwrap_or(self.time.into()).max(self.time.into());
+        let snapshots=self.battle_snapshots();
         for encounter in self.active_encounters.iter_mut().filter(|encounter|!encounter.settled) {
-            let mut engine=Battle::try_restore(&self.battle,&encounter.engine_snapshot).expect("active encounter restores");
+            let mut engine=snapshots.try_restore(&encounter.engine_snapshot).expect("active encounter restores");
             let tick=boundary_tick(encounter.anchor,instant,self.battle_tick_millis).expect("weather boundary fits battle time");let mut changed=false;let first_tests=engine.state().nerve_tests.len();
             let dark=self.content.ground(encounter.owner.location()).contains(&a2_content::Ground::Dark);
             for (ground,present) in [(a2_battle::tempo::Ground::Soft,self.weather==a2_base::Weather::Rain),(a2_battle::tempo::Ground::Dim,dark||self.weather==a2_base::Weather::Fog)] {
@@ -399,7 +523,7 @@ impl World {
         let instant=self.encounter_owners.iter().flatten().map(|owner|owner.instant).max().unwrap_or(self.time.into()).max(self.time.into());
         let mut encounter=self.active_encounters.remove(at);
         let actor=ActorId(u16::try_from(encounter.participants.iter().position(|id|*id==player).expect("participant present")).expect("actor fits"));
-        let pack=self.battle.clone();let mut engine=Battle::try_restore(&pack,&encounter.engine_snapshot).expect("active encounter restores");
+        let snapshots=self.battle_snapshots();let mut engine=snapshots.try_restore(&encounter.engine_snapshot).expect("active encounter restores");
         let tick=boundary_tick(encounter.anchor,instant,self.battle_tick_millis).expect("body boundary fits battle time");let first_tests=engine.state().nerve_tests.len();
         let event=event(actor);encounter.boundaries.push(BoundaryReceipt {tick,event_watermark:engine.state().next_event,occurrence_watermark:engine.occurrence_watermark(),event:event.clone()});
         engine.apply_boundary(tick,event).expect("body boundary follows all earlier combat events");
@@ -412,42 +536,27 @@ impl World {
         self.active_encounters.insert(at,encounter);true
     }
 
-    pub fn queue_encounter_intent(&mut self,id:EncounterId,generation:u32,player:PlayerId,intent:ActionIntent)->Result<(),String> {
-        let encounter=self.active_encounters.iter_mut().find(|encounter|encounter.id==id&&!encounter.settled).ok_or("encounter is not active")?;
-        if generation!=encounter.generation||!encounter.participants.contains(&player) {return Err("stale encounter generation or actor binding".into());}
-        if let Some((_,queued))=encounter.queued.iter_mut().find(|(actor,_)|*actor==player) {*queued=intent;} else {encounter.queued.push((player,intent));encounter.queued.sort_by_key(|(player,_)|*player);}
-        Ok(())
-    }
-
-    pub fn clear_encounter_intent(&mut self,player:PlayerId)->bool {
-        let mut cleared=false;
-        for encounter in self.active_encounters.iter_mut().filter(|encounter|!encounter.settled) {
-            let before=encounter.queued.len();encounter.queued.retain(|(actor,_)|*actor!=player);cleared|=encounter.queued.len()!=before;
-        }
-        cleared
-    }
-
-    pub fn battle_choice_for(&self,player:PlayerId)->Result<Option<a2_battle::ChoiceRequest>,String> {
+    fn live_battle_choice(&self,player:PlayerId)->Result<Option<(a2_protocol::EncounterContext,SimInstant,PendingBattle)>,String> {
         let Some(encounter)=self.encounter_for(player) else {return Ok(None);};
-        let mut engine=Battle::try_restore(&self.battle,&encounter.engine_snapshot)?;
-        if engine.state().pending.is_none() {return Ok(None);}
-        Ok(match engine.advance_through(engine.now(),0) {BoundedStep::Need(request) if encounter.participants.get(request.actor.index())==Some(&player)=>Some(request),_=>None})
+        let slot=encounter.participants.iter().position(|member|*member==player).expect("encounter contains participant");
+        let snapshots=self.battle_snapshots();let engine=snapshots.try_restore(&encounter.engine_snapshot)?;
+        let Some(choice)=engine.upcoming_choice(ActorId(u16::try_from(slot).expect("actor slot fits"))) else {return Ok(None);};
+        let context=a2_protocol::EncounterContext {episode:encounter.id.episode,index:encounter.id.index,generation:encounter.generation,clock:choice.clock,clock_generation:choice.generation,ready_tick:choice.ready_tick};
+        let cutoff=tick_instant(encounter.anchor,choice.ready_tick,self.battle_tick_millis)?.max(encounter.frontier);
+        let waiting=PendingBattle {player,episode:encounter.id.episode,index:encounter.id.index,actor:u16::try_from(slot).expect("actor slot fits"),view:Box::new(choice.view),party:encounter.participants.clone()};
+        Ok(Some((context,cutoff,waiting)))
     }
 
-    pub fn live_battle_request(&self,player:PlayerId)->Result<Option<(EncounterId,u32,a2_protocol::BattleRequest)>,String> {
-        let Some(request)=self.battle_choice_for(player)? else {return Ok(None);};
-        let encounter=self.encounter_for(player).expect("choice belongs to a retained encounter");
-        let waiting=PendingBattle {player,episode:encounter.id.episode,index:encounter.id.index,actor:request.actor.0,view:Box::new(request.view),party:encounter.participants.clone()};
-        Ok(Some((encounter.id,encounter.generation,self.battle_request(&waiting))))
+    pub fn live_battle_request(&self,player:PlayerId)->Result<Option<LiveBattleOpportunity>,String> {
+        Ok(self.live_battle_choice(player)?.map(|(context,cutoff,waiting)|LiveBattleOpportunity {context,cutoff,request:self.battle_request(&waiting)}))
     }
 
-    pub fn queue_live_battle_move(&mut self,id:EncounterId,generation:u32,player:PlayerId,option:u32,instance:u32,target:Option<u16>,aim:Option<&str>)->Result<(),String> {
-        let request=self.battle_choice_for(player)?.ok_or("no live combat opportunity for this player")?;
-        let encounter=self.encounter_for(player).expect("choice belongs to a retained encounter");
-        if encounter.id!=id||encounter.generation!=generation {return Err("stale encounter context".into());}
-        let waiting=PendingBattle {player,episode:id.episode,index:id.index,actor:request.actor.0,view:Box::new(request.view),party:encounter.participants.clone()};
-        let intent=self.battle_intent_for(&waiting,option,instance,target,aim).map_err(|error|format!("illegal combat intention: {error:?}"))?;
-        self.queue_encounter_intent(id,generation,player,intent)
+    pub fn live_battle_intent(&self,player:PlayerId,context:&a2_protocol::EncounterContext,turn:&a2_protocol::Turn)->Result<ActionIntent,String> {
+        let (current,_,waiting)=self.live_battle_choice(player)?.ok_or("no upcoming combat opportunity")?;
+        if &current!=context {return Err("stale encounter clock context".into());}
+        if !turn.acts.is_empty() {return Err("instant acts cannot accompany a committed battle choice".into());}
+        let a2_protocol::Action::BattleMove {option,instance,target,aim}=&turn.action else {return Err("battle opportunity requires a battle move".into());};
+        self.battle_intent_for(&waiting,*option,*instance,*target,aim.as_deref()).map_err(|error|format!("illegal combat intention: {error:?}"))
     }
 
     pub(crate) fn begin_live_episode(&mut self,leader:PlayerId) {
@@ -483,6 +592,7 @@ impl World {
     }
 
     pub fn next_encounter_instant(&self)->Option<SimInstant> {
+        self.encounter_reads.retain(&self.active_encounters);
         let active=self.active_encounters.iter().filter(|encounter|!encounter.settled||encounter.owner.world().is_none()).map(|encounter|self.encounter_due(encounter));
         let scheduled=self.live_episodes.iter().filter(|episode|!episode.retreated&&!self.active_encounters.iter().any(|encounter|!encounter.settled&&encounter.id.episode==episode.activity.id)).filter_map(|episode|episode.encounters.get(usize::from(episode.next_index)).map(|meeting|meeting.at));
         active.chain(scheduled).min()
@@ -491,12 +601,16 @@ impl World {
     /// One unit is one encounter admission, engine occurrence or decision. Independent
     /// fights are selected by instant and then encounter identity, never viewer state.
     pub fn advance_encounters_through(&mut self,horizon:SimInstant,budget:u32)->Result<u32,String> {
-        let mut used=0;
+        Ok(self.advance_encounters_with_intents(horizon,budget,&[])?.work)
+    }
+
+    pub fn advance_encounters_with_intents(&mut self,horizon:SimInstant,budget:u32,candidates:&[LiveBattleIntent])->Result<EncounterAdvance,String> {
+        let mut used=0;let mut consumptions=Vec::new();
         while used<budget {
             let Some(next)=self.next_encounter_instant() else {break;};
             if next>horizon {break;}
             let active=self.active_encounters.iter().enumerate().filter(|(_,encounter)|!encounter.settled||encounter.owner.world().is_none()).map(|(at,encounter)|(self.encounter_due(encounter),encounter.id,at)).filter(|(instant,_,_)|*instant==next).min();
-            self.time=next.minute;
+            self.move_clock(next.minute);
             if let Some((_,_,at))=active {
                 #[cfg(feature = "memory-audit")] crate::memory::capture(self);
                 let mut encounter=self.active_encounters.remove(at);
@@ -507,7 +621,7 @@ impl World {
                 for &player in &encounter.participants {self.encounter_owners[player.index()].as_mut().expect("encounter body has an owner").instant=next;}
                 let alive_until=next.minute.plus_minutes(u32::from(next.subminute_millis>0));
                 for &participant in &encounter.participants {if let Some(activity)=&mut self.players[participant.index()].activity {activity.ends=activity.ends.max(alive_until);}}
-                let pack=self.battle.clone();let mut engine=Battle::try_restore(&pack,&encounter.engine_snapshot)?;
+                let snapshots=self.battle_snapshots();let mut engine=snapshots.try_restore(&encounter.engine_snapshot)?;
                 let tick=horizon_tick(encounter.anchor,next,self.battle_tick_millis)?;
                 let was_pending=engine.state().pending.is_some();
                 let boundary=self.encounter_boundaries.iter().enumerate().filter(|(_,boundary)|boundary.id==encounter.id&&boundary.at==next).min_by_key(|(at,boundary)|(boundary.at,*at)).map(|(at,_)|at);
@@ -526,11 +640,16 @@ impl World {
                     BoundedStep::Need(_) if !was_pending=>{},
                     BoundedStep::Need(request)=>{
                         let player=encounter.participants.get(request.actor.index()).copied();
-                        let chosen=player.and_then(|player|encounter.queued.iter().position(|(queued,_)|*queued==player)).map(|at|encounter.queued.remove(at).1);
-                        let mut doctrine=Doctrine::new(&pack);
+                        let (_,clock)=engine.state().pending.expect("request has a pending clock");
+                        let context=a2_protocol::EncounterContext {episode:encounter.id.episode,index:encounter.id.index,generation:encounter.generation,clock,clock_generation:engine.state().actors[request.actor.index()].clocks[usize::from(clock)].generation,ready_tick:engine.now()};
+                        let candidate=player.and_then(|player|candidates.iter().find(|candidate|candidate.actor==player&&candidate.context==context));
+                        let chosen=candidate.map(|candidate|candidate.intent.clone());
+                        let mut doctrine=Doctrine::new(&self.battle);
                         let fallback=doctrine.choose(&request.view);
                         let intent=chosen.unwrap_or_else(||fallback.clone());
-                        let applied=if engine.submit(request.actor,intent.clone()).is_ok() {intent} else {
+                        let submitted=engine.submit(request.actor,intent.clone());
+                        if let Some(candidate)=candidate {consumptions.push(LiveBattleConsumption {context,actor:candidate.actor,result:submitted});}
+                        let applied=if submitted.is_ok() {intent} else {
                             let event=BoundaryEvent::RejectedIntent {actor:request.actor,ability:intent.ability};
                             encounter.boundaries.push(BoundaryReceipt {tick:engine.now(),event_watermark:engine.state().next_event,occurrence_watermark:engine.occurrence_watermark(),event:event.clone()});
                             engine.apply_boundary(engine.now(),event)?;
@@ -613,13 +732,13 @@ impl World {
                     self.retime_live_nerve(&prepared.party,&mut prepared.setup,next);
                     let engine_snapshot=Battle::try_new(&self.battle,&prepared.setup,Recorder::Log)?.snapshot();
                     let id=EncounterId {episode:episode.activity.id,index:meeting.index};self.bind_encounter(id,&prepared.party,next);
-                    self.active_encounters.push(ActiveEncounter {id,generation:1,battle_fingerprint:self.battle_fp,anchor:next,frontier:next,participants:prepared.party.clone(),engine_snapshot,settled:false,event_watermark:0,choices:Vec::new(),queued:Vec::new(),boundaries:Vec::new(),boss,owner:EncounterOwner::World(prepared),nerve:Default::default()});
+                    self.active_encounters.push(ActiveEncounter {id,generation:1,battle_fingerprint:self.battle_fp,anchor:next,frontier:next,participants:prepared.party.clone(),engine_snapshot,settled:false,event_watermark:0,choices:Vec::new(),boundaries:Vec::new(),boss,owner:EncounterOwner::World(prepared),nerve:Default::default()});
                     self.active_encounters.sort_by_key(|encounter|encounter.id);
                 } else {self.live_episodes[at].next_index+=1;}
             }
             used+=1;
         }
-        Ok(used)
+        Ok(EncounterAdvance {work:used,consumptions})
     }
 
     fn publish_encounter_bodies(&mut self,encounter:&mut ActiveEncounter,engine:&Battle<'_>)->Result<(),String> {
@@ -724,7 +843,8 @@ impl World {
                 EncounterOwner::Players(players)=>(players.battle.pair.as_slice(),players.battle.episode,0,players.event_start),
             };
             if encounter.generation==0||encounter.battle_fingerprint!=self.battle_fp||encounter.participants!=members||encounter.participants.iter().any(|player|player.index()>=self.players.len())||encounter.participants.iter().enumerate().any(|(slot,player)|encounter.participants[..slot].contains(player))||encounter.owner.starting_hp().len()!=encounter.participants.len()||self.active_encounters[..at].iter().any(|other|!other.settled&&!encounter.settled&&other.participants.iter().any(|player|encounter.participants.contains(player))) {return Err("live encounter ownership violated".into());}
-            let engine=Battle::try_restore(&self.battle,&encounter.engine_snapshot)?;
+            let snapshots=self.battle_snapshots();
+            let engine=snapshots.try_restore(&encounter.engine_snapshot)?;
             let engine_instant=tick_instant(encounter.anchor,engine.now(),self.battle_tick_millis)?;
             let lead=(i64::from(engine_instant.minute.0)-i64::from(encounter.frontier.minute.0))*60_000+i64::from(engine_instant.subminute_millis)-i64::from(encounter.frontier.subminute_millis);
             if encounter.frontier<encounter.anchor||encounter.frontier.minute>self.time||lead>=i64::from(self.battle_tick_millis)||!engine.is_over()&&lead<0 {return Err("encounter causal frontier violated".into());}
@@ -738,14 +858,15 @@ impl World {
                 let binding=self.encounter_owners[player.index()];
                 if !encounter.settled&&binding.is_none_or(|binding|binding.id!=encounter.id||binding.actor.index()!=slot||binding.terminal!=(engine.is_over()&&encounter.nerve.finalized)||binding.instant!=encounter.frontier) {return Err("encounter body binding violated".into());}
             }
-            if encounter.boundaries.iter().any(|boundary|boundary.event_watermark>engine.state().next_event||boundary.occurrence_watermark>engine.state().seq)||encounter.event_watermark>engine.state().next_event||encounter.settled&&!engine.is_over()||encounter.id.episode!=episode||encounter.id.index!=index||encounter.anchor.minute>self.time||encounter.owner.location().index()>=self.locations.len()||event_start as usize>self.chronicle.len()||engine.state().actors.len()<encounter.participants.len()||encounter.participants.iter().enumerate().any(|(slot,_)|engine.state().actors[slot].id.index()!=slot||engine.state().actors[slot].species!=self.bridge().player_species)||encounter.queued.windows(2).any(|pair|pair[0].0>=pair[1].0)||encounter.queued.iter().any(|(player,_)|!encounter.participants.contains(player))||encounter.boundaries.windows(2).any(|pair|pair[0].tick>pair[1].tick||pair[0].event_watermark>pair[1].event_watermark||pair[0].occurrence_watermark>pair[1].occurrence_watermark) {return Err("live encounter settlement watermark violated".into());}
+            if encounter.boundaries.iter().any(|boundary|boundary.event_watermark>engine.state().next_event||boundary.occurrence_watermark>engine.state().seq)||encounter.event_watermark>engine.state().next_event||encounter.settled&&!engine.is_over()||encounter.id.episode!=episode||encounter.id.index!=index||encounter.anchor.minute>self.time||encounter.owner.location().index()>=self.locations.len()||event_start as usize>self.chronicle.len()||engine.state().actors.len()<encounter.participants.len()||encounter.participants.iter().enumerate().any(|(slot,_)|engine.state().actors[slot].id.index()!=slot||engine.state().actors[slot].species!=self.bridge().player_species)||encounter.boundaries.windows(2).any(|pair|pair[0].tick>pair[1].tick||pair[0].event_watermark>pair[1].event_watermark||pair[0].occurrence_watermark>pair[1].occurrence_watermark) {return Err("live encounter settlement watermark violated".into());}
             tick_instant(encounter.anchor,engine.now(),self.battle_tick_millis)?;
             encounter.owner.setup().validate(&self.battle)?;
         }
         for (slot,binding) in self.encounter_owners.iter().enumerate() {if let Some(binding)=binding {if self.active_encounters.iter().all(|encounter|encounter.settled||encounter.id!=binding.id||!encounter.participants.contains(&PlayerId(u32::try_from(slot).expect("player index fits")))) {return Err("encounter body index names no live owner".into());}}}
         for boundary in &self.encounter_boundaries {
             let encounter=self.active_encounters.iter().find(|encounter|encounter.id==boundary.id&&!encounter.settled).ok_or("pending encounter boundary has no live owner")?;
-            Battle::try_restore(&self.battle,&encounter.engine_snapshot)?;
+            let snapshots=self.battle_snapshots();
+            snapshots.try_restore(&encounter.engine_snapshot)?;
             let actor=match boundary.event {
                 BoundaryEvent::FeltStress {actor,..}=>actor,
                 BoundaryEvent::CarriedStatus {actor,status,..}=>{if status.index()>=self.battle.statuses.len() {return Err("pending encounter status is unknown".into());}actor},

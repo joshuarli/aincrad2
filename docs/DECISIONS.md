@@ -361,6 +361,11 @@ client and scripted inputs), and nothing checks the simulation compiles for a br
 *Revisit:* when the observer starts, bring back the browser build, generated contracts and a native-versus-browser
 hash comparison together, and decide then whether an MCP server returns.
 
+Revision, 2026-10-18: `packages/sdk` is a Bun TypeScript client of the native realm server.
+`tools/protocol-export` generates its declarations and runtime validators from Rust wire types.
+Shared Rust fixtures and deterministic session replay check the client contract. Generation stays
+in development tooling. The browser simulation, WASM build and MCP server remain retired.
+
 ### D54 — Three dependencies gone: clap, kdl, miette
 `clap` is replaced by `lexopt` and hand-written usage text in each tool; the `kdl` crate by Cardinal's own
 reader (`crates/cardinal/src/kdl.rs`); `miette` by one-line errors (`path:line: message`, syntax errors
@@ -666,6 +671,10 @@ schema, the card schema, `cards-schema`) are removed; D53 records the earlier re
 Validation lives in Rust (`Calibrator::validate`, the checks in `a2-cards`), and the card format the pack prompt
 shows is `docs/content/card-format.md`, kept by hand and tested against the card types. Reason: nothing consumed
 the schemas and each cost a build step. *Revisit:* if a second implementation of a contract appears.
+
+Revision, 2026-10-18: the native server now has a TypeScript consumer. Its SDK uses generated
+declarations and runtime validators, revising D53 and D88 for the game wire contract only.
+The exporter does not generate JSON Schema or restore calibration and card schemas.
 
 ### D89 — The report hides nothing: no dropdowns
 Owner decision, 2026-10-10. The history report has no `<details>`, collapsed sections or click-to-expand
@@ -1204,3 +1213,60 @@ prices were `u32` already. Postcard writes a `u16` and a `u32` below 65,536 as t
 byte for byte the same apart from its format number, and `RELEASE_FORMAT`, `SAVE_FORMAT` and `RUN_FORMAT` do not change: a release or run
 of an older pack is refused by the pack's version, as before. This changes the content schema and the release's world payload. *Reversed
 by* an owner decision to cap a floor's money at `u16`, which would end the ladder at floor 10.
+
+### D135 — Local SDK commands and episode outcomes share the authoritative session
+SDK/server campaign, 2026-10-18. A loopback gateway forwards bounded requests to the
+durable writer over a private Unix socket. Caller-selected profiles have no
+authentication; durable profile ownership, authority generations and subjective
+observations retain the game's existing rules. Rust serde types generate the Bun
+SDK's declarations and runtime validators. Offline controllers use an explicit-
+advance framed `GameSession` host and replay its full archive rather than parsing the
+text client. Applied receipts expose the normalized input order. Typed lifecycle
+events link that order to exact simulation transitions and actor-visible completion
+evidence; receipt application alone cannot establish activity completion. Lifecycle
+state changes protocol 43 to 44, session format 2 to 3 and save format 77 to 78.
+Existing initialized realms retain their original executable and release; no
+automatic migration is provided. *Reversed by* an owner-selected transport or
+migration contract that preserves authority, subjective knowledge and deterministic
+replay.
+
+### D136 — A local profile admits one ordinary lifetime character
+SDK/server campaign, 2026-10-18. Fresh enrollment is an ordered session input that
+appends a dense actor ID and uses the ordinary entrant constructor at current world
+time. Keyed draws retain the seed and assigned ID; existing actors keep their IDs and
+seeded behavior. Names come from unused eligible authored handles, excluding retired
+and cast-reserved names. Server admission stops at the smaller of 1,000 retained
+characters and that name pool, counting dead actors. An initialized larger seeded
+realm remains readable. A profile already bound through admission or an operator
+claim cannot replace its character after death. Assignment, generation-1 authority,
+receipt, journal and outbox share a fenced transaction; same-key retries recover the
+original receipt. Refusal changes no actor-indexed state. No credentials, invitation
+system or name editing is introduced. *Reversed by* an owner-selected population or
+lifetime policy recorded in authoritative inputs and preserving deterministic replay.
+
+### D137 — A live decision reads one committed observation and opportunity set
+SDK/server campaign, 2026-10-18. Sequential observation and opportunity requests can
+span successive paced commits and prevent a controller from finding a matching pair.
+Protocol 45 requires the observation payload to include its offered opportunities under
+one fenced writer identity. The SDK runner consumes that payload; separate opportunity
+reads remain available to raw callers. A run requires a caller-selected simulation
+expiry, with optional wall-clock cancellation. Session format 3 and save format 78 are
+unchanged by the read contract. *Reversed by* an atomic decision-read contract that
+preserves subjective views and lets a controller act while the realm advances.
+
+### D138 — Asynchronous battle controllers submit advance intentions
+SDK/server campaign, 2026-10-18. The owner selected advance intentions because an
+exact-ready battle request has no positive HTTP response window. A controller chooses
+from its current subjective view before its scheduled readiness. The intention binds
+the encounter, actor and readiness clock; ordinary combat execution revalidates that
+binding and current legality after applying intervening boundaries. Only actual engine
+consumption can produce an applied receipt. Missing or invalid intentions use doctrine,
+and a rejected intention reports refusal rather than claiming the selected move ran.
+Other combat and world work retain their timing. No encounter pause or future-state
+projection is introduced. Protocol 46 requires readiness clock bindings and exact
+simulation `now` in an atomic observation; the display clock cannot establish a
+deadline. Session format 4 owns canonical queued intentions, and save format 79 removes
+the superseded world-level queue. Older formats are explicitly incompatible, with
+initialized realms and their matching artifacts preserved. *Reversed by* an
+owner-selected combat timing contract with
+ deterministic replay and explicit treatment of world events during encounter pauses.

@@ -10,6 +10,7 @@ mod experiments;
 mod release_experiments;
 mod json_seed;
 mod session_host;
+mod sdk_session;
 #[cfg(feature="authoring")]
 mod exercise;
 mod health;
@@ -93,6 +94,8 @@ Commands:
   experiment report <BUNDLE> <OUTPUT>
   session run <SCENARIO.json> --release <PATH> -o <OUTPUT>
   session verify <ARCHIVE>
+  sdk-session --release <PATH> (--seed <DECIMAL> | --checkpoint <PATH>) [--archive <DIR>]
+  sdk-session-verify <ARCHIVE>
   summary <RUN>
   stuck <RUN> [--at <DAY>]
   guilds <RUN>
@@ -510,7 +513,13 @@ impl PeakState {
 struct BenchRow { code:String, target:String, seed:u64, players:u16, day_cap:u32, elapsed_micros:u64, final_hash:String, allocation_audit:bool, memory_audit:bool, metrics:Metrics }
 
 fn main() -> ExitCode {
-    match parse(std::env::args_os().skip(1)) {
+    let args:Vec<OsString>=std::env::args_os().skip(1).collect();
+    match args.first().and_then(|argument|argument.to_str()) {
+        Some("sdk-session")=>return match sdk_session::run_cli(args.into_iter().skip(1)) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
+        Some("sdk-session-verify")=>return match sdk_session::verify_cli(args.into_iter().skip(1)) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
+        _=>{},
+    }
+    match parse(args) {
         Ok(Parsed::Help) => { print!("{HELP}"); ExitCode::SUCCESS }
         Ok(Parsed::Command(cmd)) => match execute(cmd) { Ok(()) => ExitCode::SUCCESS, Err(error) => { eprintln!("error: {error}"); ExitCode::FAILURE } },
         Err(error) => { eprintln!("error: {error}"); ExitCode::from(2) }

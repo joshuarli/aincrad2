@@ -129,13 +129,13 @@
     act('travel', { to: 1 }); act('hunt', { hours: 1 }); location.hash = '#/fight'; G.render();
     check('the fight screen draws the moves as a menu of five groups', document.querySelectorAll('#stage .moves .gcol').length === 5 && /Strike/.test(document.getElementById('stage').textContent) && /Slash/.test(document.getElementById('stage').textContent));
     slashThrough(); location.hash = '#/result'; G.render();
-    check('the result screen draws the take as two medallions, the experience and the col', !!document.querySelector('#stage .medal.xp') && !!document.querySelector('#stage .medal.col') && /\+\d+/.test(document.querySelector('#stage .medals').textContent));
+    check('the result screen tells the take as two figures, the experience and the col', !!document.querySelector('#stage .take .xp') && !!document.querySelector('#stage .take .col') && /\+\d+/.test(document.querySelector('#stage .take').textContent));
     // ---- the same path by clicking: the buttons carry their act and arguments in the page
     fresh(); G.paused = true; location.hash = '#/arrival'; G.render(); app.hidden = false;
     const click = (sel) => { const el = document.querySelector(sel); if (el) el.click(); return !!el; };
     check('the arrival has a button that takes the seat', click('#app [data-act="take-seat"]') && S().seat);
     location.hash = '#/here'; G.render();
-    check('the place offers Accept for the proposal waiting, and clicking it joins the band', click('#app .letter [data-act="reply"]') && S().band === 'West Wind');
+    check('the place offers Accept for the proposal waiting, and clicking it joins the band', click('#app .ask [data-act="reply"]') && S().band === 'West Wind');
     location.hash = '#/travel'; G.render();
     check('the travel graph has a node per way and clicking one walks', click('#app .gnode.go[data-act="travel"]') && S().loc === 1, S().loc);
     location.hash = '#/hunt'; G.render();
@@ -173,7 +173,7 @@
         history.replaceState(null, '', '#/widedemo'); G.render();
         check('an old wide-layout view is drawn in the folio like any other: a plate of the place and the diary on the left', !!document.querySelector('#app .lplate .plate[data-banner="0"]') && !!document.querySelector('#app .lbody .daylog') && G.layouts === undefined);
         history.replaceState(null, '', '#/here'); G.render();
-        check('a ported view (it returns a heading or a plate) is drawn with the folio’s component styles: ported is set and the title is the shell’s', appEl.classList.contains('ported') && !!document.querySelector('#stage > h1.title') && !!document.querySelector('#stage > .kind') && !!document.querySelector('#stage > .orn'));
+        check('a ported view (it returns a heading or a plate) is drawn with the folio’s component styles: ported is set and the title is the shell’s', appEl.classList.contains('ported') && !!document.querySelector('#stage > h1.title') && !!document.querySelector('#stage > .kind') && !document.querySelector('#stage > .orn'));
         delete G.views.sidedemo; delete G.views.widedemo;
         // a view that is shut: the ribbons are dimmed and not walked, the sundial says so
         G.views.shutdemo = () => ({ main: G.ui.html`<p>The book is shut.</p>`, shut: 'end' });
@@ -193,10 +193,10 @@
         check('clicking the sundial holds the clock and clicking it again releases it (replacing the old pause button)', (() => { G.paused = false; G.render(); document.querySelector('#app .sundial .dialbtn').click(); const held = G.paused === true && /held/.test(document.querySelector('#app .sundial .wx.r').textContent); document.querySelector('#app .sundial .dialbtn').click(); const freed = G.paused === false; G.paused = true; G.render(); return held && freed; })());
         check('the sun crosses the arc by day (noon at the top), the moon by night, and the phases are dawn, day, dusk, night', /data-phase="day"/.test(arc(720)) && /orb sun" data-to="-90.0deg"/.test(arc(720)) && /data-phase="night"/.test(arc(120)) && /orb moon" data-to="-60.0deg"/.test(arc(120)) && /data-phase="dusk"/.test(arc(1080)) && /data-phase="dawn"/.test(arc(390)));
         check('an open proposal window is a mark on the arc, and a sweep to a later hour is drawn with its ghost body', /class="win"/.test(arc(1080, { key: 'w', windows: [{ from: 1080, to: 1440 }] })) && /class="sweep"/.test(arc(1080, { key: 's', until: 1440 })) && /orb ghost/.test(arc(1080, { key: 's2', until: 1440 })));
-        check('the diary is headed by the day, a rail of times and dots by kind, and what is ahead today is drawn apart and dashed', /The day so far · day 0/.test(document.querySelector('.daylog .lh .sc').textContent) && document.querySelectorAll('.daylog .day .le').length >= 1 && !!document.querySelector('.daylog .day .le .pt') && !!document.querySelector('.daylog .day li.sep') && !!document.querySelector('.daylog .day .le.ahead'));
-        check('the place is a plate with its hook, its art slot and a tint by kind of place', !!document.querySelector('#app .plate[data-banner="0"][data-tone="town"] .slotcap') && !!document.querySelector('#app .plate .pv svg') && G.ui.placeTone(1) === 'field' && G.ui.placeTone(5) === 'hills' && G.ui.placeTone(3) === 'labyrinth');
+        check('the diary is headed by the day, a time column then the sentence in ruled rows, and what is ahead today is its own head with muted rows', /^The day so far$/.test(document.querySelector('.daylog .lh .sc').textContent) && /Day 0/.test(document.querySelector('.daylog .lh').textContent) && document.querySelectorAll('.daylog .day .le').length >= 1 && !!document.querySelector('.daylog .day .le .tm') && !document.querySelector('.daylog .day .le .pt') && !!document.querySelector('.daylog .day li.sep') && !!document.querySelector('.daylog .day .le.ahead'));
+        check('the place is a banner strip with its hook, its art slot and a tint by kind of place, and no painted scene', !!document.querySelector('#app .plate[data-banner="0"][data-tone="town"] .slotcap') && !!document.querySelector('#app .plate .pv') && !document.querySelector('#app .plate svg') && G.ui.placeTone(1) === 'field' && G.ui.placeTone(5) === 'hills' && G.ui.placeTone(3) === 'labyrinth');
         act('travel', { to: 1 }); history.replaceState(null, '', '#/hunt'); G.render();
-        check('Hunt and Rest carry the plate of the place, and Travel the map as its plate', !!document.querySelector('#app .plate[data-banner="1"][data-tone="field"]') && (history.replaceState(null, '', '#/travel'), G.render(), !!document.querySelector('#app .plate.mapplate .graph .gnode')));
+        check('Hunt and Rest carry the banner of the place, and Travel the map as a figure', !!document.querySelector('#app .plate[data-banner="1"][data-tone="field"]') && (history.replaceState(null, '', '#/travel'), G.render(), !!document.querySelector('#app .mapfig .graph .gnode')));
         act('travel', { to: 0 }); history.replaceState(null, '', '#/rest'); G.render();
         check('the Rest screen draws the night to come on the sundial: the stretch of the dial and a ghost of the body where it ends', !!document.querySelector('#app .sundial svg path.until') && !!document.querySelector('#app .sundial svg circle.until.ghost'));
         check('a figure that changes is drawn at its old value with its new one to count to (the purse in the foot)', (() => { const before = G.state.col; G.state.col = before + 26; history.replaceState(null, '', '#/here'); G.render(); const el = document.querySelector('#app .recto .foot .purse [data-count-to]'); const ok = el && el.dataset.countTo === String(before + 26); G.state.col = before; return !!ok; })());
@@ -220,7 +220,7 @@
         check('consecutive minor entries fold into one (Waited 3 hours, ×3)', !!folded && /×3/.test(folded.textContent));
         for (let i = 0; i < 6; i++) act('wait', { minutes: 360 });
         history.replaceState(null, '', '#/here'); G.render();
-        check('earlier days stay browsable with the day arrows', new RegExp(`day ${G.fmt.day(S().t)}`).test(log().querySelector('.lh .sc').textContent) && !log().querySelector('.dnav .step[disabled][aria-label="The day before"]'));
+        check('earlier days stay browsable with the day arrows', new RegExp(`day ${G.fmt.day(S().t)}`, 'i').test(log().querySelector('.lh').textContent) && !log().querySelector('.dnav .step[disabled][aria-label="The day before"]'));
         G.ui.state.logDay = 0; G.render();
         check('the day before shows that day’s entries and a way back to today, and nothing ahead', /Day 0/.test(log().querySelector('.lh .sc').textContent) && /Won against/.test(log().textContent) && !!log().querySelector('.jump') && !log().querySelector('.day li.sep'));
         check('names in an entry are mentions with a hover card and a sheet', !!log().querySelector('.le .ref[data-ref]'));

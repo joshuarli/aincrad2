@@ -1,0 +1,63 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "aincrad/forced-disconnect"
+version = "1.0.0"
+description = "Resume a session after a forced gateway disconnect without duplicating effects"
+keywords = ["aincrad", "gateway", "recovery"]
+[[task.authors]]
+name = "aincrad"
+
+[metadata]
+difficulty = "hard"
+category = "gameplay"
+tags = ["sdk", "durability", "recovery"]
+expert_time_estimate_min = 15.0
+junior_time_estimate_min = 35.0
+
+[metadata.aincrad]
+scenario = "forced-disconnect"
+seed = 17
+actor = 1
+realm = "forced-disconnect"
+alice_profile = "alice"
+bob_profile = "bob"
+bob_actor = 2
+gateway_url = "http://127.0.0.1:8090"
+deadline_minutes = 60
+max_commands = 64
+
+[verifier]
+timeout_sec = 120.0
+collect = []
+
+[verifier.env]
+AINCRAD_FIXTURE_SERVER_BINARY = "/opt/aincrad/bin/a2-server"
+AINCRAD_FIXTURE_DATABASE_URL = "postgres://aincrad@127.0.0.1:5432/aincradbench"
+AINCRAD_FIXTURE_PREPARED_STATE = "/var/lib/aincrad/@AINCRAD_REALM@/prepared.json"
+AINCRAD_FAULT_RECORD = "/var/lib/aincrad/@AINCRAD_REALM@/fault.json"
+
+[agent]
+timeout_sec = 900.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+mcp_servers = []
+
+[environment.env]
+AINCRAD_SCENARIO = "${AINCRAD_SCENARIO}"
+AINCRAD_SEED = "${AINCRAD_SEED}"
+AINCRAD_ACTOR = "${AINCRAD_ACTOR}"
+AINCRAD_DEADLINE_MINUTES = "${AINCRAD_DEADLINE_MINUTES}"
+AINCRAD_RELEASE_ID = "${AINCRAD_RELEASE_ID}"
+AINCRAD_REALM = "${AINCRAD_REALM}"
+AINCRAD_PROFILE = "${AINCRAD_PROFILE}"
+AINCRAD_GATEWAY_URL = "${AINCRAD_GATEWAY_URL}"
+
+[solution.env]

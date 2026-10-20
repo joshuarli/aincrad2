@@ -20,11 +20,11 @@
             title: 'Journal',
             kind: 'What you have done',
             heading: 'Journal',
-            plate: ui.plate({ place: s.loc, art: ui.placeGraph(s, { height: 200 }), legend: false, cls: 'mapplate', ph: 220, phc: 150, key: 'journal' }),
-            left: html`${Object.keys(tally).length ? ui.sect('Brought down', html`<div class="prs">${Object.entries(tally).map(([k, n]) => html`<div class="pr" data-key="down-${k}">${ui.foe(k)}<span class="muted">×${n}</span></div>`)}</div>`, { key: 'tally' }) : ''}
-                <dl class="facts3 sfacts" data-key="facts"><div><dt>Days lived</dt><dd>${today + 1}</dd></div><div><dt>Fights won</dt><dd>${won}</dd></div><div><dt>Places reached</dt><dd>${walked}</dd></div><div class="wide"><dt>Entries</dt><dd>${lines.length}</dd></div></dl>
+            plate: ui.plate({ place: s.loc, title: 'Journal', caption: 'What you have done, in the pack’s own words.', key: 'journal' }),
+            left: html`${ui.mapFigure(s, { walk: false, compact: true })}${Object.keys(tally).length ? ui.sect('Brought down', html`<div class="prs">${Object.entries(tally).map(([k, n]) => html`<div class="row" data-key="down-${k}"><span>${ui.foe(k)}</span><span class="detail">×${n}</span></div>`)}</div>`, { key: 'tally' }) : ''}
+                <dl class="facts" data-key="facts"><div><dt>Days lived</dt><dd>${today + 1}</dd></div><div><dt>Fights won</dt><dd>${won}</dd></div><div><dt>Places reached</dt><dd>${walked}</dd></div><div><dt>Entries</dt><dd>${lines.length}</dd></div></dl>
                 ${ui.diary(s)}`,
-            main: html`${ui.story(sentence, { sm: true, key: 'story' })}
+            main: html`${ui.story(sentence, { key: 'story' })}
                 ${lines.length === 0 ? html`<p class="unheard">Nothing yet.</p>` : ui.pager(lines, { key: 'journal', noun: 'entries', title: 'The journal', render: (l) => html`<div class="jrow"><span class="when">${fmt.day(l.t) === today ? 'Today' : `Day ${fmt.day(l.t)}`} ${fmt.clock(l.t)}</span><span>${ui.mentions(say(l.text), ix)}</span></div>` })}`,
         };
     };

@@ -415,10 +415,6 @@ impl World {
         let (location,observed_from,xp,col)=prior.map_or((p.body.location,self.time,None,None),|row|(row.location,row.observed_from,Some(u32::try_from(total.checked_sub(row.xp).expect("XP cannot decrease")).expect("episode XP fits")),Some(i64::from(p.wallet)-i64::from(row.col))));
         trace.events.push(TuningEvent::Episode {player,episode:activity.id,action:activity.action.clone(),location,start:activity.started,observed_from,end:self.time,planned_end:activity.ends,end_reason,xp,col});
     })}
-    pub(crate) fn tuning_current_episode_ended(&mut self,player:PlayerId,end_reason:EpisodeEnd) {
-        if self.tuning_trace.is_none() {return;}
-        observer(|| {if let Some(activity)=self.players[player.index()].activity.clone() {self.tuning_episode_ended(player,&activity,end_reason);}});
-    }
     /// Crafting time is the paced activity actually worked, including slower attempts at unknown recipes.
     pub(crate) fn tuning_craft_minutes(&self,player:PlayerId)->Option<u32> {
         self.players[player.index()].activity.as_ref().filter(|activity|matches!(activity.action,Action::Make {..}|Action::Repair {..})).map(|activity|self.time.0.checked_sub(activity.started.0).expect("practice follows its start"))

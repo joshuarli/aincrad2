@@ -5,6 +5,12 @@ docs; why it is shaped as it is is in [DECISIONS.md](DECISIONS.md).
 
 ## In flight
 
+The [local SDK and server campaign](../campaign-sdk-server.md) adds a Bun controller
+SDK, a loopback gateway over the durable writer, fresh-character admission and Harbor
+gameplay tasks. Its campaign records implementation and unpassed acceptance gates;
+the [operator guide](OPERATIONS.md#local-gateway-and-sdk) describes the integrated
+interfaces.
+
 1. **Storytelling.** Turning the chronicle into episodes and stories a person wants to
    read, recognised from history and never manufactured. The campaign's work queue is
    empty; its record, unmet gates and the open items for the owner are in

@@ -44,7 +44,7 @@ one question the protocol asks or one thing the person is allowed to know:
 - **No scrolling, as a rule.** The client is viewport-locked: nothing scrolls (page, panes, lists, tables, logs, dialogs, sidebars), at 1440x900 and at the 1280x720 minimum. Everything fits: a long list shows the items that fit and one button, 'All 34 people' or 'The whole day', that opens a viewport-sized modal of every item at once (no page numbers, no 'n / m'), categories are tabs, logs show the newest entries that fit. A headless fit test fails a build that reintroduces scroll.
 - **Nothing is revealed.** Every action is a visible button: no 'More' tiles or trays, no menus that open a second level, no 'show' toggles that hide controls. A fight shows all its moves at once; a place shows all its verbs. Long lists of things (people, wares) page with an always-visible pager and a find box, never hide an action. Detail lives in hover cards and sheets, never behind a click that gates a verb.
 - **Nothing is cut.** No ellipsis, line-clamp, clipped text, size-based hiding or strings shortened by code: every string shows in full at 1440x900 and 1280x720 (density steps change type size, spacing and columns, never content). Long lists show what fits plus one 'All <things>' button that opens a window-sized modal of every item in columns; there are no page counters. No layout animation: nothing slides when the window or layout changes (`html.resizing` freezes transitions). `scripts/visual/game_fitcheck.py` enforces all of this at three window sizes.
-- The interface is a book (the open folio): the left leaf holds the picture of the moment and what helps in the current mode (the day's diary by default; in a fight the foe, the beat and the log), the right leaf is the present and what can be done.
+- The interface is a book (the open folio) drawn in the report's own ledger vocabulary: the left leaf holds a slim banner of the moment and what helps in the current mode (the day's diary by default; in a fight the foe, the beat and the log), the right leaf is the present and what can be done.
 - Desktop first, 1440 wide (the folio steps its metrics for 1280 x 720 and 1920 x 1080). Nothing in the client reveals what a simulated player could not see.
 
 ## Files
@@ -109,85 +109,89 @@ writes one numbered contact-sheet PDF.
    their act, ref, ui patch or link; give a `data-key` to anything that can move within its parent (rows) and never reuse one within a parent. Entrance classes (`enter`, `fresh`)
    go only on new nodes and come off on `animationend`. Reserve space (tabular figures, fixed icon sizes, a stepper keyed `step-<key>-less|more`). `test-layout.html` measures the
    landmarks before and after acts, clicks, hovers and a whole fight and fails if the frame moves more than 1 px or a focus, a scroll position or a breathing animation is lost.
-4. **Everything is a spread.** There are no layouts: the folio is two leaves, and a view returns `{title, kind, heading, plate, left, main, footL, footR, tone, shut, until}`
+4. **Everything is a spread.** There are no layouts: the folio is two leaves, and a view returns `{title, kind, heading, plate, left, main, footL, footR, shut, until}`
    (the **Folio** section below, and the header of `app/router.js`). The old `left`, `right`, `rightTitle` and `layout` props are shimmed until a lane ports its views.
 
 ## Folio (the shell, and how to port a view to it)
 
-**What the shell is.** No app frame: the window is an open book (`app/views/folio.js`, `app-folio.css`, `app/router.js`). Twelve **ribbon bookmarks** hang from the head in three
-colours (Play: Here, Map, Journal, Messages; You: You, Pack, Policy, Mind, Knowledge; World: People, Home, Realm; the open one hangs longer, Messages carries a count, each has a hover
-card, a locked one shows a lock); they are real links, Tab reaches each and the arrow keys walk them. The **left leaf** is the plate of the moment and, by default, the day's
-**diary** (a rail of times and dots by kind, 'The day so far' and a dashed 'Ahead today', day arrows, `The whole day` for every line); the **right leaf** is the present. The **sundial**
+**What the shell is.** No app frame: the window is an open book (`app/views/folio.js`, `app-folio.css`, `app/router.js`) drawn in the history page's vocabulary (`review4/h`, direction H, "the
+report ledger"). Twelve **ribbon bookmarks** hang from the head in three colours (Play: Here, Map, Journal, Messages; You: You, Pack, Policy, Mind, Knowledge; World: People, Home, Realm; the open one
+hangs longer, Messages carries a count, each has a hover card, a locked one shows a lock); they are real links, Tab reaches each and the arrow keys walk them. The **left leaf** is a 64 px
+**banner strip** (the place's name and one sentence at its left, the art slot at its right) and, by default, the day's **diary** in the report's day-log style (a time column, then the sentence, ruled
+rows; `The day so far` with `Day 0` and the day arrows, `Ahead today` as its own small-caps head with muted rows, `The whole day` for every line); the **right leaf** is the present. The **sundial**
 sits at the gutter: the day as a half circle (midnight to midnight, the sky of the hours, a brass arc for the day spent, the sun and the moon on the band), the hour large in the
 middle, `Day 0 · dusk`, the weather at its left and the clock's word at its right; **the ring about the sun is the decision clock**, and clicking the dial holds or releases the
 clock (the word at its right, a visible button, lets the clock run out now). The **gauges of the body** are the foot of each leaf (left: health, fatigue, stress and the conditions;
-right: experience, blade, purse). The footer line is `Aincrad · the chronicle of <name>` and `Find /`, `Begin again`, `Help ?`. The sky of the hour washes the book (`body.t-dawn|day|dusk|night`,
-set by the router) and the kind of the page tints its initial and its plate frame (`body.k-place|battle|player|item|start`, from the view's `tone`).
+right: experience, blade, purse), thin bars. The footer line is `Aincrad · the chronicle of <name>` and `Find /`, `Begin again`, `Help ?`.
 
-**Steps, never scale.** Metrics are custom properties on `body` (`app-folio.css`): the base is 1440 x 900; `(max-width: 1300px), (max-height: 799px)` is the 1280 x 720 step (type loses
-one or two px and never goes below 12, plates become cropped banners, rows lose padding); `(min-width: 1700px) and (min-height: 1000px)` is the 1920 x 1080 step (larger type steps, and
-the component lengths are the base's x 1.15). Nothing is scaled by a transform and nothing is hidden at a step: the parity digest compares the words at the three sizes.
+**The vocabulary.** The leaves are one flat surface with a 1px `--rule` hairline: no ornaments, shadows, washes, painted scenes, round icon plates, thumbnails or illuminated initials.
+Section heads are small caps over a hairline (`.lh > .sc`); a list is a ledger of ruled rows; chips are the report's `.tag` (col amber, XP violet, fatigue amber); names carry their meaning
+colour (rarity, kind of place, tier of person); the pack's art appears only where it names a real thing (an item's picture before its name, never a verb's glyph); the one drawing a page
+keeps is a figure in a hairline frame (the map, the life lanes). A thing that used to be drawn is a text row: the blow clock is `now · tick 23` and `its blow · tick 33`, the foe's
+bands and hurt are words in its banner, the hunt's thresholds are two rows, the result's take is a facts strip.
+
+**Steps, never scale.** Metrics are custom properties on `body` (`app-folio.css`): the base is 1440 x 900 with the report's own type (28 / 20 / 15 / 12) and space (4 / 8 / 16 / 24 / 40);
+`(max-width: 1300px), (max-height: 799px)` is the 1280 x 720 step (the same type; the banner is 44 px, rows, rules and gaps lose padding); `(min-width: 1700px) and (min-height: 1000px)` is the
+1920 x 1080 step (the tokens grow to 34 / 24 / 18 / 14 and the geometry with them). Nothing is scaled by a transform and nothing is hidden at a step: the parity digest compares the words at the three sizes.
 
 **The view contract** (all props but `main` are optional; the exact text is at the top of `app/router.js`):
 
 | prop | what it is |
 |---|---|
 | `title` | the document title (text) |
-| `kind`, `heading` | the kind line above the title (`Today · floor 1 · town · danger level 0`) and the 32 px title (text or html). **Returning `heading` or `plate` marks the view as ported**: the shell draws kind, heading and the ornament, and the folio's component styles apply |
-| `main` | html of the right leaf under the title: `ui.story`, runs of `ui.line`, `ui.fork`, tables. A flex column bounded by the foot; a list that may be long is a `ui.pager` / `ui.pagedTable` / `ui.tail` (`fill`), so it shows what fits and one `All <things>` button |
-| `plate` | `ui.plate({place \| scene, ...})`: the picture of the moment at the head of the left leaf (none if omitted) |
-| `left` | html under the plate. Omitted: `ui.diary(s)`. Give your own ('Here with you', belongings, the foe's beat and log) and put `ui.diary(s)` in it where the day belongs |
+| `kind`, `heading` | the kind line above the title (`Today · floor 1 · town · danger level 0`) and the 28 px title (text or html). **Returning `heading` or `plate` marks the view as ported**: the shell draws kind and heading, and the folio's component styles apply |
+| `main` | html of the right leaf under the title: `ui.story`, `ui.sect`s of `ui.line`s, `ui.fork`, facts. A flex column bounded by the foot; a list that may be long is a `ui.pager` / `ui.pagedTable` / `ui.tail` (`fill`), so it shows what fits and one `All <things>` button |
+| `plate` | `ui.plate({place \| title, caption, ...})`: the banner strip at the head of the left leaf (none if omitted) |
+| `left` | html under the banner. Omitted: `ui.diary(s)`. Give your own ('Here with you', belongings, the foe's beat and log) and put `ui.diary(s)` in it where the day belongs |
 | `footL`, `footR` | `ui.gauges([...], {title})` for a foot; omitted: the body / experience, blade, purse; `false`: none |
-| `tone` | `'place'` (default), `'battle'`, `'player'`, `'item'`, `'start'`: tints the initial and the plate frame |
 | `until` | a minute the view is about to spend the day up to (a night's sleep): the sundial draws the stretch |
 | `shut` | `'begin'` (the arrival: ribbons dimmed and not walked, sundial `not begun`) or `'end'` (a life that ended: also drained of colour) |
 
-**The helpers** (`app/ui.js`; the classes are the mocks' own, so markup can be lifted from `review3/f/*.html` unchanged):
+**The helpers** (`app/ui.js`; the classes are the mocks' own, so markup can be lifted from `review4/h/*.html`):
 
-- `ui.plate({place, scene, tone, title, caption, ph, phc, top, art, legend, key, cls})`: the plate. `place` takes the scene by kind of place, its name and one sentence of the pack's;
-  `scene` is a `ui.scenes` kind (`town field hills labyrinth boss person room gates`, a lane adds its own: `ui.scenes.shelf = (id) => '<g>...</g>'` in a 588 x 224 box);
-  `ph`/`phc` are its height at the 900 and 720 steps; `art` replaces the painted scene with html (a map graph); `top` puts the legend at the top (a foe plate).
-  **Art slot:** the plate is `.plate[data-banner="<place id>"][data-tone]`; concept art drops in with `--banner-image: url(...)` on that element or a rule for `[data-banner="1"]`,
-  covering the scene with no layout change, and `.slotcap` names the art to make (`plate art · 588 × 224`).
-- `ui.story(sentence, {sm, key})`: the story line with its illuminated initial (the first letter, in the colour of the page's kind).
-- `ui.line(icon, text, chips, {sub, first, big, cur, off, ic, ico, thumb, hash | act+args | set | ref, tip, key, cls, chipIn})`: the illustrated line (a round icon plate or, with
-  `thumb`, a landscape thumbnail; the line; price or cost chips). `icon` is a glyph name, a `ui.icon(slug)`, or a `ui.scene(kind, {key})`; `chips` are strings or `{text, tone}`
-  (`col xp fat st ink bad good`). It is an `<a>`, a `<button data-act>` or a `<div>` by what it is given.
-- `ui.fork({say, sub, answers: [{label, act, args, primary, tone}]})`: the one decision, a letter with a wax seal and its answers.
+- `ui.plate({place, tone, title, caption, legend, key, cls})`: the banner strip. `place` takes its name and one sentence of the pack's; `title`/`caption` say them where there is no place;
+  `legend: html` replaces the caption's contents (the foe's bands and hurt). **Art slot:** the plate is `.plate[data-banner="<id>"][data-tone]` with a `.pv` layer; concept art drops in with
+  `--banner-image: url(...)` on that element or a rule for `[data-banner="1"]`, covering the strip with no layout change, and `.slotcap` names the art to make (`art slot · 588 × 64`).
+- `ui.story(sentence, {key})`: the story line, one plain 20 px sentence.
+- `ui.line(icon, text, chips, {sub, first, cur, off, stack, rarity, kind, hash | act+args | set | ref, tip, key, cls})`: the ledger line, an `<a>`, a `<button data-act>` or a `<div>` by what it
+  is given: the button (`text`), what it does in muted small type (`sub`), its tags (`chips` are strings or `{text, tone}`: `col xp fat st ink bad good`). `icon` is the pack's art for a real
+  thing (`ui.icon(slug)`) or null; `first` is the one primary (ink) button, `cur` the chosen of a set, `stack` puts the detail under the button (the ways out, a dish), `rarity` and `kind` colour
+  the name.
+- `ui.fork({say, sub, answers: [{label, act, args, primary}]})`: the one decision, a rust-edged entry (`.ask`) with plain buttons; `ui.answers([...])` draws the buttons alone.
 - `ui.gauges([{label, value, max, kind, text, unit, share, prev, gain: {text, tone}, purse, tip}], {title, aside})`: a foot. `kind` is a meter kind (`hp fatigue stress xp stamina focus
   morale blade`); `prev` and `gain` draw the lighter stretch and the `+400` under a bar (the result); `purse: n` is a counted figure.
 - `ui.diary(s, {quiet})`: the day's diary; `G.ahead.push((s) => [{t, text | html, kind}])` adds lines to 'Ahead today' (the tavern's sessions, for the people lane).
-- `ui.sect(title, body, {aside, key})`, `ui.pill(text, tone)`; and the list helpers that already existed: `ui.pager({bodyCls})`, `ui.pagedTable`, `ui.tail({tag: 'ol', bodyCls})`.
+- `ui.sect(title, body, {aside, key, cls})` (a head over a hairline; `cls: 'fill'` makes the section the leaf's list region), `ui.tag(text, tone)`, `ui.mapFigure(s, {walk, compact})`, and the list
+  helpers that already existed: `ui.pager({bodyCls, always})`, `ui.pagedTable`, `ui.tail({tag: 'ol', bodyCls})`.
 
 **The shim (until a lane ports its views).** A view that returns neither `heading` nor `plate` is drawn as it always was, inside the shell: its `main` fills the right leaf (it draws its
 own kind line and `h1.display`, in the old vocabulary, which keeps its old look: the folio's classes are scoped under `.ported`); its old `left` and `right` panels, if it returns
-any, are set side by side in the left leaf (named `.lpanel` and `.ctx` as before, the right one as the old `Log | Day` tabs), and with none the left leaf is a small plate of the place and
+any, are set side by side in the left leaf (named `.lpanel` and `.ctx` as before, the right one as the old `Log | Day` tabs), and with none the left leaf is a small banner of the place and
 the diary and the right leaf is wider (a 1:2 spread, with the sundial on the fold). `bare: true` shuts the book. The focus and wide layouts are gone (`G.layouts` no longer exists).
 
-**Worked example: porting Here** (`app/views/here.js`; the old view drew a banner, four facts, a `.now` block, a grid of verb tiles and a `split` of a people table and a minimap).
+**Worked example: porting Here** (`app/views/here.js`).
 
 1. Say what the page is: `kind: G.placeKicker(s, p)` (`Today · floor 1 · town · danger level 0`) and `heading: ui.place(p.id)` (the name is a mention, so it has its card and sheet).
-   Drop the h1, the banner and the facts strip: the title is the shell's, and a fact that matters goes in the kind line, a line's sub text or a gauge.
-2. Give the left leaf its picture: `plate: ui.plate({place: p.id, ph: 220, phc: 120})`.
-3. Say what is here in `left`: the people as a `ui.pager(here, {key, noun: 'people', bodyCls: 'prs', render})` of `.pr` rows under a `.lh` head (the `All 34 people` button
-   sits at the head's right end by `.peoplehere`), then `ui.diary(s)`. Anything you leave out of `left` is the diary.
-4. Write the right leaf as a story, one decision and illustrated lines: `ui.story(fmt.first(p.lede), {sm: true})`; the proposal as `ui.fork({say, sub, answers})`; the ways out as
-   `ui.line(ui.scene(tone, {key}), 'Walk to West Field, 10 minutes.', ['a first visit', {text: '+80 XP', tone: 'xp'}], {thumb: true, act: 'travel', args: {to}})` in a `.grid2.walks`;
-   what the place offers as `ui.line(glyph, 'Rest in a bunk', [{text: '10 col', tone: 'col'}], {hash: '#/rest', sub, ic, ico: '36px', chipIn: 'name'})` in a `.grid2.flowcols`
-   (`style="--rows:N"`). Every action is a visible line or button; nothing is behind a click.
+   Drop the h1 and the facts strip: the title is the shell's, and a fact that matters goes in the kind line, a line's sub text or a gauge.
+2. Give the left leaf its banner: `plate: ui.plate({place: p.id})`.
+3. Say what is here in `left`: the people as a `ui.pager(here, {key, noun: 'people', bodyCls: 'prs', render})` of `.row`s under a `.lh` head (the `All 34 people` button sits at the head's
+   right end by `.peoplehere`), then `ui.diary(s)`. Anything you leave out of `left` is the diary.
+4. Write the right leaf as a story, one decision and ledger lines: `ui.story(fmt.first(p.lede))`; the proposal as `ui.sect('Asked of you', ui.fork({say, sub, answers}))`; the ways out as
+   `ui.sect('Ways out', ui.line(null, 'Walk to West Field, 10 minutes.', ['a first visit', {text: '+80 XP', tone: 'xp'}], {act: 'travel', args: {to}, sub: 'danger level 1'}))`;
+   what the place offers the same way under 'In town'. Every action is a visible line or button; nothing is behind a click.
 5. Leave the gauges alone (the defaults are the body and experience, blade, purse); give `footL`/`footR` only when the page has its own (the result shows what an hour cost under
    each bar).
-6. Delete the old rules your screen no longer uses from `app-<lane>.css`. A class that exists in both vocabularies (`.carry`, `.go`, `.kind`, `.slot`, `.row`) is the folio's inside a
-   ported view, so a leftover rule of the same name will fight it: `app-folio.css` has a few resets at its end for the ones the core screens met (`.ported .carry`, `.ported .gnode.go`).
+6. Delete the old rules your screen no longer uses from `app-<lane>.css`. A class that exists in both vocabularies (`.row`, `.go`, `.kind`) is the folio's inside a ported view, so a
+   leftover rule of the same name will fight it.
 7. Check it: `test-fit.html` at the three sizes (nothing scrolls, nothing is cut, the same words everywhere), `test-layout.html`, and look at it at 1440 x 900 and 1280 x 720 against the mock.
 
 **The ribbons** are `G.nav` (`{id, label, glyph, group: 'play' | 'you' | 'world', hash, tip, count?}`); a screen that is not a ribbon hangs the one it is reached from (`G.navFor`). Shop,
 Tavern and Make are lines of Here (and the Pack offers Shop and Make); Explore is on the Map and in the fields; Propose is on People. The tutorial's beginner view locks every place
 except Here, Map and Pack until it ends.
 
-**The diary** (`ui.diary`, `G.dayLog` is its old name): the left leaf's default. A header `The day so far · day 0` with previous and next arrows (`ui.state.logDay`, null is today; any
-act returns it to today), then the day's entries in time order, the latest marked, then `Ahead today` (the windows of proposals that close before midnight, and what lanes add through
-`G.ahead`) drawn dashed. Each entry is a time, a dot by kind (`place`, `fight`, `person`, `trade`, `rest`, `hurt`, `self`) and one sentence whose names are mentions (`ui.mentions`);
+**The diary** (`ui.diary`, `G.dayLog` is its old name): the left leaf's default. A header `The day so far` with `Day 0` and previous and next arrows (`ui.state.logDay`, null is today; any
+act returns it to today), then the day's entries in time order, then `Ahead today` (the windows of proposals that close before midnight, and what lanes add through `G.ahead`) as its own
+head with muted rows. Each entry is a time and one sentence whose names are mentions (`ui.mentions`; the names carry the meaning colours); experience gained (`+80 XP`) is violet and
 a wound is told in the rust accent; an entry that carries a fight opens the fight sheet (`ui.know.fight`: the outcome and every round). The entries are `s.feed` (state.js): `{id, t, text,
 kind, hurt?, minor?, minutes?, fight?, after?}`, up to 600, so earlier days stay browsable. Every act writes one (`{feed, kind, entry}` in its outcome,
 and `{entries: [...]}` for what it leaves behind: a wound, a level) and the realm writes the rest as time passes: a message arriving or lapsing, a
@@ -208,16 +212,16 @@ tutorial off; Esc pauses it (a `Tutorial` pill resumes); `Help ?` in the footer 
 `?tutorial=0` and any `?play=...`. The shell hooks are `G.tutorial.locked/hides/quiet` (read by `app/views/folio.js`), `data-open="menu"` (`ui.js`) and three wrapped
 entry points (`G.act`, `G.render`, `G.reset`); no act, state or datum changes. `test-tutorial.html` drives it headlessly (`app/smoke-tutorial.js`).
 
-**The fight** (`app/views/fight.js`, `app-battle.css`) is the folio's spread. Left leaf: the foe plate (its health in bands as the person perceives it, what is hurt, 'Your work: N of M blows landed'), the fight so far as a `ui.tail` of the report's rounds with 'All rounds', the beat (the last message), the clock (ten beads: now to the blow's `lands in N`, or 'not readable'), every part as a visible chip to aim at, and the description of the move under the cursor. Right leaf: every move the pack offers as a three-line card with a tick bar against the blow, in Strike, Pace, Defend, Help and Leave (flee and yield are Leave moves). Feet: Vitality and Stamina left, Focus and Morale right. Arrows walk the cards in drawn order and left/right cross the columns; Enter confirms; `,` and `.` step the aim. Every move's cost, timing, power and effect are the battle pack's own (`app/data-battle.js`, GENERATED by `scripts/visual/game_battle_data.py`; never hand-edit). `test-battle.html` (`app/smoke-battle-layout.js`) holds the layout at 1280x720, 1440x900 and 1920x1080. The tour's hooks are `data-tour="move-menu"`, `"move-slash"` and `"battle-log"`.
+**The fight** (`app/views/fight.js`, `app-battle.css`) is the folio's spread drawn as a classic battle frame. Left leaf, from the top: the foe (its name and a segmented bar of the bands it has left as the person perceives them, what is hurt, and 'Your work: N of M blows landed'), the beat (the last message, as the story line), the clock (`now · tick 23` and `its blow · tick 33`, or 'not readable'), every part to aim at as one strip, and the fight so far as a `ui.tail` of the report's rounds with 'All rounds'; at its foot your party: Vitality large over a full-width bar, then Stamina, Focus and Morale. Right leaf: every move the pack offers as a one-line command row (name, the tick it takes hold coloured by its relation to the foe's blow, cost) in Strike, Pace, Defend, Help and Leave small-caps groups (flee and yield are Leave moves), and one docked pane under them for the move under the cursor, with a timeline of its ticks against the blow. Arrows walk the rows in drawn order and left/right cross the columns; Enter confirms; `,` and `.` step the aim. Every move's cost, timing, power and effect are the battle pack's own (`app/data-battle.js`, GENERATED by `scripts/visual/game_battle_data.py`; never hand-edit). `test-battle.html` (`app/smoke-battle-layout.js`) holds the layout at 1280x720, 1440x900 and 1920x1080. The tour's hooks are `data-tour="move-menu"`, `"move-slash"` and `"battle-log"`.
 
 **Vibrancy** (the shell's light, colour and motion; no words). `ui.dayArc(t, {size: 'small'|'log'|'large', key, windows, until, clock})` is a half circle of sky:
 the sun crosses it 06:00 to 18:00, the moon the same arc 18:00 to 06:00, the dome tinted dawn, day, dusk or night from the tokens (`--col`, `--accent`,
 `--c-player`, `--ink`, `--surface` with `color-mix`), stars at night, open proposal windows laid on the rim, a ring round the body for the decision clock, and
 for a sleep to come (`until`) the stretch of sky it crosses with a dashed ghost body. It is no longer in the shell (the sundial is its own drawing) and stays for a lane that wants a small arc. Bodies, rings
 and counted figures (`ui.counted`, the dials) are drawn at their last value and swept to the new one by `ui.settle()` after every draw: a registered `--a`
-angle transitions the sun round the dome, `stroke-dasharray` the rings, a short `requestAnimationFrame` count the numbers. The page's head carries a faint wash
-of the hour (`body[data-phase]` and `--wash`), a screen change fades in, new log entries slide in, tiles lift on hover and press, the paper-doll breathes and
-tints with vitality, the one thing that needs you pulses slowly. The place's plate (`ui.plate`, above) heads the left leaf; `ui.banner(placeId, inner)` stays for a place's sheet:
+angle transitions the sun round the dome, `stroke-dasharray` the rings, a short `requestAnimationFrame` count the numbers. A screen change fades in, new log
+entries fade in, tiles lift on hover and press, the paper-doll breathes and tints with vitality, the one thing that needs you pulses slowly. The leaves are flat:
+the hour colours the sundial (`body.t-dawn|day|dusk|night`, set by the router), never the page. The place's banner strip (`ui.plate`, above) heads the left leaf; `ui.banner(placeId, inner)` stays for a place's sheet:
 `header.banner[data-banner="<place id>"][data-tone="town|field|hills|labyrinth|boss"]`, with art through `--banner-image` as on the plate.
 Under `prefers-reduced-motion` every animation and transition is off and `ui.settle()` jumps to the final value.
 

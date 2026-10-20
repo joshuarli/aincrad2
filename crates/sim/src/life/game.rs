@@ -73,17 +73,16 @@ impl World {
     /// The stalking is done. Whatever the place met the company with has been fought; those
     /// still standing who were not driven off have each, hour by hour, come on what game
     /// they could, taken it in a bout and dressed it.
-    pub(crate) fn complete_stalk(&mut self,id:PlayerId,minutes:u32,episode:EpisodeId)->u16 {
+    pub(crate) fn complete_stalk(&mut self,id:PlayerId,minutes:u32,episode:EpisodeId,members:&[PlayerId])->u16 {
         let content=Arc::clone(&self.content);
         let location=self.players[id.index()].body.location;
         let started=self.players[id.index()].activity.as_ref().map_or(self.time,|activity|activity.started);
         let rate=u16::try_from(mul_div(i64::from(content.locations[location.index()].encounters_per_hour),i64::from(content.stalking.encounters),1000)).expect("a share of a rate fits");
         let encounter=self.encounters(id,location,minutes,rate,episode);
-        let members=self.group_members(id);
         let tiring=content.runtime.verb(VerbName::Stalk).map_or(0,|verb|content.verbs[verb.index()].fatigue_per_hour);
         let hours=u32::try_from(mul_div(i64::from(minutes),1,60)).expect("hours fit");
         let mut taken=0u16;
-        for &member in &members {
+        for &member in members {
             if !self.players[member.index()].is_alive() {continue;}
             self.fatigue(member,minutes,tiring);
             let tally=&mut self.players[member.index()].larder.stalking;tally.hours=tally.hours.saturating_add(u16::try_from(hours).expect("a bout's hours fit"));
@@ -92,7 +91,7 @@ impl World {
             self.grow_skill(member,SkillName::Stalking,u16::try_from(u32::from(content.stalking.skill_gain)*hours).expect("a bout's gain fits"),SkillLearningSource::Stalking,Some(minutes));
             self.observe_facts(member);
         }
-        self.record(Receipt::Stalk {stalkers:members.into_iter().collect(),taken:i32::from(taken)},location);
+        self.record(Receipt::Stalk {stalkers:members.iter().copied().collect(),taken:i32::from(taken)},location);
         encounter.wins
     }
     /// One hour of one person's stalking: whether they come on game, which, and how the

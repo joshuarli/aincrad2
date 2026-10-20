@@ -1,0 +1,31 @@
+[package]
+name = "a2-gateway"
+description = "Loopback HTTP gateway for local realm profiles"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+a2-protocol = { path = "../protocol" }
+a2-server = { path = "../server" }
+async-io = "2.6.0"
+async-net = "2.0.0"
+async-signal = "0.2.14"
+bytes = "1"
+futures-channel = "0.3.34"
+futures-lite = "2.6.1"
+h12tiny = { path = "../../../h12tiny", version = "=0.3.0", default-features = false, features = ["server", "http1", "util"] }
+http = "1.5.0"
+hyper = { package = "laputa-hyper-futures-lite", version = "=1.12.0-beta.0", default-features = false, features = ["http1", "server"] }
+serde.workspace = true
+serde_json.workspace = true
+smol = "2.0.2"
+
+[dev-dependencies]
+a2-release = { path = "../release" }
+a2-runtime = { path = "../runtime" }
+a2-sim = { path = "../sim" }
+
+[lints]
+workspace = true
