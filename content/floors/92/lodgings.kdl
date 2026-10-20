@@ -1,12 +1,1 @@
 pack "world"
-
-dwelling "Setting Loft Tray Shelf" {
-    location "The Still-Room"
-    rung "let-room"
-    rent-weekly 620000
-    beds 1
-    comfort 3
-    furnish-slots 3
-    describe "A bed on one tray-shelf over the Copper House, with a goose-down quilt and the furnace warmth rising through the boards."
-    drawback "The copper is lit at dawn and kept going all day, and the boards carry its heat through the night."
-}
