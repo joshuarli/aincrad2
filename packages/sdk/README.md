@@ -102,6 +102,9 @@ bun test
 bun --bun run protocol:check
 ```
 
+The typecheck uses `tsrs`; macOS typechecking requires Apple Silicon because
+the current `tsrs` release has no Intel macOS binary.
+
 When changing Rust wire types, regenerate the TypeScript and enum witnesses from the repository root, refresh Rust-serialized enum cases, then check the generated output and Rust oracle:
 
 ```sh
