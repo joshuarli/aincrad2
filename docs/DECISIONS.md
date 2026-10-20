@@ -1270,3 +1270,6 @@ the superseded world-level queue. Older formats are explicitly incompatible, wit
 initialized realms and their matching artifacts preserved. *Reversed by* an
 owner-selected combat timing contract with
  deterministic replay and explicit treatment of world events during encounter pauses.
+
+### D139 — Harvest origins and battle terrain stay typed by domain
+The ascent card contract names forage, game and garden origins directly. Forage references a field, game references a compiled game animal, and garden has no id because the crop defines its yield. A boss phase's soft ground maps to `a2_battle::tempo::Ground`, separate from the world's zone `Ground`. *Reversed by* an owner-selected source or terrain contract that preserves those reference checks and the world/battle boundary.

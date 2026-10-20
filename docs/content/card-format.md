@@ -257,8 +257,12 @@ Each is an object with exactly these fields.
 
 Where a thing comes from.
 
-- `how` (one of `shop`, `drop`, `quest`, `boss-reward`, `craft`, `chest`, `starting`)
-- `from` (string or null): the vendor, monster, boss, quest or zone it comes from.
+- `how` (one of `shop`, `drop`, `quest`, `boss-reward`, `craft`, `chest`, `starting`, `forage`, `game`, `garden`)
+- `from` (string or null): the source id. Forage names a field zone, game names a game animal, and garden names nothing because its crop names the yield.
+
+### BattleGround
+
+- `soft`: the battle phase adds soft ground where the boss stands. This is a battle ground, separate from a world's zone ground.
 
 ### Protection
 
@@ -395,6 +399,7 @@ The rough numbers the world once used to judge a creature before anyone has foug
 - `adds` (Reinforcement or null)
 - `status` (string or null): a status the phase puts on the boss, if any (an enrage).
 - `behavior` (string): how its fighting changes, in plain words.
+- `ground` (BattleGround or null): the battle ground the phase adds where the boss stands; null clears the preceding phase's ground.
 
 ### Reinforcement
 

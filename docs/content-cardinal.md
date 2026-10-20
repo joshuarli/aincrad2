@@ -166,6 +166,9 @@ The separate `a2-cards` binary provides `inventory`, `pack-prompt`,
 builds into `target/content/`. `worldlab` and `battlelab` compile from a tree directly, and
 `worldlab` runs the bridge check before it starts a world.
 
+The inventory prints game-animal ids and names so a life-card `game` origin can refer to a
+real animal.
+
 ### The reader
 
 Accepted, exactly:
@@ -212,6 +215,8 @@ these kinds:
   larder, materials, gear, recipes, books, chests, towns, dwellings and the cast
   (`crates/cards/src/life.rs`). Parts: `shared-rules`, `shared-larder`, `shared-cast` and
   `floor-01` to `floor-10`. A life card writes every field, `null` where it has nothing to say.
+  Ingredient origins compile to `Origin`: `forage` names a field location, `game` names a
+  game animal, and `garden` has no id because a crop declares its yield.
 - A **frontier pack** rewrites floors of an arsenal pack and adds what they lack to be climbed
   (`crates/cards/src/frontier.rs`). It is read beside the arsenal pack it rewrites, as one pack in
   two directories, or in one if the arsenal parts are in it. A floor from the second to the tenth

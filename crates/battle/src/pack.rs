@@ -137,6 +137,7 @@ pub struct BossPhase {
     pub adds_per: u16,
     /// A lasting status the phase puts on the boss (an enrage).
     pub status: Option<StatusId>,
+    pub ground: Option<crate::tempo::Ground>,
 }
 
 impl SpeciesDef {
@@ -153,11 +154,16 @@ impl BossBridge {
         use crate::setup::{CombatantSetup, Equipped, ScriptAction, ScriptStep, ScriptWhen};
         let mut steps = Vec::new();
         let mut arriving = next;
-        for phase in self.phases.iter().skip(1) {
+        for (index, phase) in self.phases.iter().enumerate().skip(1) {
             let when = || ScriptWhen::Once(boss, Predicate::And(vec![Predicate::Cmp(Quantity::GaugeShare(pack.core.vitality),Op::Gt,Quantity::Const(0)),Predicate::Cmp(Quantity::GaugeShare(pack.core.vitality), Op::Lt, Quantity::Const(phase.below))]));
             steps.push(ScriptStep { when: when(), action: ScriptAction::Doctrine(boss, phase.doctrine) });
             if let Some(equipment)=phase.draw {steps.push(ScriptStep {when:when(),action:ScriptAction::Effect(boss,Effect::Draw {equipment})});}
             if let Some(status) = phase.status { steps.push(ScriptStep { when: when(), action: ScriptAction::Effect(boss, Effect::ApplyStatus { status, ticks: 0, stacks: 1, who: Who::Target, scope:StatusScope::Body }) }); }
+            let previous = self.phases[index - 1].ground;
+            if previous != phase.ground {
+                if let Some(ground) = previous { steps.push(ScriptStep { when: when(), action: ScriptAction::Effect(boss, Effect::Zone { state: pack.core.ground[ground.index()].expect("boss phase ground has a core binding"), present: false }) }); }
+                if let Some(ground) = phase.ground { steps.push(ScriptStep { when: when(), action: ScriptAction::Effect(boss, Effect::Zone { state: pack.core.ground[ground.index()].expect("boss phase ground has a core binding"), present: true }) }); }
+            }
             let Some(sentinel) = self.sentinel else { continue; };
             let species = &pack.species[sentinel.index()];
             let arrive = if phase.adds_per == 0 { usize::from(phase.adds) } else { usize::from(phase.adds) * (against / usize::from(phase.adds_per)) };
@@ -171,6 +177,28 @@ impl BossBridge {
             }
         }
         steps
+    }
+}
+
+#[cfg(test)]
+mod boss_bridge_tests {
+    use super::*;
+
+    #[test]
+    fn phase_ground_changes_are_scripted_in_battle_state() {
+        let mut pack=BattlePack::default();
+        pack.core.ground[crate::tempo::Ground::Soft.index()]=Some(7);
+        let bridge=BossBridge {phases:vec![
+            BossPhase {below:1000,doctrine:DoctrineId(0),..Default::default()},
+            BossPhase {below:500,doctrine:DoctrineId(0),ground:Some(crate::tempo::Ground::Soft),..Default::default()},
+            BossPhase {below:250,doctrine:DoctrineId(0),..Default::default()},
+        ],..Default::default()};
+        let script=bridge.script(&pack,ActorId(1),SideId(0),2,1);
+        let terrain:Vec<_>=script.iter().filter_map(|step|match &step.action {
+            crate::setup::ScriptAction::Effect(_,Effect::Zone {state,present})=>Some((*state,*present)),
+            _=>None,
+        }).collect();
+        assert_eq!(terrain,[(7,true),(7,false)]);
     }
 }
 

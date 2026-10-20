@@ -8,7 +8,7 @@ use a2_base::ids::*;
 use a2_base::{Permille,SimTime};
 use a2_base::fixed::mul_div;
 use a2_battle::pack::BossBridge;
-use a2_battle::{ActorId,Arena,Build,CombatantSetup,Equipped,KnowledgeFact,Limits,Objective,Outcome,Placement,Provenance,Setup,SideSetup,Subject};
+use a2_battle::{ActorId,Arena,Build,CombatantSetup,Equipped,KnowledgeFact,Limits,Objective,Outcome,Placement,Provenance,Setup,SideSetup,Subject,ZoneDef,ZoneId};
 use a2_protocol::{Reason,ReasonRef};
 use crate::bridge::{FightLoot,MONSTERS,PARTY,confidence_byte};
 use crate::combat::Met;
@@ -100,7 +100,8 @@ impl World {
         };
         script.retain(|step|state.life!=a2_battle::LifeState::Dead&&!(state.equipment_kept&&matches!(&step.when,a2_battle::setup::ScriptWhen::Once(_,predicate) if threshold(predicate).is_some_and(|below|mapping.phases.iter().position(|phase|phase.below==below).is_some_and(|phase|phase<=current)))));
         let mut next=lord.0+1+state.guards.len() as u16;for step in &mut script {if let a2_battle::setup::ScriptAction::Spawn(actor)=&mut step.action {actor.id=ActorId(next);next+=1;}}
-        let mut setup=Setup { opening: None,seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,arena:Arena {zones:Vec::new(),bands:1},
+        let zones=mapping.phases[current].ground.map(|ground|ZoneDef {id:ZoneId(0),from:0,to:0,features:Vec::new(),states:vec![pack.core.ground[ground.index()].expect("boss phase ground has a core binding")]}).into_iter().collect();
+        let mut setup=Setup { opening: None,seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,arena:Arena {zones,bands:1},
             sides:vec![SideSetup {id:PARTY,objective:Objective::Kill,orders:self.harvest_orders(party,a2_content::Origin::BossPart(boss),species.body)},SideSetup {id:MONSTERS,objective:Objective::Kill,orders:Vec::new()}],combatants,script};
         self.prepare_damage_origins(&mut setup,party,Some(boss),episode,index);setup
     }
@@ -421,6 +422,17 @@ pub(crate) mod tests {
             assert_eq!(usize::from(world.bosses[0].phase),entered,"only actually entered forms survive the world bridge");
             world.validate_invariants().unwrap();
         }
+    }
+
+    #[test]
+    fn boss_arena_starts_with_the_current_phase_battle_ground() {
+        let mut world=chamber(1);
+        let bridge=world.links.bosses[LORD.index()].expect("the lord has a battle bridge");
+        let pack=std::sync::Arc::make_mut(&mut world.battle);
+        let state=pack.core.ground[a2_battle::tempo::Ground::Soft.index()].expect("soft is bound in battle rules");
+        pack.bridge.as_mut().unwrap().bosses[usize::from(bridge)].phases[0].ground=Some(a2_battle::tempo::Ground::Soft);
+        let setup=world.boss_setup(&[PlayerId(0)],LORD,EpisodeId(0),0);
+        assert_eq!(setup.arena.zones.iter().map(|zone|zone.states.as_slice()).collect::<Vec<_>>(),[&[state][..]]);
     }
 
     #[test]
