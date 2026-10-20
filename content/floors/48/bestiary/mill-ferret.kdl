@@ -79,7 +79,7 @@ text {
     term "cue" "mill-ferret-low-flat-run-along-the-wall" "a low flat run along the foot of the wall"
     term "cue" "mill-ferret-nose-at-a-cuff" "the nose pushed into a sleeve or boot cuff"
     term "ability" "mill-ferret-sleeve-run" "sleeve run"
-    term "ability" "mill-ferret-boot-bite" "boot bite"
+    term "ability" "mill-ferret-boot-bite" "cuff nip"
     term "equipment" "mill-ferret-teeth" "teeth"
     term "species" "mill-ferret" "mill ferret" plural="mill ferrets"
 }

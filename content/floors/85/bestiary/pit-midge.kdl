@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Pit Midge. A grey cloud of small biting flies that breeds in the green film on the walls of the Old Pits and hangs over the warm brackish water. It is thin and loud and smells of salt weed.
+// Pit Midge. Small biting flies bred in the green hair on the walls of the Old Pits, that lift off it at the first warmth of the day into a haze over the brackish water. Meeting them is a whine at the lip of a pit and salt on the tongue.
 
 world {
     monster "Pit Midge" {

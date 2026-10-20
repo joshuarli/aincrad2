@@ -38,7 +38,7 @@ dwelling "Bell Frame Room" {
     drawback "The bells are struck by hand whenever a drinker names a mill, and the lodger sleeps to a note a minute."
 }
 
-dwelling "Quern Room" {
+dwelling "Hearth-Quern Room" {
     location "Lindarth"
     rung "let-room"
     rent-weekly 130600
