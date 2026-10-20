@@ -1,0 +1,103 @@
+pack "world"
+
+floor-life "89" {
+    weather "clear" 410
+    weather "wind" 390
+    weather "overcast" 200
+    weather-note "The Inbreath carries the sun's little warmth up the Last Valley by day; at dusk the cold drains back down it as the Outbreath, dry enough to crack the hands and carry grit across the pavement. The stream runs for a few weeks, and the Lake keeps its lid the rest of the year."
+    scarce "wood"
+    tempering-key "Sandstone Grub's Mouth Plate"
+    tempering-key "Valley Skua's Pinion"
+    tempering-key "Valley Skua Matron's Wing Bone"
+    tempering-key "The Grinder's Rasping Plate"
+    tempering-key "Stone Coney's Pelt"
+    tempering-key "The Bottom Char's Eye"
+    tempering-key "The Ice Fry's Silver Scale"
+}
+
+location "Streamfoot" {
+    kind "town"
+    safe #true
+    level-min 94
+    level-max 94
+    inn-price 680000
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1080 1200
+    tavern-session 1200 1380
+}
+
+edge "floor-89-stair" {
+    from "The Lip Condor's Ledge"
+    to "Streamfoot"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+town "Streamfoot" {
+    tavern "The Melt House"
+    describe "A room against the dolerite foot of the Pillar, with a stone hearth and iron pots hanging from hooks. The hamlet melts its ice here, and a stranger pays a hand of cushion fuel for a pot of water; the Year Wall outside records the days the stream ran."
+    house-dish "Coney Dumplings"
+    house-drink "Ridge Salt Tea"
+    kitchen-fee 8
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Eggs"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+}
+
+vendor "streamfoot-tavern" {
+    location "Streamfoot"
+    smith #false
+    stock "Ridge Salt Tea" price=2800
+}
+
+vendor "streamfoot-grocer" {
+    location "Streamfoot"
+    smith #false
+    stock "Flour" price=170
+    stock "Salt" price=330
+}
+
+vendor "whet-bench" {
+    location "Streamfoot"
+    smith #false
+    stock "Notch Wall Hook" price=528000
+}
+
+
+vendor "streamfoot-general" {
+    location "Streamfoot"
+    smith #false
+    stock "Grub-Cast Grit" price=230000
+    stock "Wind-Faceted Whetstone" price=350000
+    stock "Coney Dumplings" price=235000
+    stock "Fulmar Oil" price=9600
+    stock "Floor-Baked Flatbread" price=91500
+    stock "Streamfoot's Cook-Stone" price=180000
+}
+
+vista "First Water at the Cairn" {
+    location "The Net Valley"
+    describe "At the foot of the Lee Bank, the first thread runs beside the hip-high Cairn of three-faced stones. Its top stone has a hollow worn in the flat. The water darkens the gravels and a killifish flicks past before the stream reaches the terrace."
+    best-at "first-water"
+}
+
+vista "Last Valley at Low Sun" {
+    location "The Last Valley"
+    describe "The Notch Wall crosses the Last Valley above the rim. At low sun the Inbreath carries a gold haze of ice smoke up the valley; after dark the Outbreath runs the other way, a frost stream visible against the cloud, with the salt of 88 showing pale through a gap far below."
+    best-at "low-sun"
+}
+
+errand "grit-for-lipside" {
+    title "Grit for Lipside"
+    giver "Streamfoot"
+    summary "The salt cutters at Lipside need coarse grit for sawing their blocks and a flat whetstone for the edge of every axe. The Whet Bench will pay a carrier who takes both down the Collar."
+    needs "Grub-Cast Grit" 6
+    needs "Wind-Faceted Whetstone" 2
+    reward-col 283000
+}

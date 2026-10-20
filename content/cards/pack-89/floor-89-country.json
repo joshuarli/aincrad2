@@ -1,0 +1,217 @@
+{
+  "part": "floor-89-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-last-valley",
+      "name": "The Last Valley",
+      "floor": 89,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 94,
+      "level_max": 94,
+      "description": "A straight valley walled in by wind-cut stone, running from the basin to the rim and crossed at every two hundred paces by a Breath Stone. Pink-grey clay dust lies in the lee of each flag, and the Outbreath pours cold down the valley after dusk; a Notch Wall of stacked slabs marks the edge where three-faced pebbles are lifted toward the salt below.",
+      "connects": [
+        {
+          "to": "the-net-valley",
+          "minutes": 90
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "valley-skua",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-net-valley",
+      "name": "The Net Valley",
+      "floor": 89,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 94,
+      "level_max": 94,
+      "description": "A pavement split into polygons, each crack filled by grit, with the dark Lake under its ice lid beyond the Gravels. At the Faces, thin green bands show through the sandstone until a grub has eaten them; the pale length of a trench ends where the creature waits beneath a skin of rock.",
+      "connects": [
+        {
+          "to": "the-last-valley",
+          "minutes": 90
+        },
+        {
+          "to": "streamfoot",
+          "minutes": 35
+        },
+        {
+          "to": "the-lattice",
+          "minutes": 75
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "sandstone-grub",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        },
+        {
+          "monster": "valley-skua",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-paved-room",
+      "name": "The Paved Room",
+      "floor": 89,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 95,
+      "level_max": 95,
+      "description": "A chamber in the black dolerite foot of the Pillar, paved pale with flags over the sandstone block the Grinder eats from below. Pink-grey grit sifts from the seams; the dark flags are thin skins over its galleries, while the pale ones ring on solid rock.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "streamfoot-diggers-pick",
+      "name": "Streamfoot Digger's Pick",
+      "type": "war-pick",
+      "floor": 89,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 240,
+      "durability": 356,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 512000,
+      "sell_price": 170666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "whet-bench"
+        }
+      ],
+      "flavor": "A steel bar on a short bristlecone haft, its point made to prise a seam in the Net Valley before the dipper takes the grit. It works as a pick in the hand that carries it and as a point when a face closes in."
+    },
+    {
+      "card": "weapon",
+      "id": "lee-bank-ice-adze",
+      "name": "Lee Bank Ice Adze",
+      "type": "hand-axe",
+      "floor": 89,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 180,
+      "durability": 352,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 489000,
+      "sell_price": 163000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "whet-bench"
+        }
+      ],
+      "flavor": "A short adze with a steel head carried up from below and a bristlecone haft, for opening the first hole in the Lake's lid and cutting a clean edge on a flag."
+    },
+    {
+      "card": "armor",
+      "id": "felt-layered-carry-coat",
+      "name": "Felt-Layered Carry Coat",
+      "floor": 89,
+      "rarity": "common",
+      "slot": "torso",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 790,
+      "encumbrance": 7,
+      "durability": 410,
+      "buy_price": 1840000,
+      "sell_price": 613333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "whet-bench"
+        }
+      ],
+      "flavor": "A jerkin lined with coney pelt and quilted in the felt carried up from Lipside, its collar turned high to keep the Outbreath from the neck on the walk to the Notch Wall."
+    },
+    {
+      "card": "armor",
+      "id": "slit-visor-of-streamfoot",
+      "name": "Streamfoot Slit Visor",
+      "floor": 89,
+      "rarity": "common",
+      "slot": "head",
+      "class": "hide",
+      "protection": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "coverage": 830,
+      "encumbrance": 2,
+      "durability": 360,
+      "buy_price": 1660000,
+      "sell_price": 553333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "whet-bench"
+        }
+      ],
+      "flavor": "A stiff felt visor with a narrow slit for each eye, the one thing every buyer is told to wear before crossing the white pavement."
+    },
+    {
+      "card": "weapon",
+      "id": "grinder-rasp-maul",
+      "name": "Grinder Rasp Maul",
+      "type": "maul",
+      "floor": 89,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 220,
+      "durability": 380,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 1035000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-grinder"
+        }
+      ],
+      "flavor": "A maul whose head is the Grinder\u2019s rasping plate, the ridged mouth set into a steel collar and carried on a bristlecone haft; it rings like a flag over rock when it strikes."
+    }
+  ]
+}
