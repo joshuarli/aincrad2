@@ -1,0 +1,85 @@
+pack "world"
+
+plot "Receiving Yard Raised Troughs" {
+    location "Receiving Yard"
+    rent 12
+    area 2
+    soil "loam"
+}
+
+item "Heap Orach Crowns" {
+    rarity "common"
+    kind "seed"
+    buy-price 12
+    sell-price 3
+}
+
+item "Heap Orach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 4
+}
+
+ingredient "Heap Orach" {
+    group "greens"
+    from how="garden"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+find "Heap Orach" {
+    location "Receiving Yard"
+    hours 6 18
+    rule "wakes" amount=180 condition="alert"
+    look-alike "Heap Nightshade" cooked-as="Boiled Heap Orach" difficulty=580 chance=300 harm="poisoning" trained="Heap Orach is mealy and grey-green; Heap Nightshade has the same-shaped grey leaf and grows within a hand of it on every heap."
+}
+
+item "Walk Walnut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 20
+    sell-price 5
+}
+
+ingredient "Walk Walnut" {
+    group "nut"
+    from how="forage" id="Key Yard"
+}
+
+find "Walk Walnut" {
+    location "Key Yard"
+    hours 6 18
+    rule "keeps-walking" amount=120 condition="long-stride"
+}
+
+item "Walk Medlar" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 22
+    sell-price 5
+}
+
+ingredient "Walk Medlar" {
+    group "fruit"
+    from how="forage" id="Key Yard"
+}
+
+find "Walk Medlar" {
+    location "Key Yard"
+    hours 6 18
+    rule "settles-stomach"
+}
+
+item "Heap Nightshade" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 4
+}
+
+ingredient "Heap Nightshade" {
+    group "greens"
+    from how="forage" id="Dung Yard"
+    raw-risk "poisoning"
+}

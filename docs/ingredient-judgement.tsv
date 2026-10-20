@@ -2299,6 +2299,17 @@ Melt Eel	fish	96	safe-raw				the general parasite caution only
 Sump Blindfish	fish	96	safe-raw				the general parasite caution only
 The Sealed Pike	fish	96	safe-raw				the general parasite caution only
 The Blued Carp	fish	96	safe-raw				the general parasite caution only
+Heap Orach	greens	98	dangerous-unless-prepared	food-poisoned		boil	the mealy grey leaf of the heaps, which carries the yard unless boiled
+Heap Nightshade	greens	98	poisonous-raw	poisoning		none	the grey leaf taken for the orach on the same heap; boiling leaves the harm in
+Walk Walnut	nut	98	safe-raw				the walnut of the Ape Walk
+Walk Medlar	fruit	98	safe-raw				the brown bletted fruit of the Walk, which puckers if taken hard but harms nothing
+Moat Rudd	fish	98	safe-raw				the general parasite caution only
+Moat Tench	fish	98	safe-raw				the general parasite caution only
+Feeder Carp	fish	98	safe-raw				the general parasite caution only
+Feeder Bream	fish	98	safe-raw				the general parasite caution only
+Vault Loach	fish	98	safe-raw				the general parasite caution only
+The Ringed Carp	fish	98	safe-raw				the general parasite caution only
+The Vault Pike	fish	98	safe-raw				the general parasite caution only
 Roof Stonecrop	greens	99	safe-raw				the tart blue-green rosette of the drips
 Lead Spurge	greens	99	poisonous-raw	poisoning	1000		the blue-green milky plant taken for the stonecrop; it blisters the mouth and gut, and cooking does not take it out
 Silt Mustard	greens	99	safe-raw				the peppery rosette of the gutter silt
