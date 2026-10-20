@@ -18,7 +18,7 @@
         "heights"
       ],
       "encounters": [],
-      "encounters_per_hour": 1,
+      "encounters_per_hour": 0,
       "chests": [],
       "holds": "The iron pegs climb into the shaft while the pale bristlecone lines end among the droppings."
     },
@@ -40,7 +40,7 @@
         "heights"
       ],
       "encounters": [],
-      "encounters_per_hour": 1,
+      "encounters_per_hour": 0,
       "chests": [],
       "holds": "At the true fissure, the cold from above bends the flame down the passage."
     },
@@ -62,7 +62,7 @@
         "loose-footing"
       ],
       "encounters": [],
-      "encounters_per_hour": 1,
+      "encounters_per_hour": 0,
       "chests": [],
       "holds": "The white crust follows the stair whose draught comes down from the floor above."
     },
