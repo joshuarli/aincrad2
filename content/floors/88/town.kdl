@@ -1,0 +1,96 @@
+pack "world"
+
+floor-life "88" {
+    weather "clear" 295
+    weather "overcast" 240
+    weather "wind" 300
+    weather "fog" 160
+    weather "rain" 5
+    weather-note "The Low Cold spills over the Salt Lip at dusk and lies across the pan until dawn. Wind crossing the Heave makes a thin, steady whine, while rain sometimes leaves the western pan under the Rain-Lake for three weeks."
+    scarce "wood"
+    tempering-key "Salt Cat's Ear Tuft"
+    tempering-key "Vicuña Stud's Hoof"
+    tempering-key "Salt Puma's Haunch Sinew"
+    tempering-key "Lip Condor's Wing Quill"
+    tempering-key "The Mirror Fish"
+    tempering-key "The Blue Eye"
+}
+
+location "Lipside" {
+    kind "town"
+    safe #true
+    level-min 94
+    level-max 94
+    inn-price 270000
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 450 540
+    tavern-session 1050 1230
+}
+
+edge "floor-88-stair" {
+    from "The Chimney Head"
+    to "Lipside"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+town "Lipside" {
+    tavern "The Breaking Table"
+    describe "A street of low salt-block domes under the lee of the Lip, with the year's cut stacked above it in the Salt Wall. The Market runs the Wall's length from the Cap, where the stair comes out and caravans set down their loads; a bone Gauge hangs at its far end, and every plate that is doubted is tried in it before its price is reckoned in sixths."
+    house-dish "Salt-Baked Viscacha"
+    house-drink "Quinoa Beer"
+    kitchen-fee 8
+    market-day 4
+    brewhouse #true
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+    grocer-lacks "Cream"
+}
+
+cellar "Lipside" {
+    favours "ale" grade=1 says="fermented from Fringe Quinoa and kept in jars of Claypit clay"
+}
+
+vendor "lipside-tavern" {
+    location "Lipside"
+    smith #false
+    stock "Quinoa Beer" price=5000
+}
+
+vendor "lipside-smith" {
+    location "Lipside"
+    smith #true
+}
+
+vendor "lipside-armorer" {
+    location "Lipside"
+    smith #false
+}
+
+vendor "lipside-general" {
+    location "Lipside"
+    smith #false
+    stock "Dried Llama" price=180000
+    stock "Llama Fat" price=12000
+    stock "Grey Lane Salt" price=3200
+}
+
+vendor "lipside-apothecary" {
+    location "Lipside"
+    smith #false
+}
+
+vista "Blue Ridges at Dawn" {
+    location "The Fields"
+    describe "Low morning light lays long blue shadows from each salt ridge across the white plates. The blue lines meet toward the Isle and draw apart as the sun climbs."
+    best-at "dawn"
+}
+
+vista "The Cord in the White" {
+    location "The Fields"
+    describe "At noon the crust and cloud meet without a line beyond the Salt Lip. The hide Cord and its white stakes mark the edge where a veiled walker must stop."
+    best-at "noon"
+}

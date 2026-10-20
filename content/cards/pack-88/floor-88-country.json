@@ -1,0 +1,227 @@
+{
+  "part": "floor-88-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-fields",
+      "floor": 88,
+      "name": "The Fields",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 94,
+      "level_max": 95,
+      "description": "The clean crust between the Salt Lip and the Heave, split into pale plates whose seams ring under a cutter's bar. Stakes mark the lanes through the glare; leave one and the Soft may give way to brine, while the high sun erases the shadows that show a Salt Cat on the ridge.",
+      "connects": [
+        {
+          "to": "lipside",
+          "minutes": 20
+        },
+        {
+          "to": "the-isle",
+          "minutes": 60
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "salt-cat",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 60
+        },
+        {
+          "monster": "vicuna-stud",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-isle",
+      "floor": 88,
+      "name": "The Isle",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 94,
+      "level_max": 95,
+      "description": "Pale pitted rock rises from the crust, ringed at its foot by the Fringe's salt grass and peat. The Wool Camp's pens stand on the north side; the vicuñas graze nearby, and the stair in the rock's fault climbs through the Hollows and the Rime Gallery to the Open Stair.",
+      "connects": [
+        {
+          "to": "the-fields",
+          "minutes": 60
+        },
+        {
+          "to": "lipside",
+          "minutes": 90
+        },
+        {
+          "to": "the-hollows",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "vicuna-stud",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 55
+        },
+        {
+          "monster": "salt-cat",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "lip-condor-ledge",
+      "floor": 88,
+      "name": "The Lip Condor's Ledge",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 95,
+      "level_max": 95,
+      "description": "A narrow ledge above the Open Stair, under the roof and open to the drop on one side. The Lip Condor stands where the last flight meets the rock, wings mantled over the steps.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "salt-cutting-pick",
+      "name": "Salt Pick",
+      "type": "ice-axe",
+      "floor": 88,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 170,
+      "durability": 360,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 500000,
+      "sell_price": 166666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-smith"
+        }
+      ],
+      "flavor": "A short steel point set on llama shin-bone, balanced for prying a plate up at its seam without breaking the sixth."
+    },
+    {
+      "card": "weapon",
+      "id": "lipside-cutter-axe",
+      "name": "Cutter's Axe",
+      "type": "hand-axe",
+      "floor": 88,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 370,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 540000,
+      "sell_price": 180000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-smith"
+        }
+      ],
+      "flavor": "A compact iron axe with a broad head, carried by cutters to split a lifted plate in six measured pieces."
+    },
+    {
+      "card": "weapon",
+      "id": "wool-camp-herder-staff",
+      "name": "Herder's Staff",
+      "type": "staff",
+      "floor": 88,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 0,
+      "durability": 350,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 480000,
+      "sell_price": 160000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-smith"
+        }
+      ],
+      "flavor": "A bristlecone staff shod with iron at the end, used to keep a llama string in line and a puma at reach."
+    },
+    {
+      "card": "armor",
+      "id": "llama-felt-mittens",
+      "name": "Llama-Felt Mittens",
+      "floor": 88,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 4,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 3,
+      "durability": 395,
+      "buy_price": 1650000,
+      "sell_price": 550000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-armorer"
+        }
+      ],
+      "flavor": "Thick pressed llama felt stitched over hide, closed at the wrist against the Low Cold and stiff enough to turn a glancing claw."
+    },
+    {
+      "card": "armor",
+      "id": "salt-felt-boots",
+      "name": "Salt-Felt Boots",
+      "floor": 88,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "coverage": 820,
+      "encumbrance": 5,
+      "durability": 400,
+      "buy_price": 1780000,
+      "sell_price": 593333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-armorer"
+        }
+      ],
+      "flavor": "Felt folded over a hide sole, sealed with brine so the teeth of the crust take longer to cut through."
+    }
+  ]
+}

@@ -2220,6 +2220,26 @@ Spray Fig	fruit	87	safe-raw				The soft purple fig of wet rock; eaten from the c
 The Dumb Pike	fish	87	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Salt Eel	fish	87	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Tile Salt	spice	87	safe-raw				Salt from the plates that fall on the Doorstep.
+Cold Flower	greens	88	safe-raw				Safe raw; the Camp herders chew it against a cold headache
+Dried Llama	red-meat	88	safe-raw				Safe raw; analogue: dried meat
+Eye Pupfish	fish	88	safe-raw				Safe raw; the general parasite caution only
+Eye Shrimp	fish	88	safe-raw				Safe raw; analogue: small freshwater shrimp
+Eye Topminnow	fish	88	safe-raw				Safe raw; the general parasite caution only
+Fringe Aconite	grain	88	poisonous-raw	poisoning		none	the potato's double: a finger-long tuber of the same wet peat, marked by its blue hooded flower
+Fringe Dace	fish	88	safe-raw				Safe raw; the general parasite caution only
+Fringe Quinoa	grain	88	dangerous-unless-prepared	food-poisoned		soak	the seed's bitter coat gripes unless it is washed
+Fringe Tench	fish	88	safe-raw				Safe raw; the general parasite caution only
+Frost Potato	grain	88	dangerous-unless-prepared	food-poisoned		boil	the small bitter tuber of the frozen peat, left out through the frost and boiled
+Isle Cushion Resin	spice	88	safe-raw				Safe raw; medicinal resin used on a cut
+Isle Lichen	greens	88	safe-raw				Safe raw; analogue: rock lichen
+Isle Viscacha Meat	game	88	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild rodents carry gut parasites that cause violent-sickness, and the meat must be cooked through.
+Lake Flamingo Meat	game	88	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild birds carry salmonella and campylobacter in the gut, and the meat must be cooked through.
+Llama Fat	spice	88	safe-raw				Safe raw; rendered fat used in cooking
+Pan Bloom	greens	88	safe-raw				Safe raw; small edible flowering green
+Seep Catfish	fish	88	safe-raw				Safe raw; the general parasite caution only
+Seep Gudgeon	fish	88	safe-raw				Safe raw; the general parasite caution only
+The Blue Eye	fish	88	safe-raw				Safe raw; the general parasite caution only
+The Mirror Fish	fish	88	safe-raw				Safe raw; the general parasite caution only
 Wall Plum	fruit	92	safe-raw				the fruit of the walls and the orchard
 Windfall Plum	fruit	92	safe-raw				the fruit of the walls and the orchard
 Wall Morello	fruit	92	safe-raw				the fruit of the walls and the orchard
