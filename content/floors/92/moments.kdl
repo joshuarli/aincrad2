@@ -1,0 +1,38 @@
+pack "world"
+
+moment "The tap behind the Court" {
+    title "The tap behind the Court"
+    describe "A bib runs into a stone trough somewhere beyond the wall. The water knocks softly through the Court, and each closed tap leaves the sound around the next corner."
+    location "The Still-Room"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 18
+    days 0 65535
+    notice 420
+}
+
+moment "Snow on the Wall Walk" {
+    title "Snow on the Wall Walk"
+    describe "Wind carries a dry dusting of snow across the coping. The sunny brick melts it by noon, but a thin drift stays in the shade of the Walk Stair."
+    location "The Wall Walk"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 10 12
+    days 0 65535
+    notice 440
+    weather "wind"
+}
+
+moment "The starlings at the Pear Wall" {
+    title "The starlings at the Pear Wall"
+    describe "Starlings gather in the Pear Wall's espaliers and mutter along the brick until full dark, like many people talking in the next room."
+    location "The Wall Walk"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 19 22
+    days 0 65535
+    notice 430
+}

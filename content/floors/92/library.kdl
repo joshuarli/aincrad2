@@ -1,0 +1,19 @@
+pack "world"
+
+item "The Receipt Book" {
+    rarity "common"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Receipt Book" {
+    craft "cooking"
+    teaches "make-plum-preserve"
+    teaches "make-wall-morello-pickle"
+    teaches "make-plum-cordial"
+    fact "The book is kept on the Servery's lectern and is open to anyone."
+    min-proficiency 0
+    from how="find" id="The Still-Room"
+    copies 1
+}
