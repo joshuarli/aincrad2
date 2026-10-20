@@ -210,6 +210,10 @@ the same environment.
   earlier part, or the inventory; every number is on its scale; every creature has a
   body plan, a doctrine, moves, drops and at least three verbs; every boss phase uses
   only moves its creature has.
+- For an arsenal card's `forage` source, name a compiled field or a `zone` card in this
+  pack whose `kind` compiles as field. For `game`, name an animal in the compiled game
+  inventory. Life ingredient forage sources name compiled fields. For `garden`, use a
+  null source id; the crop declaration names the item it yields.
 
 ### Format
 
