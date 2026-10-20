@@ -1,0 +1,113 @@
+pack "world"
+
+item "Tank Rudd" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 14000
+    sell-price 14000
+}
+
+fish "Tank Rudd" {
+}
+
+item "Lily Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12000
+    sell-price 12000
+}
+
+fish "Lily Tench" {
+}
+
+item "Butt Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 8000
+    sell-price 8000
+}
+
+fish "Butt Minnow" {
+}
+
+item "Butt Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9000
+    sell-price 9000
+}
+
+fish "Butt Loach" {
+}
+
+item "Melt Char" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 16000
+    sell-price 16000
+}
+
+fish "Melt Char" {
+}
+
+item "Melt Vendace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 13000
+    sell-price 13000
+}
+
+fish "Melt Vendace" {
+}
+
+item "The Red Rudd" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2090000
+    sell-price 2090000
+}
+
+fish "The Red Rudd" {
+    named #true
+    strength 950
+    lore "The Lily Tank's rudd is said to show the sunset's red glass and rise to the first lily flower. Nobody has landed it."
+}
+
+item "The Glass Eel" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2090000
+    sell-price 2090000
+}
+
+fish "The Glass Eel" {
+    named #true
+    strength 950
+    lore "An eel is said to show as a thread of light in a Rain Butt at noon, clear as the glass above it. Nobody has landed it."
+}
+
+water "The Lily Tank" {
+    location "The Water House"
+    describe "Tank Lilies float broad leaves in the brick pool. Tank Rudd rise for gnat larvae and Lily Tench root in the mud for snails."
+    stock-per-day 70
+    named-fish "The Red Rudd"
+    catch "Tank Rudd" weight=550 min-proficiency=0
+    catch "Lily Tench" weight=450 min-proficiency=250
+}
+
+water "The Rain Butts" {
+    location "The Long Range"
+    describe "Tarred barrels under the Bole Wall eaves catch the roof's sweat. Butt Minnows take gnat larvae, while Butt Loaches work the sludge."
+    stock-per-day 50
+    named-fish "The Glass Eel"
+    catch "Butt Minnow" weight=600 min-proficiency=0
+    catch "Butt Loach" weight=400 min-proficiency=250
+}
+
+water "The Melt Cistern" {
+    location "The Palm Court"
+    describe "The cold brick cistern receives melt through the lead pipe. Melt Char take drowned insects and Melt Vendace feed on the surface film."
+    stock-per-day 60
+    catch "Melt Char" weight=550 min-proficiency=0
+    catch "Melt Vendace" weight=450 min-proficiency=250
+}

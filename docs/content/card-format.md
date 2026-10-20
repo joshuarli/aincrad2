@@ -260,7 +260,7 @@ Each is an object with exactly these fields.
 Where a thing comes from.
 
 - `how` (one of `shop`, `drop`, `quest`, `boss-reward`, `craft`, `chest`, `starting`, `forage`, `game`, `garden`)
-- `from` (string or null): the source id. Forage names a field zone, game names a game animal, and garden names nothing because its crop names the yield.
+- `from` (string or null): the source id. An arsenal card's forage source names a compiled field or a field-kind `zone` card in the same pack. A life ingredient's forage source names a compiled field. Game names an animal in the compiled game inventory. Garden has a null id; the crop names the item it yields.
 
 ### BattleGround
 

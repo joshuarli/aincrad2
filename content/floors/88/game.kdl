@@ -1,0 +1,24 @@
+pack "world"
+
+game "Isle Viscacha" {
+    location "The Isle"
+    meat "Isle Viscacha Meat"
+    stock 6
+    regrow 2
+    wariness 360
+    hide 1
+    bone 1
+}
+
+game "Lake Flamingo" {
+    location "The Fields"
+    meat "Lake Flamingo Meat"
+    stock 12
+    regrow 3
+    wariness 500
+    from-hour 8
+    to-hour 12
+    weather "rain"
+    season "spring"
+    season "autumn"
+}

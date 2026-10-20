@@ -1,0 +1,22 @@
+pack "world"
+
+game "Court Rabbit" {
+    location "Goat Lawn"
+    meat "Field Hare"
+    stock 8
+    regrow 2
+    wariness 240
+    hide 1
+}
+
+game "Feed Fowl" {
+    location "Goat Lawn"
+    meat "Game Bird"
+    stock 7
+    regrow 2
+    wariness 300
+    season "autumn"
+    season "winter"
+    from-hour 17
+    to-hour 23
+}

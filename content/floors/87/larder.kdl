@@ -1,0 +1,78 @@
+pack "world"
+
+recipe "broken-nest-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Broken Nest Broth" qty=2
+    difficulty 520
+    minutes 90
+    ingredient "Swiftlet Nest" 1
+    ingredient "Plunge Fern" 1
+    ingredient "Salt" 1
+    step "soak"
+    step "boil"
+    servings 3
+}
+
+recipe "tile-salt-cricket" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Tile-Salt Cricket" qty=2
+    difficulty 430
+    minutes 35
+    ingredient "Hall Cricket Meat" 3
+    ingredient "Tile Salt" 1
+    servings 2
+}
+
+recipe "boiled-doline-taro" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Doline Taro" qty=2
+    difficulty 440
+    minutes 60
+    ingredient "Doline Taro" 2
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+recipe "fern-and-basin-fish" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fern and Basin Fish" qty=2
+    difficulty 480
+    minutes 70
+    ingredient "Plunge Fern" 1
+    ingredient "Basin Catfish" 1
+    step "boil"
+    servings 2
+}
+
+recipe "guano-cap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Guano Cap Fry" qty=2
+    difficulty 460
+    minutes 40
+    ingredient "Guano Cap" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+recipe "lampmouth-game-roast" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lampmouth Game Roast" qty=1
+    difficulty 520
+    minutes 80
+    ingredient "Game Bird" 1
+    ingredient "Spray Fig" 2
+    servings 3
+}

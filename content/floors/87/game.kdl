@@ -1,0 +1,27 @@
+pack "world"
+
+game "Doorstep Pigeon" {
+    location "The Nest Hall"
+    meat "Game Bird"
+    stock 8
+    regrow 2
+    wariness 260
+    season "spring"
+    season "summer"
+    season "autumn"
+    season "winter"
+    from-hour 5
+    to-hour 19
+}
+
+game "Mouth Bat" {
+    location "The Nest Hall"
+    meat "Game Bird"
+    stock 4
+    regrow 2
+    wariness 350
+    season "summer"
+    season "autumn"
+    from-hour 18
+    to-hour 22
+}

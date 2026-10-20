@@ -1,0 +1,192 @@
+pack "world"
+
+world {
+    item "Nest Swiftlet Dark Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 92000
+    }
+
+    item "Nest Swiftlet Wing-Claw" {
+        rarity "uncommon"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Ledge Spider Pale Silk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 96000
+    }
+
+    item "Ledge Spider Thread-Gland" {
+        rarity "uncommon"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hall Frog Drum-Skin" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 114000
+    }
+
+    item "Bell Frog's Bell" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Roof Centipede's Hook" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Cave Guano" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 38500
+    }
+
+    item "Plaited Hair Rope" {
+        rarity "common"
+        kind "material"
+        buy-price 153697
+        sell-price 38424
+    }
+
+    item "Broken Nest Broth" {
+        rarity "common"
+        kind "food"
+        buy-price 74000
+        sell-price 18500
+    }
+    dish "Broken Nest Broth" {
+        savour "sweet"
+        price 74000
+    }
+
+    item "Tile-Salt Cricket" {
+        rarity "common"
+        kind "food"
+        buy-price 62000
+        sell-price 15500
+    }
+    dish "Tile-Salt Cricket" {
+        savour "fish"
+        price 62000
+    }
+
+    item "Boiled Doline Taro" {
+        rarity "common"
+        kind "food"
+        buy-price 42000
+        sell-price 10500
+    }
+    dish "Boiled Doline Taro" {
+        savour "grain"
+        price 42000
+    }
+
+    item "Fern and Basin Fish" {
+        rarity "common"
+        kind "food"
+        buy-price 88000
+        sell-price 22000
+    }
+    dish "Fern and Basin Fish" {
+        savour "fish"
+        price 88000
+    }
+
+    item "Guano Cap Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 49000
+        sell-price 12250
+    }
+    dish "Guano Cap Fry" {
+        savour "greens"
+        price 49000
+    }
+
+    item "Lampmouth Game Roast" {
+        rarity "common"
+        kind "food"
+        buy-price 92000
+        sell-price 23000
+    }
+    dish "Lampmouth Game Roast" {
+        savour "red-meat"
+        price 92000
+    }
+
+    item "Lampmouth Fig Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 5600
+        sell-price 1400
+    }
+    drink "Lampmouth Fig Wine" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Window Lamp" {
+        rarity "common"
+        kind "tool"
+        buy-price 153697
+        sell-price 38424
+    }
+
+    item "Nest-Iron" {
+        rarity "common"
+        kind "tool"
+        buy-price 220000
+        sell-price 55000
+    }
+
+    item "Feeling Stick" {
+        rarity "common"
+        kind "tool"
+        buy-price 90000
+        sell-price 22500
+    }
+
+    item "Climber's Hook" {
+        rarity "common"
+        kind "tool"
+        buy-price 180000
+        sell-price 45000
+    }
+
+    item "Doline Stilt Pith" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 500
+    }
+
+    item "Bone Tweezers" {
+        rarity "common"
+        kind "tool"
+        buy-price 24000
+        sell-price 6000
+    }
+
+    item "Felt Gloves" {
+        rarity "common"
+        kind "tool"
+        buy-price 145000
+        sell-price 36250
+    }
+}

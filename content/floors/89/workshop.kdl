@@ -1,0 +1,83 @@
+pack "world"
+
+world {
+    material "Grub-Cast Grit" {
+        stock "stone"
+        worth 390
+    }
+    material "Wind-Faceted Whetstone" {
+        stock "stone"
+        worth 570
+    }
+    material "Stone Coney Pelt" {
+        stock "hide"
+        worth 338
+    }
+    material "Coney Bone" {
+        stock "bone"
+        worth 314
+    }
+
+    item "Notch Wall Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 348
+        buy-price 0
+        sell-price 0
+    }
+}
+
+world {
+    key "The Bottom Char's Eye" {
+        from how="fish" id="The Hole"
+        chance 1000
+    }
+    key "The Ice Fry's Silver Scale" {
+        from how="fish" id="The Gravels' Pools"
+        chance 1000
+    }
+}
+
+world {
+    key "Stone Coney's Pelt" {
+        from how="game" id="Stone Coney"
+        chance 1000
+    }
+}
+
+world {
+    key "Sandstone Grub's Mouth Plate" {
+        from how="drop" id="Sandstone Grub"
+        harvest part="head" state="broken"
+    }
+
+    key "Valley Skua's Pinion" {
+        from how="drop" id="Valley Skua"
+        harvest part="left-wing" state="broken"
+    }
+
+    key "Valley Skua Matron's Wing Bone" {
+        from how="boss-part" id="The Valley Skua Matron"
+        harvest part="left-wing" state="broken"
+    }
+
+    key "The Grinder's Rasping Plate" {
+        from how="boss-part" id="The Grinder"
+        harvest part="head" state="broken"
+    }
+}
+
+battle {
+    equipment "notch-wall-hook" slot="main-hand" integrity=348 encumbrance=5 tags="able-to-parry" mirrors-item="Notch Wall Hook" {
+        weapon family="billhook" power=31 channel="slash" penetration=170 reach=1 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+}
+
+text {
+    term "equipment" "notch-wall-hook" "Notch Wall Hook"
+}

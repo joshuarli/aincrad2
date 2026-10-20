@@ -1,0 +1,108 @@
+{
+  "part": "floor-100-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "stair-hall",
+      "name": "The Stair Hall",
+      "floor": 100,
+      "kind": "town",
+      "safe": true,
+      "hidden": false,
+      "level_min": 100,
+      "level_max": 100,
+      "description": "The square bare-stone room where the flight from the Mew Loft enters and the Ruby Stair begins. Climbers sit along the walls and go down again. The Door Guard holds the open sill to the Red Hall and does not cross it; there is no bench, hearth, bed, shop or lodging.",
+      "connects": [
+        {
+          "to": "the-red-hall",
+          "minutes": 10
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-red-hall",
+      "name": "The Red Hall",
+      "floor": 100,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 100,
+      "level_max": 101,
+      "description": "The palace’s one long room, running from the Stair Hall doors to the Terrace Doors. Cedar pillars on stone bases stand in pairs down its middle, and between each pair the Hall Guard face one another across the polished red flags. The aisles by the long walls are clear; a person who walks them is not struck.",
+      "connects": [
+        {
+          "to": "stair-hall",
+          "minutes": 10
+        },
+        {
+          "to": "the-terrace",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "door-guard",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "hall-guard",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 65
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-terrace",
+      "name": "The Terrace",
+      "floor": 100,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 100,
+      "level_max": 100,
+      "description": "The paved ring around the palace under the open sky, bare red stone from the wall to the lip. Channels cross it every few strides and run to the lead spouts over the edge. The Terrace Doors stand open in the sunrise wall, with a Door Guard in their sill and its lacquer flaked on the weather side.",
+      "connects": [
+        {
+          "to": "the-red-hall",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "door-guard",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-room-at-the-head-of-the-stair",
+      "name": "The Room at the Head of the Stair",
+      "floor": 100,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 101,
+      "level_max": 101,
+      "description": "A square, roofless room of polished red stone, larger than the Stair Hall. Its walls rise through the palace roof and end against the sky; a channel runs round the floor and takes the rain under the walls. The open doors at the stair-head are held by the Usher.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    }
+  ]
+}

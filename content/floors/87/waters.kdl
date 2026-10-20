@@ -1,0 +1,63 @@
+pack "world"
+
+item "Shelf Chub" { rarity "common"; kind "ingredient"; buy-price 18000; sell-price 4500 }
+fish "Shelf Chub" { }
+
+item "Shelf Loach" { rarity "common"; kind "ingredient"; buy-price 17000; sell-price 4250 }
+fish "Shelf Loach" { }
+
+item "Basin Catfish" { rarity "common"; kind "ingredient"; buy-price 22000; sell-price 5500 }
+fish "Basin Catfish" { }
+
+item "Basin Eel" { rarity "common"; kind "ingredient"; buy-price 25000; sell-price 6250 }
+fish "Basin Eel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Doline Trout" { rarity "common"; kind "ingredient"; buy-price 26000; sell-price 6500 }
+fish "Doline Trout" { }
+
+item "Doline Sculpin" { rarity "common"; kind "ingredient"; buy-price 24000; sell-price 6000 }
+fish "Doline Sculpin" { }
+
+item "The Dumb Pike" { rarity "epic"; kind "ingredient"; buy-price 2410000; sell-price 2410000 }
+fish "The Dumb Pike" {
+    named #true
+    strength 950
+    lore "A pike as long as a boat is said to lie beneath the Long Basin ledge without taking bait or making a wake. Nobody has landed one."
+}
+
+item "The Salt Eel" { rarity "epic"; kind "ingredient"; buy-price 2410000; sell-price 2410000 }
+fish "The Salt Eel" {
+    named #true
+    strength 950
+    lore "An eel is said to have come down the Plunge alive from the salt lake above and to taste of salt. Nobody has landed one."
+}
+
+water "The Shallows" {
+    location "Lampmouth"
+    describe "The gravel at Lampmouth's door is the one place in the river shallow enough to wade. A hand net takes pale chub and loach from the stones in the cool of the day."
+    stock-per-day 80
+    catch "Shelf Chub" weight=520 min-proficiency=0
+    catch "Shelf Loach" weight=480 min-proficiency=300
+}
+
+water "Lampmouth Basins" {
+    location "The Nest Hall"
+    describe "The First, Long and Last Basins deepen below the Ledges, each black and cold. Fishers lower a line baited with a cricket from the landing at each path's foot."
+    stock-per-day 55
+    named-fish "The Dumb Pike"
+    catch "Basin Catfish" weight=600 min-proficiency=0
+    catch "Basin Eel" weight=399 min-proficiency=350
+    catch "The Dumb Pike" weight=1 min-proficiency=950 from-hour=5 to-hour=7 weather="clear" bait="Hall Cricket Meat"
+}
+
+water "The Plunge Basin" {
+    location "The Nest Hall"
+    describe "The deep cold pool at the Chimney's foot holds trout and sculpin under the fall of the Plunge. The few who go into the Doline fish from the west bank, across from the Bell Frog."
+    stock-per-day 45
+    named-fish "The Salt Eel"
+    catch "Doline Trout" weight=550 min-proficiency=0
+    catch "Doline Sculpin" weight=449 min-proficiency=350
+    catch "The Salt Eel" weight=1 min-proficiency=950 from-hour=5 to-hour=7 weather="rain" bait="Hall Cricket Meat"
+}

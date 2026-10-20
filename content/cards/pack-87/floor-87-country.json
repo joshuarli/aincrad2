@@ -1,0 +1,116 @@
+{
+  "part": "floor-87-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "lampmouth",
+      "name": "Lampmouth",
+      "floor": 87,
+      "kind": "town",
+      "safe": true,
+      "hidden": false,
+      "level_min": 93,
+      "level_max": 93,
+      "description": "Eleven limestone rooms stand on the dry Shelf behind the Mouth. Each front window faces the Nest Hall and burns seal oil through the night; the river crosses the Doorstep below.",
+      "connects": [
+        {
+          "to": "the-nest-hall",
+          "minutes": 20
+        },
+        {
+          "to": "the-stone-nests",
+          "minutes": 90
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": 741299
+    },
+    {
+      "card": "zone",
+      "id": "the-nest-hall",
+      "name": "The Nest Hall",
+      "floor": 87,
+      "kind": "cave",
+      "safe": false,
+      "hidden": false,
+      "level_min": 93,
+      "level_max": 94,
+      "description": "A cave river runs along the south wall below a gravel Road, while swiftlet nests climb the glazed northern wall beyond the reach of a lamp. Far inland the Hall opens into the Doline, a forest under the Skylight.",
+      "connects": [
+        {
+          "to": "lampmouth",
+          "minutes": 20
+        },
+        {
+          "to": "the-stone-nests",
+          "minutes": 45
+        },
+        {
+          "to": "the-chimney-labyrinth",
+          "minutes": 70
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ledge-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        },
+        {
+          "monster": "hall-frog",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-stone-nests",
+      "name": "The Stone Nests",
+      "floor": 87,
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 93,
+      "level_max": 94,
+      "description": "Behind the First Basin, a side gallery bears hundreds of pale flowstone blisters shaped like swiftlet nests. There are no living birds here; gatherers cross without looking up.",
+      "connects": [
+        {
+          "to": "the-nest-hall",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ledge-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "chimney-head",
+      "name": "The Chimney Head",
+      "floor": 87,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 94,
+      "level_max": 94,
+      "description": "A round chamber at the top of the Chimney, with a shelf along its wall, the Skylight open in the middle and three last ladders on the far side beneath the centipede’s roof.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    }
+  ]
+}

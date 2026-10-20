@@ -1,0 +1,63 @@
+pack "world"
+
+moment "Four strokes from the Cadge Room" {
+    title "Four strokes from the Cadge Room"
+    describe "The bright bell on one flight gives four quick strokes, then falls silent. The three green bells beside it have not moved. Cold air slips down the bright flight and lifts a loose feather across the floor."
+    location "The Cadge Room"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 400
+}
+
+moment "The wall gives back the feathers" {
+    title "The wall gives back the feathers"
+    describe "A gust strikes the Weather Wall and falls away. Every feather in its lee lifts at once, hangs for a moment at shoulder height, then settles into the drift again."
+    location "The Weather Wall"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 18
+    days 0 65535
+    notice 400
+    weather "wind"
+}
+
+moment "The shell keeps the sun" {
+    title "The shell keeps the sun"
+    describe "After rain, steam rises from the tortoise's shell where it rests on the lead. The shell holds the day's warmth after the rest of the bay has gone cold."
+    location "The Weathering Ground"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 16 19
+    days 0 65535
+    notice 450
+    weather "rain"
+}
+
+moment "The gull rank turns" {
+    title "The gull rank turns"
+    describe "Every gull on the rail turns its head at once, their bills pointing along the same length of bare oak. The rank holds still; no one has stood at the rail."
+    location "The Spout Court"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 0 65535
+    notice 380
+}
+
+moment "Feathers at first light" {
+    title "Feathers at first light"
+    describe "The lead from the Weather Wall to the Spout Court lies grey-white with feathers. Each household carries a pail to the Imping Table, and the Imper sets aside the flight feathers before dressing the lure."
+    location "The Mew Loft"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 7
+    days 0 65535
+    notice 500
+}

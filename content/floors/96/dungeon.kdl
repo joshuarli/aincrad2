@@ -1,0 +1,15 @@
+pack "world"
+
+hidden-room "stair-pool" {
+    location "The Ice Yard"
+    difficulty 850
+    describe "The pool below the Stair Basin's outflow, where the drain falls onto a stone slab and does not freeze in winter. Trough Green rims the water only on the cold side of the Armoury, and hares drink there."
+    quiet
+}
+
+hidden-room "the-sealed-end" {
+    location "The Ice Yard"
+    difficulty 1000
+    describe "The far end of the ice-house vault under the Roof, past the last chimney. The oldest blocks stand against a brick wall where the passage ends in an arch that has been bricked shut."
+    rest
+}
