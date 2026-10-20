@@ -19,7 +19,7 @@ Value ranges by integer width, used below: `u8` 0 to 255, `u16` 0 to 65535, `u32
 
 ## `floor` card
 
-One per floor.
+An arsenal card, one per floor. Frontier parts do not accept `floor` cards; they rewrite the floor through bestiary, country and places cards.
 
 - `id` (string): `floor-` and the floor's number, two digits at least: `floor-01`, `floor-100`.
 - `floor` (u8): the floor number.
@@ -217,6 +217,8 @@ A technique, of a weapon type or of a creature's own body.
 
 ## `vendor` card
 
+An arsenal card. Frontier parts do not accept `vendor` cards; a frontier pack leaves the floor's existing vendors in place.
+
 - `id` (string)
 - `name` (string)
 - `floor` (u8)
@@ -396,7 +398,7 @@ The rough numbers the world once used to judge a creature before anyone has foug
 - `below` (u16): the phase begins when the boss's vitality falls below this share, permille; 1000 for the first.
 - `pattern` (string): what people call what it does in this phase: "Axe and Buckler".
 - `moves` (list of strings): move ids.
-- `adds` (Reinforcement or null)
+- `adds` (list of Reinforcement): the species brought by this phase; use an empty list when there are none. A phase may bring multiple species, each listed once. Older single-object and `null` values still read as one entry and an empty list.
 - `status` (string or null): a status the phase puts on the boss, if any (an enrage).
 - `behavior` (string): how its fighting changes, in plain words.
 - `ground` (BattleGround or null): the battle ground the phase adds where the boss stands; null clears the preceding phase's ground.

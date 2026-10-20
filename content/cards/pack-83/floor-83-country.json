@@ -31,25 +31,13 @@
           "monster": "wallow-heap",
           "count_min": 1,
           "count_max": 1,
-          "weight": 30
+          "weight": 55
         },
         {
           "monster": "tussock-skua",
           "count_min": 1,
           "count_max": 2,
-          "weight": 25
-        },
-        {
-          "monster": "wallow-midge",
-          "count_min": 1,
-          "count_max": 2,
-          "weight": 25
-        },
-        {
-          "monster": "kelp-shrimp",
-          "count_min": 3,
-          "count_max": 4,
-          "weight": 20
+          "weight": 45
         }
       ],
       "encounters_per_hour": 3,
@@ -77,19 +65,13 @@
           "monster": "rock-penguin",
           "count_min": 1,
           "count_max": 2,
-          "weight": 40
-        },
-        {
-          "monster": "kelp-shrimp",
-          "count_min": 3,
-          "count_max": 4,
-          "weight": 30
+          "weight": 57
         },
         {
           "monster": "tussock-skua",
           "count_min": 1,
           "count_max": 2,
-          "weight": 30
+          "weight": 43
         }
       ],
       "encounters_per_hour": 3,

@@ -19,22 +19,16 @@
       ],
       "encounters": [
         {
-          "monster": "kelp-shrimp",
-          "count_min": 3,
-          "count_max": 4,
-          "weight": 40
-        },
-        {
-          "monster": "wallow-midge",
-          "count_min": 1,
-          "count_max": 2,
-          "weight": 30
-        },
-        {
           "monster": "rock-penguin",
           "count_min": 1,
           "count_max": 1,
           "weight": 30
+        },
+        {
+          "monster": "tussock-skua",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 70
         }
       ],
       "encounters_per_hour": 2,
@@ -63,20 +57,14 @@
         {
           "monster": "tussock-skua",
           "count_min": 1,
-          "count_max": 2,
-          "weight": 40
-        },
-        {
-          "monster": "wallow-midge",
-          "count_min": 1,
-          "count_max": 2,
-          "weight": 30
+          "count_max": 1,
+          "weight": 57
         },
         {
           "monster": "wallow-heap",
           "count_min": 1,
           "count_max": 1,
-          "weight": 30
+          "weight": 43
         }
       ],
       "encounters_per_hour": 2,
@@ -165,18 +153,6 @@
           "creature": "tussock-skua",
           "kinds": [
             "bird"
-          ]
-        },
-        {
-          "creature": "wallow-midge",
-          "kinds": [
-            "insect"
-          ]
-        },
-        {
-          "creature": "kelp-shrimp",
-          "kinds": [
-            "insect"
           ]
         },
         {

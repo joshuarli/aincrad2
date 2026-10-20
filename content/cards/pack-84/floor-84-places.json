@@ -19,22 +19,16 @@
       ],
       "encounters": [
         {
-          "monster": "net-gecko",
-          "count_min": 2,
-          "count_max": 3,
-          "weight": 40
-        },
-        {
           "monster": "sidewinder",
           "count_min": 1,
           "count_max": 2,
-          "weight": 35
+          "weight": 58
         },
         {
           "monster": "dune-scorpion",
           "count_min": 1,
           "count_max": 1,
-          "weight": 25
+          "weight": 42
         }
       ],
       "encounters_per_hour": 2,
@@ -60,21 +54,15 @@
       ],
       "encounters": [
         {
-          "monster": "net-gecko",
-          "count_min": 2,
-          "count_max": 3,
-          "weight": 35
-        },
-        {
-          "monster": "fog-beetle",
-          "count_min": 2,
-          "count_max": 4,
-          "weight": 35
-        },
-        {
           "monster": "dune-scorpion",
           "count_min": 1,
           "count_max": 1,
+          "weight": 70
+        },
+        {
+          "monster": "dune-scorpion",
+          "count_min": 2,
+          "count_max": 2,
           "weight": 30
         }
       ],
@@ -104,20 +92,14 @@
         {
           "monster": "sidewinder",
           "count_min": 1,
-          "count_max": 2,
-          "weight": 40
-        },
-        {
-          "monster": "net-gecko",
-          "count_min": 2,
-          "count_max": 3,
-          "weight": 35
-        },
-        {
-          "monster": "gallery-tortoise",
-          "count_min": 1,
           "count_max": 1,
-          "weight": 25
+          "weight": 50
+        },
+        {
+          "monster": "sidewinder",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 50
         }
       ],
       "encounters_per_hour": 2,
@@ -158,24 +140,6 @@
           "creature": "dune-scorpion",
           "kinds": [
             "scorpion"
-          ]
-        },
-        {
-          "creature": "net-gecko",
-          "kinds": [
-            "lizard"
-          ]
-        },
-        {
-          "creature": "fog-beetle",
-          "kinds": [
-            "insect"
-          ]
-        },
-        {
-          "creature": "gallery-tortoise",
-          "kinds": [
-            "turtle"
           ]
         },
         {

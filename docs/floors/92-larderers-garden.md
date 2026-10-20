@@ -347,7 +347,7 @@ Design reasons the content does not state:
 - The cooks have hare braised with leeks and plums under a flour crust, pigeon stewed with beans, boiled Pole Bean, Quarter Marrow
   stuffed with onion, cucumber cut thin in vinegar, rhubarb stewed with sugar, kale boiled with onion,
   pickled onion and pickled beet, plum preserve on bread, and Wall Plum in a crust. The drinks are plum cordial cut with brook
-  water at the Servery, mint tea and balm tea. Medicine is balm bruised on a sting, mint tea for the gut after a mishap, honey from
+  water at the Servery, Rill Mint Tea and Balm Tea. Medicine is balm bruised on a sting, Rill Mint Tea for the gut after a mishap, honey from
   95 on a burn, and a spoon of the Setting Loft's cordial for a cough.
 - The keys that finish good gear come from fights read rightly: a Pruner Hob's hook-blade, a Larder Mouse's cut cord, a Bean
   Frame's longest bine, a Plum Hornet's grey paper, the Prize Marrow's rosette, the Larder Hob's key, a Bay Hound's number-tag and the
@@ -361,8 +361,8 @@ Look-alike: one, the Spotted Bean, growing at the corners of the Bean Quarter be
 Bean, Rope Onion, Rope Garlic, Quarter Leek, Quarter Beet, Quarter Kale, Quarter Marrow, Forced Rhubarb, Frame Cucumber, Rill
 Mint, Still Balm and Quarter Gooseberry, with the Spotted Bean a stray among the beans; the Wall Plum, Wall Morello, Espalier Pear
 and Cordon Apple are gathered, not sown. Fodder entries: Quarter Beet, Quarter Kale and Quarter Leek for the hare; Pole Bean and
-Windfall Plum for the pigeon. Rows for `docs/ingredient-judgement.tsv`, floor 92 (Field Hare and Game Bird take 92 in their
-floors column):
+Windfall Plum for the pigeon. Rows for `docs/ingredient-judgement.tsv`, floor 92 (the Field Hare row names this floor; the
+Game Bird's all-floors rule covers it):
 
 | Name | Group | Verdict | Why |
 |---|---|---|---|
@@ -370,6 +370,8 @@ floors column):
 | Quarter Leek, Quarter Beet, Quarter Kale, Quarter Marrow, Frame Cucumber, Forced Rhubarb | greens | safe-raw | the produce of the beds, the rhubarb stalk only |
 | Rope Onion, Rope Garlic | greens | safe-raw | the plaited bulbs of the Onion Quarter |
 | Rill Mint, Still Balm | spice | safe-raw | the herbs of the rills |
+| Field Hare | game | dangerous-unless-prepared, violent-sickness, 400, cook-through | Wild hare can carry rabbit fever and must be dressed clean and cooked through. |
+| Game Bird | game | dangerous-unless-prepared, violent-sickness, 400, cook-through | Wild birds carry salmonella and campylobacter in the gut, and the meat must be cooked through. |
 | Pole Bean | grain | dangerous-unless-prepared, food-poisoned, boil | the runner bean holds a lectin that upsets the gut raw |
 | Spotted Bean | grain | poisonous-raw, poisoning, no preparation | the mottled seed of the border plant, whose poison survives any cooking |
 | Head Orfe, Head Bleak, Tank Stickleback, Tank Bitterling, Ditch Ruffe, The Pipe Sturgeon, The Drain Pike | fish | safe-raw | the general parasite caution only |
@@ -416,3 +418,14 @@ only the oak and the wear.
   and the trace is the bench under the pear wall, worn smooth, which the household says is a gardener's. What 91's tower says of
   this floor is true of it: plum stones under every tree, rusted pruning knives in the Barrow House and tied twigs in bundles at the
   foot of every wall; 91's water comes down from the Drain Well and the ditches in clay pipes, as its book has it.
+- **Content mechanics.** Forage points to the field: the Wall Walk for the espaliers, the Plum Orchard for windfall, and the Quarters for the cordon apple and herbs. Game meats name Quarter Hare or Wall Pigeon; garden produce is the Quarters' crops.
+  `game.kdl` gives the Wall Pigeon one daily interval, from 5 to 7 in autumn and winter. The dusk interval
+  is omitted. The book gives no crop cycle, yield or water catch values; the KDL files use authored gameplay values for those
+  fields. Nobody has landed the Pipe Sturgeon or Drain Pike, so neither has a catch entry. The ingredient format has no
+  `cook-through` step. Game meats and Ditch Weatherfish use `prepare "boil"`; both game recipes include `step "boil"`. The book
+  names no fish recipe. The distinct item is called Rill Mint Tea because Floor 69 already defines Mint Tea from Cistern Mint.
+- **Remedies and keys.** Remedy cards cannot express a burn treatment, a cough remedy or a gut remedy. The available effects map
+  the balm sting salve to poisoned, Mint Gut Tea to a braced tonic, the honey burn dressing to a bleeding bandage and the cordial
+  spoon to gradual healing. The book names the Bay Hound's number-tag and keys from both fish. The hound belongs to 93. Nobody has
+  landed either fish. Floor 92 defines only its six local key items and adds no anatomy for those three sources. The book gives no
+  recipe that uses its named keys. None was added. The book names no field tools. The floor has no field-tool cards.

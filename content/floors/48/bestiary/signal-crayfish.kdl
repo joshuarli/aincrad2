@@ -86,7 +86,7 @@ text {
     term "cue" "signal-crayfish-black-claws-opened-wide" "the black claws opened wide"
     term "cue" "signal-crayfish-claw-closing-on-a-strap" "one black claw closing on a strap"
     term "cue" "signal-crayfish-tail-driven-under-the-body" "the tail driven under the body"
-    term "ability" "signal-crayfish-strap-cut" "strap cut"
+    term "ability" "signal-crayfish-strap-cut" "strap-cutting close"
     term "ability" "signal-crayfish-black-hold" "black hold"
     term "equipment" "signal-crayfish-claws" "claws"
     term "species" "signal-crayfish" "signal crayfish" plural="signal crayfish"
