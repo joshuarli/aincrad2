@@ -239,7 +239,7 @@ phrase "attack-resolved" when="ability-tag=heavy degree=miss" {
     text "{attacker}'s {ability} went through the place {victim} had been standing."
     text "{victim} was already moving when {attacker}'s {ability} came, and the blow found nothing."
     text "{attacker} threw everything into the {ability} and met only air."
-    text "{attacker}'s {ability} was slow enough to see. {victim} was not there for it."
+    text "{attacker}'s {ability} came slowly. {victim} had already stepped clear."
 }
 phrase "attack-resolved" when="ability-tag=heavy severity=serious part-tag=limb" {
     text "{attacker}'s {ability} took {victim} in the {part}{damage}; the {part} would remember it."
@@ -370,11 +370,11 @@ phrase "attack-resolved" when="guard=block held=true stopped=true severity=none"
 }
 phrase "attack-resolved" when="guard=parry held=true" {
     text "{victim}'s {ward} beat {attacker}'s {weapon} aside and left {attacker.them} open."
-    text "{victim} met the blow with a {ward} and turned it; {attacker} stumbled past."
+    text "{victim} turned aside {attacker}'s blow with {victim.their} {ward}; {attacker} stumbled past."
     text "{victim}'s {ward} took {attacker}'s {weapon} off its line."
     text "{victim}'s {ward} caught only part of {attacker}'s blow, which {verb} {victim.their} {part}{damage}."
     text "{victim}'s {ward} beat {attacker}'s {ability} aside and left {attacker.them} open."
-    text "{victim} met the {ability} with a {ward} and turned it; {attacker} stumbled past."
+    text "{victim} turned aside {attacker}'s {ability} with {victim.their} {ward}; {attacker} stumbled past."
     text "{victim}'s {ward} took {attacker}'s {ability} off its line."
     text "{victim}'s {ward} caught only part of {attacker}'s {ability}, which {verb} {victim.their} {part}{damage}."
 }
