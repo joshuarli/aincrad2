@@ -1,0 +1,48 @@
+pack "world"
+
+item "Walk Windfall" {
+    rarity "common"
+    kind "material"
+    buy-price 0
+    sell-price 150
+}
+
+item "Leaf Mould" {
+    rarity "common"
+    kind "material"
+    buy-price 0
+    sell-price 110
+}
+
+item "Flax Canvas" {
+    rarity "common"
+    kind "material"
+    buy-price 0
+    sell-price 140
+}
+
+item "Chestnut Roast" {
+    rarity "common"
+    kind "drink"
+    buy-price 280000
+    sell-price 70000
+}
+
+drink "Chestnut Roast" {
+    kind "soft"
+    strength 0
+}
+
+item "Scion Collar" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Treetop Ape Seed Store" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}

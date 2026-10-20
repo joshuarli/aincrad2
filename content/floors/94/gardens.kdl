@@ -1,0 +1,39 @@
+pack "world"
+
+plot "The Potting Shed" {
+    location "The Potting Shed"
+    rent 0
+    area 2
+    soil "loam"
+}
+
+item "Bed Orach Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 50
+    sell-price 12
+}
+item "Bed Purslane Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 50
+    sell-price 12
+}
+
+crop "Bed Orach" {
+    seed "Bed Orach Seed"
+    days 35
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=1000
+    thirst 4
+}
+
+crop "Bed Purslane" {
+    seed "Bed Purslane Seed"
+    days 30
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=1000
+    thirst 3
+}

@@ -1,0 +1,300 @@
+pack "world"
+
+item "Walk Chestnut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18000
+    sell-price 4500
+}
+ingredient "Walk Chestnut" {
+    group "grain"
+    from how="forage" id="The Mist Wood"
+}
+
+item "Walk Conker" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+ingredient "Walk Conker" {
+    group "grain"
+    from how="forage" id="The Mist Wood"
+    raw-risk "violent-sickness"
+}
+
+item "Arch Fig" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 22000
+    sell-price 5500
+}
+ingredient "Arch Fig" {
+    group "fruit"
+    from how="forage" id="The Fig Hall"
+}
+
+item "Pool Rice" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 15000
+    sell-price 3750
+}
+ingredient "Pool Rice" {
+    group "grain"
+    from how="forage" id="The Cypress Pool"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+item "Bed Orach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12000
+    sell-price 3000
+}
+ingredient "Bed Orach" {
+    group "greens"
+    from how="garden"
+}
+
+item "Bed Purslane" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12000
+    sell-price 3000
+}
+ingredient "Bed Purslane" {
+    group "greens"
+    from how="garden"
+}
+
+item "Stump Oyster" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 21000
+    sell-price 5250
+}
+ingredient "Stump Oyster" {
+    group "mushroom"
+    from how="forage" id="The Lopped Rows"
+    raw-risk "food-poisoned"
+}
+
+item "Stump Flame" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+ingredient "Stump Flame" {
+    group "mushroom"
+    from how="forage" id="The Lopped Rows"
+    raw-risk "violent-sickness"
+}
+
+item "Pool Bowfin" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 24000
+    sell-price 6000
+}
+ingredient "Pool Bowfin" {
+    group "fish"
+    from how="fish" id="The Cypress Pool"
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+
+
+item "Head Bream" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19000
+    sell-price 4750
+}
+ingredient "Head Bream" {
+    group "fish"
+    from how="fish" id="The Shed Basin"
+}
+
+item "Head Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 17000
+    sell-price 4250
+}
+ingredient "Head Roach" {
+    group "fish"
+    from how="fish" id="The Shed Basin"
+}
+
+item "Brook Gudgeon" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 13000
+    sell-price 3250
+}
+ingredient "Brook Gudgeon" {
+    group "fish"
+    from how="fish" id="The Arboretum Brook"
+}
+
+item "Brook Stickleback" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11000
+    sell-price 2750
+}
+ingredient "Brook Stickleback" {
+    group "fish"
+    from how="fish" id="The Arboretum Brook"
+}
+
+item "Pool Sunfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 16000
+    sell-price 4000
+}
+ingredient "Pool Sunfish" {
+    group "fish"
+    from how="fish" id="The Cypress Pool"
+}
+
+item "The Overflow Sturgeon" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 0
+    sell-price 75000
+}
+ingredient "The Overflow Sturgeon" {
+    group "fish"
+    from how="fish" id="The Shed Basin"
+}
+
+item "The Knee Gar" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 0
+    sell-price 75000
+}
+ingredient "The Knee Gar" {
+    group "fish"
+    from how="fish" id="The Cypress Pool"
+}
+
+item "Chestnut Cakes" {
+    rarity "common"
+    kind "food"
+    buy-price 480000
+    sell-price 120000
+}
+dish "Chestnut Cakes" {
+    savour "sweet"
+    price 480000
+}
+recipe "chestnut-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Chestnut Cakes" qty=1
+    difficulty 500
+    minutes 60
+    ingredient "Walk Chestnut" 5
+    ingredient "Flour" 2
+    ingredient "Salt" 1
+    servings 4
+}
+
+item "Arch Fig Stew" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 110000
+}
+dish "Arch Fig Stew" {
+    savour "sweet"
+    price 440000
+}
+recipe "arch-fig-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Arch Fig Stew" qty=1
+    difficulty 470
+    minutes 50
+    ingredient "Arch Fig" 4
+    ingredient "Honey" 1
+    servings 4
+}
+
+item "Boiled Pool Rice" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 90000
+}
+dish "Boiled Pool Rice" {
+    savour "grain"
+    price 360000
+}
+recipe "boiled-pool-rice" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Pool Rice" qty=1
+    difficulty 460
+    minutes 45
+    ingredient "Pool Rice" 4
+    ingredient "Salt" 1
+    step "boil"
+    servings 4
+}
+
+item "Fried Stump Oyster" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 100000
+}
+dish "Fried Stump Oyster" {
+    savour "greens"
+    price 400000
+}
+recipe "fried-stump-oyster" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fried Stump Oyster" qty=1
+    difficulty 470
+    minutes 35
+    ingredient "Stump Oyster" 4
+    ingredient "Salt" 1
+    step "fry"
+    servings 4
+}
+
+item "Soaked Pool Bowfin" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 125000
+}
+dish "Soaked Pool Bowfin" {
+    savour "fish"
+    price 500000
+}
+recipe "soaked-pool-bowfin" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Soaked Pool Bowfin" qty=1
+    difficulty 500
+    minutes 65
+    ingredient "Pool Bowfin" 2
+    ingredient "Salt" 1
+    step "soak"
+    step "fry"
+    servings 4
+}

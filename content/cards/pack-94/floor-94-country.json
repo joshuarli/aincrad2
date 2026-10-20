@@ -1,0 +1,549 @@
+{
+  "part": "floor-94-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "arboretum-lawns",
+      "floor": 94,
+      "name": "The Arboretum Lawns",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 97,
+      "level_max": 97,
+      "description": "Mown grass lies between the numbered woods, and Lawn Clover feeds the long-legged Walk Hare. A Lawn Ring spreads among the grasses; white stones mark where its edge stood at dusk. The Lookout Tree rises at the rim and carries the oldest ape store above the first stair.",
+      "connects": [
+        {
+          "to": "potting-shed",
+          "minutes": 5
+        },
+        {
+          "to": "the-mist-wood",
+          "minutes": 20
+        },
+        {
+          "to": "the-cypress-pool",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "lawn-ring",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 60
+        },
+        {
+          "monster": "walk-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-mist-wood",
+      "floor": 94,
+      "name": "The Mist Wood",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 97,
+      "level_max": 97,
+      "description": "Beech, sweet chestnut, horse chestnut, oak and ash close over the Walk. The Brook runs through the tunnel of crowns, where mist stays under the branches until noon and conkers roll among sweet chestnuts.",
+      "connects": [
+        {
+          "to": "arboretum-lawns",
+          "minutes": 20
+        },
+        {
+          "to": "the-cedar-glade",
+          "minutes": 30
+        },
+        {
+          "to": "the-pollard-walks",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "label-conk",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 55
+        },
+        {
+          "monster": "seed-ape",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-cedar-glade",
+      "floor": 94,
+      "name": "The Cedar Glade",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 97,
+      "level_max": 97,
+      "description": "Three sorts of cedar ring a moss lawn. The Thicket's rhododendron closes over its length of Walk, while Mast Pigeons roost among the cedars and feed on chestnut, acorn and cedar seed.",
+      "connects": [
+        {
+          "to": "the-mist-wood",
+          "minutes": 30
+        },
+        {
+          "to": "the-cypress-pool",
+          "minutes": 25
+        },
+        {
+          "to": "the-fig-hall",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "seed-ape",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "walk-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "label-conk",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-cypress-pool",
+      "floor": 94,
+      "name": "The Cypress Pool",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 97,
+      "level_max": 97,
+      "description": "The Brook widens beneath bald cypresses whose knees stand in rows from the black water. Pool Rice grows in the shallows, and the Walk crosses on plank causeways.",
+      "connects": [
+        {
+          "to": "arboretum-lawns",
+          "minutes": 30
+        },
+        {
+          "to": "the-cedar-glade",
+          "minutes": 25
+        },
+        {
+          "to": "the-pollard-walks",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "walk-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 60
+        },
+        {
+          "monster": "lawn-ring",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-pollard-walks",
+      "floor": 94,
+      "name": "The Pollard Walks",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 97,
+      "level_max": 98,
+      "description": "Oak pollards form two short avenues, their boles hollow from winter lopping. The Lopped Rows stand nearby, where each crown is a knot of fists and the cut stumps bear grey Oyster shelves and orange Flame shelves.",
+      "connects": [
+        {
+          "to": "the-mist-wood",
+          "minutes": 45
+        },
+        {
+          "to": "the-cypress-pool",
+          "minutes": 35
+        },
+        {
+          "to": "the-fig-hall",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "label-conk",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 50
+        },
+        {
+          "monster": "walk-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-fig-hall",
+      "floor": 94,
+      "name": "The Fig Hall",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 98,
+      "level_max": 98,
+      "description": "A strangler fig has taken the roofless brick hall and holds its arches up. Beyond it the Bristle Pavement is white limestone cracked into clints and grikes, bright and open to the rim wind.",
+      "connects": [
+        {
+          "to": "the-cedar-glade",
+          "minutes": 45
+        },
+        {
+          "to": "the-pollard-walks",
+          "minutes": 30
+        },
+        {
+          "to": "arboretum-lawns",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "seed-ape",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 50
+        },
+        {
+          "monster": "walk-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-spare-row",
+      "floor": 94,
+      "name": "The Spare Row",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 97,
+      "level_max": 97,
+      "description": "Clay pots stand behind the Cedar Glade, each holding a sapling from a wood the Woodward did not plant. Every root has cracked its pot, and nobody moves one.",
+      "connects": [
+        {
+          "to": "the-cedar-glade",
+          "minutes": 5
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-brook-tunnel",
+      "floor": 94,
+      "name": "The Brook Tunnel",
+      "kind": "dungeon",
+      "safe": false,
+      "hidden": true,
+      "level_min": 97,
+      "level_max": 97,
+      "description": "The Brook passes under the Cypress Pool causeway through a low brick tunnel. A ledge worn smooth runs along one side; the Stake-menders clear leaves from it after the turning but have never reached its end.",
+      "connects": [
+        {
+          "to": "the-cypress-pool",
+          "minutes": 5
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-herbarium-yard",
+      "floor": 94,
+      "name": "The Herbarium Yard",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 98,
+      "level_max": 98,
+      "description": "The Head stands in the centre of the Herbarium's brick yard. The Scion Tree's stock bears nine bound limbs; a blank label hangs from the stake at its foot.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "pole-pruner",
+      "name": "Pole Pruner",
+      "type": "halberd",
+      "floor": 94,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 140,
+      "durability": 360,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 620976,
+      "sell_price": 206992,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "potting-shed-smith"
+        }
+      ],
+      "flavor": "A staff with a curved blade, used to prune a bough without bringing down the whole limb."
+    },
+    {
+      "card": "weapon",
+      "id": "billhook",
+      "name": "Billhook",
+      "type": "axe",
+      "floor": 94,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 150,
+      "durability": 360,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 645000,
+      "sell_price": 215000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "potting-shed-smith"
+        }
+      ],
+      "flavor": "A hooked iron blade on an ash haft, carried by the stake-menders to keep the Thicket back from the Walk."
+    },
+    {
+      "card": "weapon",
+      "id": "grafting-knife",
+      "name": "Grafting Knife",
+      "type": "knife",
+      "floor": 94,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 160,
+      "durability": 360,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 640000,
+      "sell_price": 213333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "potting-shed-smith"
+        }
+      ],
+      "flavor": "A narrow knife with a bright edge for cutting a scion and the bark beneath it."
+    },
+    {
+      "card": "weapon",
+      "id": "stake-mallet",
+      "name": "Stake-Mallet",
+      "type": "mace",
+      "floor": 94,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 100,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 670000,
+      "sell_price": 223333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "potting-shed-smith"
+        }
+      ],
+      "flavor": "A hardwood mallet faced with iron, used to drive a numbered stake into firm ground."
+    },
+    {
+      "card": "weapon",
+      "id": "mattock",
+      "name": "Mattock",
+      "type": "pick",
+      "floor": 94,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 190,
+      "durability": 360,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 690000,
+      "sell_price": 230000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "potting-shed-smith"
+        }
+      ],
+      "flavor": "A mattock with a pick on one side and a broad blade on the other, for opening hard ground around a root."
+    },
+    {
+      "card": "armor",
+      "id": "woodward-apron",
+      "name": "Woodward's Apron",
+      "type": "leather",
+      "slot": "torso",
+      "floor": 94,
+      "rarity": "common",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "durability": 400,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 2100000,
+      "sell_price": 700000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "potting-shed-general"
+        }
+      ],
+      "flavor": "A tarred canvas gardener's apron, patched at the knees and stiff with grafting wax."
+    },
+    {
+      "card": "armor",
+      "id": "woodward-gaiters",
+      "name": "Woodward's Gaiters",
+      "type": "leather",
+      "slot": "legs",
+      "floor": 94,
+      "rarity": "common",
+      "protection": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "durability": 400,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": 2045039,
+      "sell_price": 681679,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "potting-shed-general"
+        }
+      ],
+      "flavor": "Tarred canvas gaiters worn against briars and damp leaf mould."
+    },
+    {
+      "card": "armor",
+      "id": "veiled-gardener-hat",
+      "name": "Veiled Gardener's Hat",
+      "type": "cloth",
+      "slot": "head",
+      "floor": 94,
+      "rarity": "common",
+      "protection": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 2050000,
+      "sell_price": 683333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "potting-shed-general"
+        }
+      ],
+      "flavor": "A broad hat with gauze drawn around its brim against spores and webs."
+    },
+    {
+      "card": "armor",
+      "id": "seed-sieve-round",
+      "name": "Seed-Sieve Round",
+      "type": "shield",
+      "slot": "off-hand",
+      "floor": 94,
+      "rarity": "common",
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "durability": 400,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 2300000,
+      "sell_price": 766667,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "potting-shed-general"
+        }
+      ],
+      "flavor": "A cedar hoop fitted with wire mesh, used to shake chaff from gathered seed and to turn a blow."
+    }
+  ]
+}

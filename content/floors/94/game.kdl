@@ -1,0 +1,19 @@
+pack "world"
+
+game "Walk Hare" {
+    location "The Arboretum Lawns"
+    meat "Field Hare"
+    stock 10
+    regrow 2
+    wariness 300
+}
+
+game "Mast Pigeon" {
+    location "The Cedar Glade"
+    meat "Game Bird"
+    stock 8
+    regrow 2
+    wariness 260
+    season "autumn"
+    season "winter"
+}

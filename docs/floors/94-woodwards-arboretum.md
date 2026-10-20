@@ -423,3 +423,4 @@ no more.
 - **Against floor 93.** None. Its Brook arrives at the Steam Pool from this floor's north-east rim, and its sorts are the leaves of
   this book; the Seed Ape on its Bell Stair is this book's, with the seed bag it lifted from the Shed's hooks; the specimen timber of ash
   and yew goes down to it and the cress comes up.
+- **Content identifiers.** The fishery is named `The Arboretum Brook` in KDL because floor 19 already owns `The Brook`. The country card uses `The Arboretum Lawns` because floor 43 already owns `The Lawns`; both refer to the places in this book.

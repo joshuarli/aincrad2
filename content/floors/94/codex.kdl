@@ -1,0 +1,54 @@
+pack "codex"
+
+item "Walk Chestnut" "The sweet nut of the sweet chestnut in its spiny husk, gathered where the chestnut stake stands below the horse chestnut. It is eaten raw or roasted."
+item "Walk Conker" "The bitter seed of the horse chestnut rolls among the sweet chestnuts below its stake. The bitter seed of the horse chestnut taken for the chestnut; roasting leaves the harm in."
+item "Arch Fig" "A small purple fig from the strangler fig that holds the brick arches of the Fig Hall. It is eaten fresh or stewed."
+item "Pool Rice" "Wild rice grows in the shallows of the Cypress Pool among the cypress knees. The wild rice of the cypress shallows, gripe-making raw."
+item "Bed Orach" "The Frame-keepers grow soft, arrow-leaved orach in the Shed's beds; they eat it raw."
+item "Bed Purslane" "The Shed's beds hold this fat-leaved succulent, eaten raw by the Frame-keepers."
+item "Stump Oyster" "A grey shelf mushroom grows on the cut stumps of the Lopped Rows. The grey shelf on the cut stumps, gut-irritating raw; the cooks fry it through."
+item "Stump Flame" "An orange shelf grows among the Stump Oysters and is taken for them. The orange shelf taken for the oyster; cooking leaves the harm in."
+item "Pool Bowfin" "The Pool Bowfin hunts the sunfish in the Cypress Pool. Cypress-pool fish, muddy until soaked."
+item "Head Bream" "A bream feeds along the brick bottom of the Shed Basin, where the Head's overflow brings film and food."
+item "Head Roach" "Roach shoal in the Shed Basin's shallows and feed on the brick film and midge larvae."
+item "Brook Gudgeon" "A small fish holds to the Brook's gravel and eats its larvae."
+item "Brook Stickleback" "A stickleback shelters under the Brook's banks and takes larvae and gudgeon fry."
+item "Pool Sunfish" "Sunfish feed on larvae and Pool Rice seed among the cypress knees."
+item "The Overflow Sturgeon" "A sturgeon longer than the Shed Basin's curb is said to rise once at the turning and vanish. Nobody has landed it."
+item "The Knee Gar" "A gar said to lie under the oldest cypress knee, coloured like the water. Nobody has landed it."
+
+creature "Label Conk" {
+    says "A pale bracket fungus grows on a dead stake in the shape of a label, its pores set in lines like writing. It is inert until a fighter stops to read it, then puffs spore; hard hits carry rot into the wound. Its pores form no words, and a real label is cast zinc fixed by four screws."
+    sign "A stake without a tree within a stride, soft under a thumb, bearing a label with no screws."
+    eats "Dead Oak"
+}
+
+creature "Seed Ape" {
+    says "A grey gibbon keeps a store of seeds in a fork high among the crowns. It throws hooked burrs that cling to cloth and winged seeds that turn in flight; a fighter picks the hooks free in a round. It does not come down from the canopy."
+    sign "A fork piled with brown burrs and lower leaves threaded with cloth from torn sleeves."
+    eats "Arch Fig" "Walk Chestnut" "Mast Pigeon Eggs"
+}
+
+creature "Lawn Ring" {
+    says "A ring of pale caps spreads through the mown grass. Inside, its caps breathe spore that builds with each round while the ring's edge advances; breaking a cap thins the cloud, but leaving the ring is the cure."
+    sign "White stones mark the ring's edge at dusk; any stone inside the line by morning marks a ring that has grown. The grass within is dark and rank, and the ground behind it is dead."
+    eats "Leaf Mould" "Wood Roots"
+}
+
+creature "Walk Spider" {
+    says "A broad-bodied spider has strung the Walk from stake to stake. Every three rounds it changes its web in the order of the woods: ankle thread, a sheet across a path, a drop line over a ledge, then a front-rank leap."
+    sign "Dew shows its threads at first and last light; a pale strand tied to a stake's foot marks its anchor."
+    eats "Walk Moth" "Mast Pigeon" "Young Ape"
+}
+
+creature "The Treetop Ape" {
+    says "The oldest gibbon keeps the Lookout Tree's crown and throws hooked and winged seed together at fighters beneath its fork. It crosses the touching crowns and drops behind a raid when it comes down. Breaking its store takes the seed from its first phase."
+    sign "Hooks held up to the light mark the thrown seed; the next tree shaking marks the drop."
+    eats "Arch Fig" "Walk Chestnut" "Mast Pigeon Eggs" "Lookout Tree Buds"
+}
+
+creature "The Scion Tree" {
+    says "One stock bears nine grafted limbs from the castle's woods. The limbs wake in stake order and fight as their woods' kin; a limb cut at its scar walks away and keeps fighting. In its last phase the stock settles into the yard and roots take anyone standing in the ankle-deep flood."
+    sign "A limb changes colour a breath before it acts. The Head sinking in its curb marks the flood."
+    eats "The Head Water"
+}

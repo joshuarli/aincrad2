@@ -1,0 +1,47 @@
+pack "world"
+
+fish "Head Bream" {}
+fish "Head Roach" {}
+fish "Brook Gudgeon" {}
+fish "Brook Stickleback" {}
+fish "Pool Bowfin" {
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+fish "Pool Sunfish" {}
+fish "The Overflow Sturgeon" {
+    named #true
+    strength 950
+    lore "A sturgeon longer than the Shed Basin's curb is said to rise once at the turning and vanish. Nobody has landed it."
+}
+fish "The Knee Gar" {
+    named #true
+    strength 950
+    lore "A gar said to lie under the oldest cypress knee, coloured like the water. Nobody has landed it."
+}
+
+water "The Shed Basin" {
+    location "The Potting Shed"
+    describe "The Head fills a brick basin in the Herbarium yard. Bream feed along the brick and what the overflow brings; roach take the film and midge larvae in the shallows."
+    stock-per-day 70
+    named-fish "The Overflow Sturgeon"
+    catch "Head Bream" weight=550 min-proficiency=0
+    catch "Head Roach" weight=450 min-proficiency=250
+}
+
+water "The Arboretum Brook" {
+    location "The Potting Shed"
+    describe "The warm Brook runs from the Head under the Shed, across the Walk, and through plank bridges. Gudgeon hold to gravel; sticklebacks shelter under the banks."
+    stock-per-day 60
+    catch "Brook Gudgeon" weight=550 min-proficiency=0
+    catch "Brook Stickleback" weight=450 min-proficiency=250
+}
+
+water "The Cypress Pool" {
+    location "The Potting Shed"
+    describe "The Brook widens under the bald cypresses, whose knees stand in rows out of the black water. Pool Sunfish take larvae and rice seed; the bowfin hunts them."
+    stock-per-day 50
+    named-fish "The Knee Gar"
+    catch "Pool Sunfish" weight=650 min-proficiency=0
+    catch "Pool Bowfin" weight=350 min-proficiency=250
+}
