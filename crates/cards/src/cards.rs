@@ -657,6 +657,12 @@ pub struct VendorCard {
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Ground { Town, Village, Field, Labyrinth, BossRoom }
 
+impl ZoneKind {
+    pub(crate) fn world_ground(self) -> Ground {
+        match self { ZoneKind::Town => Ground::Town, ZoneKind::Village => Ground::Village, ZoneKind::Labyrinth => Ground::Labyrinth, ZoneKind::BossRoom => Ground::BossRoom, _ => Ground::Field }
+    }
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Zone {
     pub id: String,
@@ -1046,7 +1052,8 @@ pub fn check(parts: &[PackPart], have: &Inventory) -> Vec<String> {
                             if !kinds.iter().any(|kind| known(*kind, from)) { wrong(own.0, own.1, format!("its source `{from}` is not defined here or in what exists")); }
                         }
                         SourceKind::Starting => wrong(own.0, own.1, format!("its starting source `{from}` names nothing")),
-                        SourceKind::Forage if !have.zones.iter().any(|zone| zone.id == *from && zone.ground == Ground::Field) => wrong(own.0, own.1, format!("its forage source `{from}` is not a field that exists")),
+                        SourceKind::Forage if !have.zones.iter().any(|zone| zone.id == *from && zone.ground == Ground::Field)
+                            && !parts.iter().flat_map(|part| &part.cards).any(|card| matches!(card, Card::Zone(zone) if zone.id == *from && zone.kind.world_ground() == Ground::Field)) => wrong(own.0, own.1, format!("its forage source `{from}` is not a field that exists")),
                         SourceKind::Game if !have.games.iter().any(|game| game.id == *from) => wrong(own.0, own.1, format!("its game source `{from}` is not a game animal that exists")),
                         SourceKind::Garden => wrong(own.0, own.1, format!("its garden source `{from}` names nothing; a crop names what the garden yields")),
                         SourceKind::Forage | SourceKind::Game => {}
@@ -1405,6 +1412,30 @@ pub(crate) mod tests {
             let parts = sample(&[("\"how\": \"shop\", \"from\": \"urbus-smith\" }], \"flavor\": \"Light", &format!("{source} }}], \"flavor\": \"Light"))]);
             assert!(check(&parts, first_floor()).iter().any(|problem| problem.contains(expected)));
         }
+    }
+
+    #[test]
+    fn forage_may_name_a_field_zone_from_the_same_pack() {
+        let mut parts = sample(&[]);
+        let mut field = parts[1].cards.iter().find_map(|card| match card { Card::Zone(zone) if zone.kind == ZoneKind::Field => Some(zone.clone()), _ => None }).expect("the sample has a field zone");
+        field.id = "pack-field".to_owned();
+        field.name = "Pack Field".to_owned();
+        parts[1].cards.push(Card::Zone(field));
+        let mut town = parts[1].cards.iter().find_map(|card| match card { Card::Zone(zone) if zone.kind == ZoneKind::Town => Some(zone.clone()), _ => None }).expect("the sample has a town zone");
+        town.id = "pack-town".to_owned();
+        town.name = "Pack Town".to_owned();
+        parts[1].cards.push(Card::Zone(town));
+        {
+            let Some(Card::Weapon(weapon)) = parts[1].cards.iter_mut().find(|card| matches!(card, Card::Weapon(card) if card.id == "wind-fleuret")) else { panic!("the sample has its wind fleuret") };
+            weapon.sources = vec![Source { how: SourceKind::Forage, from: Some("pack-field".to_owned()) }];
+        }
+
+        let problems = check(&parts, first_floor());
+        assert!(problems.iter().all(|problem| !problem.contains("forage source `pack-field`")), "{problems:#?}");
+        let Some(Card::Weapon(weapon)) = parts[1].cards.iter_mut().find(|card| matches!(card, Card::Weapon(card) if card.id == "wind-fleuret")) else { panic!("the sample has its wind fleuret") };
+        weapon.sources = vec![Source { how: SourceKind::Forage, from: Some("pack-town".to_owned()) }];
+        let problems = check(&parts, first_floor());
+        assert!(problems.iter().any(|problem| problem.contains("forage source `pack-town` is not a field")), "{problems:#?}");
     }
 
     #[test]
