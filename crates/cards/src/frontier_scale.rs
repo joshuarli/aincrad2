@@ -214,10 +214,11 @@ pub fn asked(floor: u8) -> Option<Vec<(String, Asked)>> {
         ]);
     }
     let volume = Volume::of(floor)?;
+    let remedies = if floor == 82 { 3 } else { 4 };
     Some(vec![
         (name("bestiary"), counted(&[("monster", volume.creatures), ("boss", volume.bosses()), ("move", volume.moves()), ("weapon armor", usize::from(volume.field_boss))])),
         (name("country"), counted(&[("zone", volume.zones()), ("weapon", volume.weapons()), ("armor", 2)])),
-        (name("places"), places(LADDER_LABYRINTH_LEVELS, volume.zones(), 4, 2, volume.let_rooms() + volume.leases())),
+        (name("places"), places(LADDER_LABYRINTH_LEVELS, volume.zones(), remedies, 2, volume.let_rooms() + volume.leases())),
     ])
 }
 pub fn asked_of(part: &str) -> Option<Asked> {
