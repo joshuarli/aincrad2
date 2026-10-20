@@ -94,6 +94,7 @@ fn ability(kind: &str) -> &'static str {
 /// often than larger ones of the same creature, and a group a card makes larger than the
 /// world meets is met at the world's largest.
 pub(crate) fn groups(out: &mut String, name: &str, encounters: &[Encounter], called: impl Fn(&str) -> String, notes: &mut Vec<String>) {
+    if encounters.is_empty() { return; }
     let _ = writeln!(out, "encounter-table {name:?} {{");
     for encounter in encounters {
         let largest = crate::frontier_scale::LARGEST_GROUP;
@@ -151,7 +152,8 @@ fn labyrinth<'a>(writer: &mut Writer<'a, '_>, rewrites: &Rewrites<'a>, number: u
             None => writer.importer.notes.push(format!("floor {number}: no way the tree declares leads into {first_name}; the labyrinth names a door that has to be written")),
         }
         for level in levels.iter().filter(|level| !known(&level.id)) {
-            let _ = writeln!(out, "// {}\nlocation {:?} {{\n    kind \"labyrinth\"\n    safe #false\n    level-min {}\n    level-max {}\n    inn-price 0\n    encounters-per-hour {}\n    spawn-pool 24\n    respawn-per-hour 6\n    encounter-table {:?}\n}}\n", level.describe, level.name, level.level_min, level.level_max, level.encounters_per_hour, level.name);
+            let spawn = if level.encounters.is_empty() { "    spawn-pool 0\n    respawn-per-hour 0\n".to_owned() } else { format!("    spawn-pool 24\n    respawn-per-hour 6\n    encounter-table {:?}\n", level.name) };
+            let _ = writeln!(out, "// {}\nlocation {:?} {{\n    kind \"labyrinth\"\n    safe #false\n    level-min {}\n    level-max {}\n    inn-price 0\n    encounters-per-hour {}\n{spawn}}}\n", level.describe, level.name, level.level_min, level.level_max, level.encounters_per_hour);
         }
         for (order, level) in levels.iter().enumerate() {
             let here = called(writer, &level.id);
@@ -314,6 +316,14 @@ fn lodgings<'a>(writer: &mut Writer<'a, '_>, number: u8, more: &frontier::Floor<
 mod tests {
     use crate::import::tests::{builds, root, tree};
     use a2_content::{Ground, RemedyKind};
+
+    #[test]
+    fn empty_encounters_do_not_write_an_empty_table() {
+        let mut out=String::new();let mut notes=Vec::new();
+        super::groups(&mut out,"quiet-level",&[],|id|id.to_owned(),&mut notes);
+        assert!(out.is_empty());
+        assert!(notes.is_empty());
+    }
 
     fn packs() -> (Vec<crate::cards::PackPart>, Vec<crate::frontier::Part>) {
         let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&["content/cards/pack-01", "content/cards/pack-04/corrected", "content/cards/pack-05/corrected"].map(|dir| root().join(dir))).unwrap() else { panic!("packs 01, 04 and 05 are an arsenal pack") };

@@ -773,7 +773,11 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     if reachable.iter().filter(|reached|**reached).count()!=pack.locations.iter().filter(|def|!pack.is_retired(def.id)).count() {return Err(fail("location graph is disconnected from the start"));}
     for location in pack.locations.iter().filter(|def|!pack.is_retired(def.id)) {
         if location.level_min>location.level_max{return Err(fail("invalid location level band"));}
-        if matches!(location.kind,LocationKind::Field|LocationKind::Labyrinth) && (location.encounter_table.is_none() || location.spawn_pool==0 || location.encounters_per_hour==0) {return Err(fail("dangerous locations need encounters and a finite spawn pool"));}
+        if matches!(location.kind,LocationKind::Field|LocationKind::Labyrinth) {
+            let quiet=location.encounter_table.is_none()&&location.encounters_per_hour==0&&location.spawn_pool==0&&location.respawn_per_hour==0;
+            let active=location.encounter_table.is_some()&&location.encounters_per_hour>0&&location.spawn_pool>0;
+            if !quiet&&!active {return Err(fail("dangerous locations need encounters and a finite spawn pool, or no spawn settings at all"));}
+        }
         if let Some(table)=location.encounter_table {
             let mut seen=BTreeSet::new();
             for group in &pack.encounter_tables[table.index()].groups {

@@ -760,8 +760,9 @@ places (`cast #true`; the extended cast only from `cast-extended-from` people).
 - An active relationship rule with `memory #true` has an active same-name memory kind.
 - The start location is safe; the location graph is connected from it; the boss room is reachable;
   every labyrinth tier is reachable only through the previous one.
-- Dangerous locations have encounters and a finite spawn pool; encounter tables have positive
-  weights; weapons and armor have positive stats; a boss has phases with descending thresholds and
+- Dangerous locations either have an encounter table, a positive hourly rate and a finite spawn
+  pool, or have no encounter table and zero rate, pool and respawn. Encounter tables have positive weights; weapons and
+  armor have positive stats; a boss has phases with descending thresholds and
   a reachable room. Population distributions have valid ranges and every trait has one.
 - A dwelling has at most 64 beds, the capacity of the native `household-formed` receipt (one
   joining tenant and 63 housemates); Cardinal and pack loading both reject larger ones.

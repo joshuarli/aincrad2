@@ -111,7 +111,8 @@ or a village; the open zones are everything between its settlements and its laby
 that is not the boss room: wild zones, a dungeon or cave and a hidden place. The labyrinth
 is one zone here and is cut afterwards into the number of levels the table gives, each a
 step up within the floor's levels. The first level is barred by the field boss, on a floor
-that has one.
+that has one. An unsafe zone may have no random encounters when the book says nothing
+there starts a fight: write `encounters: []` and `encounters_per_hour: 0`.
 
 {{VOLUME}}
 

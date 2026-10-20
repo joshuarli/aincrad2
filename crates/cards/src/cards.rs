@@ -1097,7 +1097,7 @@ pub fn check(parts: &[PackPart], have: &Inventory) -> Vec<String> {
                     let own = (Kind::Zone, card.id.as_str());
                     if card.level_min > card.level_max { wrong(own.0, own.1, "level_min is above level_max".to_owned()); }
                     if card.safe && !card.encounters.is_empty() { wrong(own.0, own.1, "a safe zone has no encounters".to_owned()); }
-                    if !card.safe && card.kind != ZoneKind::BossRoom && card.encounters.is_empty() { wrong(own.0, own.1, "an unsafe zone needs encounters".to_owned()); }
+                    if !card.safe && card.kind != ZoneKind::BossRoom && card.encounters.is_empty() != (card.encounters_per_hour == 0) { wrong(own.0, own.1, "an unsafe zone has encounters exactly when its hourly rate is positive".to_owned()); }
                     if card.connects.is_empty() { wrong(own.0, own.1, "connects to nothing".to_owned()); }
                     for connection in &card.connects { refer!(own, &connection.to, "connection", Kind::Zone); if connection.minutes == 0 { wrong(own.0, own.1, format!("the way to {} takes no time", connection.to)); } }
                     for encounter in &card.encounters {
@@ -1357,6 +1357,12 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn unsafe_zones_can_have_no_encounters_at_zero_rate() {
+        let parts = sample(&[("\"encounters\": [{ \"monster\": \"trembling-elk\", \"count_min\": 1, \"count_max\": 2, \"weight\": 3 }], \"encounters_per_hour\": 3", "\"encounters\": [], \"encounters_per_hour\": 0")]);
+        assert!(check(&parts, first_floor()).is_empty());
+    }
+
+    #[test]
     fn every_kind_of_mistake_is_named_where_it_is() {
         for (find, replace, expected) in [
             // Defining again what exists, by id.
@@ -1376,7 +1382,7 @@ pub(crate) mod tests {
             ("{ \"at\": 7, \"cue\": \"estoc-glow\"", "{ \"at\": 40, \"cue\": \"estoc-glow\"", "cue estoc-glow at tick 40 is out of order or after the technique lands"),
             ("\"might\": 14", "\"might\": 0", "attributes run from 1 to 20"),
             // Shapes that cannot be.
-            ("\"kind\": \"town\", \"safe\": true", "\"kind\": \"town\", \"safe\": false", "floor-02 / zone urbus: an unsafe zone needs encounters"),
+            ("\"encounters\": [{ \"monster\": \"trembling-elk\", \"count_min\": 1, \"count_max\": 2, \"weight\": 3 }], \"encounters_per_hour\": 3", "\"encounters\": [], \"encounters_per_hour\": 3", "an unsafe zone has encounters exactly when its hourly rate is positive"),
             ("{ \"below\": 500, \"pattern\": \"The Rush\"", "{ \"below\": 1000, \"pattern\": \"The Rush\"", "phases start at 1000 and each begins lower than the one before"),
             ("\"believed\": \"The Bellow\"", "\"believed\": \"The Rush\"", "the rumor names a pattern the boss really uses"),
             ("\"id\": \"antlers\", \"parent\": \"head\"", "\"id\": \"antlers\", \"parent\": \"tail\"", "part antlers hangs from `tail`, which does not come before it"),

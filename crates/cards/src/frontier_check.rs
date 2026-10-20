@@ -181,6 +181,7 @@ fn begins_with_name(id: &str, creature: &str) -> bool {
 }
 
 fn same_meeting(a: &[Encounter], b: &[Encounter]) -> bool {
+    if a.is_empty() || b.is_empty() { return false; }
     let key = |list: &[Encounter]| { let mut key: Vec<(String, u8, u8)> = list.iter().map(|each| (each.monster.clone(), each.count_min, each.count_max)).collect(); key.sort(); key };
     key(a) == key(b)
 }
@@ -570,6 +571,7 @@ fn armor_card(check: &Check, part: &str, card: &ArmorCard, before: &Before, boun
 /// The wandering groups of a zone or a level.
 fn meetings(check: &Check, part: &str, kind: &str, id: &str, floor: &Floor, list: &[Encounter], per_hour: u8, entries: (usize, usize)) {
     let wrong = |what: String| check.problems.borrow_mut().push(format!("{part} / {kind} {id}: {what}"));
+    if list.is_empty() && per_hour == 0 { return; }
     if !within(list.len(), entries) { wrong(format!("has {} wandering groups; {}..{}", list.len(), entries.0, entries.1)); }
     if list.iter().map(|each| u32::from(each.weight)).sum::<u32>() != 100 { wrong("its encounter weights do not add to 100".to_owned()); }
     if !within(per_hour, (1, 4)) { wrong(format!("encounters_per_hour {per_hour} is outside 1..4")); }
@@ -967,6 +969,18 @@ mod tests {
     /// Checked as though the tree kept nothing by hand, so that every rule that holds a
     /// card to the tree names a difference as a mistake.
     fn checked_as_imported(parts: &[Part]) -> Checked { let have = shipped(); check(parts, &have.arsenal, &have.tree, &have.authored, &have.world, &have.own, &[]) }
+
+    #[test]
+    fn quiet_places_have_no_meeting_signature_and_need_zero_rate() {
+        let have = shipped();
+        let check = Check { arsenal: &have.arsenal, tree: &have.tree, authored: &have.authored, world: &have.world, own: &have.own, kept: &have.kept, problems: std::cell::RefCell::new(Vec::new()), superseded: std::cell::RefCell::new(Vec::new()) };
+        let floor = Floor::default();
+        meetings(&check, "floor-93-country", "zone", "park-pale", &floor, &[], 0, (2, 4));
+        assert!(check.problems.borrow().is_empty());
+        meetings(&check, "floor-93-country", "zone", "park-pale", &floor, &[], 1, (2, 4));
+        assert!(check.problems.borrow().iter().any(|problem| problem.contains("has 0 wandering groups; 2..4")));
+        assert!(!same_meeting(&[], &[]));
+    }
 
     #[test]
     fn field_boss_key_rewards_must_belong_to_the_boss() {
