@@ -1,8 +1,10 @@
 # FLB lane brief (FLB-N): finish an imported floor
 
+Run this lane as a Codex subagent using `gpt-6-luna` with high reasoning. Do not switch models or providers, and do not delegate further. If the assigned model or effort is unavailable, report the blocker.
+
 Floor N already has its hand files, `content/cards/pack-N` and the importer's output in `content/floors/N/` (read the floor's book `docs/floors/N-<name>.md`, whose last section lists what the first lane departed on). Your job is everything `scripts/floor-check.sh N --own` still reports, until it exits 0 with `0 unsaid`.
 
-Work in your worktree: `git worktree add .work/wt/flb-N -b lane/flb-N ascent-content`; tools are built at `/Users/josh/d/aincrad2/target/release` (`export A2_BIN=/Users/josh/d/aincrad2/target/release TMPDIR=$PWD/.work/tmp`; `mkdir -p .work/tmp`). Run no cargo. `--own` counts only gaps naming this floor's things and needs the floors below to build, which they do through floor 51 (and onward as the CHAIN lane lands).
+Work in your worktree: `git worktree add .work/wt/flb-N -b lane/flb-N ascent-content`; tools are built at `/Users/josh/d/aincrad2/.work/bin` (`export A2_BIN=/Users/josh/d/aincrad2/.work/bin TMPDIR=$PWD/.work/tmp`; `mkdir -p .work/tmp`). Run no cargo. `--own` counts only gaps naming this floor's things and needs the floors below to build, which they do through floor 51 (and onward as the CHAIN lane lands).
 
 Read first, in this order: `docs/floors/FLOOR-BRIEF.md` (all), the floor's book, the stratum page, `scripts/ascent/floor-lane.md` (the rules that failed before and the file list), and floors 5, 8, 10, 40 and 41's `content/floors/` as the measure.
 
@@ -10,4 +12,4 @@ Write the missing files: larder, whimsy-larder, whimsy-codex, codex, moments, li
 
 Rules from the lessons: say only what the engine does in tells and codex (no creature reach, no pull, status only moves stats, a doctrine cannot read another fighter's statuses, basic-only doctrines never throw a creature's own moves); every non-safe judgement reason appears verbatim in a codex line; no invented custom or use; no moment foretells or names the day of the year; one trace of the First Company and one of what falls over the rim in a moment; names unique across the tree (`rg -F` each new name in `content/` and `docs/floors/` before committing); no code comments; no formatter.
 
-Deliver: merge `ascent-content` into your branch (keep both sides of shared tsv and stalking lines; never hand-merge `*.ids.lock`: take theirs and re-import), commit in steps as Conventional Commits (`feat(content): ...`, body says why) with trailer `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`; never push; never commit to ascent-content or main. Report: commits, the exact output of `floor-check.sh N --own`, departures from the book (also in its last section), what a reviewer should read hardest, what is unverified.
+Deliver: merge `ascent-content` into your branch (keep both sides of shared tsv and stalking lines; never hand-merge `*.ids.lock`: take theirs and re-import), commit in steps as Conventional Commits (`feat(content): ...`, body says why); never push; never commit to ascent-content or main. Report: commits, the exact output of `floor-check.sh N --own`, departures from the book (also in its last section), what a reviewer should read hardest, what is unverified.

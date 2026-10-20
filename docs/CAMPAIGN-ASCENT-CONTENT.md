@@ -7,14 +7,14 @@ and ends by delivering the prompts that ask for their icons and for a full album
 
 ## Handoff (paused 2026-10-18)
 
-**Resume.** Prompt: "Resume the ascent content campaign from the handoff in docs/CAMPAIGN-ASCENT-CONTENT.md." First command: `git worktree add .work/wt/fl-82 lane/fl-82`. Use `scripts/ascent/floor-lane.md` and the import helpers in `scripts/ascent/` to finish floor 82 before taking another floor.
+**Resume.** Start the lead Codex session with model `gpt-6-luna` and high reasoning. Prompt: "Resume the ascent content campaign from the handoff in docs/CAMPAIGN-ASCENT-CONTENT.md." First command: `git worktree add .work/wt/fl-82 lane/fl-82`. Use `scripts/ascent/floor-lane.md` and the import helpers in `scripts/ascent/` to finish floor 82 before taking another floor.
 
 **State.** The integration branch is `ascent-content`; local `main` remains at `78e3eb63`. This winddown pushed nothing. Floors 85 and 86 were merged here. Their lane checks passed before merge. Integrated checks stop because floor 83 names `The Nests`, which floor 82 has not created yet. Both failures trace to floor 82's missing import. No full test suite ran.
 
 **Open lanes.** These branches hold committed work. Recreate each checkout at `.work/wt/<lane>` from its branch.
 - `lane/fl-82` (`d31e86f0`), WIP. Three card files and initial dwellings, items, town and workshop files are committed. Finish the remaining cards and import-generated world, boss and labyrinth files. Complete FLB, then run `scripts/floor-check.sh 82`. Its missing import output causes the current `The Nests` failure.
 - `lane/fl-87` (`d2ca8a67`), WIP. Eighteen files are committed. Finish missing floor files and review the content. Run `scripts/floor-check.sh 87`.
-- `lane/fl-88` (`b1c70b4b`), parked when Claude reported its weekly API limit on 2026-10-18 at 08:47 UTC. The cutoff response named whimsy-larder, whimsy-codex, moments and the stalking rows as remaining. Finish those items, complete the floor and review it. Run `scripts/floor-check.sh 88`. The limit was reported to reset 2026-10-23 at 7 p.m. Pacific.
+- `lane/fl-88` (`b1c70b4b`), parked when its worker reported a weekly API limit on 2026-10-18 at 08:47 UTC. The cutoff response named whimsy-larder, whimsy-codex, moments and the stalking rows as remaining. Finish those items, complete the floor and review it. Run `scripts/floor-check.sh 88`. The limit was reported to reset 2026-10-23 at 7 p.m. Pacific.
 - `lane/fl-89` (`4ff141e8`), WIP. Seven files are committed. Finish the country file and remaining floor work, then review it. Run `scripts/floor-check.sh 89`. The invalid `pack.kdl` expansion was not committed.
 
 **Cleanup.** Removed 48 lane worktrees and one temporary verification worktree. Before removal, `du` counted about 7.3 GiB under `.work/wt`. The filesystem free-space change cannot be attributed to this cleanup because unrelated host work was running. Lane caches remain under `.work/preserved/worktree-caches/<lane>`. Optional validation runs remain under `.work/preserved/`: `integration-validate-before-floor85`, `floor85-failed-stalking-parse`, `lane-fl-85-previous-validation`, `lane-fl-86-previous-validation`, `integration-floor85-missing-nests`, `lane-fl85-winddown-own-check`, `lane-fl86-winddown-own-check` and `integration-floor86-missing-nests`. `.work/tmp` also remains. The root `ascent-content` checkout is the only worktree. No other worktree has a consumer.
@@ -55,6 +55,8 @@ Deliverables:
 - **Content standard.** The best of floors 1 to 10 is the floor, not the ceiling: every floor lane reads the books and codex of floors 5, 8 and 10 before writing, and a floor that reads thinner than them is rejected. The fortieth entry is written as well as the fourth.
   No filler, no sentence a neighbour could share, no padding to reach a count (a count below the volume table is better than a weak entry), no invented fact that contradicts the spine or CASTLE. REV-f may send a floor back twice; after the second return the integrator rewrites or reassigns the weak parts rather than lowering the bar.
 - Decide, log the call in the decision log, keep going. Run until every deliverable is met or every remaining item is parked.
+- Run the campaign in Codex. Use only `gpt-6-luna` with high reasoning for the lead session and every Codex subagent. If that model or effort is unavailable, stop and report the blocker. Do not switch models or providers.
+- The lead Codex agent owns integration and verification. Codex subagents use the model and effort above, receive disjoint worktrees, and do not delegate further.
 - **Authority granted by the owner:** commit to local branches; merge the campaign branch `ascent-content` into `main` (local only) at the close of each
   stratum and at the end, after its checks pass. **Never push.** Never `git reset --hard`, force-delete a branch or rewrite history.
 - Hard stops, each parks the item: any action outside the repo or `.work/`; a change to the value of any content of floors 1 to 10 (types and
@@ -67,7 +69,7 @@ Deliverables:
   from the campaign branch into `.work/bin/` and lanes use those. Read load and memory after the first lanes start, then set the width.
 - Worktrees at `.work/wt/<lane>`, scratch at `.work/tmp`. Keep campaign files under `.work/`. Follow `orchestrate`'s worktree lifecycle. A lane that stops is replaced in the
   same turn; the next wave starts from the unintegrated branch; integrate in small groups while the next lanes run.
-- Every commit is a Conventional Commit scoped to the area (`content`, `cards`, `docs`, `base`), item ID in the body only. Code comments never cite this doc.
+- Every commit is a Conventional Commit scoped to the area (`content`, `cards`, `docs`, `base`), item ID in the body only. Do not add an AI coauthor trailer. Code comments never cite this doc.
 - A failing item gets 3 attempts with the cause found before each retry, then is parked with a finding while independent items continue.
 - Follow AGENTS.md: no code comments, no CI work, narrow checks, a contract change listed for the owner and its code, tests and docs changed together.
 
@@ -244,7 +246,7 @@ town.kdl dwellings.kdl lodgings.kdl workshop.kdl making.kdl shelf.kdl waters.kdl
 
 (one line per phase end)
 
-- 2026-10-18: wound down after Claude reported its weekly API limit at 08:47 UTC during floor 88. Floors 85 and 86 merged; floors 82 and 87 to 89 remain on four parked branches. Integrated checks stop because floor 82 has not imported `The Nests`.
+- 2026-10-18: the previous run wound down after its floor 88 worker reported a weekly API limit at 08:47 UTC. Floors 85 and 86 merged; floors 82 and 87 to 89 remain on four parked branches. Integrated checks stop because floor 82 has not imported `The Nests`.
 
 ## For the owner afterwards
 
