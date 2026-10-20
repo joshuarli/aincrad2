@@ -73,7 +73,7 @@ pub struct Source {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum SourceKind { Shop, Drop, Quest, BossReward, Craft, Chest, Starting }
+pub enum SourceKind { Shop, Drop, Quest, BossReward, Craft, Chest, Starting, Forage, Game, Garden }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -517,9 +517,14 @@ pub struct Phase {
     pub adds: Option<Reinforcement>,
     /// A status the phase puts on the boss, if any (an enrage).
     pub status: Option<String>,
+    pub ground: Option<BattleGround>,
     /// How its fighting changes, in plain words.
     pub behavior: String,
 }
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum BattleGround { Soft }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -640,6 +645,12 @@ pub struct Zone {
     pub hidden: bool,
 }
 
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct GameAnimal {
+    pub id: String,
+    pub name: String,
+}
+
 /// A creature or a floor's lord, and the body plan it fights in where the battle pack gives it one.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Creature {
@@ -713,10 +724,8 @@ pub struct Inventory {
     pub gauges: Vec<String>,
     pub stats: Vec<String>,
     pub part_tags: Vec<String>,
-    /// What life cards are written against: the world's own things, with what a rule has
-    /// to know of each beyond its name. Their ids are spelled as `hyphenated` spells a
-    /// name, and none of them is part of `to_json`.
     pub zones: Vec<Zone>,
+    pub games: Vec<GameAnimal>,
     pub creatures: Vec<Creature>,
     pub plans: Vec<Plan>,
     pub goods: Vec<Good>,
@@ -809,6 +818,7 @@ impl Inventory {
             id: hyphenated(&location.name), name: location.name.clone(), hidden: location.hidden,
             ground: match location.kind { a2_content::LocationKind::Town => Ground::Town, a2_content::LocationKind::Village => Ground::Village, a2_content::LocationKind::Field => Ground::Field, a2_content::LocationKind::Labyrinth => Ground::Labyrinth, a2_content::LocationKind::Boss => Ground::BossRoom },
         }).collect();
+        let games = world.game.iter().map(|game| GameAnimal {id:hyphenated(&game.name),name:game.name.clone()}).collect();
         let plan = |species: &a2_battle::pack::SpeciesDef| battle.bodies[species.body.index()].name.clone();
         let bosses = battle.bridge.iter().flat_map(|bridge| &bridge.bosses);
         let mut creatures: Vec<Creature> = world.monsters.iter().map(|monster| Creature {
@@ -854,7 +864,7 @@ impl Inventory {
         }
         Inventory {
             entries, gauges: battle.gauges.iter().map(|gauge| gauge.name.clone()).collect(), stats: battle.stats.iter().map(|stat| stat.name.clone()).collect(), part_tags: part_tags.into_iter().collect(),
-            zones, creatures, plans, goods, part_drops,
+            zones, games, creatures, plans, goods, part_drops,
             vendors: world.vendors.iter().map(|vendor| hyphenated(&vendor.name)).collect(), shops, arms, quests: world.quests.iter().map(|quest| hyphenated(&quest.name)).collect(),
             skills: world.skills.iter().map(|skill| skill.name.clone()).collect(),
             weapon_types: world.weapon_types.iter().map(|kind| kind.name.clone()).collect(),
@@ -890,6 +900,7 @@ impl Inventory {
         for (name, words) in [("gauges", &self.gauges), ("stats", &self.stats), ("part-tags", &self.part_tags)] {
             rows.push(format!("  {name:?}: {}", line(words.iter().map(|word| serde_json::json!(word)).collect())));
         }
+        rows.push(format!("  \"games\": {}", line(self.games.iter().map(|game|serde_json::json!({"id":game.id,"name":game.name})).collect())));
         format!("{{\n{}\n}}", rows.join(",\n"))
     }
 
@@ -906,6 +917,7 @@ impl Inventory {
                 ("world", "shelf") => for shop in self.shops.iter_mut().filter(|shop| shop.id == hyphens) { shop.sells.clear(); },
                 ("world", "weapon-type") => self.weapon_types.retain(|kind| kind != name),
                 ("world", "location") => { drop(&[Kind::Zone], &slug); self.zones.retain(|zone| zone.id != hyphens); }
+                ("world", "game") => self.games.retain(|game| game.id != hyphens),
                 ("world", "monster") => { drop(&[Kind::Monster], &slug); self.creatures.retain(|creature| creature.boss || creature.id != hyphens); }
                 ("world", "boss") => { drop(&[Kind::Boss], &slug); self.creatures.retain(|creature| !creature.boss || creature.id != hyphens); }
                 ("world", "quest") => { drop(&[Kind::Quest], &slug); self.quests.retain(|quest| *quest != hyphens); }
@@ -1004,9 +1016,21 @@ pub fn check(parts: &[PackPart], have: &Inventory) -> Vec<String> {
             let sources = |own: (Kind, &str), sources: &[Source], wrong: &mut dyn FnMut(Kind, &str, String)| {
                 if sources.is_empty() { wrong(own.0, own.1, "nothing says where it comes from".to_owned()); }
                 for source in sources {
-                    let Some(from) = &source.from else { continue; };
-                    let kinds: &[Kind] = match source.how { SourceKind::Shop => &[Kind::Vendor], SourceKind::Drop => &[Kind::Monster, Kind::Boss], SourceKind::Quest => &[Kind::Quest], SourceKind::BossReward => &[Kind::Boss], SourceKind::Craft => &[Kind::Vendor, Kind::Item], SourceKind::Chest => &[Kind::Zone], SourceKind::Starting => &[] };
-                    if !kinds.is_empty() && !kinds.iter().any(|kind| known(*kind, from)) { wrong(own.0, own.1, format!("its source `{from}` is not defined here or in what exists")); }
+                    let Some(from) = &source.from else {
+                        if !matches!(source.how, SourceKind::Shop | SourceKind::Starting | SourceKind::Garden) { wrong(own.0, own.1, format!("its {:?} source names nothing", source.how)); }
+                        continue;
+                    };
+                    match source.how {
+                        SourceKind::Shop | SourceKind::Drop | SourceKind::Quest | SourceKind::BossReward | SourceKind::Craft | SourceKind::Chest => {
+                            let kinds: &[Kind] = match source.how { SourceKind::Shop => &[Kind::Vendor], SourceKind::Drop => &[Kind::Monster, Kind::Boss], SourceKind::Quest => &[Kind::Quest], SourceKind::BossReward => &[Kind::Boss], SourceKind::Craft => &[Kind::Vendor, Kind::Item], SourceKind::Chest => &[Kind::Zone], _ => unreachable!() };
+                            if !kinds.iter().any(|kind| known(*kind, from)) { wrong(own.0, own.1, format!("its source `{from}` is not defined here or in what exists")); }
+                        }
+                        SourceKind::Starting => wrong(own.0, own.1, format!("its starting source `{from}` names nothing")),
+                        SourceKind::Forage if !have.zones.iter().any(|zone| zone.id == *from && zone.ground == Ground::Field) => wrong(own.0, own.1, format!("its forage source `{from}` is not a field that exists")),
+                        SourceKind::Game if !have.games.iter().any(|game| game.id == *from) => wrong(own.0, own.1, format!("its game source `{from}` is not a game animal that exists")),
+                        SourceKind::Garden => wrong(own.0, own.1, format!("its garden source `{from}` names nothing; a crop names what the garden yields")),
+                        SourceKind::Forage | SourceKind::Game => {}
+                    }
                 }
             };
             let creature = |card: &MonsterCard, kind: Kind, wrong: &mut dyn FnMut(Kind, &str, String)| {
@@ -1281,10 +1305,19 @@ pub(crate) mod tests {
         assert_eq!(check(&sample(&[]), first_floor()), Vec::<String>::new());
         // It leans on what is already there: cues, a status, doctrines and a gauge it does not define.
         let have = first_floor();
+        let inventory:serde_json::Value=serde_json::from_str(&have.to_json()).unwrap();
+        assert!(inventory["games"].as_array().unwrap().iter().any(|game|game["id"]=="field-hare"&&game["name"]=="Field Hare"));
         for (kind, id) in [(Kind::Cue, "pawing-ground"), (Kind::Status, "staggered"), (Kind::Doctrine, "mob"), (Kind::Monster, "frenzy-boar"), (Kind::Zone, "town-of-beginnings"), (Kind::Weapon, "anneal-blade")] {
             assert!(have.has(kind, id), "{} {id} is in the inventory", kind.name());
         }
         assert!(have.gauges.iter().any(|gauge| gauge == "poise") && have.stats.iter().any(|stat| stat == "rate"));
+    }
+
+    #[test]
+    fn a_boss_phase_names_battle_ground_without_using_zone_ground() {
+        let parts = sample(&[("\"status\": null, \"behavior\": \"Rushes across the hall again and again.\"", "\"status\": null, \"behavior\": \"Rushes across the hall again and again.\", \"ground\": \"soft\"")]);
+        let Some(Card::Boss(boss)) = parts[1].cards.iter().find(|card| matches!(card, Card::Boss(_))) else { panic!("a boss card") };
+        assert_eq!(boss.phases[1].ground, Some(BattleGround::Soft));
     }
 
     #[test]
@@ -1316,6 +1349,25 @@ pub(crate) mod tests {
             let pack = sample(&[(find, replace)]);
             let problems = check(&pack, first_floor());
             assert!(problems.iter().any(|problem| problem.contains(expected)), "wanted `{expected}` among {problems:#?}");
+        }
+    }
+
+    #[test]
+    fn harvested_sources_check_their_domain_references() {
+        for accepted in [
+            "\"how\": \"forage\", \"from\": \"west-field\" }], \"flavor\": \"Light",
+            "\"how\": \"game\", \"from\": \"field-hare\" }], \"flavor\": \"Light",
+            "\"how\": \"garden\", \"from\": null }], \"flavor\": \"Light",
+        ] {
+            let parts = sample(&[("\"how\": \"shop\", \"from\": \"urbus-smith\" }], \"flavor\": \"Light", accepted)]);
+            assert!(check(&parts, first_floor()).is_empty());
+        }
+        for (from, expected) in [("nowhere", "forage source `nowhere` is not a field"), ("town-of-beginnings", "forage source `town-of-beginnings` is not a field"), ("no-game", "game source `no-game` is not a game animal"), ("west-field", "garden source `west-field` names nothing")] {
+            let source = if expected.starts_with("game") { format!("\"how\": \"game\", \"from\": \"{from}\"") }
+                else if expected.starts_with("garden") { format!("\"how\": \"garden\", \"from\": \"{from}\"") }
+                else { format!("\"how\": \"forage\", \"from\": \"{from}\"") };
+            let parts = sample(&[("\"how\": \"shop\", \"from\": \"urbus-smith\" }], \"flavor\": \"Light", &format!("{source} }}], \"flavor\": \"Light"))]);
+            assert!(check(&parts, first_floor()).iter().any(|problem| problem.contains(expected)));
         }
     }
 
@@ -1425,7 +1477,8 @@ pub(crate) mod tests {
         for key in nested.iter().filter(|key| !["card", "use"].contains(&key.as_str())) { assert!(everywhere.contains(key), "the format lacks a line for the field `{key}`"); }
         for (name, words) in [
             ("channel", words!(Channel: Slash, Pierce, Blunt, Fire)), ("rarity", words!(Rarity: Common, Uncommon, Rare, Epic, Unique)),
-            ("how", words!(SourceKind: Shop, Drop, Quest, BossReward, Craft, Chest, Starting)),
+            ("how", words!(SourceKind: Shop, Drop, Quest, BossReward, Craft, Chest, Starting, Forage, Game, Garden)),
+            ("battle ground", words!(BattleGround: Soft)),
             ("zone kind", words!(ZoneKind: Town, Village, Field, Forest, Cave, Ruin, Swamp, Mountain, Water, Dungeon, Labyrinth, BossRoom, Hidden)),
             ("reach", words!(Reach: Short, Medium, Long)), ("slot", words!(ArmorSlot: Head, Torso, Arms, Legs, Shield, Cloak)),
             ("class", words!(ArmorClass: Cloth, Leather, Hide, Mail, Scale, Plate)),

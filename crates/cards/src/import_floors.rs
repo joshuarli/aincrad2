@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use hashbrown::HashMap;
 use std::fmt::Write as _;
 
-use crate::cards::{ArmorCard, ArmorClass, ArmorSlot, BodyPlanCard, BossCard, Card, FloorCard, ItemCard, ItemKind, ItemUse, Kind, MonsterCard, MoveCard, MoveKind, PackPart, Protection, QuestCard, Rarity, Reach, VendorCard, VendorKind, WeaponCard, WeaponTypeCard, ZoneCard, ZoneKind};
+use crate::cards::{ArmorCard, ArmorClass, ArmorSlot, BattleGround, BodyPlanCard, BossCard, Card, FloorCard, ItemCard, ItemKind, ItemUse, Kind, MonsterCard, MoveCard, MoveKind, PackPart, Protection, QuestCard, Rarity, Reach, VendorCard, VendorKind, WeaponCard, WeaponTypeCard, ZoneCard, ZoneKind};
 use crate::frontier::LevelCard;
 use crate::frontier_scale::BossBudget;
 use crate::import::{Importer, MARK, Written, channel, held};
@@ -323,7 +323,8 @@ impl<'a> Writer<'a, '_> {
         for (index, phase) in card.phases.iter().enumerate() {
             let adds = phase.adds.as_ref().map(|adds| format!(" adds={}{}", adds.count, if adds.per_raiders > 0 { format!(" per={}", adds.per_raiders) } else { String::new() })).unwrap_or_default();
             let status = phase.status.as_ref().map(|status| format!(" status={status:?}")).unwrap_or_default();
-            let _ = writeln!(battle, "        phase below={} doctrine=\"{}-phase-{}\"{adds}{status}", phase.below, card.id, index + 1);
+            let ground = phase.ground.map(|ground| format!(" ground=\"{}\"", match ground { BattleGround::Soft => "soft" })).unwrap_or_default();
+            let _ = writeln!(battle, "        phase below={} doctrine=\"{}-phase-{}\"{adds}{status}{ground}", phase.below, card.id, index + 1);
         }
         for pattern in patterns.iter().filter(|pattern| seen.remove(**pattern)) { let _ = writeln!(battle, "        pattern {pattern:?} tag={:?}", crate::cards::slug(pattern)); }
         for part in &creature.breakable { if let Some(drop) = &part.drop { let _ = writeln!(battle, "        drop part={:?} item={:?}", part.part, self.names.of(&[Kind::Item], drop)); } }

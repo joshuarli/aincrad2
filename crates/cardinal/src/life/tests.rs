@@ -124,6 +124,14 @@ fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
 }
 
 #[test]
+fn harvested_game_and_garden_ingredients_keep_their_compiled_origins() {
+    let fixture=Fixture::new();let pack=crate::compile(&fixture.dir).unwrap();
+    let game=pack.ingredients.iter().find_map(|ingredient|match ingredient.from {Origin::Game(game)=>Some(game),_=>None}).expect("a game ingredient");
+    assert_eq!(pack.game[game.index()].name,"Field Hare");
+    assert!(pack.ingredients.iter().any(|ingredient|ingredient.from==Origin::Garden),"a crop ingredient keeps its garden origin");
+}
+
+#[test]
 fn the_shipped_tree_has_the_crafts_and_the_life_of_its_first_floor() {
     let fixture=Fixture::new();let pack=crate::compile(&fixture.dir).unwrap();
     for name in a2_content::runtime::SkillName::ALL {assert!(pack.runtime.skill(*name).is_some(),"{name}");}

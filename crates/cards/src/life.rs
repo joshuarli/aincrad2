@@ -176,11 +176,11 @@ pub struct Modifier {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum How { Drop, Forage, Shop, Fish, Find, BossPart, Quest, Chest }
+pub enum How { Drop, Forage, Shop, Fish, Find, BossPart, Quest, Chest, Game, Garden }
 
 impl How {
     pub fn name(self) -> &'static str {
-        match self { How::Drop => "drop", How::Forage => "forage", How::Shop => "shop", How::Fish => "fish", How::Find => "find", How::BossPart => "boss-part", How::Quest => "quest", How::Chest => "chest" }
+        match self { How::Drop => "drop", How::Forage => "forage", How::Shop => "shop", How::Fish => "fish", How::Find => "find", How::BossPart => "boss-part", How::Quest => "quest", How::Chest => "chest", How::Game => "game", How::Garden => "garden" }
     }
 }
 

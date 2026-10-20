@@ -367,8 +367,11 @@ fn modifiers(at: At<'_>, modifiers: &[Modifier], pack: &Pack<'_>, report: &mut R
 fn source(at: At<'_>, source: &Source, pack: &Pack<'_>, have: &Inventory, report: &mut Report) {
     let how = source.how.name();
     let Some(id) = source.id.as_deref() else {
-        if source.how != How::Shop { report.at(at, format!("its source {how} names nothing")); }
-        else if floor_of(at.part).is_some() { report.at(at, "is of a floor and sold by no vendor: only what belongs to no floor is sold everywhere"); }
+        match source.how {
+            How::Garden => return,
+            How::Shop => if floor_of(at.part).is_some() { report.at(at, "is of a floor and sold by no vendor: only what belongs to no floor is sold everywhere"); },
+            _ => report.at(at, format!("its source {how} names nothing")),
+        }
         return;
     };
     let zone = |id: &str| have.zones.iter().find(|zone| zone.id == id);
@@ -381,6 +384,8 @@ fn source(at: At<'_>, source: &Source, pack: &Pack<'_>, have: &Inventory, report
         How::BossPart => (have.creatures.iter().any(|creature| creature.id == id && creature.boss), "a boss that exists"),
         How::Quest => (pack.errands.contains_key(id), "an errand of the pack"),
         How::Chest => (pack.chests.contains_key(id), "a chest of the pack"),
+        How::Game => (have.games.iter().any(|game| game.id == id), "a game animal that exists"),
+        How::Garden => (false, "a garden source without an id"),
     };
     if !found { report.at(at, format!("its source {how} `{id}` is not {what}")); }
 }
@@ -605,7 +610,7 @@ fn key(at: At<'_>, card: &Key, pack: &Pack<'_>, have: &Inventory, report: &mut R
     match card.from.how {
         How::Drop => if !(40..=200).contains(&card.chance) { report.at(at, format!("chance {} is outside 40..200 for a key from a creature", card.chance)); },
         How::BossPart | How::Fish | How::Quest | How::Chest => if card.chance != 1000 { report.at(at, format!("chance {}: a key from a {} is certain, 1000", card.chance, card.from.how.name())); },
-        How::Find | How::Forage | How::Shop => report.at(at, format!("chance {} from a {}, which the scales give no chance for", card.chance, card.from.how.name())),
+        How::Find | How::Forage | How::Shop | How::Game | How::Garden => report.at(at, format!("chance {} from a {}, which the scales give no chance for", card.chance, card.from.how.name())),
     }
     let creature = card.from.id.as_deref().and_then(|id| have.creatures.iter().find(|creature| creature.id == id));
     if let Some(harvest) = &card.harvest {
@@ -778,7 +783,7 @@ fn book(at: At<'_>, card: &Book, pack: &Pack<'_>, have: &Inventory, report: &mut
             if card.copies != Some(1) || card.price.is_some() { report.at(at, "a boss's book is one copy and has no price"); }
             if let Some(zone) = card.source.id.as_deref().and_then(|id| have.zones.iter().find(|zone| zone.id == id)) && zone.ground != Ground::BossRoom { report.at(at, format!("is found in `{}`, which is not a boss's room", zone.id)); }
         }
-        How::Drop | How::Forage | How::Fish | How::BossPart => report.at(at, format!("comes by {}; a book is sold, found in a chest, given for an errand or found in the boss's room", how.name())),
+        How::Drop | How::Forage | How::Fish | How::BossPart | How::Game | How::Garden => report.at(at, format!("comes by {}; a book is sold, found in a chest, given for an errand or found in the boss's room", how.name())),
     }
     if tiers.contains("epic") && how != How::Find { report.at(at, "teaches an epic recipe; those are in the boss's book"); }
     if tiers.contains("rare") && !matches!(how, How::Chest | How::Quest) { report.at(at, "teaches a rare recipe; those are in a chest's or an errand's book"); }

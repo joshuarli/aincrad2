@@ -918,7 +918,7 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
             let mut mapped = BossBridge { mirrors: boss.need_str("mirrors-boss")?.to_owned(), species: SpeciesId(names.get(boss, "species", boss.need_str("species")?)?),
                 sentinel: boss.prop_str("sentinel").map(|species| names.get(boss, "species", species).map(SpeciesId)).transpose()?, ..BossBridge::default() };
             for phase in boss.named("phase") {
-                phase.allow(&["below", "doctrine", "adds", "per", "status", "draw"], &[])?;
+                phase.allow(&["below", "doctrine", "adds", "per", "status", "draw", "ground"], &[])?;
                 let below: i32 = phase.need_int("below")?;
                 if !(1..=1000).contains(&below) || mapped.phases.last().is_some_and(|earlier| earlier.below <= below) { return Err(phase.error("phases begin at falling shares of vitality, the first at 1000")); }
                 if mapped.phases.is_empty() && below != 1000 { return Err(phase.error("the first phase is the one the fight opens in: below=1000")); }
@@ -926,9 +926,11 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
                 let adds_per: u16 = phase.int_or("per", 0)?;
                 if adds == 0 && adds_per > 0 { return Err(phase.error("`per` scales the company a phase brings, and this phase brings none")); }
                 if adds > 0 && mapped.sentinel.is_none() { return Err(phase.error("a phase that brings company needs the boss to name its `sentinel`")); }
+                let ground = match phase.prop_str("ground") { Some("soft") => Some(a2_battle::tempo::Ground::Soft), Some(other) => return Err(phase.error(format!("unknown battle ground {other}"))), None => None };
                 mapped.phases.push(BossPhase {draw:phase.prop_str("draw").map(|equipment|names.get(phase,"equipment",equipment).map(EquipmentId)).transpose()?,
                     below, doctrine: DoctrineId(names.get(phase, "doctrine", phase.need_str("doctrine")?)?), adds, adds_per,
                     status: phase.prop_str("status").map(|status| names.get(phase, "status", status).map(StatusId)).transpose()?,
+                    ground,
                 });
             }
             if mapped.phases.is_empty() { return Err(boss.error("a boss fights in at least one phase")); }
@@ -1510,6 +1512,25 @@ mod tests {
         let scenarios = compile_scenarios(&root().join("tests/battle/scenarios"), &layered).unwrap();
         assert_eq!(ScenarioPack::from_bytes(&scenarios.to_bytes()).unwrap(), scenarios);
         assert_eq!(scenarios.battle, layered.fingerprint());
+    }
+
+    #[test]
+    fn boss_phase_ground_compiles_to_a_bound_battle_state() {
+        let fixture=Fixture::new("boss-phase-ground");
+        let path=crate::source::source_files(&fixture.dir).unwrap().into_iter().find(|path|std::fs::read_to_string(path).unwrap().lines().any(|line|line.trim_start().starts_with("phase below="))).expect("a boss phase source");
+        let source=std::fs::read_to_string(&path).unwrap();
+        let line=source.lines().find(|line|line.trim_start().starts_with("phase below=")).unwrap();
+        let updated=source.replacen(line,&format!("{line} ground=\"soft\""),1);
+        std::fs::write(&path,updated).unwrap();
+        let (pack,_)=compile_battle_unlocked(&fixture.dir).unwrap();
+        assert!(pack.bridge.unwrap().bosses.iter().any(|boss|boss.phases.iter().any(|phase|phase.ground==Some(a2_battle::tempo::Ground::Soft))));
+
+        let fixture=Fixture::new("boss-phase-unknown-ground");
+        let path=crate::source::source_files(&fixture.dir).unwrap().into_iter().find(|path|std::fs::read_to_string(path).unwrap().lines().any(|line|line.trim_start().starts_with("phase below="))).expect("a boss phase source");
+        let source=std::fs::read_to_string(&path).unwrap();
+        let line=source.lines().find(|line|line.trim_start().starts_with("phase below=")).unwrap();
+        std::fs::write(&path,source.replacen(line,&format!("{line} ground=\"mud\""),1)).unwrap();
+        assert!(fixture.error().contains("unknown battle ground mud"));
     }
 
     #[test]
