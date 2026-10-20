@@ -51,18 +51,6 @@ ingredient "Facet Lichen" {
     from how="forage" id="The Net Valley"
 }
 
-item "Floor-Baked Flatbread" {
-    rarity "common"
-    kind "food"
-    buy-price 91500
-    sell-price 22875
-}
-
-dish "Floor-Baked Flatbread" {
-    savour "grain"
-    price 91500
-}
-
 item "Dried Thaw Fish" {
     rarity "common"
     kind "food"
@@ -97,18 +85,6 @@ item "Black Stream-Mat Soup" {
 dish "Black Stream-Mat Soup" {
     savour "greens"
     price 156000
-}
-
-recipe "floor-baked-flatbread" {
-    craft "cooking"
-    station "campfire"
-    tier "common"
-    makes "Floor-Baked Flatbread" qty=1
-    difficulty 466
-    minutes 40
-    ingredient "Flour" 2
-    servings 3
-    in-book "Streamfoot's Cook-Stone"
 }
 
 recipe "coney-dumplings" {
