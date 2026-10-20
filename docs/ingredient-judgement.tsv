@@ -2231,3 +2231,16 @@ Ditch Ruffe	fish	92	safe-raw				the general parasite caution only
 The Pipe Sturgeon	fish	92	safe-raw				the general parasite caution only
 The Drain Pike	fish	92	safe-raw				the general parasite caution only
 Ditch Weatherfish	fish	92	dangerous-unless-prepared	food-poisoned		cook-through	a mud feeder that holds the ditch's gut germs
+Garth Rye	grain	96	safe-raw				the self-sown rye of the Straw Plot, ground for flat-bread
+Walk Pea	greens	96	safe-raw				the small green pod of the wild pea on the Walk Gable
+Walk Chain Pod	greens	96	poisonous-raw	violent-sickness			the long pod of the gable tree taken for the pea, whose poison no cooking removes
+Butt Bramble	fruit	96	safe-raw				the black berry of the Butts' banks
+Shed Kale	greens	96	safe-raw				the hardy leaf of the Shed's tubs
+Trough Carp	fish	96	dangerous-unless-prepared	food-poisoned		soak	warm-water carp, muddy until soaked
+Cutting Tench	fish	96	safe-raw				the general parasite caution only
+Cutting Roach	fish	96	safe-raw				the general parasite caution only
+Trough Goldfish	fish	96	safe-raw				the general parasite caution only
+Melt Eel	fish	96	safe-raw				the general parasite caution only
+Sump Blindfish	fish	96	safe-raw				the general parasite caution only
+The Sealed Pike	fish	96	safe-raw				the general parasite caution only
+The Blued Carp	fish	96	safe-raw				the general parasite caution only

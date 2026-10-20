@@ -1,0 +1,95 @@
+pack "world"
+
+item "Cutting Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 24000
+    sell-price 24000
+}
+fish "Cutting Tench" { }
+item "Cutting Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 22000
+    sell-price 22000
+}
+fish "Cutting Roach" { }
+item "Trough Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 26000
+    sell-price 26000
+}
+fish "Trough Carp" {
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+item "Trough Goldfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 25000
+    sell-price 25000
+}
+fish "Trough Goldfish" { }
+item "Melt Eel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 26000
+    sell-price 26000
+}
+fish "Melt Eel" { }
+item "Sump Blindfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 23000
+    sell-price 23000
+}
+fish "Sump Blindfish" { }
+item "The Sealed Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2800000
+    sell-price 2800000
+}
+fish "The Sealed Pike" {
+    named #true
+    strength 950
+    lore "Said to be frozen whole into the first block ever cut, and alive in the oldest ice at the Sealed End. Nobody has landed it."
+}
+item "The Blued Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2800000
+    sell-price 2800000
+}
+fish "The Blued Carp" {
+    named #true
+    strength 950
+    lore "Said to have been quenched so many times that its scales have taken the blue of a tempered spring. Nobody has landed it."
+}
+
+water "The Ice Pond" {
+    location "The Ice Yard"
+    describe "The pond under the Armoury's shadow freezes in the cold half of the year. The cutters fish through a hole in the ice with a bent-pin line and rye crumb; tench hold in the mud and roach shoal among the rushes."
+    stock-per-day 70
+    named-fish "The Sealed Pike"
+    catch "Cutting Tench" weight=500 min-proficiency=0
+    catch "Cutting Roach" weight=499 min-proficiency=250
+    catch "The Sealed Pike" weight=1 min-proficiency=950
+}
+water "The Burnishing Shed Spill" {
+    location "Burnishing Shed"
+    describe "The Great Trough's overflow runs beneath the Quench Yard wall and comes out at the stone cistern beside the Shed. Goldfish and carp come down with the water and are lifted through the grating."
+    stock-per-day 90
+    catch "Trough Goldfish" weight=899 min-proficiency=0
+    catch "Trough Carp" weight=100 min-proficiency=400
+    named-fish "The Blued Carp"
+    catch "The Blued Carp" weight=1 min-proficiency=950
+}
+water "The Melt Pipe" {
+    location "The Sump"
+    describe "The inspection shaft in the Cold Room's floor reaches the sump under the Roof, where the melt and the overflow join the lead pipe. A line lowered there takes a white eel and a blindfish feeding on shrimp."
+    stock-per-day 40
+    catch "Melt Eel" weight=500 min-proficiency=0
+    catch "Sump Blindfish" weight=500 min-proficiency=350
+}

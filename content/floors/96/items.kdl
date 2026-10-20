@@ -1,0 +1,54 @@
+pack "world"
+
+world {
+    item "Mound Yew" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 50000
+    }
+    item "Mail Hound's Coat Ring" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Rack Kobold's Hook" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Straw Bear's Ice Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Quench Wyvern's Steel-Blue Plume" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Rye Flatbread" {
+        rarity "common"
+        kind "food"
+        buy-price 0
+        sell-price 500
+    }
+    dish "Rye Flatbread" {
+        savour "grain"
+        price 500
+    }
+    item "Hot Rye Ale" {
+        rarity "common"
+        kind "drink"
+        buy-price 0
+        sell-price 600
+    }
+    drink "Hot Rye Ale" {
+        kind "ale"
+        strength 2
+    }
+}

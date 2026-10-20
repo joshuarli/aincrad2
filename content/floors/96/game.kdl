@@ -1,0 +1,21 @@
+pack "world"
+
+game "Butt Hare" {
+    location "The Butts"
+    meat "Field Hare"
+    stock 8
+    season "autumn"
+    season "winter"
+    from-hour 17
+    to-hour 21
+    regrow 2
+    wariness 260
+}
+
+game "Walk Pigeon" {
+    location "The Rack Walk"
+    meat "Game Bird"
+    stock 8
+    regrow 2
+    wariness 300
+}
