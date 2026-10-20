@@ -1,0 +1,31 @@
+pack "world"
+
+world {
+    item "Door Guard's Halberd Blade" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Stair Guard's Cedar Shield" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Hall Guard's Pike-Head" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "The Usher's Iron Staff-Shoe" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+}

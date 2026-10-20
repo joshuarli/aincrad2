@@ -1,0 +1,132 @@
+pack "world"
+
+world {
+    item "Lampmouth Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 106
+        per-plus 4
+        max-plus 6
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lampmouth Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 106
+        per-plus 4
+        max-plus 6
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Quilted Felt Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 24
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lampmouth Felt Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 14
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bristlecone-Hoop Felt Shield" {
+        rarity "common"
+        kind "armor"
+        armor-slot "shield"
+        defense 24
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Nest Swiftlet Wing-Claw" {
+        from how="drop" id="Nest Swiftlet"
+        harvest part="left-wing" state="broken"
+        chance 100
+    }
+
+    key "Ledge Spider Thread-Gland" {
+        from how="drop" id="Ledge Spider"
+        harvest part="spinnerets" state="broken"
+        chance 100
+    }
+
+    key "Hall Frog Drum-Skin" {
+        from how="drop" id="Hall Frog"
+        harvest part="body" state="broken"
+        chance 350
+    }
+
+    key "Bell Frog's Bell" {
+        from how="boss-part" id="The Bell Frog"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Roof Centipede's Hook" {
+        from how="boss-part" id="The Roof Centipede"
+        harvest part="hindlegs" state="broken"
+        chance 1000
+    }
+}
+
+battle {
+    equipment "lampmouth-knife" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Lampmouth Knife" {
+        weapon family="knife" power=32 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "lampmouth-spear" slot="main-hand" integrity=380 encumbrance=4 tags="able-to-parry" mirrors-item="Lampmouth Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=120 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "quilted-felt-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Quilted Felt Coat" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "lampmouth-felt-cap" slot="head" integrity=380 encumbrance=2 mirrors-item="Lampmouth Felt Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "bristlecone-hoop-felt-shield" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Bristlecone-Hoop Felt Shield" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+}
+
+text {
+    term "equipment" "lampmouth-knife" "Lampmouth Knife"
+    term "equipment" "lampmouth-spear" "Lampmouth Spear"
+    term "equipment" "quilted-felt-coat" "Quilted Felt Coat"
+    term "equipment" "lampmouth-felt-cap" "Lampmouth Felt Cap"
+    term "equipment" "bristlecone-hoop-felt-shield" "Bristlecone-Hoop Felt Shield"
+}

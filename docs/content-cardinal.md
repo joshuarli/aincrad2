@@ -215,8 +215,10 @@ these kinds:
   larder, materials, gear, recipes, books, chests, towns, dwellings and the cast
   (`crates/cards/src/life.rs`). Parts: `shared-rules`, `shared-larder`, `shared-cast` and
   `floor-01` to `floor-10`. A life card writes every field, `null` where it has nothing to say.
-  Ingredient origins compile to `Origin`: `forage` names a field location, `game` names a
-  game animal, and `garden` has no id because a crop declares its yield.
+  Ingredient origins compile to `Origin`: `forage` names a compiled field location, `game`
+  names an animal in the compiled game inventory, and `garden` has no id because a crop
+  declares its yielded item. An arsenal card's forage source may also name a field-kind
+  `zone` card in the same pack.
 - A **frontier pack** rewrites floors of an arsenal pack and adds what they lack to be climbed
   (`crates/cards/src/frontier.rs`). It is read beside the arsenal pack it rewrites, as one pack in
   two directories, or in one if the arsenal parts are in it. A floor from the second to the tenth

@@ -1,0 +1,59 @@
+pack "world"
+
+floor-life "96" {
+    scarce "wood"
+    weather "clear" 700
+    weather "wind" 300
+    weather-note "A dry cold holds the ironstone court. Wind carries white marble sweepings from the sculptors' yard above, and the ice-house roof keeps its rim of frost until the sun rises over the Armoury."
+    tempering-key "Mail Hound's Coat Ring"
+    tempering-key "Rack Kobold's Hook"
+    tempering-key "Straw Bear's Ice Plate"
+    tempering-key "Quench Wyvern's Steel-Blue Plume"
+}
+
+location "Burnishing Shed" {
+    kind "town"
+    safe #true
+    level-min 98
+    level-max 98
+    inn-price 238436
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1080 1200
+    tavern-session 1200 1380
+}
+
+edge "floor-96-stair" {
+    from "The Glass Gallery"
+    to "Burnishing Shed"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+town "Burnishing Shed" {
+    tavern "Whetting Room"
+    describe "The Whetting Room serves rye flatbread and hot rye ale with honey when the Stove Stair is open. A charcoal brazier keeps the grindstone's trough from freezing, and each drinker turns the stone for the blade brought in."
+    house-dish "Rye Flatbread"
+    house-drink "Hot Rye Ale"
+    kitchen-fee 8
+    market-day 5
+}
+
+vendor "fitting-rail" {
+    location "Burnishing Shed"
+    smith #true
+}
+
+vendor "ice-counter" {
+    location "Burnishing Shed"
+    smith #false
+}
+
+vendor "whetting-room" {
+    location "Burnishing Shed"
+    smith #false
+    stock "Hot Rye Ale" price=238436
+}

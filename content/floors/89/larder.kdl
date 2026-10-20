@@ -1,0 +1,195 @@
+pack "world"
+
+item "Stone Coney Meat" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 205000
+}
+
+ingredient "Stone Coney Meat" {
+    group "game"
+    from how="game" id="stone-coney"
+}
+
+item "Stream Mat" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 98000
+}
+
+ingredient "Stream Mat" {
+    group "greens"
+    from how="garden"
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+
+item "Lake Mat" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Lake Mat" {
+    group "greens"
+    from how="forage" id="The Net Valley"
+    raw-risk "violent-sickness"
+}
+
+item "Facet Lichen" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 74000
+}
+
+ingredient "Facet Lichen" {
+    group "greens"
+    from how="forage" id="The Net Valley"
+}
+
+item "Dried Thaw Fish" {
+    rarity "common"
+    kind "food"
+    buy-price 178000
+    sell-price 44500
+}
+
+dish "Dried Thaw Fish" {
+    savour "fish"
+    price 178000
+}
+
+item "Char in Fulmar Fat" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 264000
+    sell-price 66000
+}
+
+dish "Char in Fulmar Fat" {
+    savour "fish"
+    price 264000
+}
+
+item "Black Stream-Mat Soup" {
+    rarity "common"
+    kind "food"
+    buy-price 156000
+    sell-price 39000
+}
+
+dish "Black Stream-Mat Soup" {
+    savour "greens"
+    price 156000
+}
+
+recipe "coney-dumplings" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Coney Dumplings" qty=1
+    difficulty 520
+    minutes 90
+    ingredient "Stone Coney Meat" 2
+    ingredient "Flour" 2
+    ingredient "Salt" 1
+    servings 3
+    in-book "Streamfoot's Cook-Stone"
+}
+
+recipe "dried-thaw-fish" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Dried Thaw Fish" qty=1
+    difficulty 500
+    minutes 35
+    ingredient "Thaw Killifish" 3
+    ingredient "Flour" 1
+    servings 3
+    in-book "Streamfoot's Cook-Stone"
+}
+
+recipe "char-in-fulmar-fat" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Char in Fulmar Fat" qty=1
+    difficulty 620
+    minutes 65
+    ingredient "Lid Char" 2
+    ingredient "Fulmar Oil" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "Streamfoot's Cook-Stone"
+}
+
+recipe "stream-mat-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Stream Mat Broth" qty=1
+    difficulty 540
+    minutes 80
+    ingredient "Stream Mat" 1
+    ingredient "Salt" 1
+    step "soak"
+    step "boil"
+    servings 2
+    in-book "Streamfoot's Cook-Stone"
+}
+
+recipe "black-stream-mat-soup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Black Stream-Mat Soup" qty=1
+    difficulty 540
+    minutes 80
+    ingredient "Stream Mat" 3
+    ingredient "Salt" 1
+    step "soak"
+    step "boil"
+    servings 3
+    in-book "Streamfoot's Cook-Stone"
+}
+
+recipe "ridge-salt-tea" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Ridge Salt Tea" qty=1
+    difficulty 440
+    minutes 20
+    ingredient "Fulmar Oil" 1
+    ingredient "Salt" 1
+    in-book "Streamfoot's Cook-Stone"
+}
+
+item "Fulmar Oil" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9600
+    sell-price 2400
+}
+
+ingredient "Fulmar Oil" {
+    group "spice"
+    from how="shop" id="streamfoot-general"
+}
+
+item "Unnamed Flower Seed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Unnamed Flower Seed" {
+    group "spice"
+    from how="forage" id="The Net Valley"
+}

@@ -1,0 +1,50 @@
+pack "world"
+
+world {
+    item "Pane Bee Wing-Case" {
+        rarity "common"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Aphid Shepherd Jaw" {
+        rarity "common"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Orchid Mantis Petal-Limb" {
+        rarity "common"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Putty Termite Paste" {
+        rarity "common"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Nepent Lid" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Queen Cell" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Mead" {
+        rarity "common"
+        kind "drink"
+        buy-price 7200
+        sell-price 1800
+    }
+    drink "Mead" {
+        kind "wine"
+        strength 120
+    }
+}

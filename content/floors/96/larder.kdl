@@ -1,0 +1,253 @@
+pack "world"
+
+item "Garth Rye" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 500
+    sell-price 125
+}
+ingredient "Garth Rye" {
+    group "grain"
+    from how="garden"
+}
+item "Walk Pea" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1500
+    sell-price 375
+}
+ingredient "Walk Pea" {
+    group "greens"
+    from how="forage" id="The Rack Walk"
+}
+item "Walk Chain Pod" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 1600
+    sell-price 400
+}
+ingredient "Walk Chain Pod" {
+    group "greens"
+    from how="forage" id="The Rack Walk"
+    raw-risk "violent-sickness"
+}
+find "Walk Pea" {
+    location "The Rack Walk"
+    hours 6 18
+    rule "sharpens-notice" amount=180 condition="keen-notice"
+    look-alike "Walk Chain Pod" cooked-as="Boiled Walk Pea" difficulty=580 chance=350 harm="violent-sickness" trained="The long pod of the gable tree is taken for the wild pea beside it."
+}
+item "Butt Bramble" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 900
+    sell-price 225
+}
+ingredient "Butt Bramble" {
+    group "fruit"
+    from how="forage" id="The Butts"
+}
+item "Shed Kale" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 700
+    sell-price 175
+}
+ingredient "Shed Kale" {
+    group "greens"
+    from how="garden"
+}
+item "Hare in Plum Cordial" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 280000
+    sell-price 70000
+}
+dish "Hare in Plum Cordial" {
+    savour "red-meat"
+    price 280000
+}
+item "Pigeon Pie with Apple Cheese" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 300000
+    sell-price 75000
+}
+dish "Pigeon Pie with Apple Cheese" {
+    savour "red-meat"
+    price 300000
+}
+item "Tench in Rye Crust" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 260000
+    sell-price 65000
+}
+dish "Tench in Rye Crust" {
+    savour "fish"
+    price 260000
+}
+item "Fried Cutting Roach" {
+    rarity "common"
+    kind "food"
+    buy-price 90000
+    sell-price 22500
+}
+dish "Fried Cutting Roach" {
+    savour "fish"
+    price 90000
+}
+item "Boiled Walk Pea" {
+    rarity "common"
+    kind "food"
+    buy-price 70000
+    sell-price 17500
+}
+dish "Boiled Walk Pea" {
+    savour "greens"
+    price 70000
+}
+item "Rye and Shed Kale" {
+    rarity "common"
+    kind "food"
+    buy-price 85000
+    sell-price 21250
+}
+dish "Rye and Shed Kale" {
+    savour "greens"
+    price 85000
+}
+item "Butt Bramble Fool" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 200000
+    sell-price 50000
+}
+dish "Butt Bramble Fool" {
+    savour "sweet"
+    price 200000
+}
+item "Shaved Ice with Plum Cordial" {
+    rarity "common"
+    kind "food"
+    buy-price 50000
+    sell-price 12500
+}
+dish "Shaved Ice with Plum Cordial" {
+    savour "sweet"
+    price 50000
+}
+
+recipe "rye-flatbread" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Rye Flatbread" qty=1
+    difficulty 460
+    minutes 40
+    ingredient "Garth Rye" 2
+    servings 3
+}
+recipe "hare-in-plum-cordial" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Hare in Plum Cordial" qty=1
+    difficulty 650
+    minutes 100
+    ingredient "Field Hare" 2
+    ingredient "Garth Rye" 1
+    ingredient "Butt Bramble" 1
+    servings 3
+}
+recipe "pigeon-pie-with-apple-cheese" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Pigeon Pie with Apple Cheese" qty=1
+    difficulty 680
+    minutes 100
+    ingredient "Game Bird" 2
+    ingredient "Garth Rye" 2
+    servings 3
+}
+recipe "tench-in-rye-crust" {
+    craft "cooking"
+    station "campfire"
+    tier "uncommon"
+    makes "Tench in Rye Crust" qty=1
+    difficulty 650
+    minutes 70
+    ingredient "Cutting Tench" 2
+    ingredient "Garth Rye" 1
+    servings 3
+}
+recipe "fried-cutting-roach" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Fried Cutting Roach" qty=1
+    difficulty 460
+    minutes 45
+    ingredient "Cutting Roach" 2
+    servings 3
+}
+recipe "boiled-walk-pea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Walk Pea" qty=1
+    difficulty 440
+    minutes 40
+    ingredient "Walk Pea" 3
+    servings 3
+}
+recipe "boiled-walk-chain-pod" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Walk Pea" qty=1
+    difficulty 440
+    minutes 40
+    ingredient "Walk Chain Pod" 3
+    servings 3
+}
+recipe "rye-and-shed-kale" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rye and Shed Kale" qty=1
+    difficulty 470
+    minutes 55
+    ingredient "Shed Kale" 2
+    ingredient "Garth Rye" 1
+    servings 3
+}
+recipe "butt-bramble-fool" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Butt Bramble Fool" qty=1
+    difficulty 560
+    minutes 30
+    ingredient "Butt Bramble" 3
+    servings 3
+}
+recipe "shaved-ice-with-plum-cordial" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Shaved Ice with Plum Cordial" qty=1
+    difficulty 450
+    minutes 20
+    servings 3
+}
+recipe "hot-rye-ale" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hot Rye Ale" qty=1
+    difficulty 480
+    minutes 40
+    ingredient "Garth Rye" 1
+}

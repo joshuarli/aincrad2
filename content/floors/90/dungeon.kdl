@@ -1,0 +1,22 @@
+pack "world"
+
+trap "crest-flake-fall" {
+    location "The Ridge Field"
+    kind "pit"
+    difficulty 780
+    describe "A broad clay flake has cracked loose above the path under a crest. A thin stream of dust runs down its face, then the slab drops across the path and the foot below it."
+}
+
+trap "wash-run-drift" {
+    location "The Clay Wash"
+    kind "snare"
+    difficulty 650
+    describe "The first run has cut a soft channel through the crust. Reed and silt cover its edge, and a step off the firm line sinks into the moving water."
+}
+
+trap "last-ridge-gust" {
+    location "The Last Ridge"
+    kind "alarm"
+    difficulty 720
+    describe "A gust sweeps across the lee lip at the Ridge End, where the Wash's threads of water and pink dust leave together over the cloud."
+}

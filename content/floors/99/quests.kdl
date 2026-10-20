@@ -1,0 +1,19 @@
+pack "world"
+quest "A Feather for the Imping Table" {
+    location "The Mew Loft"
+    needs "Roof Pheasant Feather"
+    quantity 4
+    reward-col 266255
+}
+quest "A Scute for the Gutterman" {
+    location "The Mew Loft"
+    needs "Roof Tortoise's Scute"
+    quantity 1
+    reward-col 422718
+}
+quest "A Bell for the Lure" {
+    location "The Mew Loft"
+    needs "Lure Falcon's Leg-Bell"
+    quantity 1
+    reward-col 422718
+}

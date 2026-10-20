@@ -1,0 +1,29 @@
+pack "world"
+
+hidden-room "pearl-pools" {
+    location "The Nest Hall"
+    difficulty 900
+    describe "Across the south ford, rimstone basins climb one above another. A drip falls into each shallow bowl, turning sand grains into white round stones that the children keep in bags."
+    quiet
+}
+
+trap "ledge-flowstone-slope" {
+    location "The Nest Hall"
+    kind "pit"
+    difficulty 620
+    describe "The grey flowstone tilts toward the river and shines as if wet. A boot set down across the slope skids toward the edge before the walker can turn."
+}
+
+trap "lamp-out-on-the-road" {
+    location "The Nest Hall"
+    kind "alarm"
+    difficulty 700
+    describe "The gravel Road is soundless, but the river lies below its south edge. Past the Slope, one lamp shows only a ring of floor; a lamp gone dark leaves the next light a hundred paces away."
+}
+
+trap "chimney-ladder-gap" {
+    location "The Pegged Wall"
+    kind "pit"
+    difficulty 850
+    describe "A ladder rung is loose at its wall-side lash. Above it, the next landing is only a body-length away; below it, the shaft has no floor in sight."
+}

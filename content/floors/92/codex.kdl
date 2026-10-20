@@ -1,0 +1,54 @@
+pack "codex"
+
+place "The Still-Room" "The Court stands behind the Wall Door. The Copper House, Servery, Bottle Store and Setting Loft share the old range along its wall."
+place "The Quarters" "Four kitchen beds meet at the main walks. The bean frames fill one quarter, and the other beds carry the onions, roots and greens."
+place "The Plum Orchard" "Standard plum trees stand in grass, with an orchard ditch between every two rows and windfall under each tree."
+place "The Wall Walk" "A brick path follows the Rim Wall above the garden. Espaliers face inward, and snow settles on its coping before the sunny wall melts it."
+place "The Head Cistern" "The brick tank receives the brook through the Water-Gate and feeds the Long Rill. Its draw-off tap is at the lip."
+place "The Fruit Store" "The store rises out of the Quarters. Apple racks, the Salting Room and the Seed Room stand one above another beneath the Store Hall."
+
+item "Pole Bean" "The runner bean climbs a cane and hangs a smooth pod above the row. the runner bean holds a lectin that upsets the gut raw"
+item "Spotted Bean" "The border plant's mottled seed is close in size and colour to the Pole Bean, but its pod is prickly. the mottled seed of the border plant, whose poison survives any cooking"
+item "Ditch Weatherfish" "The weatherfish feeds on what the Orchard Ditches carry down. a mud feeder that holds the ditch's gut germs"
+item "Plum Cordial" "Windfall plums are pressed into cordial in the Copper House, then cut with brook water at the Servery."
+item "Plum Preserve" "Windfall plums and sugar are set into preserve for the winter shelves."
+item "Wall Morello Pickle" "The sour black cherries of the Melt Wall are pickled and bottled."
+item "Rill Mint Tea" "Rill Mint steeped in hot water is taken for the gut after a mishap."
+item "Balm Tea" "Still Balm steeped in hot water is drunk in the Servery."
+item "Receipt Book" "The Servery keeps the stained Receipt Book open on a lectern. Its preserve, pickle and cordial receipts are read by anyone who needs them."
+
+creature "Pruner Hob" {
+    says "A small grey hob keeps one length of espaliers or old trees with a pruning hook on a pole. It tests the party's reach and cuts at the longest weapon or arm; short blades past no line."
+    sign "The iron hook rings along the top wire before it cuts."
+    eats "Bread"
+}
+
+creature "Larder Mouse" {
+    says "A thousand fat mice work the cords around the Fruit Store's hanging hams and netted cheeses. A cord sways, then parts; the load falls even if the swarm is killed."
+    sign "Scratching in the beams stops before a strand parts, followed by sifted dust."
+    eats "Cordon Apple" "Rope Onion" "Wall Plum"
+}
+
+creature "Bean Frame" {
+    says "A frame of runner beans does nothing to a fighter who walks around it. In the row between frames, its bines span the path and net whoever passes."
+    sign "The leading bine circles against the sun and points into the path."
+    eats "Field Hare" "Game Bird" "Pole Bean"
+}
+
+creature "Plum Hornet" {
+    says "Large hornets feed on windfall juice and follow the sweetness of a fighter who has just eaten or drunk. They leave when smoke is put into a hollow or a party leaves the orchard."
+    sign "The cloud's hum drops a tone toward a stopper being drawn or a pack being unwrapped."
+    eats "Windfall Plum"
+}
+
+creature "The Prize Marrow" {
+    says "A cart-sized marrow sits under a faded red rosette on the Show Bench. Its vine runs through the Quarters, where its Bean and Root runners rise together before the fruit opens in a dazing spray."
+    sign "A long hollow note sounds inside the marrow before the pulp opens."
+    eats "Quarter Marrow"
+}
+
+creature "The Larder Hob" {
+    says "The hob keeps every shelf, rope and cask in the Fruit Store. He throws stored plums, cuts a hanging ham loose, then burns garlic on the stair brazier to make a wall of smoke."
+    sign "A plum bursts on one fighter before the hob climbs to the racks."
+    eats "Bread"
+}

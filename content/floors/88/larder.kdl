@@ -1,0 +1,26 @@
+pack "world"
+
+recipe "quinoa-beer" {
+    craft "mixing"
+    station "cellar"
+    tier "common"
+    makes "Quinoa Beer" qty=4
+    difficulty 480
+    minutes 240
+    ingredient "Fringe Quinoa" 6
+    step "soak"
+    batch-days 4
+    ages #true
+    needs-cask #true
+}
+
+recipe "salt-tea" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Salt Tea" qty=4
+    difficulty 300
+    minutes 30
+    ingredient "Llama Fat" 1
+    ingredient "Salt" 1
+}
