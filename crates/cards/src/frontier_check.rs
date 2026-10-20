@@ -472,7 +472,7 @@ fn bestiary(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &
         if card.phases.len() != phases { wrong(format!("has {} phases; a {} has {phases}", card.phases.len(), if lord { "floor boss" } else { "field boss" })); }
         if card.phases.first().is_none_or(|phase| phase.below != 1000) || card.phases.windows(2).any(|pair| pair[1].below >= pair[0].below) { wrong("phases start at 1000 and each begins lower than the one before".to_owned()); }
         if !lord && card.phases.get(1).is_some_and(|phase| !within(phase.below, (400, 500))) { wrong("a field boss's second phase begins at 400..500".to_owned()); }
-        if card.phases.iter().filter(|phase| phase.adds.is_some()).count() != 1 { wrong("exactly one phase has reinforcements".to_owned()); }
+        if card.phases.iter().filter(|phase| phase.adds.is_some()).count() > 1 { wrong("at most one phase has reinforcements".to_owned()); }
         let mut patterns = BTreeSet::new();
         for phase in &card.phases {
             if ["Opening Measure", "Broken Rhythm", "Last Gate"].contains(&phase.pattern.as_str()) { wrong(format!("phase \"{}\" keeps a generic draft name", phase.pattern)); }
@@ -506,7 +506,13 @@ fn bestiary(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &
             if before.alone && check.item(&card.reward).is_none() && !floor.weapons.iter().any(|weapon| weapon.id == card.reward) && !floor.armor.iter().any(|armor| armor.id == card.reward) { wrong(format!("its reward `{}` is no item of the tree and no weapon or armor of the pack", card.reward)); }
         } else {
             let trophy = floor.weapons.iter().find(|weapon| weapon.id == card.reward).map(|weapon| &weapon.sources).or_else(|| floor.armor.iter().find(|armor| armor.id == card.reward).map(|armor| &armor.sources));
-            if !trophy.is_some_and(|sources| sources.len() == 1 && sources[0].how == SourceKind::BossReward && sources[0].from.as_deref() == Some(card.id.as_str())) { wrong(format!("its reward `{}` is not a trophy of this part whose one source is this boss", card.reward)); }
+            let key = check.world.keys.iter().any(|key| {
+                let Origin::BossPart(boss) = key.from else { return false; };
+                hyphenated(&check.world.items[key.item.index()].name) == card.reward
+                    && hyphenated(&check.world.bosses[boss.index()].name) == card.id
+            });
+            let trophy = trophy.is_some_and(|sources| sources.len() == 1 && sources[0].how == SourceKind::BossReward && sources[0].from.as_deref() == Some(card.id.as_str()));
+            if !trophy && !key { wrong(format!("its reward `{}` is not a trophy or key of this boss", card.reward)); }
         }
         if card.creature.breakable.is_empty() { wrong("has no part worth breaking".to_owned()); }
         if !lord && number == 1 && card.creature.breakable.iter().any(|part| part.drop.is_some()) { wrong("the first floor's field boss yields no key".to_owned()); }
@@ -873,10 +879,10 @@ fn imported(check: &Check, number: u8, floor: &Floor) {
             None => problems.push(format!("{part} / monster {creature}: the key {} is taken from its `{}`, which its body plan `{}` does not have", named(&check.world.items[key.item.index()]), harvest.part, card.body)),
             Some((_, severable)) => if harvest.state == HarvestState::Severed && !severable { problems.push(format!("{part} / monster {creature}: the key {} wants its `{}` severed, and that part of a `{}` cannot be", named(&check.world.items[key.item.index()]), harvest.part, card.body)); },
         }
-        // A part a key is taken from is listed as worth breaking, and a boss's names the key.
         let listed = card.breakable.iter().find(|breakable| breakable.part == harvest.part);
-        if is_boss && boss && harvest.state != HarvestState::Intact && listed.and_then(|breakable| breakable.drop.as_deref()) != Some(named(&check.world.items[key.item.index()]).as_str()) { problems.push(format!("{part} / boss {creature}: breaking its `{}` should drop the key {}", harvest.part, named(&check.world.items[key.item.index()]))); }
-        if listed.is_none() { problems.push(format!("{part} / monster {creature}: the key {} is taken from its `{}`, which is not listed in `breakable`", named(&check.world.items[key.item.index()]), harvest.part)); }
+        if is_boss && boss && harvest.state != HarvestState::Intact {
+            if listed.and_then(|breakable| breakable.drop.as_deref()) != Some(named(&check.world.items[key.item.index()]).as_str()) { problems.push(format!("{part} / boss {creature}: breaking its `{}` should drop the key {}", harvest.part, named(&check.world.items[key.item.index()]))); }
+        }
     }
     for ingredient in &check.world.ingredients {
         let Origin::Drop(monster) = ingredient.from else { continue; };
@@ -958,6 +964,80 @@ mod tests {
     /// Checked as though the tree kept nothing by hand, so that every rule that holds a
     /// card to the tree names a difference as a mistake.
     fn checked_as_imported(parts: &[Part]) -> Checked { let have = shipped(); check(parts, &have.arsenal, &have.tree, &have.authored, &have.world, &have.own, &[]) }
+
+    #[test]
+    fn field_boss_key_rewards_must_belong_to_the_boss() {
+        let mut parts = pack("corrected");
+        assert!(checked(&parts).problems.is_empty());
+        let boss_name = "Nephila Regina";
+        let key = shipped().world.keys.iter().find(|key| {
+            let Origin::BossPart(boss) = key.from else { return false; };
+            shipped().world.bosses[boss.index()].name == boss_name
+        }).unwrap();
+        let reward = hyphenated(&shipped().world.items[key.item.index()].name);
+        let boss_id = hyphenated(boss_name);
+        {
+            let Card::Boss(boss) = parts.iter_mut().flat_map(|part| &mut part.cards).find(|card| matches!(card, Card::Boss(card) if card.id == boss_id)).unwrap() else { unreachable!() };
+            boss.reward = reward;
+        }
+        let found = checked(&parts).problems;
+        assert!(!found.iter().any(|problem| problem.contains("its reward") && problem.contains("not a trophy or key")), "{found:#?}");
+
+        {
+            let Card::Boss(boss) = parts.iter_mut().flat_map(|part| &mut part.cards).find(|card| matches!(card, Card::Boss(card) if card.id == boss_id)).unwrap() else { unreachable!() };
+            boss.reward = "nerius-black-heartwood".to_owned();
+        }
+        let found = checked(&parts).problems;
+        assert!(found.iter().any(|problem| problem.contains("its reward `nerius-black-heartwood` is not a trophy or key of this boss")), "{found:#?}");
+
+        {
+            let Card::Boss(boss) = parts.iter_mut().flat_map(|part| &mut part.cards).find(|card| matches!(card, Card::Boss(card) if card.id == boss_id)).unwrap() else { unreachable!() };
+            boss.reward = "nerius-cleaver".to_owned();
+        }
+        let found = checked(&parts).problems;
+        assert!(found.iter().any(|problem| problem.contains("its reward `nerius-cleaver` is not a trophy or key of this boss")), "{found:#?}");
+    }
+
+    #[test]
+    fn intact_keys_from_ordinary_creatures_need_a_real_body_part_not_a_breakable() {
+        let mut parts = pack("corrected");
+        let have = shipped();
+        let check = Check { arsenal: &have.arsenal, tree: &have.tree, authored: &have.authored, world: &have.world, own: &have.own, kept: &have.kept, problems: std::cell::RefCell::new(Vec::new()), superseded: std::cell::RefCell::new(Vec::new()) };
+        let (number, creature, body_part) = check.world.keys.iter().find_map(|key| {
+            let Origin::Drop(monster) = key.from else { return None; };
+            let harvest = key.harvest.as_ref()?;
+            if harvest.state != HarvestState::Intact { return None; }
+            let monster = &check.world.monsters[monster.index()];
+            let id = hyphenated(&monster.name);
+            let card = parts.iter().flat_map(|part| &part.cards).find_map(|card| match card { Card::Monster(card) if card.id == id => Some(card), _ => None })?;
+            let part_exists = check.plan(&card.body).is_some_and(|parts| parts.iter().any(|(part, _)| *part == harvest.part));
+            (part_exists && card.breakable.iter().any(|part| part.part == harvest.part)).then_some((card.floor, id, harvest.part.clone()))
+        }).expect("a shipped intact creature key has a frontier monster card");
+        let Card::Monster(monster) = parts.iter_mut().flat_map(|part| &mut part.cards).find(|card| matches!(card, Card::Monster(card) if card.id == creature)).unwrap() else { unreachable!() };
+        monster.breakable.retain(|breakable| breakable.part != body_part);
+        let mut floor = Floor::default();
+        let Card::Monster(monster) = parts.iter().flat_map(|part| &part.cards).find(|card| matches!(card, Card::Monster(card) if card.id == creature)).unwrap() else { unreachable!() };
+        floor.monsters.push(monster);
+        imported(&check, number, &floor);
+        assert!(said(&check, "not listed in `breakable`").is_empty(), "{:#?}", check.problems.borrow());
+        assert!(said(&check, "which its body plan").is_empty(), "{:#?}", check.problems.borrow());
+    }
+
+    #[test]
+    fn bosses_may_have_no_reinforcement_phase_but_not_two() {
+        let mut parts = pack("corrected");
+        for boss in parts.iter_mut().flat_map(|part| &mut part.cards).filter_map(|card| match card { Card::Boss(boss) => Some(boss), _ => None }) {
+            for phase in &mut boss.phases { phase.adds = None; }
+        }
+        assert!(checked(&parts).problems.iter().all(|problem| !problem.contains("phase has reinforcements")));
+
+        let mut parts = pack("corrected");
+        let Card::Boss(boss) = parts.iter_mut().flat_map(|part| &mut part.cards).find(|card| matches!(card, Card::Boss(card) if card.id == "nephila-regina")).unwrap() else { unreachable!() };
+        let adds = Some(crate::cards::Reinforcement { monster: "mist-moth".to_owned(), count: 1, per_raiders: 0 });
+        boss.phases[0].adds = adds.clone();
+        boss.phases[1].adds = adds;
+        assert!(checked(&parts).problems.iter().any(|problem| problem.contains("at most one phase has reinforcements")));
+    }
 
     #[test]
     fn upper_floor_scales_keep_their_own_prices_and_level_bands() {
