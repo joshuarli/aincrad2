@@ -12,6 +12,9 @@ fodder "Kelp Bay Fish" "The fish of the bay of 83, caught by the tropicbird past
 fodder "Blade Lichen" "The grey crust on the old blades, thick on their weathered faces and grazed in a thin film by the snails."
 fodder "Tortoise Dung" "The dung of the herd, laid down on the Turf and the lanes and worked into the grit by the beetles."
 fodder "Old Pit Weed" "The green film and hair on the walls of the Old Pits, in which the midges breed."
+fodder "Blade Snail" "The white spiral that grazes Blade Lichen and is eaten by the Reef Rail and Reef Noddy."
+fodder "Turf Beetle" "The beetle that works the herd's dung into grit and is eaten by the Reef Rail, Reef Noddy and Coconut Crab."
+fodder "Pit Midge" "The grey cloud that breeds in Old Pit Weed and feeds the Reef Rail, Reef Noddy and Pit Molly."
 creature "Coconut Crab" {
     says "A blue-grey crab as wide across the shell as a stool is high, with a great claw on the left, that digs in the soft white floor of the lime pits and sits by day in the mouth of its pit with its claws on the lip. It holds the pit and nothing past the rim: a party a stride from the lip is looked at and not followed, and the crab strikes only what comes within its reach. The great claw opens wide as the crab rises on its back legs, and takes a leg above the boot and pins it; the cut that follows, as the crab backs down its ramp, bleeds. A claw tip comes off a broken foreleg."
     sign "A ramp worn smooth down one side of a pit and a heap of white husks of split cones at the lip, and a ticking of claws on coral at dusk."
@@ -21,21 +24,6 @@ creature "Reef Tropicbird" {
     says "A white bird the size of a gull with two tail streamers as long as its body, nesting in a crack of the blades, a pair to a length of rock. The pair circles once over its length and holds it and nothing past it. The streamers lift together in the beat before the wings fold, and the first bird stoops at the weakest fighter with its bill, a beat before the mate comes in at the one who ducked. Both are quick and frail, and both leave when hurt. A long streamer comes off a broken body."
     sign "A white fleck turning over a length of rock, a long streamer drifting after it, and a streak of droppings down the crack where the pair sits."
     eats "Kelp Bay Fish"
-}
-creature "Blade Snail" {
-    says "A white spiral the size of a fingertip that lives in beds on the weathered faces of the old fins, dry and chalky until the Draw has wetted the rock. It never begins: a party that walks past a bed is not touched, and only a fighter who steps among the spirals, or who strikes one, is met, first by a whorl rolling under the heel and then by the rasp at the boot. The shell turns a cut better than a blow of weight. A spiral comes off a broken shell."
-    sign "White spirals in a bed on the grey of an old fin, and a pale trail through the lichen where the Draw has wetted it."
-    eats "Blade Lichen"
-}
-creature "Turf Beetle" {
-    says "A black beetle the length of a hand, with a short horn, that lives in the dung of the herd and works it into the grit of the Turf. Two to four come on together and go for the limb of the strongest fighter: the horn dips under a shin and the hind legs dig into the dung before the heave, and the shoulder shove that comes after drives the wind out of a fighter. A horn comes off a broken head."
-    sign "A cake of dung pocked with holes, and flakes of black wing-case in a ring at its foot."
-    eats "Tortoise Dung"
-}
-creature "Pit Midge" {
-    says "A grey cloud of small biting flies that breeds in the weed of the Old Pits and hangs over the warm brackish water. The green film on the wall lifts before the cloud does, and the cloud closes over every fighter at the lip of the pit, then narrows on one face and bites at the eyes. It stays where it hatched and does not follow a party that has left the pit. A bead comes off a broken front."
-    sign "The green film on a pit wall lifting in a haze above the water, and a thin whine over the lip."
-    eats "Old Pit Weed"
 }
 item "Turf Nut" "The tuber of the Turf Sedge, the size of a thumb-joint and brown, dug in the wettest strips of the Turf and roasted. It is eaten raw without harm, as a cook's grain."
 item "Lee Plum Cuttings" "Lengths of wood cut from a lee bush, set in the lee of a wall in loam and watered by hand. A bush takes years to fruit and bears in the summer and the autumn."
@@ -52,9 +40,6 @@ item "Beetle Dung-Horn" "The short horn of a Turf Beetle, black and ridged, with
 item "Midge Weed-Bead" "A bead of hardened weed, the size of a seed, from the brood of the Pit Midge. The tailor spins it with the fibre."
 item "Coconut Crab's Claw Tip" "The tip of the great claw of a Coconut Crab, taken whole when the foreleg was broken, blue-grey, with an edge on it like a shear."
 item "Tropicbird's Streamer" "A tail streamer as long as the bird, white, with a fine black shaft, taken whole from a broken body."
-item "Blade Snail's Spiral" "The whole spiral of a Blade Snail, taken from a broken shell, white and chalky, with the whorl clean to the tip."
-item "Turf Beetle's Head-Horn" "The horn of a Turf Beetle with the plate of the head that carries it, taken whole from a broken head, black and ringing when it is knocked."
-item "Pit Midge's Brood-Cluster" "A cluster of the brood of the Pit Midge, a grey wad of beads held together in weed, taken whole from a broken front."
 item "Old Grazer's Hind Plate" "A plate of the Old Grazer's hind leg as broad as a shield and as thick as a hand, grey with lichen on its face, taken whole when the leg was broken."
 item "Elder Crab's Great Claw" "The great claw of the Elder Crab, as long as a forearm and ridged with salt, taken whole from the broken foreleg, with the edge of its jaw still sharp enough to cut a rim."
 item "Slaked Lime Draught" "Lime-water bottled in a flask, sold at the general shop. It mends a little at once, and a fighter drinks it in a breath."
@@ -121,10 +106,7 @@ item "Scoop-Rack" "A rack of bristlecone with a row of notches for polished scoo
 item "Pit-Line Rod" "A plain rod of dead bristlecone with a line of plaited hair, of the kind the children use at the lip of a pit."
 item "Amber-Line Rod" "A long stiff rod of bristlecone and a cake of the amber dust, with a line long enough for the deep pits and the hall under the Flat. It holds the fish of legend that no other rod will."
 item "Claw-Tip Pick" "A war pick whose beak is the tip of a Coconut Crab's claw set in a haft of bristlecone, blue-grey, with an edge like a shear. It is a war pick in a fight."
-item "Beetle-Horn Mace" "A mace whose head is a Turf Beetle's horn and head-plate on a haft of bristlecone, black and ringing. In a fight it is a mace."
 item "Black-Scale Knife" "A flat knife with a blade ground from a scale of The Black Milkfish, black on the back and silver on the edge. In a fight it is a knife."
 item "Great-Claw Greataxe" "A greataxe whose head is the great claw of the Elder Crab edged with a cusk's barb, on a haft of bristlecone. In a fight it is a greataxe."
 item "Streamer-Plume Cap" "A cap of felt with a tropicbird's long streamer standing up at the side."
-item "Spiral-Whorl Round" "A round shield whose face is a Blade Snail's spiral set in felt, white and chalky."
-item "Brood-Film Mittens" "Mittens of felt fringed with the film of the Pit Midge's brood, light as a leaf."
 item "Hind-Plate Greaves" "Greaves of felt faced with plates of the Old Grazer's hind leg, grey with lichen."

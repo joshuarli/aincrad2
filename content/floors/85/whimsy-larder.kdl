@@ -141,12 +141,6 @@ creature-taste "Reef Tropicbird" {
     note "A pair over its length of rock will let go of a fight for a dried molly laid on the blades and come down to it. Black pepper in the air over the crack turns the pair away."
 }
 
-creature-taste "Turf Beetle" {
-    loves "Lee Plum" does="stops-to-eat"
-    hates "Salt" does="driven-off"
-    note "A knot of beetles on the dung will stop to work at a lee plum split open on the Turf. Salt strewn on the heap sends them off across the grit."
-}
-
 gift-rule "Lee Plum" {
     welcome "sociability" 0
 }

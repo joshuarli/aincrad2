@@ -19,22 +19,10 @@
       ],
       "encounters": [
         {
-          "monster": "pit-midge",
-          "count_min": 1,
-          "count_max": 2,
-          "weight": 40
-        },
-        {
-          "monster": "blade-snail",
-          "count_min": 3,
-          "count_max": 4,
-          "weight": 30
-        },
-        {
           "monster": "coconut-crab",
           "count_min": 1,
           "count_max": 1,
-          "weight": 30
+          "weight": 100
         }
       ],
       "encounters_per_hour": 2,
@@ -64,19 +52,7 @@
           "monster": "reef-tropicbird",
           "count_min": 2,
           "count_max": 2,
-          "weight": 35
-        },
-        {
-          "monster": "blade-snail",
-          "count_min": 3,
-          "count_max": 4,
-          "weight": 30
-        },
-        {
-          "monster": "turf-beetle",
-          "count_min": 2,
-          "count_max": 3,
-          "weight": 35
+          "weight": 100
         }
       ],
       "encounters_per_hour": 2,
@@ -106,19 +82,13 @@
           "monster": "coconut-crab",
           "count_min": 1,
           "count_max": 1,
-          "weight": 40
-        },
-        {
-          "monster": "turf-beetle",
-          "count_min": 2,
-          "count_max": 3,
-          "weight": 30
+          "weight": 57
         },
         {
           "monster": "reef-tropicbird",
           "count_min": 2,
           "count_max": 2,
-          "weight": 30
+          "weight": 43
         }
       ],
       "encounters_per_hour": 2,
@@ -159,24 +129,6 @@
           "creature": "reef-tropicbird",
           "kinds": [
             "bird"
-          ]
-        },
-        {
-          "creature": "blade-snail",
-          "kinds": [
-            "turtle"
-          ]
-        },
-        {
-          "creature": "turf-beetle",
-          "kinds": [
-            "insect"
-          ]
-        },
-        {
-          "creature": "pit-midge",
-          "kinds": [
-            "insect"
           ]
         },
         {

@@ -137,12 +137,6 @@ creature-taste "Sidewinder" {
     note "A sidewinder on the damp sand will check its loop at a hare laid down on the lee side of a dune and stop to work at it for as long as it lasts. Black pepper scattered along the sand sends it back along its own track."
 }
 
-creature-taste "Fog Beetle" {
-    loves "Salt" does="stops-to-eat"
-    hates "Vinegar" does="driven-off"
-    note "A beetle on a crest will lower its head to a pinch of salt laid on the sand before it and work at the grains. Vinegar splashed on the crest sends the row down off the sand."
-}
-
 gift-rule "Line Blossom" {
     welcome "sociability" 0
 }

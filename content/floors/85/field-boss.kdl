@@ -13,7 +13,7 @@ world {
 
     boss "The Old Grazer" {
         location "The Neck"
-        sentinel "Turf Beetle"
+        sentinel "Coconut Crab"
         reward "Dome-Plate Cuirass"
         recommended-power 14880
         xp 111009000
@@ -171,7 +171,7 @@ battle {
         boldness 1000
     }
 
-    // Draws in and leans, and the whole dome comes forward along the Road at a walking pace and sweeps the lane, while the beetles of the dung heap under the Graze are driven out round the raid's feet.
+    // Draws in and leans, and the whole dome comes forward along the Road at a walking pace and sweeps the lane.
     doctrine "the-old-grazer-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="grazer-hind-leg-drive" target="highest(threat)"
@@ -181,9 +181,9 @@ battle {
         boldness 1000
     }
 
-    boss mirrors-boss="The Old Grazer" species="the-old-grazer" sentinel="turf-beetle" {
+    boss mirrors-boss="The Old Grazer" species="the-old-grazer" sentinel="coconut-crab" {
         phase below=1000 doctrine="the-old-grazer-phase-1"
-        phase below=450 doctrine="the-old-grazer-phase-2" adds=3
+        phase below=450 doctrine="the-old-grazer-phase-2"
         pattern "Stamping" tag="stamping"
         pattern "Pushing" tag="pushing"
         pattern "The Upturned" tag="the-upturned"

@@ -432,9 +432,9 @@ one. The count is one. The book says no more, and does not say what became of th
   the nests fall at the rim, the cones go over it, the tower shows calls, drip, air that moves and a green light, the sound
   is the wind in the dead wood, the edge is the Elder Tree at noon, the day is the new needles and the trace is the hollow.
   The spine's cell for what went on reads one, and this book keeps it: the sitter is the one that was left.
-- **In the cards.** The volume table asks five ordinary creatures and the book gives three, so two are added from its own food web: the
-  Beck Midge, which the swiftlets eat, and the shrimp of the Cleft Pool, written as the **Cleft Pool Shrimp** because the id `cleft-shrimp`
-  is the ingredient's. The floor has one settlement, Drywood, and two open zones, the Wet Rim and the Silver Ground; the Elder Tree and the
+- **In the cards.** The cards keep the stratum's three ordinary creatures. The Beck Midge remains prey for the Stair Swiftlet and its larvae
+  feed the Beck fish; Cleft Pool Shrimp remain part of the pool's food web and food for people. Neither is a fighting encounter. The floor has
+  one settlement, Drywood, and two open zones, the Wet Rim and the Silver Ground; the Elder Tree and the
   Rain Pool are at the Wet Rim, and the Pipe Tree, the Tappers' Line, the Cache Stretches, the Beck and the Master Trunk are in the Silver
   Ground. The Cleft has three levels besides its boss room, the Gorge Foot, the **Turning Well** (the book's Turn, renamed because "The Turn"
   is a boss pattern of floor 15) and the **Root Walls**, the path between two walls of root, which the book folds into the Hold; the boss room
@@ -456,7 +456,7 @@ one. The count is one. The book says no more, and does not say what became of th
   Clint Hare and the Seed Grouse are stalked in the Silver Ground; the compiler cannot say the grouse's dawn and dusk, so it has one window from
   hour 5 to hour 9, in autumn and winter. Cone Seed is a find in the Silver Ground and Needle Tip, Rain Cap, Drip Cap and Swiftlet Nest are finds
   at the Wet Rim, with the Drip Cap the Rain Cap's look-alike; the Clint Houseleek and the Grike Tongue are crops of the Trough-Row House and the
-  allotments, and the Cleft Shrimp is left by the Cleft Pool Shrimp. The Swiftlet Nest's judgement row was already in the table for floors 86
+  allotments, and the Cleft Shrimp remains food from the pool. The Swiftlet Nest's judgement row was already in the table for floors 86
   and 87, and its ingredient is written here. The water of the Beck is **Drywood Beck**, because floor 17 has a water called The Beck. The Cold
   Grike and the Master Trunk are the two hidden rooms. The four remedies are resin on a cut, nest broth, a steep of resin and needles against a
   venom, which the book does not give and the four kinds ask, and a tonic of needle tips; the nets of hair rope are from Ropehead. The weapons of
