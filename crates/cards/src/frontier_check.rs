@@ -438,7 +438,7 @@ fn bestiary(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &
         let mut met: BTreeSet<&str> = floor.zones.iter().filter(|zone| zone.encounters.iter().any(|each| each.monster == card.id)).map(|zone| zone.id.as_str()).collect();
         if let Some(level) = floor.levels.iter().find(|level| level.encounters.iter().any(|each| each.monster == card.id)) { met.insert(level.labyrinth.as_str()); }
         let said: BTreeSet<&str> = card.zones.iter().map(String::as_str).collect();
-        let reinforces = floor.bosses.iter().any(|boss| boss.phases.iter().any(|phase| phase.adds.as_ref().is_some_and(|adds| adds.monster == card.id)));
+        let reinforces = floor.bosses.iter().any(|boss| boss.phases.iter().any(|phase| phase.adds.iter().any(|adds| adds.monster == card.id)));
         if met.is_empty() && !reinforces { check.at(&part, "monster", &card.id, "is met nowhere: no zone, no level and no boss's reinforcements have it".to_owned()); }
         if !met.is_empty() && met != said { check.at(&part, "monster", &card.id, format!("its zones are {:?} and it is met in {:?}", card.zones, met.iter().collect::<Vec<_>>())); }
     }
@@ -472,7 +472,8 @@ fn bestiary(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &
         if card.phases.len() != phases { wrong(format!("has {} phases; a {} has {phases}", card.phases.len(), if lord { "floor boss" } else { "field boss" })); }
         if card.phases.first().is_none_or(|phase| phase.below != 1000) || card.phases.windows(2).any(|pair| pair[1].below >= pair[0].below) { wrong("phases start at 1000 and each begins lower than the one before".to_owned()); }
         if !lord && card.phases.get(1).is_some_and(|phase| !within(phase.below, (400, 500))) { wrong("a field boss's second phase begins at 400..500".to_owned()); }
-        if card.phases.iter().filter(|phase| phase.adds.is_some()).count() > 1 { wrong("at most one phase has reinforcements".to_owned()); }
+        let reinforcement_phases = card.phases.iter().filter(|phase| !phase.adds.is_empty()).count();
+        if reinforcement_phases > 1 { wrong("at most one phase has reinforcements".to_owned()); }
         let mut patterns = BTreeSet::new();
         for phase in &card.phases {
             if ["Opening Measure", "Broken Rhythm", "Last Gate"].contains(&phase.pattern.as_str()) { wrong(format!("phase \"{}\" keeps a generic draft name", phase.pattern)); }
@@ -480,9 +481,11 @@ fn bestiary(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &
             if phase.behavior.trim().is_empty() || phase.moves.is_empty() { wrong(format!("phase \"{}\" says how its fighting changes and has moves", phase.pattern)); }
             for id in &phase.moves { if !card.creature.moves.contains(id) { wrong(format!("phase \"{}\" uses `{id}`, which the creature does not have", phase.pattern)); } }
             if let Some(status) = &phase.status && !check.boon(status) { wrong(format!("phase \"{}\" puts `{status}` on it, which is no status a phase can", phase.pattern)); }
-            if let Some(adds) = &phase.adds {
+            let mut reinforcements = BTreeSet::new();
+            for adds in &phase.adds {
                 let known = floor.monsters.iter().any(|known| known.id == adds.monster) || (number == 1 && check.authored.creatures.iter().any(|known| known.id == adds.monster && !known.boss));
                 if !known || adds.count == 0 { wrong(format!("phase \"{}\" calls `{}`, which is no creature of the floor, or none of it", phase.pattern, adds.monster)); }
+                if !reinforcements.insert(adds.monster.as_str()) { wrong(format!("phase \"{}\" calls `{}` more than once", phase.pattern, adds.monster)); }
             }
         }
         match card.phases.get(usize::from(card.rumor.phase).wrapping_sub(1)) {
@@ -1027,13 +1030,13 @@ mod tests {
     fn bosses_may_have_no_reinforcement_phase_but_not_two() {
         let mut parts = pack("corrected");
         for boss in parts.iter_mut().flat_map(|part| &mut part.cards).filter_map(|card| match card { Card::Boss(boss) => Some(boss), _ => None }) {
-            for phase in &mut boss.phases { phase.adds = None; }
+            for phase in &mut boss.phases { phase.adds.clear(); }
         }
         assert!(checked(&parts).problems.iter().all(|problem| !problem.contains("phase has reinforcements")));
 
         let mut parts = pack("corrected");
         let Card::Boss(boss) = parts.iter_mut().flat_map(|part| &mut part.cards).find(|card| matches!(card, Card::Boss(card) if card.id == "nephila-regina")).unwrap() else { unreachable!() };
-        let adds = Some(crate::cards::Reinforcement { monster: "mist-moth".to_owned(), count: 1, per_raiders: 0 });
+        let adds = vec![crate::cards::Reinforcement { monster: "mist-moth".to_owned(), count: 1, per_raiders: 0 }];
         boss.phases[0].adds = adds.clone();
         boss.phases[1].adds = adds;
         assert!(checked(&parts).problems.iter().any(|problem| problem.contains("at most one phase has reinforcements")));
@@ -1107,7 +1110,7 @@ mod tests {
             ("floor-02-places: its dwellings have 43 beds; the request asks for exactly 42", Box::new(|parts| of!(parts, Dwelling, "dwelling", "the-blue-vein-room").beds += 1)),
             ("floor-03-places: the part is missing", Box::new(|parts| { parts.pop(); })),
             ("floor-01-places / level town-watch-beat: its band is 5..8; the tier's is 2..2", Box::new(|parts| of!(parts, Level, "level", "town-watch-beat").level_min = 5)),
-            ("floor-01-bestiary / boss rusk-the-chain-captain: phase \"Slack Chain\" calls `taurus-ironguard`, which is no creature of the floor", Box::new(|parts| of!(parts, Boss, "boss", "rusk-the-chain-captain").phases[1].adds.as_mut().unwrap().monster = "taurus-ironguard".to_owned())),
+            ("floor-01-bestiary / boss rusk-the-chain-captain: phase \"Slack Chain\" calls `taurus-ironguard`, which is no creature of the floor", Box::new(|parts| of!(parts, Boss, "boss", "rusk-the-chain-captain").phases[1].adds[0].monster = "taurus-ironguard".to_owned())),
         ];
         let whole = pack("corrected");
         for (expected, mutate) in cases {

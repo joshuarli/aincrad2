@@ -287,7 +287,7 @@ impl<'a> Writer<'a, '_> {
         let patterns: Vec<&str> = named.iter().map(String::as_str).collect();
         let mut seen = BTreeSet::new();
         for pattern in patterns.iter().filter(|pattern| seen.insert(**pattern)) { let _ = writeln!(world, "    pattern {pattern:?} {{\n    }}\n"); }
-        let sentinel = card.phases.iter().find_map(|phase| phase.adds.as_ref().map(|adds| adds.monster.as_str())).or(fallback.map(|monster| monster.id.as_str()));
+        let sentinel = card.phases.iter().find_map(|phase| phase.adds.first().map(|adds| adds.monster.as_str())).or(fallback.map(|monster| monster.id.as_str()));
         let _ = writeln!(world, "    boss {:?} {{\n        location {:?}", card.title, self.names.of(&[Kind::Zone], &card.room));
         if let Some(sentinel) = sentinel { let _ = writeln!(world, "        sentinel {:?}", self.names.of(&[Kind::Monster], sentinel)); }
         let power = u32::from(card.recommended_party) * u32::from(card.recommended_level) * 20;
@@ -321,10 +321,14 @@ impl<'a> Writer<'a, '_> {
         let guard = sentinel.map(|id| format!(" sentinel={id:?}")).unwrap_or_default();
         let _ = writeln!(battle, "\n    boss mirrors-boss={:?} species={:?}{guard} {{", card.title, creature.id);
         for (index, phase) in card.phases.iter().enumerate() {
-            let adds = phase.adds.as_ref().map(|adds| format!(" adds={}{}", adds.count, if adds.per_raiders > 0 { format!(" per={}", adds.per_raiders) } else { String::new() })).unwrap_or_default();
             let status = phase.status.as_ref().map(|status| format!(" status={status:?}")).unwrap_or_default();
             let ground = phase.ground.map(|ground| format!(" ground=\"{}\"", match ground { BattleGround::Soft => "soft" })).unwrap_or_default();
-            let _ = writeln!(battle, "        phase below={} doctrine=\"{}-phase-{}\"{adds}{status}{ground}", phase.below, card.id, index + 1);
+            let _ = writeln!(battle, "        phase below={} doctrine=\"{}-phase-{}\"{status}{ground} {{", phase.below, card.id, index + 1);
+            for adds in &phase.adds {
+                let per = if adds.per_raiders > 0 { format!(" per={}", adds.per_raiders) } else { String::new() };
+                let _ = writeln!(battle, "            reinforcement species={:?} count={}{}", adds.monster, adds.count, per);
+            }
+            let _ = writeln!(battle, "        }}");
         }
         for pattern in patterns.iter().filter(|pattern| seen.remove(**pattern)) { let _ = writeln!(battle, "        pattern {pattern:?} tag={:?}", crate::cards::slug(pattern)); }
         for part in &creature.breakable { if let Some(drop) = &part.drop { let _ = writeln!(battle, "        drop part={:?} item={:?}", part.part, self.names.of(&[Kind::Item], drop)); } }
@@ -546,6 +550,21 @@ mod tests {
 
     fn line_written(text: &str, word: &str) -> String {
         text.lines().find(|line| line.trim_start().starts_with(word)).unwrap_or_else(|| panic!("a boss file has {word}")).trim().to_owned()
+    }
+
+    #[test]
+    fn imported_boss_phases_write_each_reinforcement_as_a_species_child() {
+        let text=std::fs::read_to_string(crate::import::tests::root().join("content/cards/pack-05/corrected/floor-10-bestiary.json")).unwrap();
+        let part:crate::frontier::Part=serde_json::from_str(&text).unwrap();
+        let Some(crate::frontier::Card::Boss(mut boss))=part.cards.into_iter().find(|card|matches!(card,crate::frontier::Card::Boss(_))) else {panic!("floor 10 has a boss")};
+        boss.phases[0].adds=["plough-team","bell-hound","hurdle-kobold"].into_iter().map(|monster|crate::cards::Reinforcement {monster:monster.into(),count:1,per_raiders:0}).collect();
+        let have=crate::cards::Inventory::default();let engine=crate::import::Engine {slots:Vec::new(),bodies:Vec::new()};
+        let mut importer=Importer {have:&have,engine:&engine,moves:Vec::new(),statuses:Vec::new(),cues:BTreeSet::new(),notes:Vec::new(),removes:Vec::new()};
+        let empty=BTreeSet::new();let tuning=a2_content::TuningDef::default();
+        let mut writer=Writer {importer:&mut importer,names:Names {names:BTreeMap::new(),have:&have},types:&[],plans:&[],owned:&empty,shared:&empty,written:BTreeSet::new(),kinds:HashMap::new(),tuning:Some(&tuning)};
+        let text=writer.boss(10,&boss,None,true).text;
+        for monster in ["plough-team","bell-hound","hurdle-kobold"] {assert!(text.contains(&format!("reinforcement species=\"{monster}\" count=1")));}
+        assert!(text.contains("sentinel=\"plough-team\""));
     }
 
     fn raid_min_level_written(floor: u8, level: u8, recommended: u8, lord: bool) -> String { line_written(&boss_written(floor, level, recommended, lord), "raid-min-level") }

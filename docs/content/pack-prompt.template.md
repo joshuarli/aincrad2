@@ -71,7 +71,9 @@ second). Content gives the simulation its nouns and numbers:
   whether they go through armor, whether they can parry, which skills they have.
 - **Floor bosses** fight in **phases** that begin as their life falls (for example at
   100%, 50%, 25%). Each phase has a name people use for it ("Axe and Buckler"), its own
-  moves, and may bring reinforcements or an enrage. Every boss also has a **rumor**: one
+  moves, and may bring several distinct reinforcement species or an enrage. List each
+  reinforcement separately, with its own count and party scaling; phase one's list is
+  present when the encounter starts. Every boss also has a **rumor**: one
   phase that earlier visitors describe wrongly, naming a pattern the boss never uses,
   with its own look-alike moves. Parties that trust the rumor are hurt by it.
 

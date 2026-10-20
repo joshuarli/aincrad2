@@ -368,7 +368,9 @@ Every step builds against the tree as it stands, so the order is the order below
    ladder, to the nearest 10, and the field boss two fifths of that. Each technique a boss writes in its
    own file carries the tag of the pattern of every phase that throws it, which is what a briefing about
    that pattern teaches; a technique shared with another creature is written with that creature and
-   cannot, so the import names each pattern no written technique carries.
+   cannot, so the import names each pattern no written technique carries. Each phase's reinforcement list
+   compiles to species-specific `reinforcement` children; first-phase entries join encounter setup, and
+   later entries arrive at their phase threshold.
    A boss is as hard to kill as floors 2 to 10 were tuned to make theirs, which the importer applies to
    the card's hit points on a floor above the tenth: its phases divide half of a floor boss's `hp` and
    five sixteenths of a field boss's, and its `scale "vitality"` is that share at 48 hit points a level

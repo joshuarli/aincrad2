@@ -248,6 +248,7 @@ town.kdl dwellings.kdl lodgings.kdl workshop.kdl making.kdl shelf.kdl waters.kdl
 
 - 2026-10-18: the previous run wound down after its floor 88 worker reported a weekly API limit at 08:47 UTC. Floors 85 and 86 merged; floors 82 and 87 to 89 remain on four parked branches. Integrated checks stop because floor 82 has not imported `The Nests`.
 - 2026-10-20: owner approved two Floor 82 card-contract extensions: the Waterhole Monitor's `On the Plain` phase carries soft battle ground, and source kinds distinguish forage fields, game animals and garden crops. The card contract keeps world zone ground separate from battle ground; garden sources name no id because crops define their yield.
+- 2026-10-20: owner approved multiple species-specific reinforcements per boss phase for Floor 91. `The Yard` opens with Plough Team, Bell Hounds and Hurdle Kobold, so the first phase's entries join encounter setup; later-phase entries keep their threshold trigger.
 
 ## For the owner afterwards
 

@@ -92,14 +92,16 @@ impl World {
         let current=usize::from(state.phase).min(mapping.phases.len()-1);
         if state.equipment_kept {combatants[party.len()].doctrine=mapping.phases[current].doctrine;combatants[party.len()].start_statuses=mapping.phases.iter().take(current+1).filter_map(|phase|phase.status.map(|status|(status,1))).collect();}
         for (index,guard) in state.guards.iter().enumerate() {let mut guard=guard.clone();for injury in &mut guard.injuries {injury.bled=injury.bled.saturating_add(upkeeps);}guard.stabilized_ticks=guard.stabilized_ticks.saturating_sub(elapsed.saturating_mul(pack.rules.nerve_ticks_per_minute));guard.origins.clear();guard.id=ActorId(lord.0+1+index as u16);combatants.push(guard);}
-        let mut script=mapping.script(pack,lord,MONSTERS,lord.0+1+state.guards.len() as u16,party.len());
+        let mut next=lord.0+1+state.guards.len() as u16;
+        if current==0 {combatants.extend(mapping.phases[0].arrivals(pack,MONSTERS,&mut next,party.len()));}
+        let mut script=mapping.script(pack,lord,MONSTERS,next,party.len());
         // Previous phase transitions and reinforcements persist; corpses do not start new forms.
         let threshold=|predicate:&a2_battle::expr::Predicate|match predicate {
             a2_battle::expr::Predicate::Cmp(_,a2_battle::expr::Op::Lt,a2_battle::expr::Quantity::Const(below))=>Some(*below),
             a2_battle::expr::Predicate::And(parts)=>parts.iter().find_map(|predicate|match predicate {a2_battle::expr::Predicate::Cmp(_,a2_battle::expr::Op::Lt,a2_battle::expr::Quantity::Const(below))=>Some(*below),_=>None}),_=>None,
         };
         script.retain(|step|state.life!=a2_battle::LifeState::Dead&&!(state.equipment_kept&&matches!(&step.when,a2_battle::setup::ScriptWhen::Once(_,predicate) if threshold(predicate).is_some_and(|below|mapping.phases.iter().position(|phase|phase.below==below).is_some_and(|phase|phase<=current)))));
-        let mut next=lord.0+1+state.guards.len() as u16;for step in &mut script {if let a2_battle::setup::ScriptAction::Spawn(actor)=&mut step.action {actor.id=ActorId(next);next+=1;}}
+        for step in &mut script {if let a2_battle::setup::ScriptAction::Spawn(actor)=&mut step.action {actor.id=ActorId(next);next+=1;}}
         let zones=mapping.phases[current].ground.map(|ground|ZoneDef {id:ZoneId(0),from:0,to:0,features:Vec::new(),states:vec![pack.core.ground[ground.index()].expect("boss phase ground has a core binding")]}).into_iter().collect();
         let mut setup=Setup { opening: None,seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,arena:Arena {zones,bands:1},
             sides:vec![SideSetup {id:PARTY,objective:Objective::Kill,orders:self.harvest_orders(party,a2_content::Origin::BossPart(boss),species.body)},SideSetup {id:MONSTERS,objective:Objective::Kill,orders:Vec::new()}],combatants,script};
@@ -120,12 +122,12 @@ impl World {
                 if state.equipment_kept||!state.injuries.is_empty()||!state.gear.is_empty()||!state.guards.is_empty()||!state.extracted.is_empty()||!state.origins.is_empty()||!state.contribution.is_empty()||state.killer.is_some() {return Err("unmapped boss retains battle carry".into());}
                 continue;
             };
-            let species=self.bridge().bosses[usize::from(mapping)].species;let sentinel=self.links.monster(authored.sentinel);
-            if state.guards.iter().any(|guard|guard.species!=sentinel||guard.body!=self.battle.species[sentinel.index()].body) {return Err("invalid retained guard species or body".into());}
+            let species=self.bridge().bosses[usize::from(mapping)].species;let mapping=&self.bridge().bosses[usize::from(mapping)];
+            if state.guards.iter().any(|guard|mapping.sentinel!=Some(guard.species)&&!mapping.phases.iter().any(|phase|phase.reinforcements.iter().any(|reinforcement|reinforcement.species==guard.species))||guard.species.index()>=self.battle.species.len()||guard.body!=self.battle.species[guard.species.index()].body) {return Err("invalid retained guard species or body".into());}
             if state.equipment_kept||!state.injuries.is_empty()||!state.gear.is_empty()||!state.guards.is_empty() {self.boss_setup(&[],id,EpisodeId(0),0).validate(&self.battle).map_err(|error|format!("boss carry: {error}"))?;}
             for guard in &state.guards {
                 let blood=self.battle.core.blood.and_then(|blood|guard.start_gauges.iter().rev().find(|(gauge,_)|*gauge==blood).map(|(_,value)|*value));
-                if guard.initial_life.is_some()&&self.battle.core.blood.is_some()&&blood.is_none()||!self.carried_blood_valid(blood,sentinel,||guard.clone()) {return Err("invalid retained guard physiology".into());}
+                if guard.initial_life.is_some()&&self.battle.core.blood.is_some()&&blood.is_none()||!self.carried_blood_valid(blood,guard.species,||guard.clone()) {return Err("invalid retained guard physiology".into());}
             }
             if state.equipment_kept&&state.blood.is_none()||!self.carried_blood_valid(state.blood,species,||self.boss_setup(&[],id,EpisodeId(0),0).combatants.into_iter().next().expect("a boss setup contains its boss"))||state.life==a2_battle::LifeState::Dead&&state.hp!=0||state.fallen.is_some()&&state.life!=a2_battle::LifeState::Dead||state.stabilized_ticks>0&&state.life!=a2_battle::LifeState::Downed {return Err("invalid retained boss physiology".into());}
             let body=&self.battle.bodies[self.battle.species[species.index()].body.index()];
@@ -216,7 +218,8 @@ impl World {
         self.bosses[boss.id.index()].gear=lord.equipment.clone();self.bosses[boss.id.index()].equipment_kept=true;
         let mut guards=Vec::new();
         for carry in outcome.carryover.iter().skip(party.len()+1).filter(|carry|matches!(carry.status,a2_battle::LifeState::Active|a2_battle::LifeState::Downed)) {
-            let mut guard=self.monster_combatant(boss.sentinel,carry.actor);guard.initial_life=Some(carry.status);guard.injuries=carry.injuries.clone();guard.next_injury=carry.next_injury;guard.stabilized_ticks=carry.stabilized_ticks;guard.damage_origin=self.fights.iter().find(|record|record.id==fight).expect("boss fight is retained").setup.combatants.iter().chain(self.fights.iter().find(|record|record.id==fight).expect("boss fight is retained").setup.script.iter().filter_map(|step|match &step.action {a2_battle::setup::ScriptAction::Spawn(actor)=>Some(actor.as_ref()),_=>None})).find(|actor|actor.id==carry.actor).and_then(|actor|actor.damage_origin);guard.equipment=carry.equipment.clone();guard.start_shares=vec![(self.battle.core.vitality,a2_battle::num::share(carry.vitality,carry.vitality_max))];guard.start_gauges=carry.gauges.iter().copied().chain(self.battle.core.blood.map(|blood|(blood,carry.blood))).collect();guard.start_statuses=carry.statuses.iter().filter(|status|Some(**status)!=self.battle.core.stabilized).map(|status|(*status,1)).collect();guards.push(guard);
+            let actor=self.fights.iter().find(|record|record.id==fight).expect("boss fight is retained").setup.combatants.iter().chain(self.fights.iter().find(|record|record.id==fight).expect("boss fight is retained").setup.script.iter().filter_map(|step|match &step.action {a2_battle::setup::ScriptAction::Spawn(actor)=>Some(actor.as_ref()),_=>None})).find(|actor|actor.id==carry.actor).expect("a carried guard came from the fight setup");
+            let mut guard=actor.clone();guard.initial_life=Some(carry.status);guard.injuries=carry.injuries.clone();guard.next_injury=carry.next_injury;guard.stabilized_ticks=carry.stabilized_ticks;guard.damage_origin=actor.damage_origin;guard.equipment=carry.equipment.clone();guard.start_shares=vec![(self.battle.core.vitality,a2_battle::num::share(carry.vitality,carry.vitality_max))];guard.start_gauges=carry.gauges.iter().copied().chain(self.battle.core.blood.map(|blood|(blood,carry.blood))).collect();guard.start_statuses=carry.statuses.iter().filter(|status|Some(**status)!=self.battle.core.stabilized).map(|status|(*status,1)).collect();guards.push(guard);
         }
         self.bosses[boss.id.index()].guards=guards;
         if self.bosses[boss.id.index()].killer.is_none() {self.bosses[boss.id.index()].killer=outcome.deaths.iter().find(|death|death.target==lord.actor).and_then(|death|death.origin).and_then(|origin|engaged.origins.get(origin.index())).and_then(|origin|match origin.source {crate::bridge::WorldDamageSource::Player(player)=>Some(player),_=>None});}
@@ -433,6 +436,19 @@ pub(crate) mod tests {
         pack.bridge.as_mut().unwrap().bosses[usize::from(bridge)].phases[0].ground=Some(a2_battle::tempo::Ground::Soft);
         let setup=world.boss_setup(&[PlayerId(0)],LORD,EpisodeId(0),0);
         assert_eq!(setup.arena.zones.iter().map(|zone|zone.states.as_slice()).collect::<Vec<_>>(),[&[state][..]]);
+    }
+
+    #[test]
+    fn opening_phase_reinforcements_start_in_the_encounter() {
+        let mut world=chamber(3);
+        let bridge=world.links.bosses[LORD.index()].expect("the lord has a battle bridge");
+        let species=[world.links.monster(MonsterId(0)),world.links.monster(MonsterId(1)),world.links.monster(MonsterId(2))];
+        let pack=std::sync::Arc::make_mut(&mut world.battle);
+        pack.bridge.as_mut().unwrap().bosses[usize::from(bridge)].phases[0].reinforcements=species.into_iter().map(|species|a2_battle::pack::BossReinforcement {species,count:1,per_raiders:0}).collect();
+        let setup=world.boss_setup(&[PlayerId(0)],LORD,EpisodeId(0),0);
+        assert_eq!(setup.combatants[2..].iter().map(|actor|actor.species).collect::<Vec<_>>(),species);
+        assert!(setup.script.iter().all(|step|!matches!(&step.action,a2_battle::setup::ScriptAction::Spawn(_))));
+        setup.validate(&world.battle).unwrap();
     }
 
     #[test]
@@ -780,7 +796,7 @@ pub(crate) mod tests {
     fn a_retained_boss_and_guard_cannot_restore_without_their_measured_blood() {
         let mut world=chamber(1);let guard_species=world.links.monster(MonsterId(1));
         let pack=std::sync::Arc::make_mut(&mut world.battle);let idle=a2_battle::DoctrineId(pack.doctrines.iter().position(|def|def.name=="idle").unwrap() as u16);
-        pack.bridge.as_mut().unwrap().player_doctrine=idle;pack.bridge.as_mut().unwrap().bosses[0].phases[0].doctrine=idle;for phase in &mut pack.bridge.as_mut().unwrap().bosses[0].phases {phase.adds=0;phase.adds_per=0;}pack.species[guard_species.index()].doctrine=idle;
+        pack.bridge.as_mut().unwrap().player_doctrine=idle;pack.bridge.as_mut().unwrap().bosses[0].phases[0].doctrine=idle;for phase in &mut pack.bridge.as_mut().unwrap().bosses[0].phases {phase.reinforcements.clear();}pack.species[guard_species.index()].doctrine=idle;
         let guard=world.monster_combatant(MonsterId(1),ActorId(2));world.bosses[0].guards.push(guard);world.battle_fp=world.battle.fingerprint();
         world.attempt_boss(PlayerId(0),EpisodeId(0));assert!(world.bosses[0].equipment_kept);assert_eq!(world.bosses[0].guards.len(),1);World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();
         let mut missing_boss=world.clone();missing_boss.bosses[0].blood=None;
@@ -831,7 +847,7 @@ pub(crate) mod tests {
         let doctrine=a2_battle::DoctrineId(pack.doctrines.len() as u16);pack.doctrines.push(DoctrineDef {name:"death-receipt-release".into(),rules:vec![waiting,Rule {when:Predicate::True,ability:AbilityRef::Tag(role),target:Selector::Enemy,aim:None},Rule {when:Predicate::True,ability:AbilityRef::Id(pack.core.wait),target:Selector::Own,aim:None}],..DoctrineDef::default()});
         let idle=a2_battle::DoctrineId(pack.doctrines.iter().position(|def|def.name=="idle").unwrap() as u16);
         let bridge=pack.bridge.as_mut().unwrap();bridge.player_doctrine=doctrine;
-        bridge.bosses[0].phases[0].doctrine=if mutual {doctrine}else{idle};for phase in &mut bridge.bosses[0].phases {phase.adds=0;phase.adds_per=0;}
+        bridge.bosses[0].phases[0].doctrine=if mutual {doctrine}else{idle};for phase in &mut bridge.bosses[0].phases {phase.reinforcements.clear();}
         if mutual {pack.species[lord.index()].abilities.push(boss_killing);}else{pack.species[sentinel.index()].doctrine=idle;}
         world.players[if mutual {0}else{1}].fighting.build.abilities.push(boss_killing);
         if let Some(ability)=guard_killing {world.players[0].fighting.build.abilities.push(ability);let guard=world.monster_combatant(MonsterId(1),ActorId(3));world.bosses[0].guards.push(guard);}
