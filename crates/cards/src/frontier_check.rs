@@ -774,7 +774,6 @@ fn making(check: &Check, part: &str, kind: &str, id: &str, number: u8, rarity: &
     for need in &making.parts { if !PARTS.contains(&need.id.as_str()) || need.qty == 0 { wrong(format!("its part `{}` is no part, or none of it", need.id)); } }
 }
 
-/// The floor's shelf: four remedies, two of them the floor's two that did nothing, and two field tools.
 fn shelf(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &Bounds) {
     let part = format!("floor-{number:02}-places");
     let sold = |sold_by: &[String]| sold_by.len() == 1 && before.apothecaries.contains(&sold_by[0]);
@@ -812,7 +811,7 @@ fn shelf(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &Bou
         let held = kinds.clone();
         kinds.sort();
         kinds.dedup();
-        if kinds.len() != held.len() { check.problems.borrow_mut().push(format!("{part}: the four remedies of a floor are of four different kinds; found {held:?}")); }
+        if kinds.len() != held.len() { check.problems.borrow_mut().push(format!("{part}: the remedies of a floor are of different kinds; found {held:?}")); }
     } else if !floor.remedies.is_empty() {
         let mut kinds = rewritten.clone(); kinds.sort();
         let expected = match number { 5 => ["nerve-draught", "tonic"], 6 => ["tonic", "tonic"], 9 => ["slow-draught", "tonic"], _ => ["antidote", "tonic"] };
@@ -1481,28 +1480,53 @@ mod tests {
         }
     }
 
-    fn remedies_of(kinds: [&str; 4], before: &Before) -> Vec<String> {
+    fn remedies_of(kinds: &[&str], number: u8, before: &Before) -> Vec<String> {
         let check = probe();
         let Some(Card::Remedy(first)) = floor_ten("places").into_iter().find(|card| matches!(card, Card::Remedy(_))) else { panic!("floor 10 has a remedy") };
-        let cards: Vec<_> = kinds.iter().enumerate().map(|(index, kind)| { let mut card = first.clone(); card.id = format!("remedy-{index}"); card.kind = (*kind).to_owned(); card }).collect();
+        let cards: Vec<_> = kinds.iter().enumerate().map(|(index, kind)| { let mut card = first.clone(); card.floor = number; card.id = format!("remedy-{index}"); card.kind = (*kind).to_owned(); card }).collect();
         let held = Floor { remedies: cards.iter().collect(), ..Floor::default() };
-        shelf(&check, 11, &held, before, &bounds(11).unwrap());
+        shelf(&check, number, &held, before, &bounds(number).unwrap());
         said(&check, "different kinds").into_iter().chain(said(&check, "other kinds")).collect()
     }
 
+    fn remedy_count_problems(cards: Vec<Card>) -> Vec<String> {
+        let check = probe();
+        let part = Part { part: "floor-82-places".to_owned(), cards, lacking: Vec::new() };
+        asked(&check, &[part]);
+        said(&check, "remedy cards")
+    }
+
     #[test]
-    fn a_floor_described_alone_holds_four_remedies_of_four_kinds() {
+    fn floor_82_accepts_three_remedies_and_rejects_a_wrong_count_or_duplicate_kind() {
+        let kinds = ["bandage", "antidote", "tonic"];
+        assert_eq!(remedies_of(&kinds, 82, &Before { alone: true, ..Before::default() }), Vec::<String>::new());
+        assert!(remedies_of(&["bandage", "antidote", "antidote"], 82, &Before { alone: true, ..Before::default() }).iter().any(|problem| problem.contains("different kinds")));
+
+        let Some(Card::Remedy(first)) = floor_ten("places").into_iter().find(|card| matches!(card, Card::Remedy(_))) else { panic!("floor 10 has a remedy") };
+        let three: Vec<Card> = kinds.iter().enumerate().map(|(index, kind)| {
+            let mut card = first.clone();
+            card.floor = 82;
+            card.id = format!("floor-82-remedy-{index}");
+            card.kind = (*kind).to_owned();
+            Card::Remedy(card)
+        }).collect();
+        assert!(remedy_count_problems(three.clone()).is_empty());
+        assert!(remedy_count_problems(three[..2].to_vec()).iter().any(|problem| problem.contains("has 2 remedy cards; the request asks for 3")));
+    }
+
+    #[test]
+    fn a_floor_other_than_82_described_alone_holds_four_remedies_of_four_kinds() {
         let alone = Before { alone: true, ..Before::default() };
-        assert_eq!(remedies_of(["bandage", "slow-draught", "antidote", "tonic"], &alone), Vec::<String>::new());
-        let found = remedies_of(["bandage", "antidote", "antidote", "tonic"], &alone);
-        assert_eq!(found, ["floor-11-places: the four remedies of a floor are of four different kinds; found [\"bandage\", \"antidote\", \"antidote\", \"tonic\"]"]);
+        assert_eq!(remedies_of(&["bandage", "slow-draught", "antidote", "tonic"], 11, &alone), Vec::<String>::new());
+        let found = remedies_of(&["bandage", "antidote", "antidote", "tonic"], 11, &alone);
+        assert_eq!(found, ["floor-11-places: the remedies of a floor are of different kinds; found [\"bandage\", \"antidote\", \"antidote\", \"tonic\"]"]);
     }
 
     #[test]
     fn a_floor_rewriting_an_old_shelf_adds_two_remedies_of_two_other_kinds() {
         let old = Before { items: vec!["remedy-0".to_owned(), "remedy-1".to_owned()], ..Before::default() };
-        assert_eq!(remedies_of(["antidote", "tonic", "bandage", "slow-draught"], &old), Vec::<String>::new());
-        assert_eq!(remedies_of(["antidote", "tonic", "tonic", "slow-draught"], &old).len(), 1);
+        assert_eq!(remedies_of(&["antidote", "tonic", "bandage", "slow-draught"], 11, &old), Vec::<String>::new());
+        assert_eq!(remedies_of(&["antidote", "tonic", "tonic", "slow-draught"], 11, &old).len(), 1);
     }
 
     #[test]
