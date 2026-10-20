@@ -1,0 +1,25 @@
+pack "world"
+
+moment "The worn first step" {
+    title "The worn first step"
+    describe "At the foot of the Ruby Stair the first red-stone tread has lost its polish in a wide shallow dip and its nosing has rounded. Every step above it has a Stair Guard standing on it; the first is empty. Nothing is carved in the stone and nothing explains the wear."
+    location "The Stair Hall"
+    occasion "vista"
+    condition "inspired-wonder"
+    hours 6 20
+    days 0 65535
+    notice 450
+    flavour "wonder"
+}
+
+moment "The lacquer flake" {
+    title "The lacquer flake"
+    describe "A flake lifts from the Door Guard's weathered back as the wind comes across the Terrace. It turns once in the open air and goes over the coping with the rain channel's spill toward the aviary below."
+    location "The Terrace"
+    occasion "walk"
+    condition "inspired-wonder"
+    hours 6 20
+    days 0 65535
+    notice 450
+    flavour "wonder"
+}
