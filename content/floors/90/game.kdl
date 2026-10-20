@@ -1,0 +1,22 @@
+pack "world"
+
+game "Clay Partridge" {
+    location "The Clay Wash"
+    meat "Game Bird"
+    stock 8
+    regrow 2
+    wariness 300
+    hide 1
+}
+
+game "Ridge Jerboa" {
+    location "The Clay Wash"
+    meat "Field Hare"
+    stock 7
+    regrow 3
+    wariness 360
+    season "autumn"
+    season "winter"
+    from-hour 17
+    to-hour 21
+}

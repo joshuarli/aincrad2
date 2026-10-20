@@ -1,0 +1,397 @@
+{
+  "part": "floor-90-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "windward-rim",
+      "floor": 90,
+      "name": "The Windward Rim",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 95,
+      "level_max": 95,
+      "description": "The roof opens along this edge, where the one wind enters across the whole rim. Sharp new ridges cut the clay here, and whole red apples fall onto the Outer Ring before rolling down the head of the Wash.",
+      "connects": [
+        {
+          "to": "outer-ring",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "crest-glider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "outer-ring",
+      "floor": 90,
+      "name": "The Outer Ring",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 95,
+      "level_max": 95,
+      "description": "The low strip behind the Windward Rim is open to the roof. The youngest ridges stand in close rows here, their blunt prows facing the wind and their long tails running downwind toward the Wash.",
+      "connects": [
+        {
+          "to": "windward-rim",
+          "minutes": 20
+        },
+        {
+          "to": "ridge-field",
+          "minutes": 35
+        },
+        {
+          "to": "clay-wash",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "crest-glider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "ridge-field",
+      "floor": 90,
+      "name": "The Ridge Field",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 95,
+      "level_max": 95,
+      "description": "Rows of ridges cross the middle of the floor, each separated by a street-wide gully. Their hard skins ring underfoot, but a crest can fall in plates where the soft heart has been emptied.",
+      "connects": [
+        {
+          "to": "outer-ring",
+          "minutes": 35
+        },
+        {
+          "to": "clay-wash",
+          "minutes": 30
+        },
+        {
+          "to": "three-ridges",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "crest-glider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "ridge-burrower",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 65
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "clay-wash",
+      "floor": 90,
+      "name": "The Clay Wash",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 95,
+      "level_max": 95,
+      "description": "The one gully left open runs between the ridges from the Windward Rim to the Ridge End. At the Weep, shallow pools break through the crust; at night the Pellet Beetles wet their clay balls there.",
+      "connects": [
+        {
+          "to": "outer-ring",
+          "minutes": 30
+        },
+        {
+          "to": "ridge-field",
+          "minutes": 30
+        },
+        {
+          "to": "three-ridges",
+          "minutes": 35
+        },
+        {
+          "to": "the-last-ridge",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pellet-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "three-ridges",
+      "floor": 90,
+      "name": "The Three Ridges",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 95,
+      "level_max": 95,
+      "description": "The three oldest ridges stand together at the core, broad and low-shouldered under the years of rain. Claypit is cut into their lee faces, and the Old Ridge's hollow comb of dead rooms is cold at the back.",
+      "connects": [
+        {
+          "to": "ridge-field",
+          "minutes": 40
+        },
+        {
+          "to": "clay-wash",
+          "minutes": 35
+        },
+        {
+          "to": "the-last-ridge",
+          "minutes": 20
+        },
+        {
+          "to": "claypit",
+          "minutes": 10
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ridge-burrower",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-last-ridge",
+      "floor": 90,
+      "name": "The Last Ridge",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 95,
+      "level_max": 95,
+      "description": "A short walk downwind from Claypit, the Last Ridge rises over the others and is hollowed through by the wind. The hand-cut stair climbs its empty heart; the water and dust pass the blade of the Ridge End below.",
+      "connects": [
+        {
+          "to": "clay-wash",
+          "minutes": 45
+        },
+        {
+          "to": "three-ridges",
+          "minutes": 20
+        },
+        {
+          "to": "claypit",
+          "minutes": 15
+        },
+        {
+          "to": "clay-wright-room",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "crest-glider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "clay-wright-room",
+      "floor": 90,
+      "name": "The Rolling Stair",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 96,
+      "level_max": 96,
+      "description": "The upper stair runs straight along the Last Ridge's hollow heart, a groove worn down its middle with passing niches cut into its walls. The Clay Wright rolls its wet ball from above the top step.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "claypit-cutters-spade",
+      "name": "Claypit Cutter's Spade",
+      "type": "war-pick",
+      "floor": 90,
+      "rarity": "common",
+      "power": 12,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 230,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 536000,
+      "sell_price": 178666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "claypit-smith"
+        }
+      ],
+      "flavor": "A short iron edge set across a plank end, passed down through the households with its blade wrapped in felt. It prises a clean layer from the Clay Beds and bites at a buried seam when the spade is turned in the hand."
+    },
+    {
+      "card": "weapon",
+      "id": "weep-wire-saw",
+      "name": "Weep Wire Saw",
+      "type": "curved-sword",
+      "floor": 90,
+      "rarity": "common",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 170,
+      "durability": 348,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 489000,
+      "sell_price": 163000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "claypit-smith"
+        }
+      ],
+      "flavor": "A strip of iron wire held taut between two reed sticks, its edge meant for sawing a clay layer without cracking the crust above it. The iron is carried up and the reed is cut beside the Wash."
+    },
+    {
+      "card": "weapon",
+      "id": "reed-bound-paddle-staff",
+      "name": "Reed-Bound Paddle Staff",
+      "type": "staff",
+      "floor": 90,
+      "rarity": "common",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 365,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 446000,
+      "sell_price": 148666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "claypit-smith"
+        }
+      ],
+      "flavor": "A broad paddle of Weep Reed lashed flat to a straight handle, used to turn a pot and to keep a hard blow from the ribs. No household gives up a plank for its haft."
+    },
+    {
+      "card": "weapon",
+      "id": "ridge-clay-sling",
+      "name": "Ridge-Clay Sling",
+      "type": "sling",
+      "floor": 90,
+      "rarity": "common",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 340,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 392000,
+      "sell_price": 130666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "claypit-smith"
+        }
+      ],
+      "flavor": "A loop of felt with a reed grip, made to throw a fired pellet across a gully. Dip the shot in the Weep and it sets where it bursts against a leg."
+    },
+    {
+      "card": "armor",
+      "id": "felt-and-reed-coat",
+      "name": "Felt and Reed Coat",
+      "floor": 90,
+      "rarity": "common",
+      "slot": "torso",
+      "class": "cloth",
+      "protection": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 468000,
+      "sell_price": 156000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "claypit-armorer"
+        }
+      ],
+      "flavor": "Felt quilted over layers of Weep Reed matting, cut long at the back to turn pink dust from the lungs. The reed gives under a blow without splintering."
+    },
+    {
+      "card": "armor",
+      "id": "felt-loop-shield",
+      "name": "Felt-Loop Shield",
+      "floor": 90,
+      "rarity": "common",
+      "slot": "shield",
+      "class": "leather",
+      "protection": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "coverage": 640,
+      "encumbrance": 4,
+      "durability": 380,
+      "buy_price": 512000,
+      "sell_price": 170666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "claypit-armorer"
+        }
+      ],
+      "flavor": "A hoop of reed bound in felt, light enough to carry through the Wash and wide enough to turn a scatter of fired clay."
+    }
+  ]
+}

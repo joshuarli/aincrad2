@@ -1,0 +1,29 @@
+pack "world"
+
+water "The Weep" {
+    location "The Clay Wash"
+    describe "The Wash crust dips into palm-deep pools at the Weep. During the run, the red-brown water carries larvae from above and the toothcarp shoals in the shallow places; after it sinks, the wet line still lies under the crust."
+    stock-per-day 65
+    named-fish "The Rain Fish"
+    catch "Weep Toothcarp" weight=619 min-proficiency=0
+    catch "Crust Loach" weight=380 min-proficiency=250
+    catch "The Rain Fish" weight=1 min-proficiency=950 from-hour=0 to-hour=1 weather="rain"
+}
+
+water "Claypit Cisterns" {
+    location "Claypit"
+    describe "Each household keeps its cistern under a marked clay lid. Minnows are left there to eat the gnat larvae; a crucian is kept for a year and taken on the day after rain."
+    stock-per-day 30
+    catch "Cistern Minnow" weight=700 min-proficiency=0
+    catch "Cistern Crucian" weight=300 min-proficiency=600
+}
+
+water "The Old Bore" {
+    location "The Clay Wash"
+    describe "The burrower's old gallery holds a black thread of water below the wet reed seam. A line with a bent iron-wire hook is let down past the hurdle in the dark."
+    stock-per-day 25
+    catch "Bore Gudgeon" weight=550 min-proficiency=0
+    named-fish "The Door Carp"
+    catch "Bore Barb" weight=449 min-proficiency=350
+    catch "The Door Carp" weight=1 min-proficiency=950 from-hour=21 to-hour=3
+}
