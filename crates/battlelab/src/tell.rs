@@ -90,7 +90,7 @@ pub fn explain_event(lab: &Lab, told: &Told, event: u32) -> Result<String> {
 /// crate, so the list is written again here; it must match `STYLE_PARTS` in
 /// `crates/worldlab/src/report/assets.rs`, which the `report_style_order` test checks.
 macro_rules! report_style {($($name:literal),* $(,)?)=>{[$(($name,include_str!(concat!("../../worldlab/src/report/style/",$name,".css")))),*]};}
-const REPORT_STYLE: &[(&str, &str)] = &report_style!["tokens", "base", "components", "tabs", "person", "battle", "expedition-places", "world-sheets", "records", "preferences"];
+const REPORT_STYLE: &[(&str, &str)] = &report_style!["tokens", "base", "components", "tabs", "person", "battle", "expedition-places", "world-sheets", "read", "records", "preferences"];
 
 /// Wraps sheet fragments in a standalone page that shares the report's stylesheet.
 pub fn page(title: &str, sheets: &[(String, String)]) -> String {
