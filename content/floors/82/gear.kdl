@@ -1,0 +1,146 @@
+// Imported from content cards.
+// The weapons and armor of floor 82: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // The hamlet salts, scrapes and dries the hide after dressing the deer.
+    item "Brown Deer Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 47000
+    }
+
+    // The hamlet combs fibre from fan-palm leaf bases for net cord and rope wrapping.
+    item "Palm Fibre" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 45000
+    }
+
+    // A palm-stem shaft three paces long, with a steel head and a crossbar set below it for bracing against a Nest Mother's sweep.
+    item "Ring Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 352500
+        sell-price 117500
+    }
+
+    // A straight palm stem with a bone hook at the head, used to pull down a gourd or reach a hatchling in a crown.
+    item "Hook Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 345780
+        sell-price 115260
+    }
+
+    // A short iron knife kept sharp for cutting hide away from the monitor's bony studs and the deer's flank.
+    item "Skinning Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 364500
+        sell-price 121500
+    }
+
+    // A deer-hide pocket tied with palm fibre, for throwing a stone across the grass.
+    item "Hide Sling" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sling"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 345780
+        sell-price 115260
+    }
+
+    // Bindings of studded monitor hide laid over palm fibre, worn against a blade.
+    item "Monitor Hide Arm Bindings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 1260000
+        sell-price 420000
+    }
+
+    // Bindings plaited from palm fibre and sold as protection for the leg.
+    item "Palm Fibre Leg Wraps" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 400
+        buy-price 1260000
+        sell-price 420000
+    }
+
+}
+
+battle {
+    equipment "ring-spear" slot="main-hand" integrity=358 encumbrance=7 tags="able-to-parry" mirrors-item="Ring Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "hook-pole" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Hook Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=80 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "skinning-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Skinning Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "hide-sling" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Hide Sling" {
+        weapon family="sling" power=30 channel="blunt" penetration=100 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "studded-monitor-arm-bindings" slot="arms" integrity=400 encumbrance=5 mirrors-item="Monitor Hide Arm Bindings" {
+        armor layer=1 {
+            covers "arm" 790
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "palm-fibre-leg-wraps" slot="legs" integrity=400 encumbrance=4 mirrors-item="Palm Fibre Leg Wraps" {
+        armor layer=1 {
+            covers "leg" 760
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+}
+
+text {
+    term "equipment" "ring-spear" "Ring Spear"
+    term "equipment" "hook-pole" "Hook Pole"
+    term "equipment" "skinning-knife" "Skinning Knife"
+    term "equipment" "hide-sling" "Hide Sling"
+    term "equipment" "studded-monitor-arm-bindings" "Monitor Hide Arm Bindings"
+    term "equipment" "palm-fibre-leg-wraps" "Palm Fibre Leg Wraps"
+}

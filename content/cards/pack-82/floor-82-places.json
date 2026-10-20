@@ -1,0 +1,430 @@
+{
+  "part": "floor-82-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-chine",
+      "name": "The Chine Foot",
+      "floor": 82,
+      "labyrinth": "the-chine",
+      "order": 1,
+      "level_min": 91,
+      "level_max": 92,
+      "stair_difficulty": 560,
+      "barred_by": "waterhole-monitor",
+      "describe": "Fallen blocks lie between red walls at the mouth of the Chine. Five clefts open from the lane: four smell of old dung and stay warm, while the fifth is clean red grit and breathes cold air out of the Tor.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "palm-hatchling",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        },
+        {
+          "monster": "brown-monitor",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-chine-foot-dung-cleft-box"
+      ],
+      "holds": "The way on is the clean fifth cleft, where damp air has dried a white line of salt along the treads."
+    },
+    {
+      "card": "level",
+      "id": "the-col",
+      "name": "The Col",
+      "floor": 82,
+      "labyrinth": "the-chine",
+      "order": 2,
+      "level_min": 91,
+      "level_max": 92,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "The Col is the horseshoe's crest, a floor of bare red rock under the low roof, with five stairs down among the boulders. Four treads are red with dust; one carries a bloom of white salt in its angles.",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "brown-monitor",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 55
+        },
+        {
+          "monster": "nest-mother",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-col-dust-stair-box"
+      ],
+      "holds": "The white-salted flight leads down the inner face of the Tor, with dry grass and a kelp strap caught in its corners."
+    },
+    {
+      "card": "level",
+      "id": "the-lee-stair",
+      "name": "The Lee Stair",
+      "floor": 82,
+      "labyrinth": "the-chine",
+      "order": 3,
+      "level_min": 91,
+      "level_max": 92,
+      "stair_difficulty": 640,
+      "barred_by": null,
+      "describe": "The Lee Stair runs down the Tor's inner face in landings above the Nests. Side doors open into the heap and most end at blind clefts; the stair is cold, and the last flight comes out beside the Tor Dam's mound.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "nest-mother",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 55
+        },
+        {
+          "monster": "palm-hatchling",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-lee-stair-dropped-straps-box"
+      ],
+      "holds": "The way on is the landing where the draught has dropped pale lizard skins and a brown kelp strap."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-brown",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The dry grass hides what lies under it and its roots turn a foot on the cracked clay; the green Thread crosses it in a straight line toward the Tor."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-bone-hollow",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "note": "The hollow's loose red clay is packed with old burrow mouths and dry bones; a monitor can move through the bank without crossing the open ground."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 82,
+      "of": [
+        {
+          "creature": "brown-monitor",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "nest-mother",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "palm-hatchling",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "waterhole-monitor",
+          "kinds": [
+            "lizard"
+          ]
+        },
+        {
+          "creature": "tor-dam",
+          "kinds": [
+            "lizard"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "mud-brine-wash",
+      "name": "Mud Brine Wash",
+      "floor": 82,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Brine from the Cup's sill-bank in a skin flask, rinsed over a lizard bite before the binding goes on. It cleans the wound and stops its bleeding.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 124000,
+      "sold_by": [
+        "drinkwater-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "seed-and-sap-draught",
+      "name": "Seed and Sap Draught",
+      "floor": 82,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Rasp Seed boiled with fresh Stand Sap into a thick drink, taken a mouthful at a time on the morning walk.",
+      "heals": 5920,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 136000,
+      "sold_by": [
+        "drinkwater-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "kelp-ash-antidote",
+      "name": "Kelp Ash Antidote",
+      "floor": 82,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Lye made from the ash of a Gale Strap, strained through palm fibre and drunk against poison.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 176000,
+      "sold_by": [
+        "drinkwater-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "palm-smoke-pot",
+      "name": "Palm Smoke Pot",
+      "floor": 82,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay pot of damp palm leaf set over a coal; when thrown, the leaf smoulders and hides the ground in low smoke.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 420,
+      "price": 122000,
+      "sold_by": [
+        "drinkwater-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 420,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 8
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "fibre-binding-net",
+      "name": "Fibre Binding Net",
+      "floor": 82,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A loose net plaited from palm fibre and weighted with red stones, which tangles the limbs of the fighter it catches.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 132000,
+      "sold_by": [
+        "drinkwater-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 420,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 8
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "carriers-loft-back-mat",
+      "name": "Carriers' Loft Back Mat",
+      "floor": 82,
+      "zone": "drinkwater",
+      "rung": "let-room",
+      "rent_weekly": 365000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A mat of palm fibre at the rear of the Carriers' Loft, with a monitor hide to lie under and the cold draught from the Stair Cleft moving through the rafters.",
+      "drawback": "The carriers set down their jars before first light, and every one crosses the boards above the mat."
+    },
+    {
+      "card": "dwelling",
+      "id": "shelf-house-shutter-room",
+      "name": "Shelf House Shutter Room",
+      "floor": 82,
+      "zone": "drinkwater",
+      "rung": "let-room",
+      "rent_weekly": 420000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 3,
+      "describe": "A room on the first shelf with a shutter of scraped monitor skin looking to the Post, its slot dark against the Mud beyond.",
+      "drawback": "The fetched jars are stacked under the sill before dawn, and the carriers lift them away at first light."
+    },
+    {
+      "card": "dwelling",
+      "id": "cold-cleft-house",
+      "name": "Cold Cleft House",
+      "floor": 82,
+      "zone": "drinkwater",
+      "rung": "lease",
+      "rent_weekly": 2480000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder"
+      ],
+      "furnish_slots": 7,
+      "describe": "A stone house beside the Cold Cleft, with its kitchen under palm-stem rafters and a larder built into the Tor's cool face.",
+      "drawback": "The crack keeps the room cool through every season, and the stand sap stored there fizzes at night."
+    },
+    {
+      "card": "dwelling",
+      "id": "near-stand-lease",
+      "name": "Near Stand Lease",
+      "floor": 82,
+      "zone": "drinkwater",
+      "rung": "lease",
+      "rent_weekly": 2100000,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar"
+      ],
+      "furnish_slots": 7,
+      "describe": "A Shelf House on the upper ledge above the Near Stand, with a cellar cut into red stone and a view through the palms to the green Thread.",
+      "drawback": "The hatchlings come down the trunks after dusk, and their dung rolls through the stand until morning."
+    },
+    {
+      "card": "dwelling",
+      "id": "cup-sill-let-room",
+      "name": "Cup Sill Let Room",
+      "floor": 82,
+      "zone": "drinkwater",
+      "rung": "let-room",
+      "rent_weekly": 380000,
+      "price": null,
+      "beds": 3,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 7,
+      "describe": "A small room facing the Cup, where the first clear water comes up beneath the Tor.",
+      "drawback": "The fetchers lift their jars before first light, and their footsteps sound on the shelf."
+    },
+    {
+      "card": "dwelling",
+      "id": "stair-cleft-let-room",
+      "name": "Stair Cleft Let Room",
+      "floor": 82,
+      "zone": "drinkwater",
+      "rung": "let-room",
+      "rent_weekly": 390000,
+      "price": null,
+      "beds": 3,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 7,
+      "describe": "A room above the Carriers' Loft, with a narrow window toward the Stair Cleft.",
+      "drawback": "Carriers pass with their loads before dawn and after dusk."
+    }
+  ]
+}

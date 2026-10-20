@@ -1,0 +1,76 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 82 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Carriers' Loft Back Mat" {
+    location "Drinkwater"
+    rung "let-room"
+    rent-weekly 365000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A mat of palm fibre at the rear of the Carriers' Loft, with a monitor hide to lie under and the cold draught from the Stair Cleft moving through the rafters."
+    drawback "The carriers set down their jars before first light, and every one crosses the boards above the mat."
+}
+
+dwelling "Shelf House Shutter Room" {
+    location "Drinkwater"
+    rung "let-room"
+    rent-weekly 420000
+    beds 2
+    comfort 2
+    feature "view"
+    furnish-slots 3
+    describe "A room on the first shelf with a shutter of scraped monitor skin looking to the Post, its slot dark against the Mud beyond."
+    drawback "The fetched jars are stacked under the sill before dawn, and the carriers lift them away at first light."
+}
+
+dwelling "Cold Cleft House" {
+    location "Drinkwater"
+    rung "lease"
+    rent-weekly 2480000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    furnish-slots 7
+    describe "A stone house beside the Cold Cleft, with its kitchen under palm-stem rafters and a larder built into the Tor's cool face."
+    drawback "The crack keeps the room cool through every season, and the stand sap stored there fizzes at night."
+}
+
+dwelling "Near Stand Lease" {
+    location "Drinkwater"
+    rung "lease"
+    rent-weekly 2100000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    furnish-slots 7
+    describe "A Shelf House on the upper ledge above the Near Stand, with a cellar cut into red stone and a view through the palms to the green Thread."
+    drawback "The hatchlings come down the trunks after dusk, and their dung rolls through the stand until morning."
+}
+
+dwelling "Cup Sill Let Room" {
+    location "Drinkwater"
+    rung "let-room"
+    rent-weekly 380000
+    beds 3
+    comfort 2
+    furnish-slots 7
+    describe "A small room facing the Cup, where the first clear water comes up beneath the Tor."
+    drawback "The fetchers lift their jars before first light, and their footsteps sound on the shelf."
+}
+
+dwelling "Stair Cleft Let Room" {
+    location "Drinkwater"
+    rung "let-room"
+    rent-weekly 390000
+    beds 3
+    comfort 2
+    furnish-slots 7
+    describe "A room above the Carriers' Loft, with a narrow window toward the Stair Cleft."
+    drawback "Carriers pass with their loads before dawn and after dusk."
+}

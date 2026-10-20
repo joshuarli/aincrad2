@@ -1,0 +1,157 @@
+pack "world"
+
+// Imported from content cards.
+
+// Rasp Grass runs from the Dry Rim to the red Tor, knee-high through the dry months and hip-high when the wet weeks seed it. The Thread is the green line above the hidden water, and the Near and Long Stands are the only clumps of fan palms worth crossing to.
+location "The Brown" {
+    kind "field"
+    safe #false
+    level-min 91
+    level-max 92
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Brown"
+}
+
+// A dry sink at the Red Bank's end, bowl-shaped in the cracked clay and white with drifts of monitor bone. The old lizards come here to die and are eaten by their own; the lanes into it are wider than a body and show no footprints.
+location "The Bone Hollow" {
+    kind "field"
+    safe #false
+    level-min 91
+    level-max 92
+    hidden #true
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Bone Hollow"
+}
+
+// The south-opening dell inside the Tor, where the Nests stand a house-wall apart and the bare ring around each mound is trodden smooth. The Roof Stair comes down at the foot of the great mound of the Tor Dam.
+location "The Nests" {
+    kind "boss"
+    safe #false
+    level-min 92
+    level-max 92
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// Fallen blocks lie between red walls at the mouth of the Chine. Five clefts open from the lane: four smell of old dung and stay warm, while the fifth is clean red grit and breathes cold air out of the Tor.
+location "The Chine Foot" {
+    kind "labyrinth"
+    safe #false
+    level-min 91
+    level-max 92
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Chine Foot"
+}
+
+// The Col is the horseshoe's crest, a floor of bare red rock under the low roof, with five stairs down among the boulders. Four treads are red with dust; one carries a bloom of white salt in its angles.
+location "The Col" {
+    kind "labyrinth"
+    safe #false
+    level-min 91
+    level-max 92
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Col"
+}
+
+// The Lee Stair runs down the Tor's inner face in landings above the Nests. Side doors open into the heap and most end at blind clefts; the stair is cold, and the last flight comes out beside the Tor Dam's mound.
+location "The Lee Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 91
+    level-max 92
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Lee Stair"
+}
+
+edge "floor-82-route-0" {
+    from "Drinkwater"
+    to "The Brown"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-82-route-1" {
+    from "The Bone Hollow"
+    to "The Brown"
+    minutes 25
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-82-labyrinth-door" {
+    from "The Brown"
+    to "The Chine Foot"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-82-level-1-stair" {
+    from "The Chine Foot"
+    to "The Col"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-82-level-2-stair" {
+    from "The Col"
+    to "The Lee Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-82-level-3-stair" {
+    from "The Lee Stair"
+    to "The Nests"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Brown" {
+    group "Brown Monitor" count=1 weight=40
+    group "Nest Mother" count=1 weight=30
+    group "Palm Hatchling" count=1 weight=20
+    group "Palm Hatchling" count=2 weight=10
+}
+
+encounter-table "The Bone Hollow" {
+    group "Brown Monitor" count=1 weight=60
+    group "Brown Monitor" count=2 weight=40
+}
+
+encounter-table "The Chine Foot" {
+    group "Palm Hatchling" count=1 weight=50
+    group "Brown Monitor" count=1 weight=50
+}
+
+encounter-table "The Col" {
+    group "Brown Monitor" count=1 weight=55
+    group "Nest Mother" count=1 weight=45
+}
+
+encounter-table "The Lee Stair" {
+    group "Nest Mother" count=1 weight=55
+    group "Palm Hatchling" count=1 weight=30
+    group "Palm Hatchling" count=2 weight=15
+}

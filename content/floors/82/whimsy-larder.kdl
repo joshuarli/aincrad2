@@ -1,0 +1,100 @@
+pack "world"
+
+item "Rasp Seed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 20
+}
+
+ingredient "Rasp Seed" {
+    group "grain"
+    from how="forage" id="The Brown"
+}
+
+item "Palm Heart" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 30
+}
+
+ingredient "Palm Heart" {
+    group "greens"
+    from how="forage" id="The Brown"
+}
+
+item "Stand Sap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 25
+}
+
+ingredient "Stand Sap" {
+    group "sweet"
+    from how="forage" id="The Brown"
+}
+
+item "Shelf Gourd" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 25
+}
+
+ingredient "Shelf Gourd" {
+    group "fruit"
+    from how="forage" id="Drinkwater"
+}
+
+item "Plain Gourd" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 0
+    sell-price 25
+}
+
+ingredient "Plain Gourd" {
+    group "fruit"
+    from how="forage" id="The Brown"
+    raw-risk "violent-sickness"
+}
+
+item "Mud Orache" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 20
+}
+
+ingredient "Mud Orache" {
+    group "greens"
+    from how="forage" id="The Brown"
+}
+
+item "Gale Strap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 20
+}
+
+ingredient "Gale Strap" {
+    group "greens"
+    from how="forage" id="The Brown"
+}
+
+item "Grass Locust" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 10
+}
+
+ingredient "Grass Locust" {
+    group "bait"
+    from how="forage" id="The Brown"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}

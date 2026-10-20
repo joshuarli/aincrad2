@@ -1273,3 +1273,11 @@ owner-selected combat timing contract with
 
 ### D139 — Harvest origins and battle terrain stay typed by domain
 The ascent card contract names forage, game and garden origins directly. Forage references a field, game references a compiled game animal, and garden has no id because the crop defines its yield. A boss phase's soft ground maps to `a2_battle::tempo::Ground`, separate from the world's zone `Ground`. *Reversed by* an owner-selected source or terrain contract that preserves those reference checks and the world/battle boundary.
+
+### D140 — Price the reusable binding below a steel weapon
+Ascent content campaign, 2026-10-20. The Brown sells imported flax cloth as a
+reusable Binding Roll used with the existing bind-wound action. Price the roll
+at 180,000 Col: below the floor's steel weapon stock, but dear enough to reflect
+cloth carried up to the Brown. Its resale value is one quarter of the purchase
+price. *Reversed by* a book-backed trade price or a change to the binding's
+material and trade route.

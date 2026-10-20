@@ -1,0 +1,79 @@
+pack "world"
+
+floor-life "82" {
+    weather "wind" 360
+    weather "clear" 260
+    weather "overcast" 220
+    weather "fog" 160
+    weather-note "The wind comes low over the Dry Rim and presses the Rasp Grass flat in lanes; at the Tor it drops, and cold air keeps breathing out of the Chine. In the wet weeks the gales heap the bay of 83 against its sill, and the cord thickens until the Thread runs above the grass and the Mud spills through the Wet Run."
+    scarce "wood"
+}
+
+location "Drinkwater" {
+    kind "village"
+    safe #true
+    level-min 91
+    level-max 91
+    inn-price 65000
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 450 540
+    tavern-session 1050 1230
+}
+
+edge "floor-82-stair" {
+    from "The Landing"
+    to "Drinkwater"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+town "Drinkwater" {
+    tavern "The Cold Cleft"
+    describe "Seven Shelf Houses stand on the Tor's first shelf, their ladders drawn up at dusk and their windows shuttered with scraped monitor skin. The fetchers wait for the Brown Deer to drink before they fill their jars at the Cup."
+    house-dish "Seed Cake"
+    house-drink "Fermented Stand Sap"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Cream"
+}
+
+vendor "drinkwater-tavern" {
+    location "Drinkwater"
+    smith #false
+    stock "Fermented Stand Sap" price=3600
+}
+
+vendor "drinkwater-grocer" {
+    location "Drinkwater"
+    smith #false
+    stock "Flour" price=520
+    stock "Salt" price=380
+}
+
+vendor "drinkwater-smith" {
+    location "Drinkwater"
+    smith #true
+    stock "Binding Roll" price=180000
+}
+
+vendor "drinkwater-armorer" {
+    location "Drinkwater"
+    smith #false
+}
+
+vendor "drinkwater-general" {
+    location "Drinkwater"
+    smith #false
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "drinkwater-apothecary" {
+    location "Drinkwater"
+    smith #false
+}

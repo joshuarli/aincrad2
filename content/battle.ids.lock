@@ -3600,7 +3600,7 @@ ability "work-dress-clean" 1007
 cue "the-grass-parts-along-the-hedge" 999
 status "work-small-game-scent-carried" 150
 ability "work-small-game-phase-1" 1008
-cue "long-ears-come-up" 1000
+cue "small-game-head-lifts" 1000
 status "work-small-game-bolted" 151
 ability "work-small-game-phase-2" 1009
 cue "the-kill-cools" 1001

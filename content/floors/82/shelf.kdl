@@ -1,0 +1,71 @@
+// Imported from content cards.
+// The shelf of floor 82: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Mud Brine Wash" {
+        rarity "common"
+        kind "consumable"
+        buy-price 124000
+        sell-price 31000
+    }
+
+    remedy "Mud Brine Wash" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Seed and Sap Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 136000
+        sell-price 34000
+    }
+
+    remedy "Seed and Sap Draught" {
+        kind "slow-draught"
+        heals 5920
+    }
+
+    item "Kelp Ash Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 176000
+        sell-price 44000
+    }
+
+    remedy "Kelp Ash Antidote" {
+        kind "antidote"
+    }
+
+    item "Palm Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 122000
+        sell-price 30500
+    }
+
+    remedy "Palm Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Fibre Binding Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 132000
+        sell-price 33000
+    }
+
+    remedy "Fibre Binding Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "mud-brine-wash" ability="bind-wound" mirrors-item="Mud Brine Wash"
+    item "seed-and-sap-draught" ability="drink-slow-draught" mirrors-item="Seed and Sap Draught"
+    item "kelp-ash-antidote" ability="drink-antidote" mirrors-item="Kelp Ash Antidote"
+    item "palm-smoke-pot" ability="throw-smoke" mirrors-item="Palm Smoke Pot"
+    item "fibre-binding-net" ability="throw-net" mirrors-item="Fibre Binding Net"
+}

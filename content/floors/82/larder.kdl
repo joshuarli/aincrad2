@@ -1,0 +1,13 @@
+pack "world"
+
+recipe "seed-cake" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Seed Cake" qty=1
+    difficulty 440
+    minutes 60
+    ingredient "Rasp Seed" 3
+    ingredient "Stand Sap" 1
+    servings 3
+}

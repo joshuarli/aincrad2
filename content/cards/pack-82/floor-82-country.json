@@ -1,0 +1,253 @@
+{
+  "part": "floor-82-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-brown",
+      "name": "The Brown",
+      "floor": 82,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 91,
+      "level_max": 92,
+      "description": "Rasp Grass runs from the Dry Rim to the red Tor, knee-high through the dry months and hip-high when the wet weeks seed it. The Thread is the green line above the hidden water, and the Near and Long Stands are the only clumps of fan palms worth crossing to.",
+      "connects": [
+        {
+          "to": "drinkwater",
+          "minutes": 35
+        },
+        {
+          "to": "the-bone-hollow",
+          "minutes": 25
+        },
+        {
+          "to": "the-chine",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "brown-monitor",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "nest-mother",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "palm-hatchling",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-bone-hollow",
+      "name": "The Bone Hollow",
+      "floor": 82,
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 91,
+      "level_max": 92,
+      "description": "A dry sink at the Red Bank's end, bowl-shaped in the cracked clay and white with drifts of monitor bone. The old lizards come here to die and are eaten by their own; the lanes into it are wider than a body and show no footprints.",
+      "connects": [
+        {
+          "to": "the-brown",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "brown-monitor",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 60
+        },
+        {
+          "monster": "brown-monitor",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-nests",
+      "name": "The Nests",
+      "floor": 82,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 92,
+      "level_max": 92,
+      "description": "The south-opening dell inside the Tor, where the Nests stand a house-wall apart and the bare ring around each mound is trodden smooth. The Roof Stair comes down at the foot of the great mound of the Tor Dam.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "ring-spear",
+      "name": "Ring Spear",
+      "type": "spear",
+      "floor": 82,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 230,
+      "durability": 358,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 352500,
+      "sell_price": 117500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "drinkwater-smith"
+        }
+      ],
+      "flavor": "A palm-stem shaft three paces long, with a steel head and a crossbar set below it for bracing against a Nest Mother's sweep."
+    },
+    {
+      "card": "weapon",
+      "id": "hook-pole",
+      "name": "Hook Pole",
+      "type": "staff",
+      "floor": 82,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 80,
+      "durability": 352,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 345780,
+      "sell_price": 115260,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "drinkwater-smith"
+        }
+      ],
+      "flavor": "A straight palm stem with a bone hook at the head, used to pull down a gourd or reach a hatchling in a crown."
+    },
+    {
+      "card": "weapon",
+      "id": "skinning-knife",
+      "name": "Skinning Knife",
+      "type": "knife",
+      "floor": 82,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 190,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 364500,
+      "sell_price": 121500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "drinkwater-smith"
+        }
+      ],
+      "flavor": "A short iron knife kept sharp for cutting hide away from the monitor's bony studs and the deer's flank."
+    },
+    {
+      "card": "weapon",
+      "id": "hide-sling",
+      "name": "Hide Sling",
+      "type": "sling",
+      "floor": 82,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 100,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 345780,
+      "sell_price": 115260,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "drinkwater-smith"
+        }
+      ],
+      "flavor": "A deer-hide pocket tied with palm fibre, for throwing a stone across the grass."
+    },
+    {
+      "card": "armor",
+      "id": "studded-monitor-arm-bindings",
+      "name": "Monitor Hide Arm Bindings",
+      "floor": 82,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 790,
+      "encumbrance": 5,
+      "durability": 400,
+      "buy_price": 1260000,
+      "sell_price": 420000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "drinkwater-armorer"
+        }
+      ],
+      "flavor": "Bindings of studded monitor hide laid over palm fibre, worn against a blade."
+    },
+    {
+      "card": "armor",
+      "id": "palm-fibre-leg-wraps",
+      "name": "Palm Fibre Leg Wraps",
+      "floor": 82,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 760,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 1260000,
+      "sell_price": 420000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "drinkwater-armorer"
+        }
+      ],
+      "flavor": "Bindings plaited from palm fibre and sold as protection for the leg."
+    }
+  ]
+}
