@@ -205,11 +205,11 @@ section 7 lists what the spine's kin column drops.
 
 ## 4. The creatures
 
-A floor holds three to six ordinary creatures, then a field boss and a floor boss with the false story told about
-each; floor 100 holds the palace guard and its one boss and no field boss. The volume table asks six a floor, and the
-count here is lower on purpose: the nine sketches below have already written what each lineage does best, and a
-floor of the Crown keeps a creature only where the household's one made thing changes who it hits or when (section 9
-lists what was left out and the cousin it would have repeated). Each row ends with the cousin it finishes and what
+A floor holds two to six ordinary creatures, then a field boss and a floor boss with the false story told about
+each; floor 100 holds three kinds of palace guard, its one boss and no field boss. The 35 ordinary creatures below
+match the volume table's counts by floor: 6, 4, 3, 4, 4, 2, 3, 3, 3 and 3. The nine sketches below have already
+written what each lineage does best, and a floor of the Crown keeps a creature only where the household's one made
+thing changes who it hits or when (section 9 lists what was left out and the cousin it would have repeated). Each row ends with the cousin it finishes and what
 carries over from it, because the cousin is what a veteran brings up the stair. A false story begins like a true
 technique: what the raid believes comes first, then what happens, and on the Crown the belief is usually a rule
 from the stratum below that was true there. "Tower" marks the stray of the floor above that the labyrinth holds. Zones
@@ -838,8 +838,8 @@ For the floor-book lanes.
   A deer park has a pale and no garden wall; read it as the brook arriving through the roof of 92 at the water-gate in
   the garden wall, which is the spine's row for 92. The book of 93 says the brook leaves its park, and the book of 92 says
   where it comes in.
-- **The count.** Thirty-five ordinary creatures against the volume table's fifty-four, and the shortfall is deliberate. The
-  nine sketches below were open beside this one, and several of the creatures a kept stratum asks for are already written.
+- **The count.** Thirty-five ordinary creatures, matching the volume table's count on each floor. The
+  nine sketches below were open beside this one, and several lineages the wider stratum sketches ask for are already written.
   Left out, with the cousin each would repeat:
   - 91: boars as an ordinary creature (floor 10's Razorback Boar is the field boss's cousin).
   - 92: a mantis tied to the wall (the Sill Mantis of 19 at a gate and the Cork Mantis of 20 in a trunk), a weasel in the

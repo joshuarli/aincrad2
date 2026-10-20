@@ -158,9 +158,10 @@ Things that belong to no one floor.
 
 ### Each floor (`"part": "{{FIRST_PART}}"` to `"{{LAST_PART}}"`)
 
-| Card | How many per floor |
+Frontier parts do not take `floor` or `vendor` cards. The arsenal already defines the floor and its shops.
+
+| Supported card kind | How many per floor |
 |---|---|
-| `floor` | exactly 1 |
 | `zone` | the table's settlements (towns or villages), its open zones (among them 1 dungeon or cave and 1 hidden place), the labyrinth and the boss room |
 | `monster` | the table's *Written here* ordinary creatures, up to 2 of them elites, plus 1 field boss on a floor that has one |
 | `boss` | exactly 1, with 3 phases, a rumor, and at least one breakable part |
@@ -169,7 +170,6 @@ Things that belong to no one floor.
 | `armor` | across slots and classes; fewer on a floor that holds fewer creatures |
 | `item` | one or two drops per creature family, 2 or 3 consumables, quest items, the boss's part drops |
 | `quest` | 3 to 5 on a floor with 12 or more ordinary creatures, fewer on a narrower one |
-| `vendor` | 3 or 4 on such a floor, fewer on a narrower one |
 
 Each floor's country, the one environment all of it follows from, is given by its book,
 which comes with this request. Write the floor the book describes, and never give two floors
