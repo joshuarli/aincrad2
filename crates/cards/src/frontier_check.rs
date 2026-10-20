@@ -173,6 +173,10 @@ impl<'a> Check<'a> {
 
     /// The world's own thing of a hyphenated id, among items.
     fn item(&self, id: &str) -> Option<&'a a2_content::ItemKindDef> { self.world.items.iter().find(|item| hyphenated(&item.name) == id) }
+
+    fn has_harvest_origin(&self, floor: u8, id: &str) -> bool {
+        self.cards().any(|card| matches!(card, Arsenal::Item(item) if item.floor == floor && item.id == id && item.sources.iter().any(|source| matches!(source.how, SourceKind::Forage | SourceKind::Game | SourceKind::Garden))))
+    }
 }
 
 /// The creature a move belongs to: its id, or a word of it (a family's name), begins the move's id.
@@ -447,10 +451,9 @@ fn bestiary(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &
     }
     let fresh = floor.monsters.iter().filter(|card| !before.monsters.iter().any(|known| known.id == card.id)).count();
     if !before.alone && fresh != bounds.fresh_creatures { check.problems.borrow_mut().push(format!("{part}: has {fresh} new creatures; the request asks for {}", bounds.fresh_creatures)); }
-    // Every bulk material of a floor whose creatures are all written again is left by one of them.
     if (!before.monsters.is_empty() || before.alone) && let Some(placed) = check.world.floors.iter().find(|def| def.number == number) {
         for id in check.world.materials.iter().filter(|def| placed.items.contains(&def.item)).map(|def| hyphenated(&check.world.items[def.item.index()].name)) {
-            if !floor.monsters.iter().any(|card| card.drops.iter().any(|drop| drop.item == id)) { check.problems.borrow_mut().push(format!("{part}: no creature leaves the floor's bulk material {id}")); }
+            if !check.has_harvest_origin(number, &id) && !floor.monsters.iter().any(|card| card.drops.iter().any(|drop| drop.item == id)) { check.problems.borrow_mut().push(format!("{part}: no creature leaves the floor's bulk material {id}")); }
         }
     }
     let shared: Vec<&String> = floor.monsters.iter().map(|card| *card).chain(floor.bosses.iter().map(|card| &card.creature)).flat_map(|card| &card.moves).collect();
@@ -995,6 +998,30 @@ mod tests {
         }
         let found = checked(&parts).problems;
         assert!(found.iter().any(|problem| problem.contains("its reward `nerius-cleaver` is not a trophy or key of this boss")), "{found:#?}");
+    }
+
+    #[test]
+    fn harvested_bulk_materials_do_not_need_creature_drops() {
+        let have = shipped();
+        let field = have.world.locations.iter().find(|location| location.kind == LocationKind::Field).unwrap();
+        let game = have.world.game.first().unwrap();
+        for source in [
+            crate::cards::Source { how: SourceKind::Forage, from: Some(hyphenated(&field.name)) },
+            crate::cards::Source { how: SourceKind::Game, from: Some(hyphenated(&game.name)) },
+            crate::cards::Source { how: SourceKind::Garden, from: None },
+        ] {
+            let mut parts = pack("corrected");
+            for monster in parts.iter_mut().flat_map(|part| &mut part.cards).filter_map(|card| match card { Card::Monster(monster) => Some(monster), _ => None }) {
+                monster.drops.retain(|drop| drop.item != "windwasp-wing");
+            }
+            let mut arsenal = have.arsenal.clone();
+            arsenal.push(PackPart { part: "floor-02".into(), cards: vec![Arsenal::Item(crate::cards::ItemCard {
+                id: "windwasp-wing".into(), name: "Windwasp Wing".into(), floor: 2, kind: crate::cards::ItemKind::Material,
+                rarity: Rarity::Common, buy_price: None, sell_price: 1, effect: None, sources: vec![source], used_for: "test material".into(),
+            })] });
+            let result = check(&parts, &arsenal, &have.tree, &have.authored, &have.world, &have.own, &have.kept);
+            assert!(!result.problems.iter().any(|problem| problem.contains("no creature leaves the floor's bulk material windwasp-wing")), "{:#?}", result.problems);
+        }
     }
 
     #[test]
