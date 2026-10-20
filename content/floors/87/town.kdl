@@ -40,7 +40,7 @@ vendor "iron-shelf" {
     location "Lampmouth"
     smith #false
     stock "Window Lamp" price=153697
-    stock "Seal Oil" price=367760
+    stock "Haulout Seal Oil" price=367760
     stock "Plaited Hair Rope" price=153697
     stock "Nest-Iron" price=220000
     stock "Feeling Stick" price=90000
