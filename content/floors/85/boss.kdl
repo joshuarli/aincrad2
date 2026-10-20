@@ -16,7 +16,7 @@ world {
 
     boss "The Elder Crab" {
         location "The Wellhead"
-        sentinel "Pit Midge"
+        sentinel "Coconut Crab"
         reward "Shield-Cracker Hammer"
         recommended-power 37200
         xp 111009000
@@ -275,10 +275,10 @@ battle {
         boldness 1000
     }
 
-    boss mirrors-boss="The Elder Crab" species="the-elder-crab" sentinel="pit-midge" {
+    boss mirrors-boss="The Elder Crab" species="the-elder-crab" sentinel="coconut-crab" {
         phase below=1000 doctrine="the-elder-crab-phase-1"
         phase below=640 doctrine="the-elder-crab-phase-2"
-        phase below=300 doctrine="the-elder-crab-phase-3" adds=2
+        phase below=300 doctrine="the-elder-crab-phase-3"
         pattern "At the Edge (The Elder Crab)" tag="at-the-edge-the-elder-crab"
         pattern "On the Walls" tag="on-the-walls"
         pattern "The Swap" tag="the-swap"

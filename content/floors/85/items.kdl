@@ -83,27 +83,6 @@ world {
         sell-price 0
     }
 
-    item "Blade Snail's Spiral" {
-        rarity "rare"
-        kind "key"
-        buy-price 0
-        sell-price 0
-    }
-
-    item "Turf Beetle's Head-Horn" {
-        rarity "rare"
-        kind "key"
-        buy-price 0
-        sell-price 0
-    }
-
-    item "Pit Midge's Brood-Cluster" {
-        rarity "rare"
-        kind "key"
-        buy-price 0
-        sell-price 0
-    }
-
     item "Old Grazer's Hind Plate" {
         rarity "rare"
         kind "key"

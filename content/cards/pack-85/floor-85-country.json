@@ -27,25 +27,13 @@
           "monster": "reef-tropicbird",
           "count_min": 2,
           "count_max": 2,
-          "weight": 30
-        },
-        {
-          "monster": "turf-beetle",
-          "count_min": 2,
-          "count_max": 4,
-          "weight": 25
-        },
-        {
-          "monster": "blade-snail",
-          "count_min": 3,
-          "count_max": 4,
-          "weight": 20
+          "weight": 55
         },
         {
           "monster": "coconut-crab",
           "count_min": 1,
           "count_max": 1,
-          "weight": 25
+          "weight": 45
         }
       ],
       "encounters_per_hour": 3,
@@ -77,25 +65,7 @@
           "monster": "coconut-crab",
           "count_min": 1,
           "count_max": 1,
-          "weight": 30
-        },
-        {
-          "monster": "pit-midge",
-          "count_min": 1,
-          "count_max": 2,
-          "weight": 25
-        },
-        {
-          "monster": "blade-snail",
-          "count_min": 3,
-          "count_max": 4,
-          "weight": 20
-        },
-        {
-          "monster": "turf-beetle",
-          "count_min": 2,
-          "count_max": 3,
-          "weight": 25
+          "weight": 100
         }
       ],
       "encounters_per_hour": 3,
