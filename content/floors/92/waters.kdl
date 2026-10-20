@@ -1,0 +1,115 @@
+pack "world"
+
+item "Head Orfe" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 14000
+    sell-price 14000
+}
+
+fish "Head Orfe" {
+}
+
+item "Head Bleak" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12000
+    sell-price 12000
+}
+
+fish "Head Bleak" {
+}
+
+item "Tank Stickleback" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 10000
+    sell-price 10000
+}
+
+fish "Tank Stickleback" {
+}
+
+item "Tank Bitterling" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11000
+    sell-price 11000
+}
+
+fish "Tank Bitterling" {
+}
+
+item "Ditch Ruffe" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9000
+    sell-price 9000
+}
+
+fish "Ditch Ruffe" {
+}
+
+item "Ditch Weatherfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 8000
+    sell-price 8000
+}
+
+fish "Ditch Weatherfish" {
+    raw-risk "food-poisoned" chance=400
+    prepare "boil"
+}
+
+item "The Pipe Sturgeon" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2090000
+    sell-price 2090000
+}
+
+fish "The Pipe Sturgeon" {
+    named #true
+    strength 950
+    lore "The sturgeon of the Head Cistern is said to be as long as the tank and to lie under the Water-Gate in the green dark, turning at night. Nobody has landed it."
+}
+
+item "The Drain Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2090000
+    sell-price 2090000
+}
+
+fish "The Drain Pike" {
+    named #true
+    strength 950
+    lore "The pike of the Orchard Ditches is said to go down the Drain Well and come back with a lost plum in its jaw. Nobody has landed it."
+}
+
+water "The Head Cistern" {
+    location "The Head Cistern"
+    describe "The tank takes the brook through the Water-Gate and lets it into the Long Rill. Orfe and bleak take flies, plum blossom and crumbs from its green-black water."
+    stock-per-day 70
+    named-fish "The Pipe Sturgeon"
+    catch "Head Orfe" weight=550 min-proficiency=0
+    catch "Head Bleak" weight=450 min-proficiency=250
+}
+
+water "The Dipping Tanks" {
+    location "The Quarters"
+    describe "Three brick tanks stand at the crossing of the walks where the garden hands dipped their cans. Sticklebacks keep to the weed's water-fleas, and bitterlings pick at the weed."
+    stock-per-day 50
+    catch "Tank Stickleback" weight=600 min-proficiency=0
+    catch "Tank Bitterling" weight=400 min-proficiency=250
+}
+
+water "The Orchard Ditches" {
+    location "The Plum Orchard"
+    describe "Brick-lined rills pass between the plum rows, then turn to earth before they reach the Drain Well. Ruffe feed in the silt and weatherfish take what the ditches carry down."
+    stock-per-day 60
+    named-fish "The Drain Pike"
+    catch "Ditch Ruffe" weight=600 min-proficiency=0
+    catch "Ditch Weatherfish" weight=400 min-proficiency=250
+}

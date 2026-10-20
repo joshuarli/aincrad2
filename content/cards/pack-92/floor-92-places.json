@@ -1,0 +1,202 @@
+{
+  "part": "floor-92-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "fruit-store",
+      "name": "The Apple Room",
+      "floor": 92,
+      "labyrinth": "fruit-store",
+      "order": 1,
+      "level_min": 96,
+      "level_max": 96,
+      "stair_difficulty": 570,
+      "barred_by": "the-prize-marrow",
+      "describe": "Slatted racks hold apples apart, with painted boards naming the kind and year at the end of each rack. The aisle whose stair newel carries no board is the way up.",
+      "ground": ["narrow", "dark"],
+      "encounters": [
+        {"monster": "larder-mouse", "count_min": 1, "count_max": 1, "weight": 55},
+        {"monster": "plum-hornet", "count_min": 1, "count_max": 1, "weight": 45}
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The newel with no board marks the stair that leads up."
+    },
+    {
+      "card": "level",
+      "id": "the-salting-room",
+      "name": "The Salting Room",
+      "floor": 92,
+      "labyrinth": "fruit-store",
+      "order": 2,
+      "level_min": 96,
+      "level_max": 97,
+      "stair_difficulty": 610,
+      "barred_by": null,
+      "describe": "Tubs and casks stand below hams, netted cheeses and flitches hung from the joists. Cord roofs all but one aisle, where each store hangs from an iron chain and the stair rises beyond them.",
+      "ground": ["narrow", "dark"],
+      "encounters": [
+        {"monster": "larder-mouse", "count_min": 1, "count_max": 1, "weight": 60},
+        {"monster": "pruner-hob", "count_min": 1, "count_max": 1, "weight": 40}
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The aisle whose stores hang on chain leads to the stair."
+    },
+    {
+      "card": "level",
+      "id": "the-seed-room",
+      "name": "The Seed Room",
+      "floor": 92,
+      "labyrinth": "fruit-store",
+      "order": 3,
+      "level_min": 97,
+      "level_max": 97,
+      "stair_difficulty": 650,
+      "barred_by": null,
+      "describe": "Pear-wood drawers and seed jars line the cold wall. Snow lies in the corners around a deer's print on the landing, and the stair continues to the Store Hall.",
+      "ground": ["narrow", "dark"],
+      "encounters": [
+        {"monster": "larder-mouse", "count_min": 1, "count_max": 1, "weight": 40},
+        {"monster": "plum-hornet", "count_min": 1, "count_max": 1, "weight": 30},
+        {"monster": "bay-hound", "count_min": 1, "count_max": 1, "weight": 20},
+        {"monster": "bean-frame", "count_min": 1, "count_max": 1, "weight": 10}
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The door at the end of the finger-wide snow ridge opens to the Store Hall; bare thresholds lead to cupboards."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-still-room",
+      "ground": ["open"],
+      "note": "Herringbone brick crosses the Court, worn green on the shaded side."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-quarters",
+      "ground": ["open", "loose-footing"],
+      "note": "The dark crumb softens after the taps run, and row gaps between cane frames lead into the bines."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-plum-orchard",
+      "ground": ["open", "loose-footing"],
+      "note": "Grass holds the ditches between plum rows, and windfall fruit makes it sticky in warm weeks and hard underfoot in cold ones."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-wall-walk",
+      "ground": ["narrow", "heights"],
+      "note": "The brick Walk runs along the wall above the rim, with a low outer rail and the espaliers on its inner face."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-head-cistern",
+      "ground": ["narrow", "deep-water"],
+      "note": "The cistern's green-black water fills a tank set against the inner wall, with its draw-off tap at the lip."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-fruit-store",
+      "ground": ["narrow", "dark"],
+      "note": "The slatted stair winds between racks on three levels, with narrow turns at each landing."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 92,
+      "of": [
+        {"creature": "pruner-hob", "kinds": ["hob"]},
+        {"creature": "larder-mouse", "kinds": ["gnawer", "swarm"]},
+        {"creature": "bean-frame", "kinds": ["plant"]},
+        {"creature": "plum-hornet", "kinds": ["hornet", "swarm"]},
+        {"creature": "the-prize-marrow", "kinds": ["plant"]},
+        {"creature": "the-larder-hob", "kinds": ["hob"]}
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "still-balm-sting-salve",
+      "name": "Still Balm Sting Salve",
+      "floor": 92,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Still Balm bruised into a salve and rubbed on a sting to draw its hurt from the skin.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 220000,
+      "sold_by": ["still-room-apothecary"],
+      "making": {"craft": "mixing", "station": "kitchen", "difficulty": 450, "minutes": 55, "makes_qty": 2, "ingredients": [{"id": "still-balm", "group": null, "qty": 2}], "fuel": [], "parts": []}
+    },
+    {
+      "card": "remedy",
+      "id": "plum-cordial-cough-draught",
+      "name": "Plum Cordial Cough Draught",
+      "floor": 92,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "A spoon of the Setting Loft's plum cordial, taken for a cough.",
+      "heals": 6620,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 340000,
+      "sold_by": ["still-room-apothecary"],
+      "making": {"craft": "mixing", "station": "still", "difficulty": 470, "minutes": 70, "makes_qty": 1, "ingredients": [{"id": null, "group": "sweet", "qty": 1}], "fuel": [{"stock": "wood", "amount": 8}], "parts": []}
+    },
+    {
+      "card": "remedy",
+      "id": "mint-gut-tea",
+      "name": "Mint Gut Tea",
+      "floor": 92,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Rill Mint steeped in hot water for the gut after a mishap; the cup is taken warm in the Servery.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": null,
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 260000,
+      "sold_by": ["still-room-apothecary"],
+      "making": {"craft": "mixing", "station": "kitchen", "difficulty": 450, "minutes": 50, "makes_qty": 2, "ingredients": [{"id": "rill-mint", "group": null, "qty": 2}], "fuel": [{"stock": "wood", "amount": 6}], "parts": []}
+    },
+    {
+      "card": "remedy",
+      "id": "honey-burn-dressing",
+      "name": "Honey Burn Dressing",
+      "floor": 92,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Honey from the Stove-House on 95 spread over a burn, as the Still-Room keeps it for hot copper work.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 300000,
+      "sold_by": ["still-room-apothecary"],
+      "making": {"craft": "mixing", "station": "kitchen", "difficulty": 480, "minutes": 65, "makes_qty": 1, "ingredients": [{"id": "honey", "group": null, "qty": 1}], "fuel": [{"stock": "fibre", "amount": 8}], "parts": []}
+    },
+    {
+      "card": "dwelling",
+      "id": "setting-loft-tray-shelf",
+      "name": "Setting Loft Tray Shelf",
+      "floor": 92,
+      "zone": "the-still-room",
+      "rung": "let-room",
+      "rent_weekly": 620000,
+      "price": null,
+      "beds": 1,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A bed on one tray-shelf over the Copper House, with a goose-down quilt and the furnace warmth rising through the boards.",
+      "drawback": "The copper is lit at dawn and kept going all day, and the boards carry its heat through the night."
+    }
+  ]
+}
