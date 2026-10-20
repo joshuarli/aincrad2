@@ -98,7 +98,7 @@ find "Swiftlet Nest" {
 
 ingredient "Cleft Shrimp" {
     group "fish"
-    from how="drop" id="Cleft Pool Shrimp"
+    from how="fish" id="The Cleft Pool"
     raw-risk "food-poisoned"
 }
 
@@ -240,18 +240,6 @@ creature-taste "Cache Raven" {
     loves "Cone Seed" does="stops-to-eat"
     hates "Vinegar" does="driven-off"
     note "A raven at the edge of its stretch will stop for cone seed thrown down on the pavement and pick at it until it is gone, and vinegar splashed on a cracked slab sends it off along the clint."
-}
-
-creature-taste "Beck Midge" {
-    loves "Sugar" does="stops-to-eat"
-    hates "Black Pepper" does="driven-off"
-    note "A cloud over a pool of the Beck will come down to sugar spilled on the wet stone and settle on it while it lasts. Black pepper in the air lifts the cloud off the water."
-}
-
-creature-taste "Cleft Pool Shrimp" {
-    loves "Rain Loach" does="leaves-fight"
-    hates "Salt" does="driven-off"
-    note "The shrimp of the Cleft Pool let go a fight to crowd on a loach thrown into the shallows, and a handful of salt cast on the gravel drives them back into the water."
 }
 
 gift-rule "Needle Tip" {

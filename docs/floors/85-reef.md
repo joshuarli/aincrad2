@@ -421,11 +421,9 @@ built it. The slab was worn glossy afterwards, by the children.
   what the hamlet lives beside. It places the households as five out of Barkam on 75, which the sketch leaves open, and has
   the yearlings go down the Fog Stair, which the tower of 84 meets as a tortoise on a landing.
 - **What the content departs on.**
-  - *Creatures.* The stratum's volume asks five ordinary creatures and the book gives two. The Blade Snail, the Turf Beetle
-    and the Pit Midge are added from the food web, as fights over ground the book already has: a bed of spirals that never
-    begins (`unafraid`), a knot of beetles on the dung (`mob`) and a cloud over the pit weed (`lurk`). The Reef Rail and the
-    Reef Noddy stay game and are not written as creatures. The Blade Snail keeps the book's size, a fingertip, and is met in
-    beds of three or four.
+  - *Creatures.* The cards keep the stratum's two ordinary creatures, Coconut Crab and Reef Tropicbird. Blade Snails graze
+    the lichen, Turf Beetles work the dung, and Pit Midges breed in the pit weed; the Reef Rail and Reef Noddy eat them.
+    Those food-web species remain in the book but do not fight.
   - *Zones.* The volume allows two open zones and the boss room, so the Teeth, the Blades, the Turf, the Edge and the
     Counting Ring are one zone, The Blades (broken ground), and the Graze, the Neck and the Brine End with its Old Pits,
     Troughs and the foot of the Blowhole are another, The Neck, which holds the Old Grazer. The Cut Pits are the lip of The
@@ -435,9 +433,8 @@ built it. The slab was worn glossy afterwards, by the children.
   - *Bosses.* The engine moves the Old Grazer and the Elder Crab by their vitality, not by a broken part. The Old Grazer's
     hind legs, when broken, give up the plate and take no move away (`disables` is empty on this floor), so the book's
     sliding back is not made. The Elder Crab swaps hands in a third phase below three tenths of his vitality, not when the
-    great claw is hurt; the broken foreleg gives up the claw. The Old Grazer's second phase brings three Turf Beetles from
-    the dung of the Graze, and the Elder Crab's third two Pit Midges carried up the shaft; the book names neither. The
-    false stories are the look-alike moves the book describes: the righting roll of the Old Grazer looks like his lean until
+    great claw is hurt; the broken foreleg gives up the claw. Neither boss phase brings in the noncombat food-web species.
+    The false stories are the look-alike moves the book describes: the righting roll of the Old Grazer looks like his lean until
     the neck is planted, and the small claw's pinch looks like the swapped crack until the claws trade places.
   - *The Coconut Crab.* The great claw pins the leg and the next blow bleeds; the engine has no pull, so the dragging down
     the ramp is the move's description and not an effect. A kindler thrown beyond the rim is a taste (`creature-taste`), the

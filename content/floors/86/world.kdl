@@ -141,26 +141,22 @@ encounter-table "The Wet Rim" {
 }
 
 encounter-table "The Silver Ground" {
-    group "Grike Root" count=1 weight=30
-    group "Cache Raven" count=1 weight=35
-    group "Beck Midge" count=1 weight=23
-    group "Beck Midge" count=2 weight=11
+    group "Grike Root" count=1 weight=46
+    group "Cache Raven" count=1 weight=54
 }
 
 encounter-table "The Gorge Foot" {
-    group "Cleft Pool Shrimp" count=3 weight=33
-    group "Cleft Pool Shrimp" count=4 weight=16
-    group "Beck Midge" count=1 weight=33
-    group "Beck Midge" count=2 weight=16
+    group "Grike Root" count=1 weight=30
+    group "Stair Swiftlet" count=2 weight=35
+    group "Stair Swiftlet" count=3 weight=23
+    group "Stair Swiftlet" count=4 weight=11
 }
 
 encounter-table "The Turning Well" {
-    group "Stair Swiftlet" count=2 weight=22
-    group "Stair Swiftlet" count=3 weight=15
-    group "Stair Swiftlet" count=4 weight=7
-    group "Cleft Pool Shrimp" count=3 weight=16
-    group "Cleft Pool Shrimp" count=4 weight=8
-    group "Grike Root" count=1 weight=30
+    group "Stair Swiftlet" count=2 weight=30
+    group "Stair Swiftlet" count=3 weight=20
+    group "Stair Swiftlet" count=4 weight=10
+    group "Grike Root" count=1 weight=40
 }
 
 encounter-table "The Root Walls" {

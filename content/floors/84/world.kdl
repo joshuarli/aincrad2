@@ -128,42 +128,30 @@ edge "floor-84-level-3-stair" {
 }
 
 encounter-table "The Dunes" {
-    group "Sidewinder" count=1 weight=23
-    group "Sidewinder" count=2 weight=11
-    group "Dune Scorpion" count=1 weight=30
-    group "Fog Beetle" count=2 weight=17
-    group "Fog Beetle" count=3 weight=11
-    group "Fog Beetle" count=4 weight=5
+    group "Sidewinder" count=1 weight=36
+    group "Sidewinder" count=2 weight=18
+    group "Dune Scorpion" count=1 weight=46
 }
 
 encounter-table "The Fields" {
-    group "Net Gecko" count=2 weight=36
-    group "Net Gecko" count=3 weight=18
+    group "Sidewinder" count=1 weight=36
+    group "Sidewinder" count=2 weight=18
     group "Dune Scorpion" count=1 weight=45
 }
 
 encounter-table "The Net Floor" {
-    group "Net Gecko" count=2 weight=26
-    group "Net Gecko" count=3 weight=13
-    group "Sidewinder" count=1 weight=23
-    group "Sidewinder" count=2 weight=11
-    group "Dune Scorpion" count=1 weight=25
+    group "Sidewinder" count=1 weight=38
+    group "Sidewinder" count=2 weight=19
+    group "Dune Scorpion" count=1 weight=42
 }
 
 encounter-table "The Pink Stair" {
-    group "Net Gecko" count=2 weight=23
-    group "Net Gecko" count=3 weight=11
-    group "Fog Beetle" count=2 weight=17
-    group "Fog Beetle" count=3 weight=11
-    group "Fog Beetle" count=4 weight=5
-    group "Dune Scorpion" count=1 weight=30
+    group "Dune Scorpion" count=1 weight=70
+    group "Dune Scorpion" count=2 weight=30
 }
 
 encounter-table "The Sand Gallery" {
-    group "Sidewinder" count=1 weight=26
-    group "Sidewinder" count=2 weight=13
-    group "Net Gecko" count=2 weight=23
-    group "Net Gecko" count=3 weight=11
-    group "Gallery Tortoise" count=1 weight=25
+    group "Sidewinder" count=1 weight=50
+    group "Sidewinder" count=2 weight=50
 }
 

@@ -13,6 +13,7 @@ fodder "Goose Eggs" "The eggs of the geese in their nests among the tussock, lai
 fodder "Flensing Scraps" "The fat, the gristle and the skin trimmed off at the flensing and left on the shingle by the sealers."
 fodder "Wallow Silt" "The warm silt in the bottom of the wallows and the tarns, where the larvae of the midge feed."
 fodder "Wrack Rot" "The black rot of the weed along the tide line of the shingle, which the shrimp eat and breed in."
+fodder "Kelp Shrimp" "The small shrimp that eat and breed in wrack rot, and that the Bay Steamer and bay fish eat."
 creature "Wallow Heap" {
     says "Six bull elephant seals piled in a wallow of black peat in the moult, the old skin coming off them in grey sheets and nothing in them but sleep and a deep heat. They never begin. A fighter who has been hit, or who stands among them, wakes the pile: the bull under his boots rolls and pins him when the roll is ready, and when two or more fighters are near, the rest heave over on top of one another, throw them off their footing and take their wind. A party that walks round the wallow is not touched, and the shed hide is taken from a body that has been broken."
     sign "Steam standing over a hollow of black peat on a cold morning, with a slow deep breathing under it and a smell of rot and warm fat."
@@ -27,16 +28,6 @@ creature "Tussock Skua" {
     says "A dark heavy bird that nests in pairs on a pedestal of the tussock. It drops a wing and hobbles across the stones, and the stroke it makes as it does so shakes the guard and the aim of the fighter it lands on; its mate then comes in from the far side at the head of the weakest fighter, hooking with the bill and dazing him for a moment. Against one fighter alone it strikes plainly. The quill comes from the left wing, once that is broken."
     sign "A wing dragged an inch above the stones, never on them, and a second dark bird rising behind the party."
     eats "Penguin Eggs and Chicks" "Goose Eggs" "Flensing Scraps"
-}
-creature "Wallow Midge" {
-    says "A grey cloud of small biting flies that breeds in the wallows, the tarns and the Run and hangs over the warm water at dawn. It settles on the weakest fighter, and its bites swell the face until the aim and the sight and the wind are all the worse for it. The cloud breaks off when it has lost most of itself, and comes again when it is left alone."
-    sign "A grey thickening over still warm water, and a whine that rises round the face."
-    eats "Wallow Silt"
-}
-creature "Kelp Shrimp" {
-    says "A grey hopping shrimp as long as a palm that lives in the rot of the wrack line, met in threes and fours. They spring up out of the weed together at one fighter's legs, and each bite that lands piles on the last until his evasion and his guard give way; between springs they flick the tail across the shins and slow him."
-    sign "The wrack stirring at the boots in still air, and a dry ticking from under the weed like a fistful of gravel shaken."
-    eats "Wrack Rot"
 }
 item "Bank Cabbage Seed" "Dark seed shaken from the head of a bolted Bank Cabbage, kept in a twist of sealskin and pressed into rotted kelp in a walled plot."
 item "Peat Berry Cuttings" "Lengths of the low heath that bears the black berry, cut with a heel of peat on them and set in a plot that is watered from the Run. The plant bears in the summer and the autumn."

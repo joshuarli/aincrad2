@@ -31,19 +31,13 @@
           "monster": "sidewinder",
           "count_min": 1,
           "count_max": 2,
-          "weight": 35
+          "weight": 54
         },
         {
           "monster": "dune-scorpion",
           "count_min": 1,
           "count_max": 1,
-          "weight": 30
-        },
-        {
-          "monster": "fog-beetle",
-          "count_min": 2,
-          "count_max": 4,
-          "weight": 35
+          "weight": 46
         }
       ],
       "encounters_per_hour": 3,
@@ -68,9 +62,9 @@
       ],
       "encounters": [
         {
-          "monster": "net-gecko",
-          "count_min": 2,
-          "count_max": 3,
+          "monster": "sidewinder",
+          "count_min": 1,
+          "count_max": 2,
           "weight": 55
         },
         {
