@@ -215,9 +215,11 @@ pub fn asked(floor: u8) -> Option<Vec<(String, Asked)>> {
     }
     let volume = Volume::of(floor)?;
     let remedies = if floor == 82 { 3 } else { 4 };
+    let boss_trophies = usize::from(volume.field_boss && floor != 82);
+    let shop_weapons = if floor == 82 { 4 } else { volume.weapons() };
     Some(vec![
-        (name("bestiary"), counted(&[("monster", volume.creatures), ("boss", volume.bosses()), ("move", volume.moves()), ("weapon armor", usize::from(volume.field_boss))])),
-        (name("country"), counted(&[("zone", volume.zones()), ("weapon", volume.weapons()), ("armor", 2)])),
+        (name("bestiary"), counted(&[("monster", volume.creatures), ("boss", volume.bosses()), ("move", volume.moves()), ("weapon armor", boss_trophies)])),
+        (name("country"), counted(&[("zone", volume.zones()), ("weapon", shop_weapons), ("armor", 2)])),
         (name("places"), places(LADDER_LABYRINTH_LEVELS, volume.zones(), remedies, 2, volume.let_rooms() + volume.leases())),
     ])
 }
@@ -389,6 +391,17 @@ mod tests {
         assert_eq!(count(50, "bestiary", "move"), 2 * 12 + 5 + 9);
         assert_eq!(count(50, "bestiary", "weapon armor"), 1);
         assert_eq!((count(100, "bestiary", "boss"), count(100, "bestiary", "move"), count(100, "bestiary", "weapon armor")), (1, 11, 0));
+    }
+
+    #[test]
+    fn floor_82_shop_weapons_and_boss_trophy_counts_follow_its_book() {
+        assert_eq!((count(82, "country", "weapon"), count(82, "bestiary", "weapon armor")), (4, 0));
+        for floor in 11..=100 {
+            if floor == 82 { continue; }
+            let volume = Volume::of(floor).unwrap();
+            assert_eq!(count(floor, "country", "weapon"), volume.weapons(), "floor {floor}");
+            assert_eq!(count(floor, "bestiary", "weapon armor"), usize::from(volume.field_boss), "floor {floor}");
+        }
     }
 
     #[test]
