@@ -1281,3 +1281,11 @@ at 180,000 Col: below the floor's steel weapon stock, but dear enough to reflect
 cloth carried up to the Brown. Its resale value is one quarter of the purchase
 price. *Reversed by* a book-backed trade price or a change to the binding's
 material and trade route.
+
+### D141 — Keep Floor 81's fifth ordinary creature in the volume check
+Ascent content campaign, 2026-10-20. The detailed Stacks book and authored cards
+include the Wall Guillemot as Floor 81's fifth ordinary creature. Keep that
+content and set Floor 81's volume to five creatures, which yields 24 moves. The
+Islands stratum holds twenty-eight ordinary creatures across floors 81 to 90.
+*Reversed by* an owner decision that changes the Floor 81 roster or the authored
+cards.
