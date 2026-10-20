@@ -177,7 +177,7 @@ world {
     }
 
     recipe "make-belt-weighted-clay-sling" {
-        craft "leatherworking"
+        craft "tailoring"
         station "bench"
         tier "rare"
         makes "Belt-Weighted Clay Sling" qty=1
