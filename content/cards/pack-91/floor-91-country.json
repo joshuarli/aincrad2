@@ -225,9 +225,6 @@
       "sell_price": 800000,
       "sources": [{"how":"shop","from":"byre-end-armorer"}],
       "flavor": "An ash board bound at the rim and across the face with bog iron, broad enough to turn a horn or a hooked blade."
-    },
-    {"card":"vendor","id":"byre-end-general","name":"Harness Room","floor":91,"zone":"byre-end","kind":"general","stock":[{"sells":"Rope","price":4500},{"sells":"Lamp Oil","price":8200}]},
-    {"card":"vendor","id":"byre-end-smith","name":"Forge Bay","floor":91,"zone":"byre-end","kind":"smith","stock":[{"sells":"Byre Hay-Fork","price":600000},{"sells":"Farm Flail","price":625000},{"sells":"Goad-Staff","price":590000},{"sells":"Hedging Sickle","price":536418},{"sells":"Headland Scythe","price":670522}]},
-    {"card":"vendor","id":"byre-end-armorer","name":"Harness Room Armorer","floor":91,"zone":"byre-end","kind":"armorer","stock":[{"sells":"Farm-Hide Jerkin","price":2050000},{"sells":"Ash Board Shield","price":2400000}]}
+    }
   ]
 }
