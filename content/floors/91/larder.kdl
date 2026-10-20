@@ -1,0 +1,74 @@
+pack "world"
+
+item "Roast Pigeon Stuffed with Bank Red" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Roast Pigeon Stuffed with Bank Red" {
+    savour "fowl"
+    price 0
+}
+
+item "Cote Pigeon Pie" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Cote Pigeon Pie" {
+    savour "fowl"
+    price 0
+}
+
+item "Fish Fried in Oatmeal" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Fish Fried in Oatmeal" {
+    savour "fish"
+    price 0
+}
+
+recipe "roast-pigeon-stuffed-with-bank-red" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roast Pigeon Stuffed with Bank Red" qty=1
+    difficulty 450
+    minutes 90
+    ingredient "Game Bird" 1
+    ingredient "Bank Red" 1
+    step "cook-through"
+    servings 3
+}
+
+recipe "fish-fried-in-oatmeal" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fish Fried in Oatmeal" qty=1
+    difficulty 440
+    minutes 45
+    ingredient-of "fish" 1
+    ingredient "Headland Oats" 1
+    step "cook-through"
+    servings 3
+}
+
+recipe "sloe-jelly" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sloe Jelly" qty=1
+    difficulty 430
+    minutes 60
+    ingredient "Fold Sloe" 3
+    servings 3
+}

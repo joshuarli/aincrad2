@@ -1,0 +1,21 @@
+pack "world"
+
+game "Headland Hare" {
+    location "The Home Ground"
+    meat "Field Hare"
+    stock 10
+    regrow 2
+    wariness 260
+}
+
+game "Cote Pigeon" {
+    location "The Home Ground"
+    meat "Game Bird"
+    stock 8
+    regrow 2
+    wariness 220
+    season "autumn"
+    season "winter"
+    from-hour 5
+    to-hour 7
+}
