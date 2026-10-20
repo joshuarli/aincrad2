@@ -1,0 +1,33 @@
+{
+  "part": "floor-93",
+  "cards": [
+    {
+      "card": "floor",
+      "id": "floor-93",
+      "floor": 93,
+      "name": "Parker's Ground",
+      "theme": {
+        "environment": "a snowbound deer park beneath the arboretum's deep soil roof",
+        "climate": "cold air and slow snowfall around a warm brook",
+        "mood": "quiet, watchful and governed by the keeper's rules",
+        "hazards": [
+          "knee-deep snow on the lawns and waist-deep drifts in the lee of the pine belts",
+          "hollow snow bridges over the undercut banks of the warm brook",
+          "the unseen drop beyond the snow-covered Park Pale",
+          "the Ride Giants' shovel sweeps when a party leaves a cleared ride"
+        ]
+      },
+      "summary": "A post-and-rail pale encloses snow-covered lawns, pine belts and cleared rides. A warm brook steams across the park to Park Lodge; the herd is left unhunted, and the park's dangers are the cold, hollow banks and the two keepers barring the Hunting Tower.",
+      "level_min": 96,
+      "level_max": 97,
+      "towns": [
+        "park-lodge"
+      ],
+      "labyrinth": "the-hunting-tower",
+      "boss": "unhunted-stag",
+      "field_bosses": [
+        "head-parker"
+      ]
+    }
+  ]
+}
