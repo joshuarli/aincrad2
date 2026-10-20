@@ -1,0 +1,50 @@
+world {
+    material "Mail Hound's Coat Ring" {
+        stock "metal"
+        worth 350
+    }
+    material "Rack Kobold's Hook" {
+        stock "metal"
+        worth 320
+    }
+    material "Straw Bear's Ice Plate" {
+        stock "bone"
+        worth 400
+    }
+    material "Quench Wyvern's Steel-Blue Plume" {
+        stock "metal"
+        worth 450
+    }
+    material "Mound Yew" {
+        stock "wood"
+        worth 250
+    }
+    key "Mail Hound's Coat Ring" {
+        from how="drop" id="Mail Hound"
+        harvest part="body" state="broken"
+        chance 600
+    }
+    key "Rack Kobold's Hook" {
+        from how="drop" id="Rack Kobold"
+        harvest part="arm" state="broken"
+        chance 600
+    }
+    key "Straw Bear's Ice Plate" {
+        from how="boss-part" id="The Straw Bear"
+        harvest part="ice-coat" state="broken"
+        chance 1000
+    }
+    key "Quench Wyvern's Steel-Blue Plume" {
+        from how="boss-part" id="The Quench Wyvern"
+        harvest part="crest" state="broken"
+        chance 1000
+    }
+    key "The Sealed Pike" {
+        from how="fish" id="The Ice Pond"
+        chance 1000
+    }
+    key "The Blued Carp" {
+        from how="fish" id="The Burnishing Shed Spill"
+        chance 1000
+    }
+}

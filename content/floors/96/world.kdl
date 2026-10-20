@@ -1,0 +1,56 @@
+pack "world"
+
+location "The Quench Gallery" {
+    kind "boss"
+    safe #false
+    level-min 99
+    level-max 99
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+location "The Butts" {
+    kind "field"
+    safe #false
+    level-min 98
+    level-max 98
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 20
+}
+
+location "The Rack Walk" {
+    kind "field"
+    safe #false
+    level-min 98
+    level-max 98
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 20
+}
+
+location "The Ice Yard" {
+    kind "field"
+    safe #false
+    level-min 98
+    level-max 98
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 20
+}
+
+location "The Sump" {
+    kind "field"
+    safe #false
+    level-min 98
+    level-max 98
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}

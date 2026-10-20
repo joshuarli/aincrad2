@@ -6,9 +6,7 @@ floor that ends Iron and Ice. It holds two ordinary creatures, the smallest rost
 stone-eaters have nothing here to eat: the setts are laid and the brick is fired hard. What it takes from a party is the
 reach of a pole, the weight of a coat of mail and a night's cold. What it shows of the floor above is white dust and a hand.
 
-This book comes before the floor's content: there is no directory for floor 96 in the tree and `content/pack.kdl` does
-not list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md);
-the words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+This book sets the source descriptions for Floor 96. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md). The cards and KDL below implement those descriptions, and this page records the design reasons they do not state.
 
 ## The country
 
@@ -404,5 +402,7 @@ count here is one, as told.
 - **Against the neighbours.** The book of 97 asks 96 to buy sifted whiting for its Burnishing Shed, to treat the dust on the
   ice-house roof as coarse sweepings, to take 97's water through the Tomb Stair into the ice house, and to read its tower's
   stray as one of 97's statue colonies: all four are taken. The book sells no straw or ice to 97, which does not buy them. The
-  book of 95 is not yet written; this one gives it the melt pipe to its cisterns, the straw over its rim and on its landing, a
+  book of 95 takes the melt pipe to its cisterns, the straw over its rim and on its landing, a
   Rack Kobold in its tower, and ice and straw down the Stove Stair once the Marked Queen is down.
+
+- **Against the source files.** The committed books and cards define two ordinary creatures as the stratum does, although the pack prompt asks for four ordinary creatures. The two-species roster is deliberate: the floor book and stratum both name only Mail Hound and Rack Kobold. The KDL fish source has no cold-half season or water-wide bait field, so the Ice Pond catches remain available year-round and do not require the rye crumb in the compiled data. Butt Hare is active in autumn and winter after 17:00 to represent the book's “cool months” and “at dusk”; Walk Pigeon remains active all day and all year. The floor-43 water named The Spill already occupies the global KDL water ID, so this floor's spill water uses the source ID The Burnishing Shed Spill while its place and fish descriptions retain The Spill. The Walk Pea's look-alike rule uses the available sharpens-notice mechanic to express the book's distinction between close inspection and the toxic long pod; a second recipe makes the cooked-as dish from the actual pod so the model preserves its poison. The place-card prompt's dwellings are omitted: the book describes the Shed Loft as an inn and household members sleeping in lofts, but gives no separate dwellings, tenure, rent, bed count or capacity.

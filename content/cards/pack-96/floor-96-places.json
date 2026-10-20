@@ -1,0 +1,358 @@
+{
+  "part": "floor-96-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-doors",
+      "name": "The Doors",
+      "floor": 96,
+      "labyrinth": "the-doors",
+      "order": 1,
+      "level_min": 98,
+      "level_max": 98,
+      "stair_difficulty": 720,
+      "barred_by": "straw-bear",
+      "describe": "A lobby in the Armoury with three doors copied from the ice-house passage. Two leather draught-flaps hang still over blind store-rooms; the third stands flat in the cold air rising up the true stair.",
+      "ground": [
+        "narrow",
+        "cold"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The true door is the one whose leather flap stands out flat from its sill in the draught."
+    },
+    {
+      "card": "level",
+      "id": "pike-hall",
+      "name": "The Pike Hall",
+      "floor": 96,
+      "labyrinth": "the-doors",
+      "order": 2,
+      "level_min": 98,
+      "level_max": 99,
+      "stair_difficulty": 760,
+      "barred_by": null,
+      "describe": "A hall of pole-arm racks in long aisles. The kobolds keep their rounds along the true way, where every pike sits in its slot and each butt rests on its mat.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "rack-kobold",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Take the aisle where the pole-arms are all returned to their slots and their butts line up on the mats."
+    },
+    {
+      "card": "level",
+      "id": "sword-gallery",
+      "name": "The Sword Gallery",
+      "floor": 96,
+      "labyrinth": "the-doors",
+      "order": 3,
+      "level_min": 99,
+      "level_max": 99,
+      "stair_difficulty": 800,
+      "barred_by": null,
+      "describe": "A high gallery of sword wheels and fans. Four stairs rise from it; frost furrows the blades on the one that reaches the Quench Gallery.",
+      "ground": [
+        "narrow",
+        "cold"
+      ],
+      "encounters": [],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Climb the stair whose blades are furred white with frost; the others are bare."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-butts",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "Short turf and earth banks take a boot unevenly; marble chips roll underfoot along the mound."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "rack-walk",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "Racks crowd the covered arcade, and thousands of blades hang over the path; weapons left on the floor are in reach of the kobolds."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "ice-yard",
+      "ground": [
+        "soft",
+        "slippery"
+      ],
+      "note": "Loose straw hides the paving by the Yard Door and gives under a step; the pond quay is slick with ice in the cold half of the year."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 96,
+      "of": [
+        {
+          "creature": "mail-hound",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "rack-kobold",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "straw-bear",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "quench-wyvern",
+          "kinds": [
+            "dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "wax-hand-salve",
+      "name": "Wax Hand Salve",
+      "floor": 96,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Wax warmed with a spoon of honey and rubbed across a cracked hand, then covered with felt. It seals the split skin against cold and steel.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 250000,
+      "sold_by": [
+        "ice-counter"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 500,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "ice-house-broth",
+      "name": "Ice-House Broth",
+      "floor": 96,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "A thin rye broth carried hot from the Shed stove and held against the cold after a long watch by the vault door.",
+      "heals": 4200,
+      "over_ticks": 1800,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 280000,
+      "sold_by": [
+        "ice-counter"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 520,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "grain",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "pond-rush-antidote",
+      "name": "Pond Rush Antidote",
+      "floor": 96,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Pond Rush steeped with a pinch of salt in hot water. The bitter cup clears poisoning and leaves a clean warmth in the mouth.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 500,
+      "price": 300000,
+      "sold_by": [
+        "ice-counter"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 540,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "vault-moss-tonic",
+      "name": "Vault Moss Tonic",
+      "floor": 96,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Pale Vault Moss pounded with cold water from the Stair Basin and strained through felt. It steadies a winded fighter and braces the limbs.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 320000,
+      "sold_by": [
+        "ice-counter"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 560,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "ice-house-ice-hook",
+      "name": "Ice-House Ice Hook",
+      "floor": 96,
+      "rarity": "common",
+      "kind": "hook",
+      "describe": "A yew-shafted hook with an iron head, used to draw a cut block along the channel to the Slide. In a fight its point can pull a fighter off balance.",
+      "puts": "off-balance",
+      "lasts_ticks": 180,
+      "price": 260000,
+      "sold_by": [
+        "ice-counter"
+      ],
+      "making": {
+        "craft": "metalwork",
+        "station": "anvil",
+        "difficulty": 560,
+        "minutes": 90,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 2
+          }
+        ],
+        "parts": [
+          {
+            "id": "Mound Yew",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "ice-cutting-chisel",
+      "name": "Ice-Cutting Chisel",
+      "floor": 96,
+      "rarity": "common",
+      "kind": "knife",
+      "describe": "A short iron chisel for scoring the pond into squares before the saw enters the ice. The same edge can cut a leather tie or open a frozen seam.",
+      "puts": "bleeding",
+      "lasts_ticks": 120,
+      "price": 280000,
+      "sold_by": [
+        "ice-counter"
+      ],
+      "making": {
+        "craft": "metalwork",
+        "station": "anvil",
+        "difficulty": 580,
+        "minutes": 90,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 2
+          }
+        ],
+        "parts": [
+          {
+            "id": "Mound Yew",
+            "qty": 1
+          }
+        ]
+      }
+    }
+  ]
+}

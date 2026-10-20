@@ -2286,6 +2286,19 @@ Melt Char	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond th
 Melt Vendace	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
 The Red Rudd	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
 The Glass Eel	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
+Garth Rye	grain	96	safe-raw				the self-sown rye of the Straw Plot, ground for flat-bread
+Walk Pea	greens	96	safe-raw				the small green pod of the wild pea on the Walk Gable
+Walk Chain Pod	greens	96	poisonous-raw	violent-sickness			the long pod of the gable tree taken for the pea, whose poison no cooking removes
+Butt Bramble	fruit	96	safe-raw				the black berry of the Butts' banks
+Shed Kale	greens	96	safe-raw				the hardy leaf of the Shed's tubs
+Trough Carp	fish	96	dangerous-unless-prepared	food-poisoned		soak	warm-water carp, muddy until soaked
+Cutting Tench	fish	96	safe-raw				the general parasite caution only
+Cutting Roach	fish	96	safe-raw				the general parasite caution only
+Trough Goldfish	fish	96	safe-raw				the general parasite caution only
+Melt Eel	fish	96	safe-raw				the general parasite caution only
+Sump Blindfish	fish	96	safe-raw				the general parasite caution only
+The Sealed Pike	fish	96	safe-raw				the general parasite caution only
+The Blued Carp	fish	96	safe-raw				the general parasite caution only
 Roof Stonecrop	greens	99	safe-raw				the tart blue-green rosette of the drips
 Lead Spurge	greens	99	poisonous-raw	poisoning	1000		the blue-green milky plant taken for the stonecrop; it blisters the mouth and gut, and cooking does not take it out
 Silt Mustard	greens	99	safe-raw				the peppery rosette of the gutter silt
