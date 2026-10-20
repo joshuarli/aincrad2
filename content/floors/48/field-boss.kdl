@@ -188,7 +188,7 @@ text {
     term "cue" "hatch-caller-caller-stepping-down-from-the-sill" "the caller stepping down from the sill with the trident low"
     term "cue" "hatch-caller-trident-drawn-back-to-the-hip" "the trident drawn back to the hip"
     term "ability" "hatch-caller-dun-note" "dun note"
-    term "ability" "hatch-caller-sill-jab" "sill jab"
+    term "ability" "hatch-caller-sill-jab" "sill-edge jab"
     term "ability" "hatch-caller-spinner-fall" "spinner fall"
     term "ability" "hatch-caller-trident-drive" "trident drive"
     term "ability" "hatch-caller-bare-note" "bare note"

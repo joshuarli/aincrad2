@@ -2644,21 +2644,36 @@ fn a_judgment_marks_the_karma_course_and_is_said_when_pointed_at() {
 
 #[test]
 fn a_killers_karma_lane_is_drawn_where_the_course_is_exact_though_no_judgment_moved_it() {
-    let (saved,_)=climb();let world=&saved.world;
-    let ctx=context(saved);
-    let limit=i32::from(saved.content.renown.karma_limit);
-    let mut killers=0;
-    for player in &world.players {
-        let end=if let a2_sim::state::Life::Dead {at,..}=player.life {at} else {world.time};
-        let drawn=ctx.person_lifeline(player.id,None).contains("<b>Karma</b>");
-        let exact=ctx.karma_course_exact(player.id,end);
-        let moved=ctx.karma_course(player.id,end).iter().any(|(_,karma)|*karma!=0);
-        let killer=i32::from(player.renown.ceiling)<limit;
-        killers+=usize::from(killer);
-        // Whoever has a gauge by the world's record has a lane to match it, and an inexact course is neither.
-        assert_eq!(drawn,exact&&(moved||killer||!player.is_alive()),"{}: lane {drawn}, exact {exact}, moved {moved}, killer {killer}",player.id.0);
-    }
-    assert!(killers>0,"the test world has killers");
+    use a2_protocol::DuelTerms;
+    use a2_sim::{state::Life,violence::{ViolenceKind,ViolenceRecord}};
+    let mut saved=fixture();
+    let (killer,victim,witness)=(PlayerId(0),PlayerId(1),PlayerId(2));
+    let at=6*1440;
+    saved.world.time=SimTime(8*1440);
+    saved.world.chronicle.clear();
+    saved.world.violence.fights.clear();
+    saved.content.violence.kill_ceiling=0;
+    saved.content.violence.duel_kill_karma=0;
+    saved.world.players[killer.index()].renown.ceiling=0;
+    saved.world.players[killer.index()].renown.karma=0;
+    let duel=event(&mut saved,"duel",vec![killer,victim,killer],at);
+    saved.world.violence.fights.push(ViolenceRecord {
+        episode:a2_base::ids::EpisodeId(0),killers:[None,Some(killer)],fight:FightId(0),time:SimTime(at),pair:[killer,victim],
+        kind:ViolenceKind::Duel {promise:a2_base::ids::CommitmentId(0),terms:DuelTerms::FirstBlood,public:true},winner:Some(killer),dead:[false,true],harmed:[false,true],witnesses:vec![witness],event:duel,
+    });
+    let death=event(&mut saved,"death",vec![victim],at);
+    let cause=saved.content.monsters.len()+saved.content.bosses.len()+a2_content::runtime::DEATHS_OUTSIDE_A_FIGHT.len()+usize::try_from(killer.0).unwrap();
+    saved.world.chronicle[death.index()].value=i32::try_from(cause).unwrap();
+    saved.world.players[victim.index()].life=Life::Dead {at:SimTime(at),event:death};
+    let ctx=context(&saved);
+    let player=&saved.world.players[killer.index()];
+    let end=SimTime(at);
+    let course=ctx.karma_course(killer,end);
+    assert!(ctx.karma_course_exact(killer,end));
+    assert!(ctx.karma_judgments(killer,end).is_empty());
+    assert!(course.iter().all(|(_,karma)|*karma==0));
+    assert!(i32::from(player.renown.ceiling)<i32::from(saved.content.renown.karma_limit));
+    assert!(ctx.person_lifeline(killer,None).contains("<b>Karma</b>"));
 }
 
 #[test]

@@ -81,7 +81,7 @@ battle {
 text {
     term "cue" "rod-fencer-cane-rod-low-with-the-line-taut" "the long cane rod held low with the line taut"
     term "cue" "rod-fencer-line-going-slack" "the line going slack along the rod"
-    term "ability" "rod-fencer-placed-thrust" "placed thrust"
+    term "ability" "rod-fencer-placed-thrust" "slackline thrust"
     term "ability" "rod-fencer-feint-cast" "feint cast"
     term "equipment" "rod-fencer-rod" "rod"
     term "species" "rod-fencer" "rod fencer" plural="rod fencers"
