@@ -15,7 +15,7 @@ book "Streamfoot's Cook-Stone" {
     teaches "char-in-fulmar-fat"
     teaches "black-stream-mat-soup"
     teaches "stream-mat-broth"
-    teaches "salt-tea"
+    teaches "ridge-salt-tea"
     min-proficiency 0
     from how="shop" id="streamfoot-general"
     price 180000

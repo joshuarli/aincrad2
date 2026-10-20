@@ -158,11 +158,11 @@ recipe "black-stream-mat-soup" {
     in-book "Streamfoot's Cook-Stone"
 }
 
-recipe "salt-tea" {
+recipe "ridge-salt-tea" {
     craft "mixing"
     station "kitchen"
     tier "common"
-    makes "Salt Tea" qty=1
+    makes "Ridge Salt Tea" qty=1
     difficulty 440
     minutes 20
     ingredient "Fulmar Oil" 1

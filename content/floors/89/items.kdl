@@ -59,13 +59,13 @@ world {
         savour "grain"
         price 91500
     }
-    item "Salt Tea" {
+    item "Ridge Salt Tea" {
         rarity "common"
         kind "drink"
         buy-price 2800
         sell-price 700
     }
-    drink "Salt Tea" {
+    drink "Ridge Salt Tea" {
         kind "soft"
         strength 0
     }

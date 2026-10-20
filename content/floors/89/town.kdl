@@ -41,7 +41,7 @@ town "Streamfoot" {
     tavern "The Melt House"
     describe "A room against the dolerite foot of the Pillar, with a stone hearth and iron pots hanging from hooks. The hamlet melts its ice here, and a stranger pays a hand of cushion fuel for a pot of water; the Year Wall outside records the days the stream ran."
     house-dish "Coney Dumplings"
-    house-drink "Salt Tea"
+    house-drink "Ridge Salt Tea"
     kitchen-fee 8
     market-day 5
     grocer-lacks "Cream"
@@ -53,7 +53,7 @@ town "Streamfoot" {
 vendor "streamfoot-tavern" {
     location "Streamfoot"
     smith #false
-    stock "Salt Tea" price=2800
+    stock "Ridge Salt Tea" price=2800
 }
 
 vendor "streamfoot-grocer" {

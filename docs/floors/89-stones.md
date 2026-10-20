@@ -354,7 +354,7 @@ Design reasons the content does not state:
   the glare, which is the one piece of gear every buyer is told to buy first.
 - The cooks have coney stewed with flour dumplings, killifish dried in the Inbreath and eaten with flour, char fried in
   fulmar fat, Stream Mat soaked and simmered in a black soup with Lipside salt, and flatbread on a hot stone, and for
-  drink salt tea, which is hot water with a spoon of fulmar fat and a pinch of salt, the carriers' drink. Medicine is
+  drink Ridge Salt Tea, which is hot water with a spoon of fulmar fat and a pinch of salt, the carriers' drink. Medicine is
   the flower's seed rubbed on cracked skin, a felt bandage, and Lipside salt water for an eye struck by grit.
 - The keys that finish good gear come from fights read rightly: a Sandstone Grub's mouth plate, a Valley Skua's pinion,
   the Matron's wing bone, the Grinder's rasping plate, a Stone Coney's pelt, and the two fish of legend.
@@ -399,6 +399,7 @@ more, and the book writes what Streamfoot says.
 - **The fourth remedy.** The required count uses Stream Mat broth as a slow restorative. It uses the soup already described in the book and adds no new recipe.
 - **The eye-wash card effect.** The floor book gives salt water for grit in an eye. The card format has no eye condition, so the remedy uses the supported antidote effect for a poisoned fighter.
 - **The seed balm effect.** The book rubs the flower's oily seed into cracked skin. Its remedy card uses the supported tonic effect, braced, to represent relief after the dry-cold walk.
+- **The drink's name.** Floor 88 already uses Salt Tea, so Streamfoot's version is named Ridge Salt Tea to keep the two floor items distinct.
 - **The third shop weapon.** The book gives the Whet Bench three weapons, but the floor's card count leaves room for only two shop weapons beside the Grinder's reward. The Notch Wall Hook is hand-authored plain gear and is sold by the Whet Bench.
 - **Carded stock.** The required remedy and field-tool cards use the Whet Bench as their seller because it is Streamfoot's one named shop; the book names its equipment but does not describe those other goods there.
 - **Its real country.** The dry valleys of Antarctica: wind-cut stone on a pavement, pebbles of three faces, ground that
