@@ -10,7 +10,7 @@
       "safe": false,
       "hidden": false,
       "level_min": 76,
-      "level_max": 76,
+      "level_max": 77,
       "description": "The strip inside the limestone wall from the Lodge round to the Cote, cropped turf over thin soil with the nine Wall Yews standing against the stones and the Warren Bank under the wall, rabbit-earth in its slope. It is bright and windy and outside the household's reach; pennywort grows in the joints of the stone, a grit of old mortar lies on the turf in the dry weeks, and the Lower Gate is an arch in the inner wall forty paces from the Lodge.",
       "connects": [
         {
@@ -131,7 +131,7 @@
       "kind": "ruin",
       "safe": false,
       "hidden": false,
-      "level_min": 77,
+      "level_min": 76,
       "level_max": 77,
       "description": "Everything inside the Lychgate, a roof of yew shingle on four posts over a stone coffin-rest with an iron gate hung open. A path runs straight between the graves to the chapel door with the six Sighs standing along it, low stone cowls with slotted sides and white fans of droppings on the flags beneath, and the chapel stands at the foot of the keep wall with the household's eleven chest-tombs in its aisles.",
       "connects": [
@@ -181,7 +181,7 @@
       "kind": "dungeon",
       "safe": false,
       "hidden": false,
-      "level_min": 77,
+      "level_min": 76,
       "level_max": 77,
       "description": "The vault under the yard, down the crypt stair of the chapel and through the Charnel Gate, an iron grille rusted open. It runs the length of the yard under a vault of white stone with a row of niches at the height of a standing man's face down each side, a skull in every niche and long bones stacked above and below; yew roots come through the vault in red ropes and hang among the bones. The first niche on each side inside the gate is tall and shallow and has nothing in it.",
       "connects": [
