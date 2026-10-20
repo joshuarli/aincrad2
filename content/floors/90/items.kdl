@@ -1,0 +1,156 @@
+pack "world"
+
+world {
+    item "Crest Glider Wing-Rib" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 98800
+    }
+    item "Ridge Burrower Mouth Plate" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 102600
+    }
+    item "Pellet Beetle Hind Spur" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 106400
+    }
+    item "Ridge Worm Belt" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 154000
+    }
+    item "Clay Wright Comb-Spur" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 160000
+    }
+    item "Ridge Jerboa Pelt" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 166000
+    }
+    item "Clay Partridge Feather" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 172000
+    }
+
+    item "Crest Glider's Wing Rib" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Ridge Burrower's Mouth Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Pellet Beetle's Hind Spur" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "The Ridge Worm's Belt" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "The Clay Wright's Comb-Spur" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Weep Toothcarp" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 0
+        sell-price 2400
+    }
+    item "Crust Loach" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 0
+        sell-price 1800
+    }
+    item "Cistern Minnow" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 0
+        sell-price 1600
+    }
+    item "Cistern Crucian" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 0
+        sell-price 2800
+    }
+    item "Bore Barb" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 0
+        sell-price 2200
+    }
+    item "Bore Gudgeon" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 0
+        sell-price 2700
+    }
+    item "The Rain Fish" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "The Door Carp" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pot Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 91500
+        sell-price 22875
+    }
+    dish "Pot Bread" {
+        savour "grain"
+        price 91500
+    }
+    item "Vinegar Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 2100
+        sell-price 525
+    }
+    drink "Vinegar Water" {
+        kind "soft"
+        strength 0
+    }
+    item "Barley Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 2400
+        sell-price 600
+    }
+    drink "Barley Water" {
+        kind "soft"
+        strength 0
+    }
+}

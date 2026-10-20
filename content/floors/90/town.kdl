@@ -1,0 +1,91 @@
+pack "world"
+
+floor-life "90" {
+    weather "clear" 390
+    weather "wind" 430
+    weather "overcast" 180
+    weather-note "One stream of wind comes over the Windward Rim all day, working the ridges and carrying dust through the slits of the Last Ridge. The one rain fills the floor for an hour; the Wash runs for weeks afterward, then sinks beneath its crust."
+    scarce "wood"
+}
+
+location "Claypit" {
+    kind "town"
+    safe #true
+    level-min 95
+    level-max 95
+    inn-price 710000
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 660 780
+    tavern-session 1080 1200
+    tavern-session 1200 1380
+}
+
+edge "floor-90-stair" {
+    from "The Paved Room"
+    to "Claypit"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+town "Claypit" {
+    tavern "The Banked Fire"
+    describe "Four domes of clay stand on the open bank beside the Brick Floor, their charcoal kept under ash until the pots are ready. Claypit's households sit by the banked fire with barley water or vinegar cut with water; a stranger pays for the evening in fuel, grit or news brought up the Down Stair."
+    house-dish "Pot Bread"
+    house-drink "Vinegar Water"
+    kitchen-fee 8
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Eggs"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+}
+
+vendor "claypit-tavern" {
+    location "Claypit"
+    smith #false
+    stock "Vinegar Water" price=2100
+    stock "Barley Water" price=2400
+}
+
+vendor "claypit-grocer" {
+    location "Claypit"
+    smith #false
+    stock "Flour" price=170
+    stock "Salt" price=330
+}
+
+vendor "claypit-smith" {
+    location "Claypit"
+    smith #true
+}
+
+vendor "claypit-armorer" {
+    location "Claypit"
+    smith #false
+}
+
+vendor "claypit-apothecary" {
+    location "Claypit"
+    smith #false
+}
+
+vendor "claypit-general" {
+    location "Claypit"
+    smith #false
+    stock "Felt Veil" price=174000
+}
+
+vista "The Wash at the Weep" {
+    location "The Clay Wash"
+    describe "At the Weep the crust drops into shallow pools, each edged with Weep Reed. In the weeks of the run their surfaces carry the sky in a hand of red-brown water; the dry reed marks where the same wet line lies under the crust for the rest of the year."
+    best-at "run"
+}
+
+vista "The Last Ridge at Low Sun" {
+    location "The Last Ridge"
+    describe "From the Ridge End the rows of clay lie one behind another, their long shadows laid downwind. The Wash passes beside the black blade at the lip, and the threads of water and dust drift off together into the cloud below."
+    best-at "low-sun"
+}
