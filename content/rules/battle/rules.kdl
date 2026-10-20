@@ -88,7 +88,7 @@ rules {
     // Morale is a gauge of about a hundred points. Wounds alone never break anyone
     // (losing every point of vitality costs half of it); losing companions does.
     morale-ally-fell 25
-    morale-leader-fell 30
+    morale-leader-fell 32
     morale-ally-fled 12
     tempo-heartened-retreat-share 750
     tempo-first-ticks 24

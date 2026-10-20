@@ -1,8 +1,8 @@
 # Battle system status
 
-The current state of the checks and the open findings, measured on 2026-10-10 with
-`target/iteration` builds. What the system is: [../BATTLE.md](../BATTLE.md). How to add to
-it: [AUTHORING.md](AUTHORING.md).
+Most checks below were measured on 2026-10-10 with `target/iteration` builds. We rechecked
+`morale-cascade` on 2026-10-20. What the system is: [../BATTLE.md](../BATTLE.md). How to add
+to it: [AUTHORING.md](AUTHORING.md).
 
 ## Checks
 
@@ -12,7 +12,7 @@ it: [AUTHORING.md](AUTHORING.md).
 | Suite | Result |
 |---|---|
 | all but the two below | pass |
-| `morale-cascade` | **fails**: 54.7% of fights see a rout after the leader is removed, below the bound |
+| `morale-cascade` | passes: 62.5% of fights see a rout after the leader is removed, above the 60% bound |
 | `dependencies` | not evaluated here: `cargo metadata --offline` could not fetch a crate |
 | `--full` suites (`no-stalls`, `recorder-cost`) | not run for this pass |
 
@@ -46,23 +46,22 @@ for every lint column on the fifteen standard scenarios.
 
 ## Open findings
 
-1. `morale-cascade` is below its bound (above): a balance finding.
-2. The tournament findings above.
-3. Floors 2 to 10 are built and their abilities, bodies, wounds, statuses and boss phases
+1. The tournament findings above.
+2. Floors 2 to 10 are built and their abilities, bodies, wounds, statuses and boss phases
    are semantically reviewed, but their joint balance is not qualified: it needs a
    200-player, three-floor screening and the joint weapon and body matrix.
-4. World use of the guard, aim, closing-distance and feint knacks, of fighting styles and
+3. World use of the guard, aim, closing-distance and feint knacks, of fighting styles and
    of company orders is wired but unmeasured: count actual uses in fights before changing
    style rules.
-5. The injury distribution (permanent injuries and serious ones that mend per death, against
+4. The injury distribution (permanent injuries and serious ones that mend per death, against
    the 1 : 2-4 : 15-30 target) was last measured on forty Floor 1 worlds (2.0 and 11.0 per
    death) and must be re-measured with the ten-floor pack.
-6. A fight teaches the world one `monster-technique` belief per monster kind; resistances and
+5. A fight teaches the world one `monster-technique` belief per monster kind; resistances and
    technique learning are not exported.
-7. The `recall-wound` phrase key is never requested by the full tier (`recall` in
+6. The `recall-wound` phrase key is never requested by the full tier (`recall` in
    `crates/battle-text/src/narrate.rs` is called with `wounds` off; a carried wound is told
    by the `entered-hurt` sentence); delete it or use it.
-8. `crates/protocol/src/observation.rs` documents a `craft-prosthetic` verb that does not
+7. `crates/protocol/src/observation.rs` documents a `craft-prosthetic` verb that does not
    exist; a prosthetic is made with `make` and a patient.
 
 ## Where to start
