@@ -1,0 +1,37 @@
+pack "world"
+
+key "Pane Bee Wing-Case" {
+    from how="drop" id="Pane Bee"
+    harvest part="left-flank" state="broken"
+    chance 300
+}
+
+key "Aphid Shepherd Jaw" {
+    from how="drop" id="Aphid Shepherd"
+    harvest part="head" state="broken"
+    chance 300
+}
+
+key "Orchid Mantis Petal-Limb" {
+    from how="drop" id="Orchid Mantis"
+    harvest part="left-forelimb" state="broken"
+    chance 300
+}
+
+key "Putty Termite Paste" {
+    from how="drop" id="Putty Termite"
+    harvest part="head" state="broken"
+    chance 300
+}
+
+key "Nepent Lid" {
+    from how="boss-part" id="The Pot-Bound Nepent"
+    harvest part="cap" state="broken"
+    chance 1000
+}
+
+key "Queen Cell" {
+    from how="boss-part" id="The Marked Queen"
+    harvest part="left-flank" state="broken"
+    chance 1000
+}

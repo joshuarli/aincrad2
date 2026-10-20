@@ -4,10 +4,6 @@ A hill of grey limestone hollowed from end to end, with a river down its length,
 cloud that forms indoors and, at the mouth, a hamlet that keeps a lamp in every window day and night. The feared floor of the Islands: three
 ordinary creatures, two of which wait to be reached for or stepped past, and a dark and a ledge that kill more than they do.
 
-This book comes before the floor's content: there is no directory for floor 87 in the tree and `content/pack.kdl` does not
-list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [81-90-stratum.md](81-90-stratum.md); the words,
-cards and KDL are written from here, and this page keeps the design reasons they will not state.
-
 ## The country
 
 The eighty-seventh floor is a hill. From the rim the ground climbs over a belt of broken grey rock to a cliff, and in the
@@ -446,3 +442,6 @@ company, and says no more than this, as the spine requires of the floors above 8
   stream; its plates are the Doorstep's tiles, falling in the afternoon and swept into the river by dusk; the Drain's rain
   comes out of the roof for its three weeks; felt comes down to Lampmouth and the Wool Camp's beds buy its guano; and the porters
   of Lampmouth are the two households that carry between the two stairs.
+- **Against the combat pack.** The shop's knife, spear, felt coat, cap and shield have plain gear models. The cards leave the
+  Nest-Iron, Climber's Hook and Feeling Stick as exploration tools, without combat effects. Their forms and names are described
+  in the country and gear sections, but the book gives no combat use for them.

@@ -1,0 +1,77 @@
+pack "world"
+
+dwelling "Bare Door Room" {
+    location "Claypit"
+    rung "let-room"
+    rent-weekly 420000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "The lowest hollow of the Middle Ridge, with four beds cut in its wall and mats of Weep Reed. The keeper listens at the back wall before a stranger lies down."
+    drawback "A changed note through the ridge wakes the keeper to test the wall before dawn."
+}
+
+dwelling "Tall Ridge Hollow" {
+    location "Claypit"
+    rung "let-room"
+    rent-weekly 580000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room cut into the Tall Ridge's lee face, its brick mouth looking down the Wash toward the Last Ridge. Each notch along its bristlecone door marks a move by the household that carries it."
+    drawback "The wind works at the ridge behind the bed, and the listener tests its note each dusk."
+}
+
+dwelling "Listener's Room" {
+    location "Claypit"
+    rung "let-room"
+    rent-weekly 620000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A hollow on the Middle Ridge with a fired pot hung beside the door for the household that walks the faces at dusk. The back wall holds the low note of the wind."
+    drawback "The listener comes by every evening, lays the pot to the wall and asks everyone inside to keep still."
+}
+
+dwelling "Weep-Reed Room" {
+    location "Claypit"
+    rung "let-room"
+    rent-weekly 710000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A hollow above the Lid Row, with a narrow window onto the Wash and a floor mat woven from reed cut at the Weep. Its doorway faces away from the wind stream."
+    drawback "The reed mats are lifted and beaten outside whenever the dry dust settles from the roof."
+}
+
+dwelling "Brick-Floor House" {
+    location "Claypit"
+    rung "lease"
+    rent-weekly 2920000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "bench"
+    furnish-slots 6
+    describe "A wide hollow above the Brick Floor, with a kitchen under a clay hood, a larder cut cool into the ridge and a bench for a household that casts and fires its year's pots."
+    drawback "When the run comes, the household's work takes the whole bank and the rooms are empty until the bricks are laid."
+}
+
+dwelling "Old Ridge House" {
+    location "Claypit"
+    rung "lease"
+    rent-weekly 3380000
+    beds 5
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "A broad hollow in the lee of the Old Ridge, with a cellar cut down through its year-layers, a kitchen and a potter's bench. The door has a long line of household marks pressed into its bristlecone edge."
+    drawback "A slab falling anywhere in the hollowed Old Ridge sends a ringing shudder through the back wall."
+}

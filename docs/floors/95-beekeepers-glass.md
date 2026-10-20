@@ -219,7 +219,9 @@ and the **Forcing Rhubarb** in the Forcing Dark. At the Glass End the **Burr Vin
 draught. Outside there is only **Box** and turf, cut to the same height.
 The **Pane Bee** is the herbivore the rest is arranged round. She works the bloom of her pane, nectar and pollen, and
 nothing else, and what she makes of it is honey, which the household takes and she does not eat; the honey of a pane
-tastes of the pane. The **Pot Aphid** feeds on the sap of Pot Heliotrope on the Staging, and the **Aphid Shepherd**
+tastes of the pane. In the country cards she is met in the Glass End, the Long Range and the Palm Court; the Box Walks,
+Straw Walk and Water House stay open but have no encounters. The **Pot Aphid** feeds on the sap of Pot Heliotrope on
+the Staging, and the **Aphid Shepherd**
 feeds on the Pot Aphid's honeydew and keeps the herd from everything that would eat it, the mantis and the wren. The
 **Sash Moth** is a small white moth whose caterpillar strips Stove Grape leaves and whose adult comes to the open Cup
 Orchids at night; the **Sash Hoverfly** works the Mimosa and Lemon blossom by day and is eaten by the mantis, as the
@@ -447,6 +449,8 @@ nothing. Floor 95 is not a stopper's floor, and the company's count here is one,
   the Stove-House: here they are one building, the hub on the ground and the tower the Stack standing out of it. The
   sketch's cost of an open vent is the cold it lets in; here the cold also chills a fighter in its lane, and the holder
   of the cord is out of the fight. The white dot is the line's own marking and not paint, so every new queen carries it.
+  The card model compresses the eight separate queen cells into one breakable swarm flank and three boss phases; it does
+  not give each cell its own breakable part or each new queen an independent boss body.
   The spine's kin column lists bats and moths and wasps and hornets; the book holds none as a creature, and the Sash
   Moth and Sash Hoverfly are only what the mantis eats.
 - **Against floors 92, 93, 94 and 96.** None. The cress comes up from 93, the cedar from 94 and the pickles from 92; the
@@ -457,4 +461,9 @@ nothing. Floor 95 is not a stopper's floor, and the company's count here is one,
 - **Against the spine.** None. The ice-house melt comes in by lead, the overflow goes through the floor, the straw falls
   on the Straw Walk, the seed goes over the rim, the tower shows cold iron, rust and straw, the sound is the stove
   drawing, the edge is the Glass End at sunset, the day is the swarm, and the trace is the pane.
+- **Card map.** The country cards give separate open zones to the Glass End, Straw Walk, Box Walks, Long Range, Water
+  House and Palm Court. The Forcing Dark and Dead Cistern are hidden zones; the Stack is the labyrinth and the Glass
+  Gallery is its boss room. Ground cards cover the town, both hidden rooms and all six open zones; the three level cards
+  carry the Stack's grounds. The Vinery, Orchid House, Tank House, Rain Butts and Pit Frames remain parts of their larger
+  places, and the three waters use the nearest named country zones.
 

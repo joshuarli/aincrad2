@@ -1,0 +1,128 @@
+pack "world"
+
+material "Salt Cat's Pelt" {
+    stock "hide"
+    worth 2400
+}
+
+item "Salt Seam Pry-Pick" {
+    rarity "common"
+    kind "weapon"
+    weapon-type "ice-axe"
+    attack 130
+    per-plus 4
+    max-plus 6
+    durability 410
+    buy-price 0
+    sell-price 0
+}
+
+item "Plate-Splitting Axe" {
+    rarity "common"
+    kind "weapon"
+    weapon-type "hand-axe"
+    attack 130
+    per-plus 4
+    max-plus 6
+    durability 400
+    buy-price 0
+    sell-price 0
+}
+
+item "Camp Herding Staff" {
+    rarity "common"
+    kind "weapon"
+    weapon-type "staff"
+    attack 130
+    per-plus 4
+    max-plus 6
+    durability 430
+    buy-price 0
+    sell-price 0
+}
+
+item "Wool-Sling" {
+    rarity "common"
+    kind "weapon"
+    weapon-type "sling"
+    attack 130
+    per-plus 4
+    max-plus 6
+    durability 380
+    buy-price 0
+    sell-price 0
+}
+
+item "Llama-Felt Coat" {
+    rarity "common"
+    kind "armor"
+    armor-slot "torso"
+    defense 45
+    durability 430
+    buy-price 0
+    sell-price 0
+}
+
+item "Felt Veil" {
+    rarity "common"
+    kind "armor"
+    armor-slot "head"
+    defense 24
+    durability 300
+    buy-price 0
+    sell-price 0
+}
+
+item "Felt Mittens" {
+    rarity "common"
+    kind "armor"
+    armor-slot "arms"
+    defense 32
+    durability 340
+    buy-price 0
+    sell-price 0
+}
+
+item "Bone-Hoop Felt Shield" {
+    rarity "common"
+    kind "armor"
+    armor-slot "shield"
+    defense 42
+    durability 360
+    buy-price 0
+    sell-price 0
+}
+
+key "Salt Cat's Ear Tuft" {
+    from how="drop" id="Salt Cat"
+    harvest part="head" state="broken"
+    chance 300
+}
+
+key "Vicuña Stud's Hoof" {
+    from how="drop" id="Vicuña Stud"
+    harvest part="left-hindleg" state="broken"
+    chance 300
+}
+
+key "Salt Puma's Haunch Sinew" {
+    from how="boss-part" id="The Salt Puma"
+    harvest part="left-hindleg" state="broken"
+    chance 1000
+}
+
+key "Lip Condor's Wing Quill" {
+    from how="boss-part" id="The Lip Condor"
+    harvest part="left-wing" state="broken"
+    chance 1000
+}
+
+key "The Mirror Fish" {
+    from how="fish" id="The Rain-Lake"
+    chance 1000
+}
+
+key "The Blue Eye" {
+    from how="fish" id="The Eyes"
+    chance 1000
+}

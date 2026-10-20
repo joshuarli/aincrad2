@@ -1,0 +1,406 @@
+pack "world"
+
+item "Isle Viscacha Meat" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Isle Viscacha Meat" {
+    group "game"
+    from how="game" id="Isle Viscacha"
+    prepare "cook-through"
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Lake Flamingo Meat" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Lake Flamingo Meat" {
+    group "game"
+    from how="game" id="Lake Flamingo"
+    prepare "cook-through"
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Dried Llama" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Dried Llama" {
+    group "red-meat"
+    from how="shop" id="lipside-general"
+}
+
+item "Llama Fat" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Llama Fat" {
+    group "spice"
+    from how="shop" id="lipside-general"
+}
+
+item "Fringe Quinoa" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Fringe Quinoa" {
+    group "grain"
+    from how="garden" id="Wool Camp Beds"
+    prepare "soak"
+    raw-risk "food-poisoned"
+}
+
+find "Fringe Quinoa" {
+    location "The Isle"
+    hours 6 16
+    rule "settles-stomach"
+}
+
+item "Frost Potato" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Frost Potato" {
+    group "grain"
+    from how="garden" id="Wool Camp Beds"
+    prepare "boil"
+    raw-risk "food-poisoned"
+}
+
+find "Frost Potato" {
+    location "The Isle"
+    hours 6 16
+    rule "settles-stomach"
+}
+
+item "Fringe Aconite" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Fringe Aconite" {
+    group "grain"
+    from how="garden" id="Wool Camp Beds"
+    raw-risk "poisoning"
+}
+
+find "Fringe Aconite" {
+    location "The Isle"
+    hours 6 16
+    look-alike "Frost Potato" cooked-as="Aconite Stew" difficulty=760 chance=120 harm="poisoning" trained="The Frost Potato is a small brown tuber with a blunt crown. Fringe Aconite grows at the peat's wet edge under a blue hooded flower, and its finger-long tuber is narrow and sharply pointed."
+}
+
+item "Pan Bloom" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Pan Bloom" {
+    group "greens"
+    from how="forage" id="The Fields"
+}
+
+find "Pan Bloom" {
+    location "The Fields"
+    hours 8 13
+    rule "settles-stomach"
+}
+
+item "Eye Shrimp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Eye Shrimp" {
+    group "fish"
+    from how="forage" id="The Fields"
+}
+
+find "Eye Shrimp" {
+    location "The Fields"
+    hours 8 13
+    rule "settles-stomach"
+}
+
+item "Isle Lichen" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Isle Lichen" {
+    group "greens"
+    from how="forage" id="The Isle"
+}
+
+find "Isle Lichen" {
+    location "The Isle"
+    hours 7 16
+    rule "settles-stomach"
+}
+
+item "Isle Cushion Resin" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+item "Cold Flower" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Cold Flower" {
+    group "greens"
+    from how="forage" id="The Isle"
+}
+
+find "Cold Flower" {
+    location "The Isle"
+    hours 7 10
+}
+
+ingredient "Isle Cushion Resin" {
+    group "spice"
+    from how="forage" id="The Isle"
+}
+
+find "Isle Cushion Resin" {
+    location "The Isle"
+    hours 8 16
+}
+
+fare-rule "Salt-Baked Viscacha" {
+    rule "warms" amount=180 condition="warmed-through"
+}
+
+recipe "salt-baked-viscacha" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Salt-Baked Viscacha" qty=1
+    difficulty 480
+    minutes 180
+    ingredient "Isle Viscacha Meat" 2
+    ingredient "Salt" 2
+    step "cook-through"
+    servings 2
+}
+
+item "Quinoa Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 180000
+    sell-price 45000
+}
+
+dish "Quinoa Broth" {
+    savour "grains"
+    price 180000
+}
+
+fare-rule "Quinoa Broth" {
+    rule "settles-stomach"
+}
+
+recipe "quinoa-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Quinoa Broth" qty=1
+    difficulty 440
+    minutes 120
+    ingredient "Fringe Quinoa" 3
+    ingredient "Salt" 1
+    step "soak"
+    servings 2
+}
+
+item "Frost Potato and Llama" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 220000
+    sell-price 55000
+}
+
+dish "Frost Potato and Llama" {
+    savour "red-meat"
+    price 220000
+}
+
+fare-rule "Frost Potato and Llama" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "frost-potato-and-llama" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Frost Potato and Llama" qty=1
+    difficulty 460
+    minutes 150
+    ingredient "Frost Potato" 2
+    ingredient "Dried Llama" 1
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Aconite Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 180000
+    sell-price 45000
+}
+
+dish "Aconite Stew" {
+    savour "greens"
+    price 180000
+}
+
+recipe "aconite-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Aconite Stew" qty=1
+    difficulty 400
+    minutes 120
+    ingredient "Fringe Aconite" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Salt-Baked Flamingo" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 300000
+    sell-price 75000
+}
+
+dish "Salt-Baked Flamingo" {
+    savour "white-meat"
+    price 300000
+}
+
+fare-rule "Salt-Baked Flamingo" {
+    rule "settles-stomach"
+}
+
+recipe "salt-baked-flamingo" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Salt-Baked Flamingo" qty=1
+    difficulty 500
+    minutes 180
+    ingredient "Lake Flamingo Meat" 1
+    ingredient "Salt" 2
+    step "cook-through"
+    servings 2
+}
+
+item "Eye Pupfish Fried Whole" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 120000
+    sell-price 30000
+}
+
+dish "Eye Pupfish Fried Whole" {
+    savour "white-meat"
+    price 120000
+}
+
+fare-rule "Eye Pupfish Fried Whole" {
+    rule "settles-stomach"
+}
+
+recipe "eye-pupfish-fried-whole" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Eye Pupfish Fried Whole" qty=1
+    difficulty 420
+    minutes 75
+    ingredient "Eye Pupfish" 3
+    ingredient "Llama Fat" 1
+    servings 2
+}
+
+item "Salt Flatbread" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 80000
+    sell-price 20000
+}
+
+dish "Salt Flatbread" {
+    savour "grains"
+    price 80000
+    keeps #true
+}
+
+fare-rule "Salt Flatbread" {
+    rule "settles-stomach"
+}
+
+recipe "salt-flatbread" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Salt Flatbread" qty=2
+    difficulty 320
+    minutes 90
+    ingredient "Flour" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Salt Cat" {
+    loves "Isle Viscacha Meat" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A cat that has crossed the crust for its quarry pauses over the smell of viscacha meat, while pepper sends it back to the ridge."
+}
+
+creature-taste "Salt Puma" {
+    loves "Dried Llama" does="stops-to-eat"
+    hates "Isle Cushion Resin" does="driven-off"
+    note "The puma follows the smell of a llama laid across the Main Lane, while the resin smoke of the Isle drives it off the ridge."
+}
+
+gift-rule "Three at the Door" {
+    welcome "curiosity" 0
+}
+
+gift-rule "Salt-Lifting Sixth" {
+    welcome "sociability" 0
+}

@@ -1,0 +1,93 @@
+pack "world"
+
+plot "Claypit barley pots" {
+    location "Claypit"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Claypit onion pots" {
+    location "Claypit"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+item "Wash Barley Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 8
+    sell-price 2
+}
+
+item "Ridge Onion Bulblet" {
+    rarity "common"
+    kind "seed"
+    buy-price 12
+    sell-price 3
+}
+
+item "Wash Barley" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 1200
+}
+
+ingredient "Wash Barley" {
+    group "grain"
+    from how="garden"
+}
+
+item "Wash Darnel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 1
+}
+
+ingredient "Wash Darnel" {
+    group "grain"
+    from how="garden"
+    raw-risk "violent-sickness"
+}
+
+item "Ridge Onion" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 900
+}
+
+ingredient "Ridge Onion" {
+    group "greens"
+    from how="garden"
+}
+
+crop "Wash Barley" {
+    seed "Wash Barley Seed"
+    days 80
+    yield 2
+    season "spring" yield=1000
+    season "summer" yield=1000
+    season "autumn" yield=1000
+    season "winter" yield=1000
+    hardy #true
+    thirst 1
+    blight 6
+    stray "Wash Darnel" chance=80
+}
+
+crop "Ridge Onion" {
+    seed "Ridge Onion Bulblet"
+    days 100
+    yield 2
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=700
+    hardy #true
+    thirst 2
+    blight 4
+}

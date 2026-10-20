@@ -1,0 +1,22 @@
+pack "world"
+
+item "Streamfoot's Cook-Stone" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 180000
+    sell-price 45000
+}
+
+book "Streamfoot's Cook-Stone" {
+    craft "cooking"
+    teaches "floor-baked-flatbread"
+    teaches "coney-dumplings"
+    teaches "dried-thaw-fish"
+    teaches "char-in-fulmar-fat"
+    teaches "black-stream-mat-soup"
+    teaches "stream-mat-broth"
+    teaches "ridge-salt-tea"
+    min-proficiency 0
+    from how="shop" id="streamfoot-general"
+    price 180000
+}

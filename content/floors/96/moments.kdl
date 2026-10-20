@@ -1,0 +1,53 @@
+pack "world"
+
+moment "The rack rings its scale" {
+    title "The rack rings its scale"
+    describe "A draught reaches the Rack Walk and sets the blades against their slots, a hundred thin notes rising and settling without a tune. In the Burnishing Shed, the forty-slot rack answers when the door opens, with one gap where the scale should continue."
+    location "The Rack Walk"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 18
+    days 0 65535
+    notice 430
+    weather "wind"
+}
+
+moment "White sweep over the Roof" {
+    title "White sweep over the Roof"
+    describe "The afternoon barrow tips from the balustrade above, and white marble dust hangs below the rim before it settles on the thatch. A chip clicks against a vent chimney and rolls down the turf."
+    location "The Butts"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 13 17
+    days 0 65535
+    notice 420
+    weather "wind"
+}
+
+moment "The hare at the open water" {
+    title "The hare at the open water"
+    describe "At the foot of the Armoury, the Stair Basin's outflow falls onto a flat slab and keeps its small pool free of ice. A hare drinks at the rim of Trough Green, then slips back toward the thatched mound."
+    location "The Ice Yard"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 9
+    days 0 65535
+    notice 420
+    weather "clear"
+}
+
+moment "The pond gives a low note" {
+    title "The pond gives a low note"
+    describe "Before light, a cutter strikes the Ice Post with a mallet. The thin ice rings high; when the sheet has grown thick enough, the note falls low and the Shed takes up its saws."
+    location "The Ice Yard"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 4 7
+    days 0 65535
+    notice 500
+    weather "clear"
+}

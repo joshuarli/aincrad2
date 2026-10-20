@@ -1,0 +1,11 @@
+pack "world"
+
+game "Stone Coney" {
+    location "The Net Valley"
+    meat "Stone Coney Meat"
+    stock 2
+    regrow 2
+    wariness 340
+    hide 1
+    bone 1
+}
