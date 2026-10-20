@@ -6,7 +6,7 @@ floor-life "94" {
     weather "overcast" 260
     weather "fog" 80
     weather-note "The Walk holds the draught from the open rim low among the numbered trees. A warm brook crosses the floor from the glasshouse above, and its steam clings to the crowns."
-    scarce "iron"
+    scarce "metal"
 }
 
 location "The Potting Shed" {
@@ -29,29 +29,28 @@ edge "floor-94-stair" {
 }
 
 town "The Potting Shed" {
-    tavern "The Warm Wall"
+    tavern "The Hotbed"
     describe "The Shed stands at the Herbarium's foot, with the Lookout Tree beyond its yard and the labelled Walk beginning at the first stake."
-    house-dish "Chestnut Cakes"
+    house-dish "Hotbed Cress Soup"
     house-drink "Chestnut Roast"
     kitchen-fee 8
-}
-
-vendor "potting-shed-warm-wall" {
-    location "The Potting Shed"
-    smith #false
 }
 
 vendor "potting-shed-smith" {
     location "The Potting Shed"
     smith #true
+    stock "Pole Pruner" price=620976
+    stock "Billhook" price=645000
+    stock "Grafting Knife" price=640000
+    stock "Stake-Mallet" price=610000
+    stock "Mattock" price=690000
 }
 
 vendor "potting-shed-general" {
     location "The Potting Shed"
     smith #false
-}
-
-vendor "potting-shed-apothecary" {
-    location "The Potting Shed"
-    smith #false
+    stock "Woodward's Apron" price=2100000
+    stock "Woodward's Gaiters" price=2045039
+    stock "Woodward's Hat" price=900000
+    stock "Seed-Sieve Shield" price=1100000
 }

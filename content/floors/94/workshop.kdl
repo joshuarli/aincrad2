@@ -10,39 +10,4 @@ world {
         stock "soil"
         worth 110
     }
-
-    material "Flax Canvas" {
-        stock "fibre"
-        worth 140
-    }
-
-    item "Woodward's Gaiters" {
-        rarity "common"
-        kind "armor"
-        armor-slot "legs"
-        defense 18
-        durability 400
-        buy-price 0
-        sell-price 0
-    }
-
-    item "Veiled Gardener's Hat" {
-        rarity "common"
-        kind "armor"
-        armor-slot "head"
-        defense 17
-        durability 400
-        buy-price 0
-        sell-price 0
-    }
-
-    item "Seed-Sieve Round" {
-        rarity "common"
-        kind "armor"
-        armor-slot "shield"
-        defense 23
-        durability 400
-        buy-price 0
-        sell-price 0
-    }
 }

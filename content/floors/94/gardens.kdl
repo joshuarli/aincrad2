@@ -27,6 +27,7 @@ crop "Bed Orach" {
     season "spring" yield=1000
     season "summer" yield=1000
     thirst 4
+    blight 0
 }
 
 crop "Bed Purslane" {
@@ -36,4 +37,5 @@ crop "Bed Purslane" {
     season "spring" yield=1000
     season "summer" yield=1000
     thirst 3
+    blight 0
 }

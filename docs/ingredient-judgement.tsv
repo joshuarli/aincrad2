@@ -2272,7 +2272,7 @@ Arch Fig	fruit	94	safe-raw				The small purple fig of the strangler fig of the h
 Pool Rice	grain	94	dangerous-unless-prepared	food-poisoned		boil	The wild rice of the cypress shallows, gripe-making raw.
 Bed Orach	greens	94	safe-raw				The soft arrow-leaved green of the Shed's beds.
 Bed Purslane	greens	94	safe-raw				The fat-leaved succulent of the Shed's beds.
-Stump Oyster	mushroom	94	dangerous-unless-prepared	food-poisoned		cook-through	The grey shelf on the cut stumps, gut-irritating raw.
+Stump Oyster	mushroom	94	dangerous-unless-prepared	food-poisoned		boil	The grey shelf on the cut stumps, gut-irritating raw.
 Stump Flame	mushroom	94	poisonous-raw	violent-sickness		none	The orange shelf taken for the oyster; cooking leaves the harm in.
 Pool Bowfin	fish	94	dangerous-unless-prepared	food-poisoned		soak	Cypress-pool fish, muddy until soaked.
 Head Bream	fish	94	safe-raw				The general parasite caution only.

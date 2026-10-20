@@ -21,7 +21,7 @@ fish "The Knee Gar" {
 }
 
 water "The Shed Basin" {
-    location "The Potting Shed"
+    location "The Herbarium Yard"
     describe "The Head fills a brick basin in the Herbarium yard. Bream feed along the brick and what the overflow brings; roach take the film and midge larvae in the shallows."
     stock-per-day 70
     named-fish "The Overflow Sturgeon"
@@ -30,7 +30,7 @@ water "The Shed Basin" {
 }
 
 water "The Arboretum Brook" {
-    location "The Potting Shed"
+    location "The Walk of Nine Woods"
     describe "The warm Brook runs from the Head under the Shed, across the Walk, and through plank bridges. Gudgeon hold to gravel; sticklebacks shelter under the banks."
     stock-per-day 60
     catch "Brook Gudgeon" weight=550 min-proficiency=0
@@ -38,7 +38,7 @@ water "The Arboretum Brook" {
 }
 
 water "The Cypress Pool" {
-    location "The Potting Shed"
+    location "The Walk of Nine Woods"
     describe "The Brook widens under the bald cypresses, whose knees stand in rows out of the black water. Pool Sunfish take larvae and rice seed; the bowfin hunts them."
     stock-per-day 50
     named-fish "The Knee Gar"

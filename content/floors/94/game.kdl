@@ -1,7 +1,7 @@
 pack "world"
 
 game "Walk Hare" {
-    location "The Arboretum Lawns"
+    location "The Walk of Nine Woods"
     meat "Field Hare"
     stock 10
     regrow 2
@@ -9,7 +9,7 @@ game "Walk Hare" {
 }
 
 game "Mast Pigeon" {
-    location "The Cedar Glade"
+    location "The Walk of Nine Woods"
     meat "Game Bird"
     stock 8
     regrow 2

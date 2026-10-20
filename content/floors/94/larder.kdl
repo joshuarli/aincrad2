@@ -8,7 +8,7 @@ item "Walk Chestnut" {
 }
 ingredient "Walk Chestnut" {
     group "grain"
-    from how="forage" id="The Mist Wood"
+    from how="forage" id="The Walk of Nine Woods"
 }
 
 item "Walk Conker" {
@@ -19,7 +19,7 @@ item "Walk Conker" {
 }
 ingredient "Walk Conker" {
     group "grain"
-    from how="forage" id="The Mist Wood"
+    from how="forage" id="The Walk of Nine Woods"
     raw-risk "violent-sickness"
 }
 
@@ -31,7 +31,7 @@ item "Arch Fig" {
 }
 ingredient "Arch Fig" {
     group "fruit"
-    from how="forage" id="The Fig Hall"
+    from how="forage" id="The Walk of Nine Woods"
 }
 
 item "Pool Rice" {
@@ -42,7 +42,7 @@ item "Pool Rice" {
 }
 ingredient "Pool Rice" {
     group "grain"
-    from how="forage" id="The Cypress Pool"
+    from how="forage" id="The Walk of Nine Woods"
     raw-risk "food-poisoned"
     prepare "boil"
 }
@@ -77,8 +77,9 @@ item "Stump Oyster" {
 }
 ingredient "Stump Oyster" {
     group "mushroom"
-    from how="forage" id="The Lopped Rows"
+    from how="forage" id="The Walk of Nine Woods"
     raw-risk "food-poisoned"
+    prepare "boil"
 }
 
 item "Stump Flame" {
@@ -89,7 +90,7 @@ item "Stump Flame" {
 }
 ingredient "Stump Flame" {
     group "mushroom"
-    from how="forage" id="The Lopped Rows"
+    from how="forage" id="The Walk of Nine Woods"
     raw-risk "violent-sickness"
 }
 
@@ -207,25 +208,25 @@ recipe "chestnut-cakes" {
     servings 4
 }
 
-item "Arch Fig Stew" {
+item "Arch Fig with Honey" {
     rarity "common"
     kind "food"
     buy-price 0
     sell-price 110000
 }
-dish "Arch Fig Stew" {
+dish "Arch Fig with Honey" {
     savour "sweet"
     price 440000
 }
-recipe "arch-fig-stew" {
+recipe "arch-fig-with-honey" {
     craft "cooking"
     station "kitchen"
     tier "common"
-    makes "Arch Fig Stew" qty=1
+    makes "Arch Fig with Honey" qty=1
     difficulty 470
     minutes 50
     ingredient "Arch Fig" 4
-    ingredient "Honey" 1
+    ingredient "Lemon Pane Honey" 1
     servings 4
 }
 
@@ -247,8 +248,30 @@ recipe "boiled-pool-rice" {
     difficulty 460
     minutes 45
     ingredient "Pool Rice" 4
-    ingredient "Salt" 1
+    ingredient "Bed Orach" 2
     step "boil"
+    servings 4
+}
+
+item "Hotbed Cress Soup" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 80000
+}
+dish "Hotbed Cress Soup" {
+    savour "greens"
+    price 320000
+}
+recipe "hotbed-cress-soup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hotbed Cress Soup" qty=1
+    difficulty 400
+    minutes 35
+    ingredient "Steam Cress" 4
+    ingredient "Salt" 1
     servings 4
 }
 
@@ -271,7 +294,7 @@ recipe "fried-stump-oyster" {
     minutes 35
     ingredient "Stump Oyster" 4
     ingredient "Salt" 1
-    step "fry"
+    step "boil"
     servings 4
 }
 
@@ -295,6 +318,92 @@ recipe "soaked-pool-bowfin" {
     ingredient "Pool Bowfin" 2
     ingredient "Salt" 1
     step "soak"
-    step "fry"
     servings 4
+}
+
+item "Hare Stewed with Purslane" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 140000
+}
+dish "Hare Stewed with Purslane" {
+    savour "red-meat"
+    price 560000
+}
+recipe "hare-stewed-with-purslane" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hare Stewed with Purslane" qty=1
+    difficulty 480
+    minutes 70
+    ingredient "Field Hare" 2
+    ingredient "Bed Purslane" 2
+    ingredient "Salt" 1
+    servings 4
+}
+
+item "Clay-Baked Mast Pigeon" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 120000
+}
+dish "Clay-Baked Mast Pigeon" {
+    savour "red-meat"
+    price 480000
+}
+recipe "clay-baked-mast-pigeon" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Clay-Baked Mast Pigeon" qty=1
+    difficulty 480
+    minutes 65
+    ingredient "Game Bird" 2
+    ingredient "Salt" 1
+    servings 4
+}
+
+item "Cedar-Grilled Head Bream" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 110000
+}
+dish "Cedar-Grilled Head Bream" {
+    savour "fish"
+    price 440000
+}
+recipe "cedar-grilled-head-bream" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cedar-Grilled Head Bream" qty=1
+    difficulty 450
+    minutes 50
+    ingredient "Head Bream" 2
+    servings 4
+}
+
+recipe "make-grafting-wax" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Grafting Wax" qty=1
+    difficulty 520
+    minutes 40
+    ingredient "Taproot's Gall-Resin" 1
+    ingredient "Mutton Tallow" 1
+}
+
+recipe "make-bed-purslane-poultice" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Bed Purslane Poultice" qty=1
+    difficulty 420
+    minutes 20
+    ingredient "Bed Purslane" 2
 }

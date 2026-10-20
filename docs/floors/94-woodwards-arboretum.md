@@ -370,7 +370,7 @@ Fodder entries: Lawn Clover for the hare; Walk Chestnut and cedar seed for the p
 | Pool Rice | grain | dangerous-unless-prepared, food-poisoned, boil | the wild rice of the cypress shallows, gripe-making raw |
 | Bed Orach | greens | safe-raw | the soft arrow-leaved green of the Shed's beds |
 | Bed Purslane | greens | safe-raw | the fat-leaved succulent of the Shed's beds |
-| Stump Oyster | mushroom | dangerous-unless-prepared, food-poisoned, cook-through | the grey shelf on the cut stumps, gut-irritating raw |
+| Stump Oyster | mushroom | dangerous-unless-prepared, food-poisoned, boil | the grey shelf on the cut stumps, gut-irritating raw |
 | Stump Flame | mushroom | poisonous-raw, violent-sickness, no preparation | the orange shelf taken for the oyster; cooking leaves the harm in |
 | Pool Bowfin | fish | dangerous-unless-prepared, food-poisoned, soak | cypress-pool fish, muddy until soaked |
 | Head Bream, Head Roach, Brook Gudgeon, Brook Stickleback, Pool Sunfish, The Overflow Sturgeon, The Knee Gar | fish | safe-raw | the general parasite caution only |
@@ -423,4 +423,9 @@ no more.
 - **Against floor 93.** None. Its Brook arrives at the Steam Pool from this floor's north-east rim, and its sorts are the leaves of
   this book; the Seed Ape on its Bell Stair is this book's, with the seed bag it lifted from the Shed's hooks; the specimen timber of ash
   and yew goes down to it and the cress comes up.
-- **Content identifiers.** The fishery is named `The Arboretum Brook` in KDL because floor 19 already owns `The Brook`. The country card uses `The Arboretum Lawns` because floor 43 already owns `The Lawns`; both refer to the places in this book.
+- **Content identifier.** The fishery is named `The Arboretum Brook` in KDL because floor 19 already owns `The Brook`; it remains the Brook of this book. To avoid a name collision with floor 66, the zone card uses `The Walk of Nine Woods`. The book feature keeps the name `The Walk`. The Spirit Room reuses Floor 95’s Pane Bee for the stair stray described in this book.
+- **Dish identifier.** The Hotbed's soup is named `Hotbed Cress Soup` in KDL to keep the book's cress soup distinct from Floor 36's `Cress Soup`.
+- **Tool Store stock.** The seed-sieve and gauze veil are represented by the `Seed-Sieve Shield` and `Woodward's Hat` armor cards. The book lists bell glasses, but the cards have no item for them.
+- **Workshop material.** The workshop reuses Floor 92's global `Flax Canvas` item and material rather than declaring the same item again.
+- **Scion body plan.** The `scion-tree` plan names the stock, collar and nine grafted limbs in stake order. The current move cards still model their attacks through the available move system rather than nine separate limb actors.
+- **Library.** The Catalogue is named in the book but has no library card: this library format only represents books that teach recipes, and the Catalogue teaches none.
