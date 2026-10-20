@@ -2205,3 +2205,15 @@ Beck Minnow	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond 
 Beck Bullhead	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Rain Carp	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Cleft Burbot	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bank Red	fruit	91	safe-raw				the small hard tart red apple of the Outer Bank orchard
+Headland Oats	grain	91	safe-raw				the small bearded wild oat of the headlands
+Fold Sloe	fruit	91	safe-raw				the dusty-blue blackthorn plum, astringent until the frost
+Fold Privet	fruit	91	poisonous-raw	violent-sickness		none	the black cluster berry of the privet in the Fold Hedge, taken for the sloe
+Ditch Eel	fish	91	dangerous-unless-prepared	violent-sickness	400	cook-through	raw eel blood holds a toxin that cooking breaks down
+Willow Rudd	fish	91	safe-raw				the general parasite caution only
+Willow Tench	fish	91	safe-raw				the general parasite caution only
+Drain Gudgeon	fish	91	safe-raw				the general parasite caution only
+Drain Loach	fish	91	safe-raw				the general parasite caution only
+Ditch Roach	fish	91	safe-raw				the general parasite caution only
+The Sluice Pike	fish	91	safe-raw				the general parasite caution only
+The Drain Trout	fish	91	safe-raw				the general parasite caution only

@@ -30,7 +30,7 @@ edge "floor-91-stair" {
 
 town "Byre End" {
     tavern "The Press House"
-    describe "The cowmen's end of the Dairy Byre stands beyond the moat at the foot of the bridge. Six households keep their partitioned bays around the old dung channel, and the Pressers settle disputes at their long scrubbed table."
+    describe "The cowmen's end of the Dairy Byre stands beyond the moat at the foot of the bridge. Six households keep their partitioned bays around the old dung channel. The Cowmen's Loft, the hay loft above the byre, is the inn; the Pressers settle disputes at their long scrubbed table."
     house-dish "Oatcake with Apple Cheese"
     house-drink "Cider"
     kitchen-fee 8

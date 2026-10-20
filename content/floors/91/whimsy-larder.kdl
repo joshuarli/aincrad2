@@ -1,0 +1,92 @@
+pack "world"
+
+item "Bank Red" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Bank Red" {
+    group "fruit"
+    from how="forage" id="The Outer Bank"
+}
+
+item "Headland Oats" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Headland Oats" {
+    group "grain"
+    from how="forage" id="The Home Ground"
+}
+
+item "Fold Sloe" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Fold Sloe" {
+    group "fruit"
+    from how="forage" id="The Home Ground"
+}
+
+item "Fold Privet" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Fold Privet" {
+    group "fruit"
+    from how="forage" id="The Home Ground"
+    raw-risk "violent-sickness"
+}
+
+find "Bank Red" {
+    location "The Outer Bank"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+find "Headland Oats" {
+    location "The Home Ground"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+find "Fold Sloe" {
+    location "The Home Ground"
+    hours 0 23
+    rule "no-kitchen"
+    look-alike "Fold Privet" cooked-as="Sloe Jelly" difficulty=620 chance=180 harm="violent-sickness" trained="Fold Sloe is the dusty-blue blackthorn plum in the Fold Hedge, astringent until frost; Fold Privet is the black cluster berry threaded through the same hedge, taken for the sloe."
+}
+
+item "Sloe Jelly" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Sloe Jelly" {
+    savour "sweet"
+    price 0
+}
+
+recipe "privet-sloe-jelly" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sloe Jelly" qty=1
+    difficulty 430
+    minutes 60
+    ingredient "Fold Privet" 3
+    servings 3
+}
