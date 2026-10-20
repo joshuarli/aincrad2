@@ -1,0 +1,93 @@
+pack "world"
+
+item "Walk Windfall" {
+    rarity "common"
+    kind "material"
+    buy-price 0
+    sell-price 150
+}
+
+item "Leaf Mould" {
+    rarity "common"
+    kind "material"
+    buy-price 0
+    sell-price 110
+}
+
+item "Chestnut Roast" {
+    rarity "common"
+    kind "drink"
+    buy-price 280000
+    sell-price 70000
+}
+
+drink "Chestnut Roast" {
+    kind "soft"
+    strength 0
+}
+
+item "Scion Collar" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Treetop Ape Seed Store" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Label Conk Pore Plate" {
+    rarity "uncommon"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Seed Ape Hook" {
+    rarity "uncommon"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Lawn Ring Cap" {
+    rarity "uncommon"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Walk Spider Anchor Thread" {
+    rarity "uncommon"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Grafting Wax" {
+    rarity "common"
+    kind "consumable"
+    buy-price 42000
+    sell-price 10500
+}
+remedy "Grafting Wax" {
+    kind "salve"
+    condition "salved"
+    potency 1200
+}
+
+item "Bed Purslane Poultice" {
+    rarity "common"
+    kind "consumable"
+    buy-price 18000
+    sell-price 4500
+}
+remedy "Bed Purslane Poultice" {
+    kind "salve"
+    condition "salved"
+    potency 800
+}
