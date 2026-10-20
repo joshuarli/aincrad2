@@ -57,7 +57,7 @@ second). Content gives the simulation its nouns and numbers:
 - **Bodies.** Every creature has a body plan: parts hanging from one another, each with
   its own toughness, each able to be wounded, crippled or (if `severable`) cut off.
   Breaking a part can take moves away from a creature (no tail, no tail sweep) and can
-  yield a drop that nothing else does.
+  yield a key that nothing else does.
 - **Damage kinds ("channels")**: `slash`, `pierce`, `blunt`, `fire`. Armor and hides stop
   each differently. Mail turns edges and gives way to points; plate turns nearly
   everything and is slow; a shell shrugs off cuts and cracks under a hammer.
@@ -87,7 +87,7 @@ Stay on these scales. They are checked.
 | **Attributes** (might, agility, endurance, perception, will) | 1–20 | new adventurer 6–7 each; Dire Wolf 7/11/3/9/6; a level-10 armored sentinel 12/10/8/10/12; a floor boss 16–18 in what it is best at |
 | `experience` attribute | 1–20 | about the creature's level on F1; cap at 20 |
 | **Bulk** | permille of a grown person | boar 900, wolf 750, ogre 4000, floor boss 9000–14000 |
-| **Weapon `power`** (things players hold) | tier 1–12 | Practice Blade 1; F1 shop sword 2; F1 rare quest sword 3; on the floors asked for, the ladder below gives the tier of a shop weapon and of a trophy |
+| **Weapon `power`** (things players hold) | tier 1–12 | Practice Blade 1; F1 shop sword 2; F1 rare quest sword 3; on the floors asked for, the ladder below gives the tier of a shop weapon and of a trophy when its book names one |
 | **Natural weapon `power`** (claws, horns) | 1–10, relative to the creature's level | 5 ordinary, 8 a brute's main weapon, 2 a nuisance |
 | **Armor protection**, per channel | 0–12 | cloth 1–2; leather, hide 3–4; mail 5–8 vs slash and half that vs pierce and blunt; plate 8–11 |
 | Move **`damage`** | permille of an ordinary blow | basic 1000; skill 1300–1800; heavy 2400–3600; area 900–1500 |
@@ -107,10 +107,10 @@ a range is its least and its most.
 **What each floor holds** when it is done. Its creatures are the ordinary ones, not the
 bosses. A later pass rewrites every creature written here and adds the last few to reach
 the total, so write only the number in the column *Written here*. A settlement is a town
-or a village; the open zones are everything between its settlements and its labyrinth
-that is not the boss room: wild zones, a dungeon or cave and a hidden place. The labyrinth
-is one zone here and is cut afterwards into the number of levels the table gives, each a
-step up within the floor's levels. The first level is barred by the field boss, on a floor
+or a village; country zones include the book's open places, hidden places, settlements,
+the labyrinth and the boss room. Write one `zone-ground` for every country zone except the
+boss room. The labyrinth is cut afterwards into the number of levels the table gives, each
+a step up within the floor's levels. The first level is barred by the field boss, on a floor
 that has one. An unsafe zone may have no random encounters when the book says nothing
 there starts a fight: write `encounters: []` and `encounters_per_hour: 0`.
 
@@ -163,18 +163,21 @@ Frontier parts do not take `floor` or `vendor` cards. The arsenal already define
 
 | Supported card kind | How many per floor |
 |---|---|
-| `zone` | the table's settlements (towns or villages), its open zones (among them 1 dungeon or cave and 1 hidden place), the labyrinth and the boss room |
+| `zone` | the table's country zones: its open and hidden places, settlements, labyrinth and boss room |
 | `monster` | the table's *Written here* ordinary creatures, up to 2 of them elites, plus 1 field boss on a floor that has one |
 | `boss` | exactly 1, with 3 phases, a rumor, and at least one breakable part |
 | `move` | whatever the floor's creatures need that is not shared |
 | `weapon` | across at least 6 weapon types, including 1 rare quest reward and the boss's last-attack reward if it is a weapon; fewer on a floor that holds fewer creatures |
 | `armor` | across slots and classes; fewer on a floor that holds fewer creatures |
-| `item` | one or two drops per creature family, 2 or 3 consumables, quest items, the boss's part drops |
+| `item` | authored material drops, 2 or 3 consumables, quest items, the boss's part drops |
 | `quest` | 3 to 5 on a floor with 12 or more ordinary creatures, fewer on a narrower one |
 
 Each floor's country, the one environment all of it follows from, is given by its book,
 which comes with this request. Write the floor the book describes, and never give two floors
-the same environment.
+the same environment. Use the volume table's country-zone card count separately from its
+`zone-ground` card count; every country zone except the boss room gets a `zone-ground`. The
+book's final inventory sets remedies, field tools and dwellings; do not pad a smaller list to
+match another floor's counts.
 
 ### What makes a card good
 
@@ -185,7 +188,10 @@ the same environment.
   size, the `hide` each is born in, how they open and what they do when losing.
 - **Families.** A floor's creatures come in three or four families (a beast, a tribe of
   humanoids, something of the environment), each with weaker and stronger members that
-  share drops and some moves.
+  may share material drops and some moves. If a book gives no bulk material, leave the
+  ordinary creatures' `drops` empty; fight keys are not bulk drops.
+- A field boss needs trophy gear only when its book names a trophy weapon or armor. Key
+  rewards alone do not add a `weapon armor` card.
 - **Zones make a journey.** Town → near fields (lowest levels) → far zones → dungeon →
   labyrinth → boss room, with levels rising along the way and every zone reachable.
 - **Weapons differ by more than power.** Use accuracy, penetration, encumbrance and

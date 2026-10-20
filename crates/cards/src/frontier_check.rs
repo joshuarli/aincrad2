@@ -379,7 +379,7 @@ fn creature(check: &Check, part: &str, kind: &str, number: u8, floor: &Floor, be
     if parts.is_none() { wrong(format!("body plan `{}` is not one that exists", card.body)); }
     if !check.tree.has(Kind::Doctrine, &card.behavior.doctrine) { wrong(format!("doctrine `{}` is not defined by the tree", card.behavior.doctrine)); }
     if card.behavior.boldness > 1000 || card.behavior.retreat_below > 1000 { wrong("boldness and retreat_below are permille".to_owned()); }
-    if !(1..=2).contains(&card.natural_weapons.len()) { wrong(format!("has {} natural weapons; one or two", card.natural_weapons.len())); }
+    if card.natural_weapons.len() > 2 { wrong(format!("has {} natural weapons; at most two", card.natural_weapons.len())); }
     for weapon in &card.natural_weapons {
         let kind = weapon.weapon_type.as_str();
         if !check.weapon_type(kind) { wrong(format!("weapon type `{kind}` is defined by neither the tree nor the pack")); }
@@ -407,7 +407,7 @@ fn creature(check: &Check, part: &str, kind: &str, number: u8, floor: &Floor, be
     }
     if boss.is_some() { if !card.drops.is_empty() || card.col_min != 0 || card.col_max != 0 { wrong("a boss leaves no bulk and carries no col".to_owned()); } }
     else {
-        if !(1..=3).contains(&card.drops.len()) { wrong(format!("leaves {} kinds of bulk; one to three", card.drops.len())); }
+        if card.drops.len() > 3 { wrong(format!("leaves {} kinds of bulk; at most three", card.drops.len())); }
         let most = if card.role == Role::Elite { bounds.col.1 * 3 / 2 } else { bounds.col.1 };
         if card.col_min > card.col_max || card.col_min < bounds.col.0 || card.col_max > most { wrong(format!("col {}..{} is outside {}..{most}", card.col_min, card.col_max, bounds.col.0)); }
     }
@@ -838,15 +838,14 @@ fn shelf(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &Bou
     if floor.tools.len() == 2 && floor.tools[0].kind == floor.tools[1].kind { check.problems.borrow_mut().push(format!("{part}: the two field tools are of one kind")); }
 }
 
-/// More places to live: let rooms and leases, with the beds the request counts.
 fn lodgings(check: &Check, number: u8, floor: &Floor, bounds: &Bounds, alone: bool) {
     let part = format!("floor-{number:02}-places");
     if floor.dwellings.is_empty() { return; }
-    let towns: Vec<String> = check.world.floors.iter().filter(|def| def.number == number).flat_map(|def| &def.locations).map(|place| &check.world.locations[place.index()]).filter(|place| matches!(place.kind, LocationKind::Town | LocationKind::Village)).map(|place| hyphenated(&place.name)).collect();
+    let locations: Vec<String> = check.world.floors.iter().filter(|def| def.number == number).flat_map(|def| &def.locations).map(|place| &check.world.locations[place.index()]).filter(|place| number >= 91 || matches!(place.kind, LocationKind::Town | LocationKind::Village)).map(|place| hyphenated(&place.name)).collect();
     for card in &floor.dwellings {
         let card: &Dwelling = card;
         let wrong = |what: String| check.problems.borrow_mut().push(format!("{part} / dwelling {}: {what}", card.id));
-        if !towns.contains(&card.zone) { wrong(format!("is in `{}`, which is no town or village of floor {number}", card.zone)); }
+        if !locations.contains(&card.zone) { wrong(format!("is in `{}`, which is no valid lodging location of floor {number}", card.zone)); }
         let rent = match card.rung { Tenure::LetRoom => bounds.let_rent, Tenure::Lease => bounds.lease_rent, Tenure::Deed => { wrong("is a deed; the request asks for let rooms and leases".to_owned()); (0, u32::MAX) } };
         if !card.rent_weekly.is_some_and(|weekly| within(weekly, rent)) || card.price.is_some() { wrong(format!("its weekly rent is {}..{} and it has no price", rent.0, rent.1)); }
         if !within(card.beds, (1, 6)) || !within(card.comfort, (1, 5)) || !within(card.furnish_slots, (2, 8)) { wrong("is off its scales: beds 1..6, comfort 1..5, furnish_slots 2..8".to_owned()); }
@@ -854,16 +853,17 @@ fn lodgings(check: &Check, number: u8, floor: &Floor, bounds: &Bounds, alone: bo
         if alone && card.features.iter().any(|feature| feature == "garden") { wrong("has a garden, whose plot the tree cannot hold before the dwelling exists; take lodgings.kdl over by hand to add one".to_owned()); }
         if card.name.trim().is_empty() || card.describe.trim().is_empty() || card.drawback.trim().is_empty() { wrong("has a name, a describe and a drawback".to_owned()); }
     }
-    let count = |rung: Tenure| floor.dwellings.iter().filter(|card| card.rung == rung).count();
-    if (count(Tenure::LetRoom), count(Tenure::Lease)) != bounds.dwellings { check.problems.borrow_mut().push(format!("{part}: has {} let rooms and {} leases; the request asks for {} and {}", count(Tenure::LetRoom), count(Tenure::Lease), bounds.dwellings.0, bounds.dwellings.1)); }
+    if floor.dwellings.len() != bounds.dwellings { check.problems.borrow_mut().push(format!("{part}: has {} dwellings; the request asks for exactly {}", floor.dwellings.len(), bounds.dwellings)); }
     let beds = |zone: Option<&str>| floor.dwellings.iter().filter(|card| zone.is_none_or(|zone| card.zone == zone)).map(|card| card.beds).sum::<u32>();
-    if beds(None) != bounds.beds { check.problems.borrow_mut().push(format!("{part}: its dwellings have {} beds; the request asks for exactly {}", beds(None), bounds.beds)); }
-    let spread: Vec<(&str, u32)> = match bounds.beds_in {
-        BedsIn::Named(named) => named.to_vec(),
-        BedsIn::EachSettlement => towns.iter().map(|town| (town.as_str(), BedsIn::least_each(bounds.beds, towns.len()))).collect(),
-    };
-    for (zone, least) in spread { if beds(Some(zone)) < least { check.problems.borrow_mut().push(format!("{part}: {} of the new beds are in {zone}; at least {least}", beds(Some(zone)))); } }
-    if number >= 4 && !floor.dwellings.iter().any(|card| card.rung == Tenure::Lease && card.beds == 6 && card.features.iter().any(|feature| feature == "kitchen") && card.features.iter().any(|feature| matches!(feature.as_str(), "forge" | "cellar"))) { check.problems.borrow_mut().push(format!("{part}: no six-bed lease has a kitchen and a forge or cellar for a guild hall")); }
+    if let Some((total, distribution)) = bounds.bed_distribution {
+        if beds(None) != total { check.problems.borrow_mut().push(format!("{part}: its dwellings have {} beds; the request asks for exactly {total}", beds(None))); }
+        let spread: Vec<(&str, u32)> = match distribution {
+            BedsIn::Named(named) => named.to_vec(),
+            BedsIn::EachSettlement => locations.iter().map(|location| (location.as_str(), BedsIn::least_each(total, locations.len()))).collect(),
+        };
+        for (zone, least) in spread { if beds(Some(zone)) < least { check.problems.borrow_mut().push(format!("{part}: {} of the new beds are in {zone}; at least {least}", beds(Some(zone)))); } }
+    }
+    if (4..=90).contains(&number) && !floor.dwellings.iter().any(|card| card.rung == Tenure::Lease && card.beds == 6 && card.features.iter().any(|feature| feature == "kitchen") && card.features.iter().any(|feature| matches!(feature.as_str(), "forge" | "cellar"))) { check.problems.borrow_mut().push(format!("{part}: no six-bed lease has a kitchen and a forge or cellar for a guild hall")); }
 }
 
 /// What is already imported still finds what it names: a key its creature and the part
@@ -1066,7 +1066,7 @@ mod tests {
         ] {
             let bounds = bounds(floor).unwrap_or_else(|| panic!("floor {floor} has bounds"));
             assert_eq!((bounds.top, bounds.shop_price, bounds.deep_band), (top, price, band));
-            assert_eq!(bounds.beds, 42);
+            assert_eq!(bounds.bed_distribution.map(|(beds, _)| beds), Some(42));
         }
     }
 
@@ -1220,6 +1220,24 @@ mod tests {
 
     fn ordinary() -> MonsterCard {
         floor_ten("bestiary").into_iter().find_map(|card| match card { Card::Monster(card) if card.role != Role::Elite => Some(card), _ => None }).unwrap()
+    }
+
+    #[test]
+    fn an_ordinary_creature_may_leave_no_bulk_material() {
+        let check = probe();
+        let mut card = ordinary();
+        card.drops.clear();
+        creature(&check, "floor-10-bestiary", "monster", 10, &Floor::default(), &Before::default(), &bounds(10).unwrap(), &card, None);
+        assert!(said(&check, "leaves 0 kinds of bulk").is_empty());
+    }
+
+    #[test]
+    fn a_creature_with_its_own_moves_may_have_no_natural_weapon() {
+        let check = probe();
+        let mut card = ordinary();
+        card.natural_weapons.clear();
+        creature(&check, "floor-10-bestiary", "monster", 10, &Floor::default(), &Before::default(), &bounds(10).unwrap(), &card, None);
+        assert!(said(&check, "natural weapons").is_empty());
     }
 
     fn at_level_and_col(floor: u8, level: u8, col: (u32, u32), boss: Option<bool>) -> Vec<String> {

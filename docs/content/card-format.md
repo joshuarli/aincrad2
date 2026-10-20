@@ -158,7 +158,7 @@ A technique, of a weapon type or of a creature's own body.
 - `body` (string): body plan id.
 - `bulk` (u32): mass against a grown person's, permille: a boar 900, an ogre 4000.
 - `attributes` (Attributes)
-- `natural_weapons` (list of NaturalWeapon)
+- `natural_weapons` (list of NaturalWeapon): 0 to 2; an ability-only creature may have no physical natural weapon, but it still needs moves.
 - `wears` (list of strings): armor ids it wears.
 - `hide` (Protection or null): its own hide, if it wears nothing.
 - `moves` (list of strings): move ids.
@@ -168,7 +168,7 @@ A technique, of a weapon type or of a creature's own body.
 - `resists` (list of ChannelShare): `[]` on a floor above the tenth. The battle pack has no field for what a creature resists, so the import refuses a creature of a floor above the tenth that fills it; what a creature stops is its `hide` or its armor.
 - `weak_to` (list of ChannelShare): `[]` on a floor above the tenth, for the same reason. A creature is weak to a kind of harm by having no `hide` against it.
 - `breakable` (list of Breakable)
-- `drops` (list of Drop)
+- `drops` (list of Drop): a creature may have no bulk-material drops; each material it does list must be a floor material.
 - `col_min` (u32)
 - `col_max` (u32)
 - `world` (WorldStats)

@@ -334,21 +334,21 @@ Every step builds against the tree as it stands, so the order is the order below
    - *bestiary*: the floor's ordinary creatures (13 a floor from 11 to 30, fewer above, the
      [volume table](CAMPAIGN-ASCENT-CONTENT.md)), a floor boss and a field boss (floor 100 has
      no field boss), a `move` card for each move a creature or boss has (2 for a
-     creature, 5 for a field boss, 9 for a floor boss), and the field boss's trophy weapon or armor.
+     creature, 5 for a field boss, 9 for a floor boss), and a field-boss trophy weapon or armor when the book names one.
      The floor boss is the boss fought at the floor boss's level, the field boss the one a level
      below, as `a2_content::ladder` gives both. No creature says what it resists or is weak to
      (`resists` and `weak_to` are `[]`): the battle pack has no place for it, so the import refuses
      the card; the difference is the creature's `hide`. A creature is met in groups of four at most
      (`group_max` 1 to 4), and a part's `disables` is `[]` (the battle pack takes a technique away only with
      the equipment that grants it; see the card format's `breakable`).
-   - *country*: the open zones, the zone of the floor boss's room (`kind` `boss-room`, with no way
+   - *country*: the open and hidden country zones, the zone of the floor boss's room (`kind` `boss-room`, with no way
      written and not counted among the open zones: the stair from the last level reaches it), the
      plain weapons its smith sells and two plain armors. A way to a town the tree holds names the
      town's id; two zones of the pack write a way from both ends with the same minutes; one zone
      leads to the first level of the labyrinth.
    - *places*: the three levels of the labyrinth (the first takes the labyrinth's id and is barred by
-     the field boss), a `zone-ground` for each open zone, one `creature-kinds` card, four remedies
-     of four different kinds, two field tools and the let rooms and leases with their beds. A dwelling has no `garden`: its
+     the field boss), a `zone-ground` for each country zone except the boss room, one `creature-kinds`
+     card, and the remedies, field tools and dwellings the book's final inventory specifies. A dwelling has no `garden`: its
      plot is a hand file that needs the dwelling, and the dwelling needs the plot, so take
      `lodgings.kdl` over by hand when a lane adds gardens.
    - Check: `a2-cards check-cards content/cards/<stratum> content/cards/pack-<n> --world W --battle W`.
