@@ -226,7 +226,7 @@ The spine's kin list and this page differ in several places, and section 9 lists
 
 ## 4. The creatures
 
-Two to four ordinary creatures a floor, then the field boss and the floor boss with the false
+Two to five ordinary creatures a floor, then the field boss and the floor boss with the false
 story told about each. The volume table follows each floor's authored count.
 The Islands are one country of few kinds, and the other nine strata, sketched beside this one,
 have already written the spitting cobra, the flock that runs a ledge, the tortoise that never
@@ -240,7 +240,7 @@ labyrinth holds. Zones are rim, middle and core, as law 2 of CASTLE.md.
 
 Rim: the Fowler's Ledge and the ledges under it. Middle: the cliff-top turf and Ropehead. Core: the
 Stack, a sea stack joined to the cliff top by a rope bridge, hollow, with a stair inside. Tower: the
-Stack, which holds no stray: what it shows of 82 is skin and grass. Four ordinary creatures. The
+Stack, which holds no stray: what it shows of 82 is skin and grass. Five ordinary creatures. The
 island sheep are the spine's cattle and goats and are game, stalked on the ledges in `game.kdl`;
 a flock that runs a ledge is what the goats and rams of floor 40 already do. The ledges are
 `narrow` ground and the stacks `high` (the holder guards better).
@@ -862,7 +862,7 @@ For the floor-book lanes.
   Ledge and the Elder Tree. One name was changed after the first draft because it hit: the Black-Back
   Gull of the Iron and Ice's sketch, whose place the Heavy Gull takes.
 - **Checks.** `mdtool check --untracked docs/floors/81-90-stratum.md`; no `cargo`.
-- **The count.** The ten floors hold twenty-seven ordinary creatures, at the counts stated above.
+- **The count.** The ten floors hold twenty-eight ordinary creatures, at the counts stated above.
   The sketches of floors 21 to 80 were open beside this one, and several of the
   creatures an island country asks for (a spitting cobra, a tortoise that never begins, a roof of
   lights in a cave, a red film of mites, a chameleon's tongue, a skink at blood, a scorpion under a

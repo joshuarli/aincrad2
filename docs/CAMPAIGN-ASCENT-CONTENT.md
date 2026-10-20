@@ -92,8 +92,9 @@ Deliverables:
   `docs/content/pack-prompt.template.md`. Both are rewritten from the ladder. Reverse only if FND-1 finds the tree itself inconsistent.
 - *Route:* cards (`a2-cards check-cards` and `import-cards`) for bestiary, country and places; hand KDL for the rest. Lanes write the cards; no external service.
 - *Floors live in `content/floors/<n>/`*, unlisted in `pack.kdl`. The tree allows this and `import-cards` builds with every floor the tree holds.
-- *Volume (ordinary creatures a floor):* 11 to 30: 13; 31 to 50: 12; 51 to 60: 11; 61 to 70: 10; 71 to 80: 8; 81 to 90: 5 and one hamlet; 91 to 99: 6, the finest branch of each
-  lineage of the stratum kept; 100: the palace guard and its boss. A field boss and a floor boss on each floor unless CASTLE says otherwise.
+- *Volume (ordinary creatures a floor):* 11 to 30: 13; 31 to 50: 12; 51 to 60: 11; 61 to 70: 10; 71 to 80: 8; 81: 5; 82 to 83: 3; 84 to 85: 2; 86 to 87: 3; 88 to 89: 2; 90: 3.
+  Floors 81 to 90 each have one hamlet. Floors 91 to 99 hold six creatures, the finest branch of each lineage of the stratum kept.
+  Floor 100 has the palace guard and its boss. A field boss and a floor boss appear on each floor unless CASTLE says otherwise.
 - *No battle sweep scenarios.* They cannot build while their floor is unlisted and calibration is deferred; they are written when a floor is listed.
 - *Canon:* use CASTLE §11's anchors; marks † are unchecked, so choose plainly and claim no canon (CONTENT §3). Web reads for the real country of a floor are allowed; nothing is downloaded or run.
 - *Name uniqueness* is enforced by building with every floor held (duplicate names are compile errors) and by `rg` over the books before naming.

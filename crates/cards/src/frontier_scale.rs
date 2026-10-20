@@ -171,7 +171,7 @@ impl Volume {
             51..=60 => 11,
             61..=70 => 10,
             71..=80 => 8,
-            81 => 4,
+            81 => 5,
             82..=83 => 3,
             84..=85 => 2,
             86..=87 => 3,
@@ -380,10 +380,11 @@ mod tests {
 
     #[test]
     fn each_islands_floor_uses_its_authored_ordinary_creature_count() {
-        for (floor, creatures) in [(81, 4), (82, 3), (83, 3), (84, 2), (85, 2), (86, 3), (87, 3), (88, 2), (89, 2), (90, 3)] {
+        for (floor, creatures) in [(81, 5), (82, 3), (83, 3), (84, 2), (85, 2), (86, 3), (87, 3), (88, 2), (89, 2), (90, 3)] {
             assert_eq!(Volume::of(floor).unwrap().creatures, creatures, "floor {floor}");
             assert_eq!(count(floor, "bestiary", "monster"), creatures, "floor {floor}");
         }
+        assert_eq!(Volume::of(81).unwrap().moves(), 24);
         for (floor, creatures) in [(11, 13), (30, 13), (31, 12), (50, 12), (51, 11), (60, 11), (61, 10), (70, 10), (71, 8), (80, 8), (91, 6), (99, 6), (100, 1)] {
             assert_eq!(count(floor, "bestiary", "monster"), creatures, "floor {floor}");
         }
