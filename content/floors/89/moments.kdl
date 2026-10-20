@@ -2,7 +2,7 @@ pack "world"
 
 moment "The first thread" {
     title "The first thread"
-    describe "At the foot of the Lee Bank, the household whose turn it is sets a three-faced stone in the first water. It darkens as the stream runs over it, and the children see the first killifish in the pool before the household carries the wet stone down to the Year Wall."
+    describe "At the foot of the Lee Bank, the first thread runs beside the hip-high Cairn of three-faced stones. Its top stone has a hollow worn in the flat. A child picks up a fallen pebble, and an elder sends it back to the stream; the first killifish flicks past the hollow before the water reaches the gravels."
     location "The Net Valley"
     occasion "vista"
     flavour "wonder"

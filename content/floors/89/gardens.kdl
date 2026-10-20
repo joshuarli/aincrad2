@@ -5,7 +5,6 @@ plot "Header-Side Troughs" {
     area 4
     soil "stony"
 }
-
 item "Stream Mat Cuttings" {
     rarity "common"
     kind "seed"
@@ -22,11 +21,4 @@ crop "Stream Mat" {
     hardy #true
     thirst 2
     blight 4
-}
-
-item "Unnamed Flower Seed" {
-    rarity "common"
-    kind "seed"
-    buy-price 0
-    sell-price 0
 }

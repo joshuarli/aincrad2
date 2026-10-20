@@ -7,4 +7,5 @@ game "Stone Coney" {
     regrow 2
     wariness 340
     hide 1
+    bone 1
 }

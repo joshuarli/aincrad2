@@ -102,6 +102,14 @@
       "note": "Cracks divide the stone and pink grit fills them; at the Faces, green bands and pale ends of trenches show where a thin skin has been left over a grub."
     },
     {
+      "card": "zone-ground",
+      "zone": "the-paved-room",
+      "ground": [
+        "broken"
+      ],
+      "note": "The Grinder opens pits under the dark flags, leaving their thin skins over its galleries while the pale flags ring on solid rock."
+    },
+    {
       "card": "creature-kinds",
       "floor": 89,
       "of": [
@@ -146,7 +154,7 @@
       "lasts_ticks": null,
       "price": 180000,
       "sold_by": [
-        "streamfoot-apothecary"
+        "whet-bench"
       ],
       "making": {
         "craft": "tailoring",
@@ -172,14 +180,14 @@
       "rarity": "common",
       "kind": "slow-draught",
       "describe": "Stream Mat soaked clear, simmered with Lipside salt and strained into a thin black broth; it settles the gut slowly after a hard carry.",
-      "heals": 5200,
+      "heals": 6410,
       "over_ticks": 2200,
       "treats": null,
       "gives": null,
       "lasts_ticks": null,
       "price": 204000,
       "sold_by": [
-        "streamfoot-apothecary"
+        "whet-bench"
       ],
       "making": {
         "craft": "mixing",
@@ -190,7 +198,7 @@
         "ingredients": [
           {
             "id": "Stream Mat",
-            "group": "greens",
+            "group": null,
             "qty": 1
           }
         ],
@@ -210,7 +218,7 @@
       "floor": 89,
       "rarity": "common",
       "kind": "antidote",
-      "describe": "A cup of Lipside salt water, cooled and strained through felt; it washes grit from the eye and eases the burning until the tears stop.",
+      "describe": "A cup of Lipside salt water, cooled and strained through felt; it washes grit from an eye, and the card's antidote effect represents the household treatment for a poisoned fighter.",
       "heals": null,
       "over_ticks": null,
       "treats": "poisoned",
@@ -218,7 +226,7 @@
       "lasts_ticks": null,
       "price": 236000,
       "sold_by": [
-        "streamfoot-apothecary"
+        "whet-bench"
       ],
       "making": {
         "craft": "mixing",
@@ -226,7 +234,13 @@
         "difficulty": 460,
         "minutes": 45,
         "makes_qty": 2,
-        "ingredients": [],
+        "ingredients": [
+          {
+            "id": "Salt",
+            "group": null,
+            "qty": 1
+          }
+        ],
         "fuel": [
           {
             "stock": "water",
@@ -243,15 +257,15 @@
       "floor": 89,
       "rarity": "common",
       "kind": "tonic",
-      "describe": "The oily seed of the unnamed flower rubbed with coney fat into a small felt packet; applied to split lips and heels after a dry-cold walk.",
+      "describe": "The oily seed of the unnamed flower rubbed into cracked lips and heels after a dry-cold walk.",
       "heals": null,
       "over_ticks": null,
-      "treats": "winded",
+      "treats": null,
       "gives": "braced",
       "lasts_ticks": 700,
       "price": 278000,
       "sold_by": [
-        "streamfoot-apothecary"
+        "whet-bench"
       ],
       "making": {
         "craft": "mixing",
@@ -261,17 +275,12 @@
         "makes_qty": 2,
         "ingredients": [
           {
-            "id": null,
-            "group": "greens",
+            "id": "Unnamed Flower Seed",
+            "group": null,
             "qty": 1
           }
         ],
-        "fuel": [
-          {
-            "stock": "fat",
-            "amount": 1
-          }
-        ],
+        "fuel": [],
         "parts": []
       }
     },
@@ -287,7 +296,7 @@
       "lasts_ticks": 480,
       "price": 170000,
       "sold_by": [
-        "streamfoot-apothecary"
+        "whet-bench"
       ],
       "making": {
         "craft": "tailoring",
@@ -322,7 +331,7 @@
       "lasts_ticks": 220,
       "price": 194000,
       "sold_by": [
-        "streamfoot-apothecary"
+        "whet-bench"
       ],
       "making": {
         "craft": "tailoring",

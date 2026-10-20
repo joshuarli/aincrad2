@@ -149,7 +149,7 @@
       "weak_to": [],
       "breakable": [
         {
-          "part": "wing",
+          "part": "left-wing",
           "drop": null,
           "disables": []
         }
@@ -232,10 +232,8 @@
         "moves": [
           "matron-stoop",
           "matron-windward-turn",
-          "matron-turn-under-wing",
           "matron-walks-the-gravel",
           "matron-hooked-bill",
-          "matron-turn-under-wing",
           "matron-false-ring-dive"
         ],
         "behavior": {
@@ -279,8 +277,7 @@
           "pattern": "The Stoop",
           "moves": [
             "matron-stoop",
-            "matron-windward-turn",
-            "matron-turn-under-wing"
+            "matron-windward-turn"
           ],
           "adds": null,
           "status": null,
@@ -310,7 +307,7 @@
         ]
       },
       "reward": "matron-winged-felt-guard",
-      "recommended_party": 1,
+      "recommended_party": 8,
       "recommended_level": 94
     },
     {
@@ -365,7 +362,6 @@
           "grinder-cross-the-pits",
           "grinder-pit-surge",
           "grinder-dark-flag-fall",
-          "grinder-mouth-shudder",
           "grinder-under-slab-cross",
           "grinder-rumored-pale-break"
         ],
@@ -440,7 +436,6 @@
           "pattern": "Over the Pits",
           "moves": [
             "grinder-dark-flag-fall",
-            "grinder-mouth-shudder",
             "grinder-under-slab-cross"
           ],
           "adds": null,
@@ -457,7 +452,7 @@
         ]
       },
       "reward": "grinder-rasp-maul",
-      "recommended_party": 8,
+      "recommended_party": 20,
       "recommended_level": 95
     },
     {
@@ -791,42 +786,6 @@
         "snapped at"
       ],
       "description": "The bill snaps at the shoulder of the fighter nearest her lowered head."
-    },
-    {
-      "card": "move",
-      "id": "matron-turn-under-wing",
-      "name": "turn under wing",
-      "known_as": null,
-      "user": "natural",
-      "kind": "skill",
-      "channel": "blunt",
-      "damage": 1500,
-      "accuracy": 1,
-      "startup": 15,
-      "active": 2,
-      "recovery": 24,
-      "stamina": 9,
-      "cooldown": 120,
-      "aimable": false,
-      "area": false,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [],
-      "tells": [
-        {
-          "at": 0,
-          "cue": "matron-shadow-crossing-cairn",
-          "looks_like": "her shadow crossing the Cairn",
-          "specificity": 2
-        }
-      ],
-      "lookalike_of": null,
-      "verbs": [
-        "turned under the wing of",
-        "struck across",
-        "brushed aside"
-      ],
-      "description": "She sweeps around the Cairn's lee and clips whoever stands beneath her shadow."
     },
     {
       "card": "move",
@@ -1182,42 +1141,6 @@
     },
     {
       "card": "move",
-      "id": "grinder-mouth-shudder",
-      "name": "mouth shudder",
-      "known_as": null,
-      "user": "natural",
-      "kind": "skill",
-      "channel": "blunt",
-      "damage": 1550,
-      "accuracy": 1,
-      "startup": 13,
-      "active": 2,
-      "recovery": 25,
-      "stamina": 10,
-      "cooldown": 100,
-      "aimable": false,
-      "area": false,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [],
-      "tells": [
-        {
-          "at": 0,
-          "cue": "grinder-rasping-plates-still",
-          "looks_like": "the plates stopping mid-turn",
-          "specificity": 2
-        }
-      ],
-      "lookalike_of": null,
-      "verbs": [
-        "shuddered through the floor at",
-        "rasped once across",
-        "struck from below"
-      ],
-      "description": "The Grinder shudders its mouth through the stone and rasps at the closest fighter."
-    },
-    {
-      "card": "move",
       "id": "grinder-under-slab-cross",
       "name": "under-slab cross",
       "known_as": null,
@@ -1307,6 +1230,33 @@
         "threw grit at"
       ],
       "description": "The rumor says the pale flag is the thin place and breaks it; the Grinder does not use this move, and pale flags stand on rock."
+    },
+    {
+      "card": "armor",
+      "id": "matron-winged-felt-guard",
+      "name": "Matron-Winged Felt Guard",
+      "floor": 89,
+      "rarity": "rare",
+      "slot": "shield",
+      "class": "hide",
+      "protection": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 6,
+        "fire": 1
+      },
+      "coverage": 420,
+      "encumbrance": 5,
+      "durability": 390,
+      "buy_price": null,
+      "sell_price": 558000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-valley-skua-matron"
+        }
+      ],
+      "flavor": "A round of felt stretched over a bristlecone hoop, its edge bound in the Matron\u2019s wing bone; the feathers lie outside and break the glare."
     }
   ]
 }

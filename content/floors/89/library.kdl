@@ -14,6 +14,7 @@ book "Streamfoot's Cook-Stone" {
     teaches "dried-thaw-fish"
     teaches "char-in-fulmar-fat"
     teaches "black-stream-mat-soup"
+    teaches "stream-mat-broth"
     teaches "salt-tea"
     min-proficiency 0
     from how="shop" id="streamfoot-general"

@@ -30,7 +30,7 @@ location "Streamfoot" {
 }
 
 edge "floor-89-stair" {
-    from "The Open Stair"
+    from "The Lip Condor's Ledge"
     to "Streamfoot"
     minutes 10
     hidden #false
@@ -63,21 +63,12 @@ vendor "streamfoot-grocer" {
     stock "Salt" price=330
 }
 
-vendor "streamfoot-smith" {
-    location "Streamfoot"
-    smith #true
-}
-
-vendor "streamfoot-armorer" {
+vendor "whet-bench" {
     location "Streamfoot"
     smith #false
+    stock "Notch Wall Hook" price=528000
 }
 
-
-vendor "streamfoot-apothecary" {
-    location "Streamfoot"
-    smith #false
-}
 
 vendor "streamfoot-general" {
     location "Streamfoot"
@@ -92,7 +83,7 @@ vendor "streamfoot-general" {
 
 vista "First Water at the Cairn" {
     location "The Net Valley"
-    describe "Before the sun reaches the Pillar, Streamfoot walks in single file to the Lee Bank, the household whose turn it is carrying one three-faced stone for the year. The foot of the Bank darkens first, then the stream threads from beneath the ice. The household lays its stone in the water; it goes dark, and the children see the first killifish in the pool within the hour."
+    describe "At the foot of the Lee Bank, the first thread runs beside the hip-high Cairn of three-faced stones. Its top stone has a hollow worn in the flat. The water darkens the gravels and a killifish flicks past before the stream reaches the terrace."
     best-at "first-water"
 }
 

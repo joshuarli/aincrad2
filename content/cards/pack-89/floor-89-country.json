@@ -106,7 +106,7 @@
       "sources": [
         {
           "how": "shop",
-          "from": "streamfoot-smith"
+          "from": "whet-bench"
         }
       ],
       "flavor": "A steel bar on a short bristlecone haft, its point made to prise a seam in the Net Valley before the dipper takes the grit. It works as a pick in the hand that carries it and as a point when a face closes in."
@@ -130,58 +130,10 @@
       "sources": [
         {
           "how": "shop",
-          "from": "streamfoot-smith"
+          "from": "whet-bench"
         }
       ],
       "flavor": "A short adze with a steel head carried up from below and a bristlecone haft, for opening the first hole in the Lake's lid and cutting a clean edge on a flag."
-    },
-    {
-      "card": "weapon",
-      "id": "notch-wall-hook",
-      "name": "Notch Wall Hook",
-      "type": "billhook",
-      "floor": 89,
-      "rarity": "common",
-      "power": 11,
-      "channel": "slash",
-      "accuracy": 0,
-      "penetration": 170,
-      "durability": 348,
-      "encumbrance": 5,
-      "upgrade_cap": 5,
-      "buy_price": 528000,
-      "sell_price": 176000,
-      "sources": [
-        {
-          "how": "shop",
-          "from": "streamfoot-smith"
-        }
-      ],
-      "flavor": "A pole with an iron claw, the head lashed to a dead bristlecone shaft, for pulling a loose slab from the Notch Wall before the Outbreath takes it over the rim."
-    },
-    {
-      "card": "weapon",
-      "id": "breath-stone-maul",
-      "name": "Breath-Stone Maul",
-      "type": "maul",
-      "floor": 89,
-      "rarity": "common",
-      "power": 11,
-      "channel": "blunt",
-      "accuracy": -1,
-      "penetration": 180,
-      "durability": 368,
-      "encumbrance": 9,
-      "upgrade_cap": 5,
-      "buy_price": 603000,
-      "sell_price": 201000,
-      "sources": [
-        {
-          "how": "shop",
-          "from": "streamfoot-smith"
-        }
-      ],
-      "flavor": "A three-faced pavement stone bound to an iron collar and set on a bristlecone haft; the diggers keep it for cracking flags that ring hollow."
     },
     {
       "card": "armor",
@@ -205,7 +157,7 @@
       "sources": [
         {
           "how": "shop",
-          "from": "streamfoot-armorer"
+          "from": "whet-bench"
         }
       ],
       "flavor": "A jerkin lined with coney pelt and quilted in the felt carried up from Lipside, its collar turned high to keep the Outbreath from the neck on the walk to the Notch Wall."
@@ -232,7 +184,7 @@
       "sources": [
         {
           "how": "shop",
-          "from": "streamfoot-armorer"
+          "from": "whet-bench"
         }
       ],
       "flavor": "A stiff felt visor with a narrow slit for each eye, the one thing every buyer is told to wear before crossing the white pavement."
@@ -259,34 +211,7 @@
           "from": "the-grinder"
         }
       ],
-      "flavor": "A maul whose head is the Grinder’s rasping plate, the ridged mouth set into a steel collar and carried on a bristlecone haft; it rings like a flag over rock when it strikes."
-    },
-    {
-      "card": "armor",
-      "id": "matron-winged-felt-guard",
-      "name": "Matron-Winged Felt Guard",
-      "floor": 89,
-      "rarity": "rare",
-      "slot": "shield",
-      "class": "hide",
-      "protection": {
-        "slash": 6,
-        "pierce": 5,
-        "blunt": 6,
-        "fire": 1
-      },
-      "coverage": 420,
-      "encumbrance": 5,
-      "durability": 390,
-      "buy_price": null,
-      "sell_price": 558000,
-      "sources": [
-        {
-          "how": "boss-reward",
-          "from": "the-valley-skua-matron"
-        }
-      ],
-      "flavor": "A round of felt stretched over a bristlecone hoop, its edge bound in the Matron’s wing bone; the feathers lie outside and break the glare."
+      "flavor": "A maul whose head is the Grinder\u2019s rasping plate, the ridged mouth set into a steel collar and carried on a bristlecone haft; it rings like a flag over rock when it strikes."
     }
   ]
 }

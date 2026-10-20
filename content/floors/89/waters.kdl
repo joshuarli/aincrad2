@@ -114,15 +114,15 @@ water "The Brine Pool" {
     catch "Brine Goby" weight=450 min-proficiency=400
 }
 battle {
-    cue "bottom-char-turns-white-under-the-drift"
+    cue "bottom-char-turns-under-the-ice"
     status "work-the-bottom-char-line-fouled" tags="work-mishap" { duration 180; lasting }
     ability "work-the-bottom-char-phase-1" {
         intent "work"
         phases startup=30 recovery=12
         selector "enemy" range="0"
-        telegraph at=0 cue="bottom-char-turns-white-under-the-drift" specificity=1
-        telegraph at=12 cue="bottom-char-turns-white-under-the-drift" specificity=2
-        telegraph at=24 cue="bottom-char-turns-white-under-the-drift" specificity=3
+        telegraph at=0 cue="bottom-char-turns-under-the-ice" specificity=1
+        telegraph at=12 cue="bottom-char-turns-under-the-ice" specificity=2
+        telegraph at=24 cue="bottom-char-turns-under-the-ice" specificity=3
         effect "drain" gauge="morale" amount=6
         effect "if" when="has-tag(work-give-line-ready)" {
             then { effect "restore" gauge="morale" amount=10 }
@@ -158,15 +158,15 @@ battle {
         effect "drain" gauge="heat" amount=10
     }
 
-    cue "bottom-char-breaks-the-curtain-of-drops"
+    cue "bottom-char-breaks-the-ice"
     status "work-the-bottom-char-hook-slipped" tags="work-mishap" { duration 180; lasting }
     ability "work-the-bottom-char-phase-3" {
         intent "work"
         phases startup=30 recovery=12
         selector "enemy" range="0"
-        telegraph at=0 cue="bottom-char-breaks-the-curtain-of-drops" specificity=1
-        telegraph at=12 cue="bottom-char-breaks-the-curtain-of-drops" specificity=2
-        telegraph at=24 cue="bottom-char-breaks-the-curtain-of-drops" specificity=3
+        telegraph at=0 cue="bottom-char-breaks-the-ice" specificity=1
+        telegraph at=12 cue="bottom-char-breaks-the-ice" specificity=2
+        telegraph at=24 cue="bottom-char-breaks-the-ice" specificity=3
         effect "drain" gauge="morale" amount=6
         effect "if" when="has-tag(work-strike-ready)" {
             then { effect "restore" gauge="morale" amount=10 }
@@ -192,20 +192,20 @@ battle {
     }
     work-bout "work-the-bottom-char" kind="line" title="The Bottom Char" worker="work-worker" challenge="work-the-bottom-char" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Bottom Char" {
         grades 30 50 70 90
-        phase "the carp turning white under the drift of the Rain" ability="work-the-bottom-char-phase-1" response="work-give-line" cue="bottom-char-turns-white-under-the-drift" mishap="work-the-bottom-char-line-fouled"
-        phase "the carp rolling along the wall of the pool" ability="work-the-bottom-char-phase-2" response="work-turn-the-fish" cue="bottom-char-rolls-along-the-pool-wall" mishap="work-the-bottom-char-line-snagged"
-        phase "the pale back breaking through the falling drops" ability="work-the-bottom-char-phase-3" response="work-strike" cue="bottom-char-breaks-the-curtain-of-drops" mishap="work-the-bottom-char-hook-slipped"
+        phase "the Bottom Char turning beneath the lake's ice" ability="work-the-bottom-char-phase-1" response="work-give-line" cue="bottom-char-turns-under-the-ice" mishap="work-the-bottom-char-line-fouled"
+        phase "the Bottom Char rolling against the lip of the hole" ability="work-the-bottom-char-phase-2" response="work-turn-the-fish" cue="bottom-char-rolls-along-the-pool-wall" mishap="work-the-bottom-char-line-snagged"
+        phase "the black back rising through the ice hole" ability="work-the-bottom-char-phase-3" response="work-strike" cue="bottom-char-breaks-the-ice" mishap="work-the-bottom-char-hook-slipped"
     }
 
-    cue "ice-fry-mouths-the-feather-in-the-black"
+    cue "ice-fry-takes-the-hook-at-the-pool-floor"
     status "work-the-ice-fry-line-fouled" tags="work-mishap" { duration 180; lasting }
     ability "work-the-ice-fry-phase-1" {
         intent "work"
         phases startup=30 recovery=12
         selector "enemy" range="0"
-        telegraph at=0 cue="ice-fry-mouths-the-feather-in-the-black" specificity=1
-        telegraph at=12 cue="ice-fry-mouths-the-feather-in-the-black" specificity=2
-        telegraph at=24 cue="ice-fry-mouths-the-feather-in-the-black" specificity=3
+        telegraph at=0 cue="ice-fry-takes-the-hook-at-the-pool-floor" specificity=1
+        telegraph at=12 cue="ice-fry-takes-the-hook-at-the-pool-floor" specificity=2
+        telegraph at=24 cue="ice-fry-takes-the-hook-at-the-pool-floor" specificity=3
         effect "drain" gauge="morale" amount=6
         effect "if" when="has-tag(work-give-line-ready)" {
             then { effect "restore" gauge="morale" amount=10 }
@@ -219,15 +219,15 @@ battle {
         effect "drain" gauge="heat" amount=10
     }
 
-    cue "ice-fry-runs-for-the-root-curtain"
+    cue "ice-fry-runs-under-the-ice"
     status "work-the-ice-fry-line-snagged" tags="work-mishap" { duration 180; lasting }
     ability "work-the-ice-fry-phase-2" {
         intent "work"
         phases startup=30 recovery=12
         selector "enemy" range="0"
-        telegraph at=0 cue="ice-fry-runs-for-the-root-curtain" specificity=1
-        telegraph at=12 cue="ice-fry-runs-for-the-root-curtain" specificity=2
-        telegraph at=24 cue="ice-fry-runs-for-the-root-curtain" specificity=3
+        telegraph at=0 cue="ice-fry-runs-under-the-ice" specificity=1
+        telegraph at=12 cue="ice-fry-runs-under-the-ice" specificity=2
+        telegraph at=24 cue="ice-fry-runs-under-the-ice" specificity=3
         effect "drain" gauge="morale" amount=6
         effect "if" when="has-tag(work-turn-the-fish-ready)" {
             then { effect "restore" gauge="morale" amount=10 }
@@ -241,15 +241,15 @@ battle {
         effect "drain" gauge="heat" amount=10
     }
 
-    cue "ice-fry-comes-up-through-the-spring"
+    cue "ice-fry-breaks-the-melt-channel"
     status "work-the-ice-fry-hook-slipped" tags="work-mishap" { duration 180; lasting }
     ability "work-the-ice-fry-phase-3" {
         intent "work"
         phases startup=30 recovery=12
         selector "enemy" range="0"
-        telegraph at=0 cue="ice-fry-comes-up-through-the-spring" specificity=1
-        telegraph at=12 cue="ice-fry-comes-up-through-the-spring" specificity=2
-        telegraph at=24 cue="ice-fry-comes-up-through-the-spring" specificity=3
+        telegraph at=0 cue="ice-fry-breaks-the-melt-channel" specificity=1
+        telegraph at=12 cue="ice-fry-breaks-the-melt-channel" specificity=2
+        telegraph at=24 cue="ice-fry-breaks-the-melt-channel" specificity=3
         effect "drain" gauge="morale" amount=6
         effect "if" when="has-tag(work-strike-ready)" {
             then { effect "restore" gauge="morale" amount=10 }
@@ -275,9 +275,9 @@ battle {
     }
     work-bout "work-the-ice-fry" kind="line" title="The Ice Fry" worker="work-worker" challenge="work-the-ice-fry" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Ice Fry" {
         grades 30 50 70 90
-        phase "the burbot mouthing the feather in the black water" ability="work-the-ice-fry-phase-1" response="work-give-line" cue="ice-fry-mouths-the-feather-in-the-black" mishap="work-the-ice-fry-line-fouled"
-        phase "the burbot running for the root-curtain" ability="work-the-ice-fry-phase-2" response="work-turn-the-fish" cue="ice-fry-runs-for-the-root-curtain" mishap="work-the-ice-fry-line-snagged"
-        phase "the long body coming up through the spring" ability="work-the-ice-fry-phase-3" response="work-strike" cue="ice-fry-comes-up-through-the-spring" mishap="work-the-ice-fry-hook-slipped"
+        phase "the Ice Fry taking the hook at the pool floor" ability="work-the-ice-fry-phase-1" response="work-give-line" cue="ice-fry-takes-the-hook-at-the-pool-floor" mishap="work-the-ice-fry-line-fouled"
+        phase "the Ice Fry running under the ice" ability="work-the-ice-fry-phase-2" response="work-turn-the-fish" cue="ice-fry-runs-under-the-ice" mishap="work-the-ice-fry-line-snagged"
+        phase "the silver flash at the melt channel" ability="work-the-ice-fry-phase-3" response="work-strike" cue="ice-fry-breaks-the-melt-channel" mishap="work-the-ice-fry-hook-slipped"
     }
 
 }

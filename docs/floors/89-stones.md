@@ -6,9 +6,8 @@ them: nothing here has been wetted for fifty weeks of the year, so what lives li
 hunts hunts the winded and the careless, and the floor takes more of a party in cold, dry breath and glare than in
 blood. It shows the floor above in a little dust, and sends the one thing it has over its rim at night.
 
-This book comes before the floor's content: there is no directory for floor 89 in the tree and `content/pack.kdl` does
-not list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [81-90-stratum.md](81-90-stratum.md);
-the words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+This book defines floor 89's content alongside its files. Its interfaces are fixed in [SPINE.md](SPINE.md) and its
+roster in [81-90-stratum.md](81-90-stratum.md); this page keeps the design reasons the cards and KDL cannot state.
 
 ## The country
 
@@ -397,6 +396,11 @@ more, and the book writes what Streamfoot says.
 ## Where this departs
 
 - **The second field tool.** Streamfoot's felt capture loop comes from the book's coney snare. The required field-tool pair has no other named implement in the book, so the content adds a small pot of grub cast that breaks on the flags and raises a choking cloud; this is not a Streamfoot custom or an item in the floor's trade.
+- **The fourth remedy.** The required count uses Stream Mat broth as a slow restorative. It uses the soup already described in the book and adds no new recipe.
+- **The eye-wash card effect.** The floor book gives salt water for grit in an eye. The card format has no eye condition, so the remedy uses the supported antidote effect for a poisoned fighter.
+- **The seed balm effect.** The book rubs the flower's oily seed into cracked skin. Its remedy card uses the supported tonic effect, braced, to represent relief after the dry-cold walk.
+- **The third shop weapon.** The book gives the Whet Bench three weapons, but the floor's card count leaves room for only two shop weapons beside the Grinder's reward. The Notch Wall Hook is hand-authored plain gear and is sold by the Whet Bench.
+- **Carded stock.** The required remedy and field-tool cards use the Whet Bench as their seller because it is Streamfoot's one named shop; the book names its equipment but does not describe those other goods there.
 - **Its real country.** The dry valleys of Antarctica: wind-cut stone on a pavement, pebbles of three faces, ground that
   splits in polygons and fills with grit, a stream that runs for a few weeks from a store of ice, a lake under a lid
   with fresh water over brine, a brine pool that does not freeze, a sandstone with a green line of lichen inside it, a
