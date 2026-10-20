@@ -8,9 +8,8 @@ the ridges and a condor on the stair. None of them is the danger the crust is: g
 comes over the Lip at dusk, and the hour at noon when nothing throws a shadow. What it shows of the floor above is wind-cut
 stone.
 
-This book comes before the floor's content: there is no directory for floor 88 in the tree and `content/pack.kdl` does
-not list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [81-90-stratum.md](81-90-stratum.md); the
-words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's interfaces follow [SPINE.md](SPINE.md), and its roster follows [81-90-stratum.md](81-90-stratum.md). This
+book fixes the places, words and content choices for floor 88.
 
 ## The country
 
@@ -388,6 +387,8 @@ and Game Bird):
 | Fringe Quinoa | grain | dangerous-unless-prepared, food-poisoned, soak | the seed's bitter coat gripes unless it is washed |
 | Frost Potato | grain | dangerous-unless-prepared, food-poisoned, boil | the small bitter tuber of the frozen peat, left out through the frost and boiled |
 | Fringe Aconite | grain | poisonous-raw, poisoning, no preparation | the potato's double: a finger-long tuber of the same wet peat, marked by its blue hooded flower |
+| Isle Viscacha Meat | game | dangerous-unless-prepared, violent-sickness, cook-through | wild rodents carry gut parasites and the meat must be cooked through |
+| Lake Flamingo Meat | game | dangerous-unless-prepared, violent-sickness, cook-through | wild birds carry salmonella and campylobacter in the gut and the meat must be cooked through |
 | Eye Pupfish, Eye Topminnow, Seep Catfish, Seep Gudgeon, Fringe Tench, Fringe Dace, The Mirror Fish, The Blue Eye | fish | safe-raw | the general parasite caution only |
 
 ## The First Company
@@ -445,3 +446,5 @@ where the road was. That is all Lipside holds of it.
 - **Against the spine.** None. The brine rises from the lake of 89 under the pan, the Rain-Lake drains through the Drain to the
   roof of 87, the threes fall at the rim, the plates go over it, the tower shows pebbles, ice and a dry cold, the day is the
   lifting, the sound is the wind on the salt and the trace is the Staff, as told.
+- **In the runtime.** The encounter table has no hour gate, so the Salt Cat can appear outside noon even though the book places its hunt at noon. The water model cannot restrict the Rain-Lake to its three wet weeks once or twice per year; its water and ordinary fish remain available year round. Lake Flamingo hunting uses rainy spring and autumn hours as the closest schedule. The Salt Puma's second phase uses threat focus, so it cannot guarantee an attack on the last fighter on the Main Lane. The Lip Condor card divides On Foot into two phases to meet the floor-boss three-phase requirement.
+- **The card scale.** Country cards request three shop weapons, while the book names four. The cards list the Salt Pick, Cutter's Axe and Herder's Staff; the Wool-Sling has no shop card.
