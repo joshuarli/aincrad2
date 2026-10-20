@@ -1,0 +1,138 @@
+pack "world"
+
+item "Prunings" {
+    rarity "common"
+    kind "material"
+    buy-price 0
+    sell-price 120
+}
+
+item "Flax Canvas" {
+    rarity "common"
+    kind "material"
+    buy-price 0
+    sell-price 132
+}
+
+item "Goose Down" {
+    rarity "common"
+    kind "material"
+    buy-price 0
+    sell-price 126
+}
+
+item "Hare Braised with Leeks and Plums" {
+    rarity "common"
+    kind "food"
+    buy-price 520000
+    sell-price 130000
+}
+
+dish "Hare Braised with Leeks and Plums" {
+    savour "red-meat"
+    price 520000
+}
+
+item "Plum Cordial" {
+    rarity "common"
+    kind "drink"
+    buy-price 420000
+    sell-price 105000
+}
+
+drink "Plum Cordial" {
+    kind "soft"
+    strength 0
+}
+
+item "Plum Preserve" {
+    rarity "common"
+    kind "food"
+    buy-price 320000
+    sell-price 80000
+}
+
+dish "Plum Preserve" {
+    savour "sweet"
+    price 320000
+    keeps #true
+}
+
+item "Wall Morello Pickle" {
+    rarity "common"
+    kind "food"
+    buy-price 280000
+    sell-price 70000
+}
+
+dish "Wall Morello Pickle" {
+    savour "greens"
+    price 280000
+    keeps #true
+}
+
+item "Mint Tea" {
+    rarity "common"
+    kind "drink"
+    buy-price 180000
+    sell-price 45000
+}
+
+drink "Mint Tea" {
+    kind "soft"
+    strength 0
+}
+
+item "Balm Tea" {
+    rarity "common"
+    kind "drink"
+    buy-price 190000
+    sell-price 47500
+}
+
+drink "Balm Tea" {
+    kind "soft"
+    strength 0
+}
+
+item "Pruner Hob Hook-Blade" {
+    rarity "uncommon"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Larder Mouse Cut Cord" {
+    rarity "uncommon"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Bean Frame Longest Bine" {
+    rarity "uncommon"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Plum Hornet Grey Paper" {
+    rarity "uncommon"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Prize Marrow Rosette" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Store Hall Key" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}

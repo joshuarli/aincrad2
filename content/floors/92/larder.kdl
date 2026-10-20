@@ -1,0 +1,581 @@
+pack "world"
+
+item "Wall Plum" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 12000
+}
+
+ingredient "Wall Plum" {
+    group "fruit"
+    from how="forage" id="The Wall Walk"
+}
+
+item "Windfall Plum" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 8000
+}
+
+ingredient "Windfall Plum" {
+    group "fruit"
+    from how="forage" id="The Plum Orchard"
+}
+
+item "Wall Morello" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 10000
+}
+
+ingredient "Wall Morello" {
+    group "fruit"
+    from how="forage" id="The Wall Walk"
+}
+
+item "Espalier Pear" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 9000
+}
+
+ingredient "Espalier Pear" {
+    group "fruit"
+    from how="forage" id="The Wall Walk"
+}
+
+item "Cordon Apple" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 7000
+}
+
+ingredient "Cordon Apple" {
+    group "fruit"
+    from how="forage" id="The Quarters"
+}
+
+item "Quarter Gooseberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 8000
+}
+
+ingredient "Quarter Gooseberry" {
+    group "fruit"
+    from how="garden"
+}
+
+item "Field Hare" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 12000
+}
+
+ingredient "Field Hare" {
+    group "game"
+    from how="game" id="Quarter Hare"
+    raw-risk "violent-sickness" chance=400
+    prepare "boil"
+}
+
+item "Game Bird" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 10000
+}
+
+ingredient "Game Bird" {
+    group "game"
+    from how="game" id="Wall Pigeon"
+    raw-risk "violent-sickness" chance=400
+    prepare "boil"
+}
+
+item "Pole Bean" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 6000
+}
+
+ingredient "Pole Bean" {
+    group "grain"
+    from how="garden"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+item "Spotted Bean" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+ingredient "Spotted Bean" {
+    group "grain"
+    from how="garden"
+    raw-risk "poisoning"
+}
+
+item "Rope Onion" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 5000
+}
+
+ingredient "Rope Onion" {
+    group "greens"
+    from how="garden"
+}
+
+item "Rope Garlic" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 5000
+}
+
+ingredient "Rope Garlic" {
+    group "greens"
+    from how="garden"
+}
+
+item "Quarter Leek" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 6000
+}
+
+ingredient "Quarter Leek" {
+    group "greens"
+    from how="garden"
+}
+
+item "Quarter Beet" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 5000
+}
+
+ingredient "Quarter Beet" {
+    group "greens"
+    from how="garden"
+}
+
+item "Quarter Kale" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 5000
+}
+
+ingredient "Quarter Kale" {
+    group "greens"
+    from how="garden"
+}
+
+item "Quarter Marrow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 7000
+}
+
+ingredient "Quarter Marrow" {
+    group "greens"
+    from how="garden"
+}
+
+item "Frame Cucumber" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 7000
+}
+
+ingredient "Frame Cucumber" {
+    group "greens"
+    from how="garden"
+}
+
+item "Forced Rhubarb" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 7000
+}
+
+ingredient "Forced Rhubarb" {
+    group "greens"
+    from how="garden"
+}
+
+item "Rill Mint" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 6000
+}
+
+ingredient "Rill Mint" {
+    group "spice"
+    from how="forage" id="The Quarters"
+}
+
+item "Still Balm" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 8000
+}
+
+ingredient "Still Balm" {
+    group "spice"
+    from how="forage" id="The Quarters"
+}
+
+recipe "hare-braised-with-leeks-and-plums" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hare Braised with Leeks and Plums" qty=1
+    difficulty 520
+    minutes 90
+    ingredient "Field Hare" 2
+    ingredient "Quarter Leek" 2
+    ingredient "Windfall Plum" 2
+    ingredient "Flour" 2
+    ingredient "Salt" 1
+    step "boil"
+    servings 4
+}
+
+item "Pigeon Stewed with Beans" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 220000
+}
+
+dish "Pigeon Stewed with Beans" {
+    savour "red-meat"
+    price 880000
+}
+
+recipe "pigeon-stewed-with-beans" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pigeon Stewed with Beans" qty=1
+    difficulty 500
+    minutes 75
+    ingredient "Game Bird" 2
+    ingredient "Pole Bean" 3
+    ingredient "Rope Onion" 1
+    ingredient "Salt" 1
+    step "boil"
+    servings 4
+}
+
+item "Boiled Pole Bean" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 50000
+}
+
+dish "Boiled Pole Bean" {
+    savour "greens"
+    price 200000
+}
+
+recipe "boiled-pole-bean" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Pole Bean" qty=1
+    difficulty 440
+    minutes 45
+    ingredient "Pole Bean" 4
+    ingredient "Salt" 1
+    step "boil"
+    servings 3
+}
+
+item "Marrow Stuffed with Onion" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 90000
+}
+
+dish "Marrow Stuffed with Onion" {
+    savour "greens"
+    price 360000
+}
+
+recipe "marrow-stuffed-with-onion" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Marrow Stuffed with Onion" qty=1
+    difficulty 470
+    minutes 75
+    ingredient "Quarter Marrow" 1
+    ingredient "Rope Onion" 2
+    ingredient "Rope Garlic" 1
+    ingredient "Salt" 1
+    servings 4
+}
+
+item "Cucumber in Vinegar" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 60000
+}
+
+dish "Cucumber in Vinegar" {
+    savour "greens"
+    price 240000
+    keeps #true
+}
+
+recipe "cucumber-in-vinegar" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cucumber in Vinegar" qty=1
+    difficulty 460
+    minutes 55
+    ingredient "Frame Cucumber" 3
+    ingredient "Vinegar" 1
+    ingredient "Salt" 1
+    servings 3
+}
+
+item "Stewed Rhubarb" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 80000
+}
+
+dish "Stewed Rhubarb" {
+    savour "sweet"
+    price 320000
+    keeps #true
+}
+
+recipe "stewed-rhubarb" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Stewed Rhubarb" qty=1
+    difficulty 450
+    minutes 60
+    ingredient "Forced Rhubarb" 3
+    ingredient "Sugar" 1
+    servings 4
+}
+
+item "Kale and Onion" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 50000
+}
+
+dish "Kale and Onion" {
+    savour "greens"
+    price 200000
+}
+
+recipe "kale-and-onion" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Kale and Onion" qty=1
+    difficulty 440
+    minutes 50
+    ingredient "Quarter Kale" 3
+    ingredient "Rope Onion" 1
+    ingredient "Salt" 1
+    servings 4
+}
+
+item "Pickled Onion" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 85000
+}
+
+dish "Pickled Onion" {
+    savour "greens"
+    price 340000
+    keeps #true
+}
+
+recipe "pickled-onion" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pickled Onion" qty=1
+    difficulty 480
+    minutes 65
+    ingredient "Rope Onion" 3
+    ingredient "Vinegar" 1
+    ingredient "Salt" 1
+    servings 4
+}
+
+item "Pickled Beet" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 85000
+}
+
+dish "Pickled Beet" {
+    savour "greens"
+    price 340000
+    keeps #true
+}
+
+recipe "pickled-beet" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pickled Beet" qty=1
+    difficulty 480
+    minutes 65
+    ingredient "Quarter Beet" 3
+    ingredient "Vinegar" 1
+    ingredient "Salt" 1
+    servings 4
+}
+
+item "Plum Preserve on Bread" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 80000
+}
+
+dish "Plum Preserve on Bread" {
+    savour "sweet"
+    price 320000
+}
+
+recipe "plum-preserve-on-bread" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Plum Preserve on Bread" qty=1
+    difficulty 440
+    minutes 35
+    ingredient "Plum Preserve" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Wall Plum in Crust" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 160000
+}
+
+dish "Wall Plum in Crust" {
+    savour "sweet"
+    price 640000
+}
+
+recipe "wall-plum-in-crust" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wall Plum in Crust" qty=1
+    difficulty 500
+    minutes 80
+    ingredient "Wall Plum" 3
+    ingredient "Flour" 2
+    ingredient "Sugar" 1
+    servings 4
+}
+
+recipe "make-plum-preserve" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Plum Preserve" qty=1
+    difficulty 500
+    minutes 80
+    ingredient "Windfall Plum" 5
+    ingredient "Sugar" 2
+    servings 5
+    in-book "The Receipt Book"
+}
+
+recipe "make-wall-morello-pickle" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wall Morello Pickle" qty=1
+    difficulty 500
+    minutes 70
+    ingredient "Wall Morello" 4
+    ingredient "Vinegar" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "The Receipt Book"
+}
+
+recipe "make-plum-cordial" {
+    craft "cooking"
+    station "still"
+    tier "common"
+    makes "Plum Cordial" qty=1
+    difficulty 520
+    minutes 100
+    ingredient "Windfall Plum" 8
+    ingredient "Sugar" 2
+    servings 8
+    in-book "The Receipt Book"
+}
+
+recipe "mint-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Mint Tea" qty=1
+    difficulty 420
+    minutes 20
+    ingredient "Rill Mint" 2
+    servings 2
+}
+
+recipe "balm-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Balm Tea" qty=1
+    difficulty 430
+    minutes 20
+    ingredient "Still Balm" 2
+    servings 2
+}

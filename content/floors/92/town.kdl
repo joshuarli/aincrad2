@@ -1,0 +1,105 @@
+pack "world"
+
+floor-life "92" {
+    weather "clear" 360
+    weather "wind" 300
+    weather "overcast" 260
+    weather "fog" 80
+    weather-note "The rim wind carries a dry dusting of snow over the wall from the park, and the sunny bricks melt it by noon. The brook keeps the cisterns and rills running while the wall holds warmth into the night."
+    scarce "wood"
+}
+
+location "The Still-Room" {
+    kind "town"
+    safe #true
+    level-min 96
+    level-max 97
+    inn-price 900000
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 450 540
+    tavern-session 1050 1230
+}
+
+edge "floor-92-stair" {
+    from "The Granary Yard"
+    to "The Still-Room"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+town "The Still-Room" {
+    tavern "The Servery"
+    describe "The Court stands behind the Wall Door, its herringbone brick dark on the shaded side. The stair from the farm comes up inside the Barrow House, and the Long Rill crosses the yard to the Copper House."
+    house-dish "Hare Braised with Leeks and Plums"
+    house-drink "Plum Cordial"
+    kitchen-fee 8
+}
+
+vendor "still-room-servery" {
+    location "The Still-Room"
+    smith #false
+    stock "Plum Cordial" price=420000
+    stock "Mint Tea" price=180000
+    stock "Balm Tea" price=190000
+}
+
+vendor "still-room-bottle-store" {
+    location "The Still-Room"
+    smith #false
+    stock "Wall Plum" price=24000
+    stock "Espalier Pear" price=18000
+    stock "Cordon Apple" price=12000
+    stock "Plum Preserve" price=320000
+    stock "Wall Morello Pickle" price=280000
+    stock "Pole Bean Seed" price=50
+    stock "Rope Onion Set" price=50
+    stock "Rope Garlic Set" price=50
+    stock "Quarter Leek Seed" price=50
+    stock "Quarter Beet Seed" price=50
+    stock "Quarter Kale Seed" price=50
+    stock "Quarter Marrow Seed" price=50
+    stock "Frame Cucumber Seed" price=50
+    stock "Forced Rhubarb Root" price=50
+    stock "Rill Mint Cutting" price=50
+    stock "Still Balm Cutting" price=50
+    stock "Quarter Gooseberry Cutting" price=50
+}
+
+vendor "still-room-grocer" {
+    location "The Still-Room"
+    smith #false
+    stock "Flour" price=240000
+    stock "Salt" price=230000
+    stock "Sugar" price=450000
+}
+
+vendor "still-room-smith" {
+    location "The Still-Room"
+    smith #true
+    stock "Pruning Pole" price=690000
+    stock "Dibber" price=610000
+    stock "Garden Knife" price=640000
+    stock "Long Hoe" price=700000
+    stock "Sickle" price=575000
+}
+
+vendor "still-room-armorer" {
+    location "The Still-Room"
+    smith #false
+    stock "Quilted Setting Coat" price=2100000
+    stock "Waxed Still-Room Apron" price=1950000
+    stock "Basket-Lid Round" price=2300000
+}
+
+vendor "still-room-apothecary" {
+    location "The Still-Room"
+    smith #false
+}
+
+vendor "still-room-general" {
+    location "The Still-Room"
+    smith #false
+}
