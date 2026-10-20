@@ -2266,6 +2266,26 @@ Ditch Ruffe	fish	92	safe-raw				the general parasite caution only
 The Pipe Sturgeon	fish	92	safe-raw				the general parasite caution only
 The Drain Pike	fish	92	safe-raw				the general parasite caution only
 Ditch Weatherfish	fish	92	dangerous-unless-prepared	food-poisoned		cook-through	a mud feeder that holds the ditch's gut germs
+Stove Peach	fruit	95	safe-raw				The peach of the heated wall, eaten off the tree.
+Stove Grape	fruit	95	safe-raw				The black hothouse grape.
+Tub Lemon	fruit	95	safe-raw				The thin-skinned lemon of the tubs.
+Stove Pineapple	fruit	95	safe-raw				The pineapple of the Pit Frames.
+Sash Cucumber	greens	95	safe-raw				The long cucumber of the frames.
+Forcing Rhubarb	greens	95	safe-raw				The pale stem forced in the dark; the leaf is not taken.
+Tank Lily Seed	grain	95	safe-raw				The round seed of the Tank Lily, parched or raw.
+Lemon Pane Honey	sweet	95	safe-raw				The honey of a pane, tasting of its flowers.
+Peach Pane Honey	sweet	95	safe-raw				The honey of a pane, tasting of its flowers.
+Mimosa Pane Honey	sweet	95	safe-raw				The honey of a pane, tasting of its flowers.
+Heliotrope Pane Honey	sweet	95	safe-raw				The honey of a pane, tasting of its flowers.
+Azalea Pane Honey	sweet	95	poisonous-raw	poisoning			The honey of the Azalea Pane, which looks as the Mimosa Pane's does.
+Tank Rudd	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
+Lily Tench	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
+Butt Minnow	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
+Butt Loach	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
+Melt Char	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
+Melt Vendace	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
+The Red Rudd	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
+The Glass Eel	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
 Roof Stonecrop	greens	99	safe-raw				the tart blue-green rosette of the drips
 Lead Spurge	greens	99	poisonous-raw	poisoning	1000		the blue-green milky plant taken for the stonecrop; it blisters the mouth and gut, and cooking does not take it out
 Silt Mustard	greens	99	safe-raw				the peppery rosette of the gutter silt
