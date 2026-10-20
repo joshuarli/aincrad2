@@ -2205,3 +2205,14 @@ Beck Minnow	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond 
 Beck Bullhead	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Rain Carp	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Cleft Burbot	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Stone Coney Meat	game	89	safe-raw				The Stone Coney is the floor's game; the meat is stewed with flour dumplings.
+Stream Mat	greens	89	dangerous-unless-prepared	food-poisoned		soak	the orange-black felt of the stream bed, whose dry months leave it full of salt and grit that a soak takes out
+Lake Mat	greens	89	poisonous-raw	violent-sickness			the purple-black slime of the Lake's margin, taken for the Stream Mat
+Thaw Killifish	fish	89	safe-raw				The general parasite caution only.
+Thaw Loach	fish	89	safe-raw				The general parasite caution only.
+Lid Char	fish	89	safe-raw				The general parasite caution only.
+Lid Minnow	fish	89	safe-raw				The general parasite caution only.
+Brine Pupfish	fish	89	safe-raw				The general parasite caution only.
+Brine Goby	fish	89	safe-raw				The general parasite caution only.
+The Bottom Char	fish	89	safe-raw				The general parasite caution only.
+The Ice Fry	fish	89	safe-raw				The general parasite caution only.

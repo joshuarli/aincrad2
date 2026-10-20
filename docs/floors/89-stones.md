@@ -396,6 +396,7 @@ more, and the book writes what Streamfoot says.
 
 ## Where this departs
 
+- **The second field tool.** Streamfoot's felt capture loop comes from the book's coney snare. The required field-tool pair has no other named implement in the book, so the content adds a small pot of grub cast that breaks on the flags and raises a choking cloud; this is not a Streamfoot custom or an item in the floor's trade.
 - **Its real country.** The dry valleys of Antarctica: wind-cut stone on a pavement, pebbles of three faces, ground that
   splits in polygons and fills with grit, a stream that runs for a few weeks from a store of ice, a lake under a lid
   with fresh water over brine, a brine pool that does not freeze, a sandstone with a green line of lichen inside it, a

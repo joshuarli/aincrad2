@@ -1,0 +1,458 @@
+{
+  "part": "floor-89-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-lattice",
+      "name": "The Lattice",
+      "floor": 89,
+      "labyrinth": "the-pillar",
+      "order": 1,
+      "level_min": 94,
+      "level_max": 94,
+      "stair_difficulty": 590,
+      "barred_by": "the-valley-skua-matron",
+      "describe": "Square passages cut along the sandstone's joints, all drifted with grit. The bores of stone-eaters pock every wall but one, whose black dolerite is too hard for their mouths; the stair climbs through that smooth passage.",
+      "ground": [
+        "narrow",
+        "broken"
+      ],
+      "encounters": [
+        {
+          "monster": "sandstone-grub",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the one passage whose walls are black, smooth dolerite, without the round bores that mark every joint of the sandstone."
+    },
+    {
+      "card": "level",
+      "id": "the-rime-rooms",
+      "name": "The Rime Rooms",
+      "floor": 89,
+      "labyrinth": "the-pillar",
+      "order": 2,
+      "level_min": 94,
+      "level_max": 95,
+      "stair_difficulty": 630,
+      "barred_by": null,
+      "describe": "A string of low rooms in the sandstone, each bare but one. White rime furred on that room's wall shows where the shaft's draught comes through; the stair rises behind the cold thread.",
+      "ground": [
+        "narrow",
+        "cold"
+      ],
+      "encounters": [
+        {
+          "monster": "valley-skua",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The stair is behind the one wall furred with white rime, where cold air comes through a crack in the sandstone."
+    },
+    {
+      "card": "level",
+      "id": "the-wind-slits",
+      "name": "The Wind Slits",
+      "floor": 89,
+      "labyrinth": "the-pillar",
+      "order": 3,
+      "level_min": 95,
+      "level_max": 95,
+      "stair_difficulty": 670,
+      "barred_by": null,
+      "describe": "A gallery curving round the Heel, its inner wall cut by slits into the Paved Room. A tongue of pink-grey dust lies across the swept floor and points to the doorway that opens into the boss chamber.",
+      "ground": [
+        "narrow",
+        "broken"
+      ],
+      "encounters": [
+        {
+          "monster": "sandstone-grub",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is through the doorway toward which the long tongue of pink-grey dust lies, driven there by the Shaft's steady draught."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-last-valley",
+      "ground": [
+        "broken"
+      ],
+      "note": "The pavement is split in polygons and the flags ring differently over a gallery than over rock; the dry Outbreath carries grit down the Last Valley."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-net-valley",
+      "ground": [
+        "broken"
+      ],
+      "note": "Cracks divide the stone and pink grit fills them; at the Faces, green bands and pale ends of trenches show where a thin skin has been left over a grub."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 89,
+      "of": [
+        {
+          "creature": "sandstone-grub",
+          "kinds": [
+            "crawler"
+          ]
+        },
+        {
+          "creature": "valley-skua",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "the-valley-skua-matron",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "the-grinder",
+          "kinds": [
+            "crawler"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "felt-eye-wrap",
+      "name": "Felt Eye Wrap",
+      "floor": 89,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A clean strip of felt dampened with melted ice and tied across a grit-scratched eye; it closes a bleeding cut and keeps grit out.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 180000,
+      "sold_by": [
+        "streamfoot-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 35,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "stream-mat-broth",
+      "name": "Stream Mat Broth",
+      "floor": 89,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Stream Mat soaked clear, simmered with Lipside salt and strained into a thin black broth; it settles the gut slowly after a hard carry.",
+      "heals": 5200,
+      "over_ticks": 2200,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 204000,
+      "sold_by": [
+        "streamfoot-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 420,
+        "minutes": 75,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "Stream Mat",
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "salt-water-eye-wash",
+      "name": "Salt-Water Eye Wash",
+      "floor": 89,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "A cup of Lipside salt water, cooled and strained through felt; it washes grit from the eye and eases the burning until the tears stop.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 236000,
+      "sold_by": [
+        "streamfoot-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 460,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "water",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "coney-seed-balm",
+      "name": "Coney Seed Balm",
+      "floor": 89,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "The oily seed of the unnamed flower rubbed with coney fat into a small felt packet; applied to split lips and heels after a dry-cold walk.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 700,
+      "price": 278000,
+      "sold_by": [
+        "streamfoot-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 480,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fat",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "grit-cloud-pot",
+      "name": "Grit-Cloud Pot",
+      "floor": 89,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A small lidded clay pot packed with pink-grey cast. Thrown onto the flags, the pot breaks and its dry grit rises in a choking cloud.",
+      "puts": "dust-choked",
+      "lasts_ticks": 480,
+      "price": 170000,
+      "sold_by": [
+        "streamfoot-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 35,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "felt-capture-loop",
+      "name": "Felt Capture Loop",
+      "floor": 89,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A loop of felt cord and a three-faced stone, the snare Streamfoot uses on the Stone Coney; thrown over a fighter it catches the arms and holds them briefly.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 194000,
+      "sold_by": [
+        "streamfoot-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 50,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 7
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "breath-stone-room",
+      "name": "Breath-Stone Room",
+      "floor": 89,
+      "zone": "streamfoot",
+      "rung": "let-room",
+      "rent_weekly": 414000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 3,
+      "describe": "A room in a low stone house against the Pillar, roofed with felt over bristlecone poles and weighted with three-faced stones. A bench runs beneath the slit window, which looks along the Last Valley to the Notch Wall.",
+      "drawback": "The Breath Stones are outside the door, and every carrier sits there before the last walk into the hamlet."
+    },
+    {
+      "card": "dwelling",
+      "id": "year-wall-room",
+      "name": "Year-Wall Room",
+      "floor": 89,
+      "zone": "streamfoot",
+      "rung": "let-room",
+      "rent_weekly": 486000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room whose window opens on the Year Wall, where every flat stone carries the notches of one year's running water and a child's age is told by the stone it was born under.",
+      "drawback": "The wall is the hamlet's calendar, so someone comes to count its notches outside the window at first light."
+    },
+    {
+      "card": "dwelling",
+      "id": "header-side-room",
+      "name": "Header-Side Room",
+      "floor": 89,
+      "zone": "streamfoot",
+      "rung": "let-room",
+      "rent_weekly": 536000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A felt-roofed room close to the long Header tank, where the channel reaches the troughs before turning along the terrace.",
+      "drawback": "The overflow runs under the sill in the weeks the stream is up, and the stone floor stays cold afterward."
+    },
+    {
+      "card": "dwelling",
+      "id": "pillar-lee-house",
+      "name": "Pillar-Lee House",
+      "floor": 89,
+      "zone": "streamfoot",
+      "rung": "lease",
+      "rent_weekly": 2780000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A stone house near the Header, with a narrow kitchen and a row of mortar troughs where Stream Mat grows from the tank's overflow.",
+      "drawback": "When the first water comes, every household comes to the Header and the channel runs past the door day and night."
+    },
+    {
+      "card": "dwelling",
+      "id": "collar-carriers-house",
+      "name": "Collar Carriers' House",
+      "floor": 89,
+      "zone": "streamfoot",
+      "rung": "lease",
+      "rent_weekly": 3260000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A long room on the terrace beside the Collar, built for the carriers who bring felt, salt and cushion fuel up from Lipside and take grit and whetstones back down.",
+      "drawback": "The stair draws air through the room and carries the smell of wool and salt into every stored sack."
+    },
+    {
+      "card": "dwelling",
+      "id": "sill-room-house",
+      "name": "Sill Room House",
+      "floor": 89,
+      "zone": "streamfoot",
+      "rung": "deed",
+      "rent_weekly": 3720000,
+      "price": null,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "view"
+      ],
+      "furnish_slots": 8,
+      "describe": "A broad house against the Pillar's black dolerite, with a cellar cut into the warm foot of the rock and a window over the Collar where the stair comes up from below.",
+      "drawback": "The dry draught from the Shaft reaches the hearth even when both valley winds have gone still."
+    }
+  ]
+}
