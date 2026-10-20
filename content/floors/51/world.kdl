@@ -7,7 +7,7 @@ location "The Feed Shingle" {
     kind "field"
     safe #false
     level-min 59
-    level-max 59
+    level-max 60
     inn-price 0
     encounters-per-hour 3
     spawn-pool 60
