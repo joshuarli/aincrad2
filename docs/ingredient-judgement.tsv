@@ -2231,3 +2231,14 @@ Ditch Ruffe	fish	92	safe-raw				the general parasite caution only
 The Pipe Sturgeon	fish	92	safe-raw				the general parasite caution only
 The Drain Pike	fish	92	safe-raw				the general parasite caution only
 Ditch Weatherfish	fish	92	dangerous-unless-prepared	food-poisoned		cook-through	a mud feeder that holds the ditch's gut germs
+Heap Orach	greens	98	dangerous-unless-prepared	food-poisoned		boil	the mealy grey leaf of the heaps, which carries the yard unless boiled
+Heap Nightshade	greens	98	poisonous-raw	poisoning		none	the grey leaf taken for the orach on the same heap; boiling leaves the harm in
+Walk Walnut	nut	98	safe-raw				the walnut of the Ape Walk
+Walk Medlar	fruit	98	safe-raw				the brown bletted fruit of the Walk, which puckers if taken hard but harms nothing
+Moat Rudd	fish	98	safe-raw				the general parasite caution only
+Moat Tench	fish	98	safe-raw				the general parasite caution only
+Feeder Carp	fish	98	safe-raw				the general parasite caution only
+Feeder Bream	fish	98	safe-raw				the general parasite caution only
+Vault Loach	fish	98	safe-raw				the general parasite caution only
+The Ringed Carp	fish	98	safe-raw				the general parasite caution only
+The Vault Pike	fish	98	safe-raw				the general parasite caution only
