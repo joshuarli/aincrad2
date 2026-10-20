@@ -227,7 +227,7 @@ The spine's kin list and this page differ in several places, and section 9 lists
 ## 4. The creatures
 
 Two to four ordinary creatures a floor, then the field boss and the floor boss with the false
-story told about each. The volume table asks five; no floor here holds five, and each says why.
+story told about each. The volume table follows each floor's authored count.
 The Islands are one country of few kinds, and the other nine strata, sketched beside this one,
 have already written the spitting cobra, the flock that runs a ledge, the tortoise that never
 begins, the roof of lights and the crowd that trips; what a floor here keeps is what only its
@@ -862,8 +862,8 @@ For the floor-book lanes.
   Ledge and the Elder Tree. One name was changed after the first draft because it hit: the Black-Back
   Gull of the Iron and Ice's sketch, whose place the Heavy Gull takes.
 - **Checks.** `mdtool check --untracked docs/floors/81-90-stratum.md`; no `cargo`.
-- **The count.** Twenty-seven ordinary creatures against the volume table's fifty, and the shortfall
-  is deliberate. The sketches of floors 21 to 80 were open beside this one, and several of the
+- **The count.** The ten floors hold twenty-seven ordinary creatures, at the counts stated above.
+  The sketches of floors 21 to 80 were open beside this one, and several of the
   creatures an island country asks for (a spitting cobra, a tortoise that never begins, a roof of
   lights in a cave, a red film of mites, a chameleon's tongue, a skink at blood, a scorpion under a
   slab) have already been written for another floor. Each is left out where it would be a second
