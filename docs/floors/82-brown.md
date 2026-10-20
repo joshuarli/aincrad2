@@ -5,9 +5,9 @@ boat. Plain country, crossed in the cold of the morning and left by noon, and he
 wound and walk after it. Nothing on it hunts by speed or by sight, so a party is followed for bleeding and not for being
 seen, and carries out of the Brown whatever it did not bind.
 
-This book comes before the floor's content: there is no directory for floor 82 in the tree and `content/pack.kdl` does
-not list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [81-90-stratum.md](81-90-stratum.md);
-the words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+This book comes before the floor's content. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in
+[81-90-stratum.md](81-90-stratum.md); the words, cards and KDL are written from here, and this page keeps the design
+reasons they will not state.
 
 ## The country
 
@@ -440,3 +440,7 @@ come over the sill when he is fed. The part it has wrong is why.
   up for monitor hide and fibre; 83's Sill and gales are the cord and the wet season, its Stair Stone breathes the cold
   that leaves the Roof Stair, its straps are these straps, and its ash and oil go down for hide, venison and fibre;
   Netline passes Limeburn's lime down and takes fibre and monitor hide; Drywood takes deer hide and sends bristlecone.
+- **Against the ingredient look-alike contract.** Plain Gourd grows among Shelf Gourd and is poisonous, including after
+  it is cooked. The look-alike contract requires a named cooked-as dish, but this book names no such dish or recipe. The
+  garden therefore records no stray look-alike until the content contract can express the poisoning without inventing
+  a dish.

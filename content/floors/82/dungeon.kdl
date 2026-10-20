@@ -1,0 +1,22 @@
+pack "world"
+
+chest "the-chine-foot-dung-cleft-box" {
+    location "The Chine Foot"
+    describe "Behind a fallen block beside the fifth cleft, a palm-stem box holds no dust. The cleft breathes cold air over its lid, and the four dung-dark mouths are warm."
+    searching-min 820
+    col 50000
+}
+
+chest "the-col-dust-stair-box" {
+    location "The Col"
+    describe "A red-stone box sits under the stair whose treads carry the white bloom of salt. The four dusty flights leave red grit on their lids."
+    searching-min 900
+    col 65000
+}
+
+chest "the-lee-stair-dropped-straps-box" {
+    location "The Lee Stair"
+    describe "At the landing where the draught has dropped pale grass and a brown kelp strap, a hide-wrapped box lies in the lee of the wall."
+    searching-min 980
+    col 78000
+}

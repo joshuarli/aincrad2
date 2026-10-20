@@ -1,0 +1,79 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 82 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "mud-brine-wash" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Mud Brine Wash" qty=2
+    difficulty 440
+    minutes 60
+    fuel "bone" 2
+}
+
+recipe "seed-and-sap-draught" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Seed and Sap Draught" qty=2
+    difficulty 440
+    minutes 60
+    fuel "bone" 2
+}
+
+recipe "kelp-ash-antidote" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Kelp Ash Antidote" qty=2
+    difficulty 440
+    minutes 60
+    fuel "bone" 2
+}
+
+recipe "palm-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Palm Smoke Pot" qty=2
+    difficulty 420
+    minutes 50
+    fuel "fibre" 8
+}
+
+recipe "fibre-binding-net" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Fibre Binding Net" qty=2
+    difficulty 420
+    minutes 50
+    fuel "fibre" 8
+}
+
+recipe "make-studded-monitor-arm-bindings" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Monitor Hide Arm Bindings" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+}
+
+recipe "make-palm-fibre-leg-wraps" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Palm Fibre Leg Wraps" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+}

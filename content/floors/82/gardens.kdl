@@ -1,0 +1,26 @@
+pack "world"
+
+plot "Drinkwater shelf boxes" {
+    location "Drinkwater"
+    rent 8
+    area 2
+    soil "loam"
+}
+
+item "Shelf Gourd Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+crop "Shelf Gourd" {
+    seed "Shelf Gourd Seed"
+    days 70
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=800
+    thirst 6
+    blight 5
+}

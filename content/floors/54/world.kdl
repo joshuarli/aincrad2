@@ -7,7 +7,7 @@ location "The Gleanings" {
     kind "field"
     safe #false
     level-min 62
-    level-max 62
+    level-max 63
     inn-price 0
     encounters-per-hour 3
     spawn-pool 60
@@ -58,7 +58,7 @@ location "The Bank" {
 location "The Great Slot" {
     kind "field"
     safe #false
-    level-min 63
+    level-min 62
     level-max 63
     inn-price 0
     encounters-per-hour 3
