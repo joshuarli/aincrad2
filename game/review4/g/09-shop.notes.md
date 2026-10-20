@@ -1,0 +1,4 @@
+Took F's shop: the general store with its tabs (three counters, four kinds), the nine remedies and tools with prices, purse, 'Elsewhere here', 'All 29 wares'.
+The 3x3 tile grid with round item plates and the open hover card are gone: nine ledger rows in two columns, price the one figure at the right, the kind in the sentence. The open Herbal Draught's flavour text is the one thing the page no longer shows; it would live on the hover card.
+The shelf painting is the ruled place header ('29 wares on the shelves.'); the purse is a number, not a box.
+Removed vs F: the painted plate (now a ruled place header: kind line, name, one sentence, art-slot caption), round icon plates, thumbnails, corner ornaments, the diamond ornament, the sky wash on both leaves, the gutter/edge drop shadows, the boxed initial (now one larger letter in the page's kind color, or none), the pill chips.

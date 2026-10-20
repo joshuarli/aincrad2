@@ -1,16 +1,11 @@
 /* app-world.css: the world screens' small pieces, on top of the folio's own components (app-folio.css). Tokens only. */
 
 /* ways you know of from places other than this one: read, not walked */
-.go.far { opacity: .78; }
-.go.far .ln { color: var(--muted); }
+.ported .go.far { opacity: .85; }
+.ported .go.far .ln { color: var(--muted); }
 
-/* the public record on the death page, and the facts of how a run ended */
-.rec { margin: 4px 0 8px; font: 400 15px / 1.45 var(--serif); }
-.endfacts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 6px 0 0; }
-.endfacts > div { display: contents; }
-.endfacts dt { font: 400 var(--c-cap) / 1.5 var(--serif); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.endfacts dd { margin: 0; font: 600 16px / 1.4 var(--serif); }
+/* the public record on the death page */
+.ported .rec { margin: var(--s2) 0 var(--s2); font: 400 var(--t-body) / 1.45 var(--serif); }
 button[data-do] { text-align: left; }
-.belongs .ref, .belongs .carried { margin-right: 12px; }
-.belongs .carried { display: inline-flex; align-items: center; gap: 6px; }
-.belongs .carried .ic { width: 22px; height: 22px; }
+.ported .carried { display: inline-flex; align-items: center; gap: var(--s1); }
+.ported .carried .ic { width: 20px; height: 20px; }

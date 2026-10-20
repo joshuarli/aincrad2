@@ -17,15 +17,15 @@
 
     // ---- the screen: a message window, the foe and you, the clock, the command menu and the log, with the tour's hooks
     onFight();
-    check('the fight draws the foe plate, the beat, the clock, the aim, your work, the description, all the moves and the log', ['.bt-scene .plate', '.bt-beat', '.bt-time', '.bt-foe .aim', '.bt-foe .work', '.bt-desc', '.bt-cmd', '.bt-fightlog'].every((s) => !!q('#app ' + s)));
+    check('the fight draws the foe, the beat, the clock, the aim, your work, the description, all the moves and the log', ['.bt-scene .foe .bandbar', '.bt-beat', '.bt-time', '.bt-foe .aim', '.bt-foe .work', '.bt-desc', '.bt-cmd', '.bt-fightlog'].every((s) => !!q('#app ' + s)));
     check('the tour hooks are stable: move-menu, move-slash, battle-log', !!q('[data-tour="move-menu"]') && !!q('[data-tour="move-slash"][data-act="battle-move"]') && !!q('[data-tour="battle-log"]') && q('[data-tour="move-slash"]').closest('[data-tour="move-menu"]') !== null);
-    check('the foe is told in bands only, as the person perceives it, with the count of your own blows; you are in exact gauges in the feet', /\d of 4 bands/.test(text('.bt-scene')) && /Your work\s*\d+ of \d+ blows? landed, \d+ bands? off/.test(text('.bt-foe .work')) && /Vitality\s*\d+ \/ \d+/.test(text('#app .foot[data-key="foot-l"]')) && /Stamina\s*\d+ \/ \d+/.test(text('#app .foot[data-key="foot-l"]')) && /Focus\s*\d+ \/ \d+/.test(text('#app .foot[data-key="foot-r"]')) && /Morale\s*\d+ \/ \d+/.test(text('#app .foot[data-key="foot-r"]')));
+    check('the foe is told in bands only, as the person perceives it, with the count of your own blows; you are in exact gauges in your party block', /\d of 4 bands/.test(text('.bt-scene')) && /Your work: \d+ of \d+ blows? landed, \d+ bands? off/.test(text('.bt-foe .work')) && /Vitality\s*\d+ \/ \d+/.test(text('#app .foot.party')) && /Stamina\s*\d+ \/ \d+/.test(text('#app .foot.party')) && /Focus\s*\d+ \/ \d+/.test(text('#app .foot.party')) && /Morale\s*\d+ \/ \d+/.test(text('#app .foot.party')));
 
     // ---- the spread: foe, beat, clock, aim, work, description and log on the left leaf; every move on the right; the gauges in the feet
     const lay = G.views.fight(S(), G.route());
-    check('the fight is a ported spread: the left leaf holds the foe and the log, the right leaf every move, the feet the gauges', lay.plate !== undefined && /bt-scene/.test(String(lay.left)) && /bt-fightlog/.test(String(lay.left)) && /data-tour="battle-log"/.test(String(lay.left)) && /bt-cmd/.test(String(lay.main)) && /all \d+ options/.test(String(lay.main)) && lay.layout === undefined && !lay.right);
-    check('the feet tell you: vitality and stamina on the left, focus and morale on the right', ['Vitality', 'Stamina'].every((w) => String(lay.footL).includes(w)) && ['Focus', 'Morale'].every((w) => String(lay.footR).includes(w)));
-    check('the left leaf tells what is known of the foe: bands, what is hurt, your work, how it began, its cue now and the belt', ['bands', 'Hurt:', 'Your work', 'The fight so far', 'comes at you', 'Belt:', 'Outside:'].every((w) => String(lay.left).includes(w)) && /Aim at/.test(String(lay.left)) && /shows/.test(String(lay.left)));
+    check('the fight is a ported spread: the left leaf holds the foe and the log, the right leaf every move', lay.plate !== undefined && /bt-scene/.test(String(lay.left)) && /bt-fightlog/.test(String(lay.left)) && /data-tour="battle-log"/.test(String(lay.left)) && /bt-cmd/.test(String(lay.main)) && lay.layout === undefined && !lay.right);
+    check('your party stands at the foot of the left leaf: vitality, stamina, focus and morale, and the right foot is empty', ['Vitality', 'Stamina', 'Focus', 'Morale'].every((w) => String(lay.footL).includes(w)) && lay.footR === false);
+    check('the left leaf tells what is known of the foe: bands, what is hurt, your work, how it began, its cue now and the belt', ['bands', 'Hurt:', 'Your work', 'comes at you', 'Belt:', 'Outside:'].every((w) => String(lay.left).includes(w)) && /Aim at/.test(String(lay.left)) && /shows/.test(String(lay.left)));
 
     // ---- every move is a visible button: five columns, nothing behind a group, no second step
     const f0 = S().fight, defs = G.data.battle.abilities;
@@ -33,19 +33,19 @@
     const cells = all('.bt-cmd .opt');
     check('every move offered is a visible button at once, in the five columns Strike, Pace, Defend, Help, Leave', cells.length === f0.opts.length && all('.bt-cmd .gcol').length === 5 && ['Strike', 'Pace', 'Defend', 'Help', 'Leave'].every((t) => all('.bt-cmd .gcol .ogrp .sc').some((h) => h.textContent.trim() === t)) && f0.opts.every((a) => !!q(`.bt-cmd .opt[data-a="${a}"][data-act="battle-move"]`)), cells.map((c) => c.dataset.a));
     check('nothing is hidden behind a group, a "more" or a second level', !q('.bt-cmd .cgroup, .bt-cmd .more, .bt-cmd [data-ui], .bt-cmd .clist') && cells.every((c) => !c.hidden));
-    check('a card is three lines: its name and cost, the tick it takes hold with its verdict and bar, and what it does and what is known of it', cells.every((c) => !!c.querySelector('.l1 .nm') && !!c.querySelector('.l1 .cs') && !!c.querySelector('.l2 .wh b') && !!c.querySelector('.l2 .tbar') && !!c.querySelector('.l3 .dz') && !!c.querySelector('.l3 .yr')));
-    check('a move that costs something says so on its card, in stamina or focus (a word for allies says allies only)', cells.filter((c) => G.data.battle.abilities[c.dataset.a].cost && !G.data.battle.abilities[c.dataset.a].selector).every((c) => !!c.querySelector('.cs .st')) && cells.filter((c) => /^(rally|warning|call-out|protect)$/.test(c.dataset.a)).every((c) => /allies only/.test(c.querySelector('.cs').textContent)));
+    check('a command is one row: its name, the tick it takes hold (coloured by its relation to the blow) and its cost', cells.every((c) => !!c.querySelector(':scope > .nm') && !!c.querySelector(':scope > .ct') && !!c.querySelector(':scope > .cs')));
+    check('a move that costs something says so on its row, in stamina or focus (a word for allies says allies only)', cells.filter((c) => G.data.battle.abilities[c.dataset.a].cost && !G.data.battle.abilities[c.dataset.a].selector).every((c) => !!c.querySelector('.cs .st')) && cells.filter((c) => /^(rally|warning|call-out|protect)$/.test(c.dataset.a)).every((c) => /allies only/.test(c.querySelector('.cs').textContent)));
     const tips = cells.map((e) => e.dataset.tip || '');
     check('every button has a hover card with cost, timing, power or effect, and what the person knows', tips.every((t) => /Cost: /.test(t) && /Timing: \d+ ticks/.test(t) && /Aims at: /.test(t) && /Your fights: /.test(t)), tips.map((t) => t.slice(0, 60)));
-    check('the clock is ten beads from now to its blow, with the tick it is now and the tick of its blow', all('.bt-time .beads i').length === 10 && /now · tick \d+/.test(text('.bt-time .cap2')) && /its blow · (tick \d+|not readable)/.test(text('.bt-time .cap2')));
+    check('the clock is one line: the tick it is now and the tick of its blow, with no beads', !q('.bt-time .beads') && /now · tick \d+/.test(text('.bt-time')) && /its blow · (tick \d+|not readable)/.test(text('.bt-time')));
     // Walk the cursor over every move: the persistent panel must say the same things.
     const panels = [];
     cells.forEach((c) => { G.ui.state.bCur = c.dataset.a; G.render(); panels.push([c.dataset.a, text('#bt-desc'), q('.bt-cmd .opt.cur .nm') ? q('.bt-cmd .opt.cur .nm').textContent : '']); });
-    check('the panel for each of the moves shows cost, timing in ticks, who it aims at and your fights', panels.length === S().fight.opts.length && panels.every(([a, t]) => /Cost/.test(t) && /Timing\d+ticks/.test(t.replace(/\s+/g, '')) && /Aims at/.test(t) && /Yours/.test(t)), panels.filter(([a, t]) => !/Cost/.test(t)).map((p) => p[0]));
+    check('the pane for each of the moves shows its cost, timing in ticks, who it aims at and your fights', panels.length === S().fight.opts.length && panels.every(([a, t]) => !!q('#bt-desc .dc') && /\d+ ticks:/.test(t) && /Aims at/.test(t) && /Yours/.test(t)), panels.filter(([a, t]) => !/ticks:/.test(t)).map((p) => p[0]));
     const slashPanel = panels.find((p) => p[0] === 'slash')[1];
     check('Slash is told from the pack: 100% of the weapon force (A 11), 10 + 2 + 18 ticks, 6 stamina', /100% of your blade’s force \(A 11\)/.test(slashPanel) && /30 ticks: 10 startup · 2 resolves · 18 recovery/.test(slashPanel) && /6 stamina/.test(slashPanel), slashPanel.slice(0, 200));
     check('a move nothing is known of says "not tried yet"', panels.filter(([a]) => a !== 'slash').every(([a, t]) => /Yours\s*(not tried yet|took|healed|drunk|you were|\d+ of)/.test(t)) && panels.some(([a, t]) => /not tried yet/.test(t)));
-    check('the card under the cursor is the one the description tells of', panels.every(([a, t, c]) => c.length > 0 && t.startsWith(c)), panels.map((p) => [p[0], p[1].slice(0, 20)]));
+    check('the row under the cursor is the one the pane tells of', panels.every(([a, t, c]) => c.length > 0 && t.startsWith(c)), panels.map((p) => [p[0], p[1].slice(0, 20)]));
 
     // ---- the keyboard: arrows move over the visible grid, Enter confirms, numbers and letters jump
     onFight();
@@ -102,7 +102,7 @@
     G.render();
     const rounds = all('.bt-fightlog .round');
     check('the log has one section per round, headed "Round N", in the report’s classes', rounds.length === 1 && /^Round 1$/.test(rounds[0].querySelector('h3').textContent) && !!rounds[0].querySelector('ol.log > li'), rounds.length);
-    check('each line is numbered on the left and its names are mentions with art', !!rounds[0].querySelector('li .n.us') && /^1$/.test(rounds[0].querySelector('.n').textContent) && !!rounds[0].querySelector('.said .ref[data-kind="player"]') && !!rounds[0].querySelector('.said .ref[data-kind="monster"] img.ic'));
+    check('each line is numbered on the left and its names are mentions (a creature is a name, with no picture in a sentence)', !!rounds[0].querySelector('li .n.us') && /^1$/.test(rounds[0].querySelector('.n').textContent) && !!rounds[0].querySelector('.said .ref[data-kind="player"]') && !!rounds[0].querySelector('.said .ref[data-kind="monster"]') && !rounds[0].querySelector('.said .ref[data-kind="monster"] img.ic'));
     check('the newest round is highlighted', rounds[rounds.length - 1].classList.contains('latest'));
     check('the log tells the move just made and the beat tells what the foe shows now', /slashed at the/.test(text('.bt-fightlog')) && /shows/.test(text('.bt-beat')));
     // Play on until the foe has hit, and until a wound was told, then read their colors.

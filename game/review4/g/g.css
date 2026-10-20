@@ -1,0 +1,235 @@
+/* Direction G, the Plain Page: the Open Folio's skeleton (ribbons, two leaves, sundial at the gutter, diary, gauges in
+   the foot) with the pictures taken out. Where F drew a painted scene, a round icon plate, a wax seal or a corner
+   ornament, G sets type on a ruled page: a place header, ledger rows (a name, one plain sentence, one figure at the
+   right, a hairline between), quiet buttons and thin gauges. Report tokens only (serif, the report's meaning colors);
+   the spacing is a step more open than F, and a long list is a short list with an 'All <things>' button. */
+
+html { scrollbar-gutter: auto; }
+body {
+    margin: 0; position: relative; width: 1440px; height: 900px; overflow: hidden; background: var(--ground);
+    font: 400 var(--g-text) / 1.5 var(--serif); color: var(--ink);
+    --g-title: 32px; --g-lede: 20px; --g-line: 18px; --g-text: 16px; --g-fine: 14px; --g-cap: 12.5px;
+    --g-row: 8px; --g-gap: 18px; --g-pad-top: 76px;
+    /* the hour only tints the sundial; the page itself stays paper */
+    --s-up: color-mix(in srgb, color-mix(in srgb, var(--stress) 42%, var(--accent)) 70%, #fff);
+    --s-mid: color-mix(in srgb, var(--accent) 52%, var(--col));
+    --s-hor: color-mix(in srgb, var(--col) 42%, #fff);
+    --far: color-mix(in srgb, color-mix(in srgb, var(--nerve) 40%, var(--stress)) 60%, var(--ink));
+    --lit: color-mix(in srgb, var(--col) 70%, #fff);
+    --brass: color-mix(in srgb, var(--col) 38%, var(--muted));
+}
+body.k-place { --k: var(--c-place); } body.k-battle { --k: var(--c-battle); } body.k-player { --k: var(--c-player); }
+
+.folio { position: absolute; left: 18px; top: 6px; width: 1404px; height: 868px; display: flex; }
+.page { position: relative; width: 702px; height: 868px; box-sizing: border-box; background: var(--surface); border: 1px solid var(--rule); }
+.verso { border-right: 0; border-radius: 8px 0 0 8px; padding: var(--g-pad-top) 56px 0 52px; }
+.recto { border-left: 0; border-radius: 0 8px 8px 0; padding: var(--g-pad-top) 52px 0 58px; }
+/* the gutter: one soft shade on each side, the only depth on the spread */
+.verso::before { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 44px; background: linear-gradient(to right, transparent, rgb(31 36 32 / .07)); pointer-events: none; }
+.recto::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 44px; background: linear-gradient(to left, transparent, rgb(31 36 32 / .06)); pointer-events: none; }
+
+/* ---- the twelve places: ribbons, flat ------------------------------------------------------------------------------- */
+.ribs { position: absolute; z-index: 6; left: 82px; top: 0; display: flex; gap: 4px; align-items: flex-start; }
+.rib { position: relative; width: 96px; }
+.rib.g { margin-left: 22px; }
+.rib a { display: block; box-sizing: border-box; height: 40px; padding-top: 9px; text-align: center; text-decoration: none; color: #fffdf8; font: 400 15px / 1.2 var(--serif); background: var(--rc); opacity: .88;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 11px), 0 100%); }
+.rib a[aria-current] { height: 62px; font-weight: 600; opacity: 1; }
+.rib.play { --rc: var(--c-place); } .rib.you { --rc: var(--c-player); } .rib.world { --rc: color-mix(in srgb, var(--col) 74%, var(--muted)); }
+.rib .rn { position: absolute; right: -4px; top: -2px; z-index: 2; min-width: 17px; height: 17px; padding: 0 3px; box-sizing: border-box; border-radius: 9px; background: var(--surface); color: var(--accent); font: 600 12px / 17px var(--serif); text-align: center; box-shadow: inset 0 0 0 1px var(--accent); }
+
+.runfoot { position: absolute; left: 36px; right: 36px; top: 879px; height: 16px; display: flex; justify-content: space-between; font: 400 12.5px / 16px var(--serif); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+.runfoot a { color: inherit; text-decoration: none; margin-left: 18px; }
+.runfoot em { font-style: italic; text-transform: none; letter-spacing: .02em; }
+
+/* ---- the sundial at the gutter ------------------------------------------------------------------------------------- */
+.sundial { position: absolute; z-index: 5; left: 50%; margin-left: -130px; bottom: 3px; width: 260px; height: 128px; }
+.sundial svg { display: block; overflow: visible; }
+.sundial .dial text { font: 400 13px var(--serif); fill: var(--muted); }
+.sundial .tm { position: absolute; left: 0; right: 0; top: 58px; text-align: center; font: 600 30px / 1 var(--serif); }
+.sundial .ph { position: absolute; left: 0; right: 0; top: 94px; text-align: center; font: 400 12.5px / 1 var(--serif); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.sundial .wx { position: absolute; top: 92px; font: 400 var(--g-fine) / 1.2 var(--serif); color: var(--muted); white-space: nowrap; }
+.sundial .wx.l { right: 100%; } .sundial .wx.r { left: 100%; }
+
+/* ---- type ---------------------------------------------------------------------------------------------------------- */
+.sc { font: 400 var(--g-cap) / 1.3 var(--serif); text-transform: uppercase; letter-spacing: .15em; color: var(--muted); }
+.kind { display: block; font: 400 var(--g-cap) / 1.3 var(--serif); text-transform: uppercase; letter-spacing: .15em; color: var(--muted); }
+.title { margin: 6px 0 0; font: 600 var(--g-title) / 1.12 var(--serif); }
+.rule { height: 1px; background: var(--rule); margin: 12px 0 12px; }
+.lede { margin: 0; font: 400 var(--g-lede) / 1.4 var(--serif); }
+.lede::after { content: ""; display: block; clear: both; }
+/* the initial, if kept, is only a larger letter in the page's kind color */
+.lede .dc { float: left; font: 600 46px / .86 var(--serif); color: var(--k); margin: 4px 8px 0 0; }
+.fine { font: 400 var(--g-fine) / 1.45 var(--serif); color: var(--muted); }
+.muted { color: var(--muted); }
+.col { color: var(--col); } .xp { color: var(--xp); } .fat { color: var(--fatigue); }
+a { color: inherit; }
+.ref { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.ref[data-kind="place"] { color: var(--c-place); } .ref[data-kind="player"] { color: var(--c-player); } .ref[data-kind="monster"] { color: var(--c-battle); }
+
+/* a section: a small-caps label over a hairline, an optional button at the right */
+.sect { margin-top: var(--g-gap); }
+.lh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+.lh .btn { align-self: center; }
+
+/* the place header of the left leaf: kind line, name, one sentence, the art slot's caption */
+.ph2 { border-top: 2px solid var(--ink); padding-top: 10px; }
+.ph2 .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.ph2 .slotcap { font: italic 400 var(--g-cap) / 1.3 var(--serif); color: var(--muted); }
+.ph2 h2 { margin: 6px 0 0; font: 600 26px / 1.15 var(--serif); }
+.ph2 p { margin: 4px 0 0; font: 400 var(--g-text) / 1.45 var(--serif); color: var(--muted); }
+
+/* a ledger row: name, one plain sentence under it, one figure at the right, a hairline between */
+.rows { display: block; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: var(--g-row) 0; border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
+.row:last-child { border-bottom: 0; }
+.row .tx { display: block; min-width: 0; }
+.row .nm { display: block; font: 400 var(--g-line) / 1.3 var(--serif); }
+a.row .nm .u { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--ink) 40%, transparent); }
+.row .sb { display: block; margin-top: 2px; font: 400 var(--g-fine) / 1.4 var(--serif); color: var(--muted); }
+.row .fg { text-align: right; font: 400 var(--g-text) / 1.3 var(--serif); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
+.row .fg.col { color: var(--col); } .row .fg.xp { color: var(--xp); } .row .fg.fat { color: var(--fatigue); } .row .fg.ink { color: var(--ink); }
+.row.one .nm { font-size: var(--g-text); }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 30px; }
+.cols2.flow { grid-auto-flow: column; }
+
+/* buttons: quiet outlined, always visible */
+.btn { display: inline-block; padding: 5px 16px; font: 400 15px / 1.3 var(--serif); color: var(--ink); text-decoration: none; white-space: nowrap; border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent); border-radius: var(--radius-pill); background: var(--surface); }
+.btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn.on { box-shadow: inset 0 0 0 1px var(--ink); }
+.btn.sm { padding: 2px 13px; font-size: var(--g-fine); }
+.btn.off { color: var(--muted); border-style: dashed; border-color: var(--rule); }
+.acts { display: flex; gap: 12px; align-items: center; }
+
+/* a plain letter: a rule at the left, no seal */
+.letter { margin-top: var(--g-gap); padding: 4px 0 4px 18px; border-left: 2px solid var(--accent); }
+.letter .say { font: 400 var(--g-line) / 1.4 var(--serif); }
+.letter .sb { margin-top: 4px; font: 400 var(--g-fine) / 1.45 var(--serif); color: var(--muted); }
+.letter { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.letter .acts { flex: none; flex-direction: column; align-items: stretch; gap: 8px; text-align: center; }
+
+/* four or five labelled figures in one ruled strip */
+.facts { display: flex; margin-top: 16px; border-block: 1px solid var(--rule); }
+.facts > div:last-child { flex: 1.5; }
+.facts > div { flex: 1; padding: 10px 14px 10px 0; }
+.facts > div + div { padding-left: 14px; border-left: 1px solid var(--rule); }
+.facts dt { font: 400 var(--g-cap) / 1 var(--serif); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 7px 0 0; font: 600 18px / 1.2 var(--serif); }
+.facts dd .u { font-weight: 400; color: var(--muted); font-size: var(--g-fine); }
+
+/* ---- the diary of the day ---------------------------------------------------------------------------------------- */
+.day { list-style: none; margin: 0; padding: 0; }
+.day li { display: grid; grid-template-columns: 48px 12px 1fr; column-gap: 12px; padding: 5px 0 6px; font: 400 var(--g-text) / 1.42 var(--serif); }
+.day .tm { text-align: right; font-size: var(--g-fine); color: var(--muted); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.day .pt { position: relative; }
+.day .pt::before { content: ""; position: absolute; left: 3px; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+.day li:not(:last-child) .pt::after { content: ""; position: absolute; left: 6px; top: 18px; bottom: -14px; width: 1px; background: var(--rule); }
+.day .ahead { color: var(--muted); }
+.day .ahead .pt::before { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--muted); }
+.day .sep { grid-template-columns: 1fr; padding: 8px 0 0; }
+.day .sep .sc { padding-left: 72px; }
+.day .up { font-weight: 600; }
+
+/* ---- the foot: gauges, thin ---------------------------------------------------------------------------------------- */
+.foot { position: absolute; z-index: 3; bottom: 34px; width: 418px; }
+.verso .foot { left: 52px; } .recto .foot { right: 52px; }
+.foot .sc { display: block; padding-bottom: 6px; margin-bottom: 8px; border-bottom: 1px solid var(--rule); }
+.gz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 20px; }
+.gz.two { grid-template-columns: 1fr 1fr; }
+.recto .foot .gz:not(.two) { grid-template-columns: 1.3fr 1.15fr .85fr; }
+.gz .k { gap: 8px; }
+.gz .k { display: flex; justify-content: space-between; align-items: baseline; font: 400 var(--g-fine) / 1 var(--serif); color: var(--muted); margin-bottom: 7px; }
+.gz .k b { font: 600 16px / 1 var(--serif); color: var(--ink); }
+.gz .k b i { font-style: normal; font-weight: 400; color: var(--muted); font-size: 13px; }
+.gz .meter { display: block; width: 100%; height: 4px; border-radius: 2px; box-shadow: none; background: linear-gradient(to right, var(--fill, var(--muted)) calc(var(--share) * 1%), var(--sunken) 0); }
+.meter.blade { --fill: var(--muted); } .meter.focus { --fill: var(--c-player); }
+.gz .purse b { display: block; font: 600 22px / 1 var(--serif); color: var(--col); margin-top: -4px; }
+.gz .purse b i { font-size: var(--g-fine); font-weight: 400; color: var(--muted); font-style: normal; }
+
+/* ---- the hover card (kept where it teaches) ------------------------------------------------------------------------ */
+.tipc { padding: 12px 16px 14px; background: var(--tip-bg); color: var(--tip-text); border-left: var(--edge-width) solid var(--edge, var(--rarity-common)); border-radius: var(--radius); font: 400 14px / 1.45 var(--serif); }
+.tipc b.h { display: block; font: 600 16px / 1.3 var(--serif); }
+.tipc .tg { display: block; color: color-mix(in srgb, var(--tip-text) 62%, transparent); }
+.tipc dl { margin: 8px 0 0; display: grid; grid-template-columns: 74px 1fr; gap: 3px 10px; }
+.tipc dt { color: color-mix(in srgb, var(--tip-text) 62%, transparent); } .tipc dd { margin: 0; }
+.tipc .hot { color: var(--tip-bad); }
+
+/* ---- 1280 x 720: the same page, a step tighter, nothing under 12 px -------------------------------------------------- */
+@media (max-width: 1300px) {
+    body { width: 1280px; height: 720px; --g-title: 27px; --g-lede: 17.5px; --g-line: 16.5px; --g-text: 14.5px; --g-fine: 13px; --g-cap: 12px; --g-row: 4px; --g-gap: 12px; --g-pad-top: 56px; }
+    .folio { left: 8px; top: 4px; width: 1264px; height: 688px; }
+    .page { width: 632px; height: 688px; }
+    .verso { padding-right: 44px; padding-left: 42px; } .recto { padding-left: 48px; padding-right: 42px; }
+    .verso .foot { left: 42px; } .recto .foot { right: 42px; }
+    .foot { width: 380px; bottom: 28px; }
+    .ribs { left: 78px; } .rib { width: 84px; } .rib.g { margin-left: 20px; }
+    .rib a { height: 32px; padding-top: 6px; font-size: 14px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 9px), 0 100%); }
+    .rib a[aria-current] { height: 48px; }
+    .runfoot { top: 694px; left: 24px; right: 24px; }
+    .sundial { transform: scale(.88); transform-origin: 50% 100%; bottom: 2px; }
+    .lede .dc { font-size: 44px; }
+    .ph2 h2 { font-size: 22px; }
+    .day li { padding: 3px 0 4px; }
+    .facts > div { padding-top: 6px; padding-bottom: 7px; } .facts { margin-top: 10px; }
+    .btn { padding: 3px 13px; font-size: 14px; }
+    .rule { margin: 7px 0 8px; }
+    .row .sb { margin-top: 0; line-height: 1.3; }
+    .row .nm { line-height: 1.25; }
+    .foot { bottom: 20px; }
+    .foot .sc { padding-bottom: 3px; margin-bottom: 5px; }
+    .gz .k { margin-bottom: 5px; }
+    .lh { padding-bottom: 3px; }
+    .ph2 { padding-top: 6px; } .ph2 h2 { margin-top: 3px; } .ph2 p { margin-top: 2px; }
+    .facts dd { margin-top: 4px; }
+    .day .sep { padding-top: 4px; }
+    .tabs span { padding: 7px 0 6px; }
+    .letter { padding-top: 0; padding-bottom: 0; }
+    .rub { padding: 3px 0; line-height: 1.4; }
+}
+
+/* ---- additions: option figures, tabs, rubrics, the current option ------------------------------------------------------ */
+.row .fg.st { color: var(--stamina); }
+.row.cur .nm { font-weight: 600; }
+.rub { display: grid; grid-template-columns: 96px 1fr; column-gap: 12px; padding: var(--g-row) 0; border-bottom: 1px solid var(--rule); font: 400 var(--g-text) / 1.5 var(--serif); align-items: baseline; }
+.rub:last-child { border-bottom: 0; }
+.rub sup { font-size: 12px; color: var(--muted); margin-left: 2px; }
+.tabs { display: flex; gap: 24px; align-items: baseline; border-bottom: 1px solid var(--rule); margin: 0 0 var(--g-row); }
+.tabs span { font: 400 var(--g-cap) / 1 var(--serif); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); padding: 10px 0 9px; }
+.tabs .on { color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+.tabs .n { letter-spacing: 0; margin-left: 5px; font-size: var(--g-fine); text-transform: none; }
+.tabs + .tabs { margin-bottom: var(--g-gap); }
+.row .tk { margin-left: 10px; font-size: var(--g-fine); color: var(--muted); }
+.facts dd { white-space: nowrap; }
+.row.cur .tk { font-weight: 400; }
+
+/* the map: a ruled box, three kinds of place set as type, dotted ways between them */
+.mapbox { position: relative; height: 300px; margin-top: 14px; border: 1px solid var(--rule); }
+.mapbox svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mapbox .pt { position: absolute; transform: translate(-50%, 0); text-align: center; background: var(--surface); padding: 0 8px; }
+.mapbox .pt b { display: block; font: 400 var(--g-line) / 1.25 var(--serif); color: var(--ink); }
+.mapbox .pt span { display: block; font: 400 var(--g-fine) / 1.35 var(--serif); color: var(--muted); }
+.mapbox .pt i { display: block; width: 9px; height: 9px; margin: 0 auto 4px; border-radius: 50%; background: var(--c-place); }
+.mapbox .gates { left: 50%; top: 4%; }
+.mapbox .here { left: 50%; top: 44%; } .mapbox .here b { font-weight: 600; } .mapbox .here i { background: var(--accent); box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--accent); }
+.mapbox .pt { white-space: nowrap; }
+.mapbox .wf { left: 24%; top: 72%; } .mapbox .eh { left: 74%; top: 72%; }
+@media (max-width: 1300px) { .mapbox { height: 236px; margin-top: 8px; } .mapbox .here { top: 40%; } .mapbox .wf, .mapbox .eh { top: 68%; } }
+
+/* the fight: all 17 moves at once, two columns of two-line rows */
+.moves { column-gap: 26px; align-items: start; }
+.lh.mg { margin-top: 12px; } .moves > div > .lh.mg:first-child { margin-top: 0; }
+.row.mv { padding: 3px 0; gap: 10px; }
+.row.mv .nm { font-size: var(--g-text); }
+.row.mv .sb { font-size: 13px; }
+.row.mv .fg { font-size: 14px; }
+.row.mv .tk { margin: 0; font-size: 13px; color: var(--ink); }
+.row.mv.cur .nm { font-weight: 600; }
+@media (max-width: 1300px) { .lh.mg { margin-top: 7px; } .row.mv { padding: 2px 0; } }
+.row.mv { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: baseline; }
+.row.mv .tx { display: contents; }
+.row.mv .nm { grid-column: 1; grid-row: 1; }
+.row.mv .fg { grid-column: 2; grid-row: 1; }
+.row.mv .sb { grid-column: 1 / span 2; grid-row: 2; white-space: nowrap; }
+.moves { column-gap: 18px; }
+.row.mv .sb, .row.mv .tk { font-size: 12.5px; }
+.cols2.moves { grid-template-columns: 1.1fr 1fr; }

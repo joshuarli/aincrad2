@@ -1,6 +1,6 @@
 /* smoke-battle-layout.js: the fight screen's layout contract, measured with the page really laid out (test-battle.html links the stylesheets and the window is the page).
    Every region of the fight keeps its rectangle (within 1 px) whatever the cursor, a hover, a part pointed at, a resolved round, a long log or the end of the fight does:
-   the foe's plate, your work, the log, the beat, the clock, the aim, the description, the right leaf's two columns of cards and the feet, and the window itself does not
+   the foe block, your work, the log, the beat, the clock, the aim, the pane, the right leaf's two columns of command rows and your party, and the window itself does not
    scroll. The description is held to the same rule as the others: whole, never clipped, for every move and every part. Run it at each size:
      Chrome --headless=new --window-size=1440,900 --dump-dom --virtual-time-budget=60000 game/test-battle.html   (and 1280,720; 1920,1080) */
 (function () {
@@ -18,9 +18,9 @@
     const KEY_LIST = '123456789abcdefgh'.split('');
     const SIZE = `${innerWidth}x${innerHeight}`;
 
-    const REGIONS = ['.bt-foe', '.bt-scene', '.bt-scene .plate', '.bt-foe .work', '.bt-fightlog', '.bt-beat', '.bt-time', '.bt-time .beads', '.bt-foe .aim', '.bt-desc',
+    const REGIONS = ['.bt-foe', '.bt-scene', '.bt-scene .foe', '.bt-foe .work', '.bt-fightlog', '.bt-beat', '.bt-time', '.bt-foe .aim', '.bt-desc',
         '.toolrow', '.bt-cmd', '.bt-cmd .ocol:nth-child(1)', '.bt-cmd .ocol:nth-child(2)', '.bt-cmd .ocol:nth-child(1) .opt:nth-of-type(2)', '.bt-cmd .ocol:nth-child(2) .gcol:nth-child(2) .opt:nth-of-type(3)',
-        '.foot[data-key="foot-l"]', '.foot[data-key="foot-r"]', '.sundial'];
+        '.foot.party', '.sundial'];
     const rects = () => Object.fromEntries(REGIONS.map((sel) => { const e = q(sel); if (!e) return [sel, null]; const r = e.getBoundingClientRect(); return [sel, [r.left, r.top, r.width, r.height]]; }));
     // Which cards are offered changes from round to round (a riposte opens, an advance appears), so across rounds the list of cards may grow or regroup: its top, left and width
     // hold, and the longest list is held to the leaf below. Everything else holds exactly.
@@ -90,19 +90,19 @@
             await draw();
             const w = q('.bt-foe .work'), wr = w.getBoundingClientRect();
             check('a long tally of your work stays in its own room and moves nothing', wr.height === b2[ '.bt-foe .work' ][3] || Math.abs(wr.height - b2['.bt-foe .work'][3]) <= 1, [wr.height, b2['.bt-foe .work']]);
-            // Every part of the foe hurt: the plate's legend still stands inside its plate.
+            // Every part of the foe hurt: the foe block's hurt line still stands inside the block.
             g.foeHurt = g.aims.map((p, i) => [p, ['wounded', 'crippled', 'gone'][i % 3]]); await draw();
-            const pl = q('.bt-scene .plate').getBoundingClientRect(), lg = q('.bt-scene .legend').getBoundingClientRect();
-            check('with every part hurt the plate tells all of it and the words stay inside the plate', lg.bottom <= pl.bottom + 1 && lg.top >= pl.top - 1, [lg.top, lg.bottom, pl.top, pl.bottom]);
+            const pl = q('.bt-scene .foe').getBoundingClientRect(), lg = q('.bt-scene .hurt').getBoundingClientRect();
+            check('with every part hurt the foe block tells all of it and the words stay inside the block', lg.bottom <= pl.bottom + 1 && lg.top >= pl.top - 1, [lg.top, lg.bottom, pl.top, pl.bottom]);
         } else check('a third fight to stretch the beat', false);
         // The longest list the pack offers (eighteen moves: a riposte on top of the seventeen) fits the right leaf above its foot.
         {
             const f3 = S().fight || g;
             f3.opts = ['slash', 'aimed-cut', 'riposte', 'parry', 'punch', 'guard', 'dodge', 'wait', 'watch', 'flee', 'surrender', 'withdraw', 'disengage', 'protect', 'rally', 'drink-draught', 'warning', 'call-out'];
             await draw();
-            const foot = q('.foot[data-key="foot-r"]').getBoundingClientRect(), cmd = q('.bt-cmd').getBoundingClientRect();
+            const foot = q('.bt-desc').getBoundingClientRect(), cmd = q('.bt-cmd').getBoundingClientRect();
             const last = all('.bt-cmd .opt').map((o) => o.getBoundingClientRect().bottom);
-            check('all eighteen moves stand above the right foot, every one in view', all('.bt-cmd .opt').length === 18 && Math.max(...last) <= foot.top + 1 && cmd.bottom <= foot.top + 1, [Math.max(...last), foot.top]);
+            check('all eighteen moves stand above the pane, every one in view', all('.bt-cmd .opt').length === 18 && Math.max(...last) <= foot.top + 1 && cmd.bottom <= foot.top + 1, [Math.max(...last), foot.top]);
         }
         // The description is never clipped: every move, and every part an aimed cut may go to.
         {
@@ -111,9 +111,9 @@
             for (const a of f2.opts) { G.ui.state.bCur = a; G.ui.state.bDesc = 'move'; await draw(); const d = q('#bt-desc'); if (d.scrollHeight > d.clientHeight + 1) clipped.push([a, d.scrollHeight, d.clientHeight]); }
             for (let i = 0; i < f2.aims.length; i++) { Object.assign(G.ui.state, { bCur: 'aimed-cut', bAim: i, bDesc: 'part' }); await draw(); const d = q('#bt-desc'); if (d.scrollHeight > d.clientHeight + 1) clipped.push([f2.aims[i], d.scrollHeight, d.clientHeight]); }
             check('the description of every move and of every part is whole in its card, nothing cut', clipped.length === 0, clipped);
-            const cards = all('.bt-cmd .opt').filter((o) => o.scrollHeight > o.clientHeight + 1 || [...o.querySelectorAll('.nm, .cs, .wh, .dz, .yr')].some((n) => n.scrollWidth > n.clientWidth + 1));
-            check('every card shows its three lines whole, nothing cut', cards.length === 0, cards.map((c) => c.dataset.a));
-            check('the clock, the aim and the log are whole in their regions', ['.bt-time', '.bt-foe .aim', '.bt-beat', '.bt-foe .work'].every((sel) => { const e = q(sel); return e.scrollHeight <= e.clientHeight + 1; }));
+            const cards = all('.bt-cmd .opt').filter((o) => o.scrollHeight > o.clientHeight + 1 || [...o.querySelectorAll('.nm, .ct, .cs')].some((n) => n.scrollWidth > n.clientWidth + 1));
+            check('every command row shows its name, timing and cost whole, nothing cut', cards.length === 0, cards.map((c) => c.dataset.a));
+            check('the clock, the aim and the log are whole in their regions', ['.bt-time', '.bt-foe .aim', '.bt-beat', '.bt-foe .work', '.party'].every((sel) => { const e = q(sel); return e.scrollHeight <= e.clientHeight + 1; }));
         }
         log(`\nBATTLE LAYOUT SMOKE ${SIZE}: ${passed} passed, ${failed} failed`);
         document.title = `BATTLE LAYOUT ${failed ? 'FAIL' : 'PASS'}`;
