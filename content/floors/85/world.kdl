@@ -128,45 +128,24 @@ edge "floor-85-level-3-stair" {
 }
 
 encounter-table "The Blades" {
-    group "Reef Tropicbird" count=2 weight=30
-    group "Turf Beetle" count=2 weight=12
-    group "Turf Beetle" count=3 weight=8
-    group "Turf Beetle" count=4 weight=4
-    group "Blade Snail" count=3 weight=13
-    group "Blade Snail" count=4 weight=6
-    group "Coconut Crab" count=1 weight=25
+    group "Reef Tropicbird" count=2 weight=55
+    group "Coconut Crab" count=1 weight=45
 }
 
 encounter-table "The Neck" {
-    group "Coconut Crab" count=1 weight=30
-    group "Pit Midge" count=1 weight=16
-    group "Pit Midge" count=2 weight=8
-    group "Blade Snail" count=3 weight=13
-    group "Blade Snail" count=4 weight=6
-    group "Turf Beetle" count=2 weight=16
-    group "Turf Beetle" count=3 weight=8
+    group "Coconut Crab" count=1 weight=100
 }
 
 encounter-table "The Blowhole Foot" {
-    group "Pit Midge" count=1 weight=26
-    group "Pit Midge" count=2 weight=13
-    group "Blade Snail" count=3 weight=20
-    group "Blade Snail" count=4 weight=10
-    group "Coconut Crab" count=1 weight=30
+    group "Coconut Crab" count=1 weight=100
 }
 
 encounter-table "The Spray Ledges" {
-    group "Reef Tropicbird" count=2 weight=35
-    group "Blade Snail" count=3 weight=20
-    group "Blade Snail" count=4 weight=10
-    group "Turf Beetle" count=2 weight=23
-    group "Turf Beetle" count=3 weight=11
+    group "Reef Tropicbird" count=2 weight=100
 }
 
 encounter-table "The Dust Stair" {
-    group "Coconut Crab" count=1 weight=40
-    group "Turf Beetle" count=2 weight=20
-    group "Turf Beetle" count=3 weight=10
-    group "Reef Tropicbird" count=2 weight=30
+    group "Coconut Crab" count=1 weight=57
+    group "Reef Tropicbird" count=2 weight=43
 }
 

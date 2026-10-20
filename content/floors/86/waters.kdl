@@ -41,6 +41,10 @@ item "Cleft Blindfish" {
 fish "Cleft Blindfish" {
 }
 
+fish "Cleft Shrimp" {
+    raw-risk "food-poisoned" chance=400
+}
+
 item "Beck Minnow" {
     rarity "common"
     kind "ingredient"
@@ -99,11 +103,12 @@ water "The Rain Pool" {
 
 water "The Cleft Pool" {
     location "The Gorge Foot"
-    describe "The black, deep, always cold spring at the foot of the Swell, fished from the floor of the gorge with a baited line let down through the root-curtain. The eel and the blindfish are white, and come out of the dark of the stone with the water."
+    describe "The black, deep, always cold spring at the foot of the Swell, fished from the floor of the gorge with a baited line let down through the root-curtain. The eel and the blindfish are white, and come out of the dark of the stone with the water; blind shrimp gather in the shallows."
     stock-per-day 70
     named-fish "The Cleft Burbot"
-    catch "Cleft Eel" weight=450 min-proficiency=400
-    catch "Cleft Blindfish" weight=549 min-proficiency=480
+    catch "Cleft Eel" weight=400 min-proficiency=400
+    catch "Cleft Blindfish" weight=499 min-proficiency=480
+    catch "Cleft Shrimp" weight=100 min-proficiency=0
     catch "The Cleft Burbot" weight=1 min-proficiency=950 from-hour=18 to-hour=22 weather="clear" bait="Swiftlet Feather Bait"
 }
 

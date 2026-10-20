@@ -19,16 +19,16 @@
       ],
       "encounters": [
         {
-          "monster": "cleft-pool-shrimp",
-          "count_min": 3,
-          "count_max": 4,
-          "weight": 50
+          "monster": "grike-root",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
         },
         {
-          "monster": "beck-midge",
-          "count_min": 1,
-          "count_max": 2,
-          "weight": 50
+          "monster": "stair-swiftlet",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 70
         }
       ],
       "encounters_per_hour": 2,
@@ -58,19 +58,13 @@
           "monster": "stair-swiftlet",
           "count_min": 2,
           "count_max": 4,
-          "weight": 45
-        },
-        {
-          "monster": "cleft-pool-shrimp",
-          "count_min": 3,
-          "count_max": 4,
-          "weight": 25
+          "weight": 60
         },
         {
           "monster": "grike-root",
           "count_min": 1,
           "count_max": 1,
-          "weight": 30
+          "weight": 40
         }
       ],
       "encounters_per_hour": 2,
@@ -153,18 +147,6 @@
           "creature": "stair-swiftlet",
           "kinds": [
             "bird"
-          ]
-        },
-        {
-          "creature": "beck-midge",
-          "kinds": [
-            "insect"
-          ]
-        },
-        {
-          "creature": "cleft-pool-shrimp",
-          "kinds": [
-            "crawler"
           ]
         },
         {
