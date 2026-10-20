@@ -19,7 +19,7 @@ Value ranges by integer width, used below: `u8` 0 to 255, `u16` 0 to 65535, `u32
 
 ## `floor` card
 
-One per floor.
+An arsenal card, one per floor. Frontier parts do not accept `floor` cards; they rewrite the floor through bestiary, country and places cards.
 
 - `id` (string): `floor-` and the floor's number, two digits at least: `floor-01`, `floor-100`.
 - `floor` (u8): the floor number.
@@ -216,6 +216,8 @@ A technique, of a weapon type or of a creature's own body.
 - `reward_item` (string or null): weapon, armor or item id.
 
 ## `vendor` card
+
+An arsenal card. Frontier parts do not accept `vendor` cards; a frontier pack leaves the floor's existing vendors in place.
 
 - `id` (string)
 - `name` (string)
