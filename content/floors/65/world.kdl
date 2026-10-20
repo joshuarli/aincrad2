@@ -7,7 +7,7 @@ location "The Outer Ward" {
     kind "field"
     safe #false
     level-min 76
-    level-max 76
+    level-max 77
     inn-price 0
     encounters-per-hour 3
     spawn-pool 60
@@ -45,7 +45,7 @@ location "The Lower Court" {
 location "The Chapel Yard" {
     kind "field"
     safe #false
-    level-min 77
+    level-min 76
     level-max 77
     inn-price 0
     encounters-per-hour 3
@@ -58,7 +58,7 @@ location "The Chapel Yard" {
 location "The Long Charnel" {
     kind "field"
     safe #false
-    level-min 77
+    level-min 76
     level-max 77
     inn-price 0
     encounters-per-hour 2
