@@ -512,7 +512,7 @@ fn bestiary(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &
             let key = check.world.keys.iter().any(|key| {
                 let Origin::BossPart(boss) = key.from else { return false; };
                 hyphenated(&check.world.items[key.item.index()].name) == card.reward
-                    && hyphenated(&check.world.bosses[boss.index()].name) == card.id
+                    && check.world.bosses[boss.index()].name == card.creature.name
             });
             let trophy = trophy.is_some_and(|sources| sources.len() == 1 && sources[0].how == SourceKind::BossReward && sources[0].from.as_deref() == Some(card.id.as_str()));
             if !trophy && !key { wrong(format!("its reward `{}` is not a trophy or key of this boss", card.reward)); }
@@ -998,6 +998,28 @@ mod tests {
         }
         let found = checked(&parts).problems;
         assert!(found.iter().any(|problem| problem.contains("its reward `nerius-cleaver` is not a trophy or key of this boss")), "{found:#?}");
+    }
+
+    #[test]
+    fn field_boss_key_rewards_accept_a_leading_article() {
+        let have = shipped();
+        let mut world = have.world.clone();
+        let boss_name = "Nephila Regina";
+        let (boss, reward) = world.keys.iter().find_map(|key| {
+            let Origin::BossPart(boss) = key.from else { return None; };
+            (world.bosses[boss.index()].name == boss_name).then(|| (boss, hyphenated(&world.items[key.item.index()].name)))
+        }).unwrap();
+        let boss_id = hyphenated(boss_name);
+        world.bosses[boss.index()].name = format!("The {boss_name}");
+        let mut parts = pack("corrected");
+        {
+            let Card::Boss(card) = parts.iter_mut().flat_map(|part| &mut part.cards).find(|card| matches!(card, Card::Boss(card) if card.id == boss_id)).unwrap() else { unreachable!() };
+            card.title = world.bosses[boss.index()].name.clone();
+            card.creature.name = card.title.clone();
+            card.reward = reward;
+        }
+        let found = check(&parts, &have.arsenal, &have.tree, &have.authored, &world, &have.own, &have.kept).problems;
+        assert!(!found.iter().any(|problem| problem.contains("its reward") && problem.contains("not a trophy or key")), "{found:#?}");
     }
 
     #[test]
