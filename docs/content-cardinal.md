@@ -354,7 +354,8 @@ Every step builds against the tree as it stands, so the order is the order below
    - Check: `a2-cards check-cards content/cards/<stratum> content/cards/pack-<n> --world W --battle W`.
      The shared directory is read as what the floor is written against; only the floor's parts are
      checked. Every problem is `part / kind id: what`. Floors above the tenth are held to the ladder
-     (`crates/cards/src/frontier_scale.rs`), so a count or a price is the ladder's.
+     (`crates/cards/src/frontier_scale.rs`), so a count or a price is the ladder's. A floor's bulk
+     material comes from one of its creatures or its item card names a forage, game, or garden origin.
 5. **Import every pack together.** `a2-cards import-cards content/cards/pack-01 content/cards/pack-04/corrected content/cards/pack-05/corrected <each shared directory> <each content/cards/pack-<n>> --into W`.
    An import writes the whole of its kind of pack, so a pack left out is removed from the tree: the
    three shipped packs are always listed, then every stratum's shared directory and every floor's. It is tried on a copy first, as the tree builds and with every
