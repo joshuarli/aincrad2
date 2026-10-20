@@ -171,7 +171,12 @@ impl Volume {
             51..=60 => 11,
             61..=70 => 10,
             71..=80 => 8,
-            81..=90 => 5,
+            81 => 4,
+            82..=83 => 3,
+            84..=85 => 2,
+            86..=87 => 3,
+            88..=89 => 2,
+            90 => 3,
             91..=99 => 6,
             PALACE_FLOOR => 1,
             _ => return None,
@@ -371,8 +376,12 @@ mod tests {
     }
 
     #[test]
-    fn a_floor_holds_the_creatures_the_volume_table_gives_it() {
-        for (floor, creatures) in [(11, 13), (30, 13), (31, 12), (50, 12), (51, 11), (60, 11), (61, 10), (70, 10), (71, 8), (80, 8), (81, 5), (90, 5), (91, 6), (99, 6), (100, 1)] {
+    fn each_islands_floor_uses_its_authored_ordinary_creature_count() {
+        for (floor, creatures) in [(81, 4), (82, 3), (83, 3), (84, 2), (85, 2), (86, 3), (87, 3), (88, 2), (89, 2), (90, 3)] {
+            assert_eq!(Volume::of(floor).unwrap().creatures, creatures, "floor {floor}");
+            assert_eq!(count(floor, "bestiary", "monster"), creatures, "floor {floor}");
+        }
+        for (floor, creatures) in [(11, 13), (30, 13), (31, 12), (50, 12), (51, 11), (60, 11), (61, 10), (70, 10), (71, 8), (80, 8), (91, 6), (99, 6), (100, 1)] {
             assert_eq!(count(floor, "bestiary", "monster"), creatures, "floor {floor}");
         }
         assert_eq!(count(50, "bestiary", "boss"), 2);
@@ -382,14 +391,14 @@ mod tests {
     }
 
     #[test]
-    fn the_cone_narrows_as_the_floors_climb_to_the_islands() {
-        let held = |floor: u8| { let volume = Volume::of(floor).unwrap(); (volume.creatures, volume.zones(), volume.weapons(), volume.beds()) };
+    fn zone_weapon_and_bed_scales_narrow_as_the_floors_climb_to_the_islands() {
+        let held = |floor: u8| { let volume = Volume::of(floor).unwrap(); (volume.zones(), volume.weapons(), volume.beds()) };
         for floor in 11..90 {
             let (now, above) = (held(floor), held(floor + 1));
-            assert!(above.0 <= now.0 && above.1 <= now.1 && above.2 <= now.2 && above.3 <= now.3, "floor {} holds more than floor {floor}", floor + 1);
+            assert!(above.0 <= now.0 && above.1 <= now.1 && above.2 <= now.2, "floor {} holds more than floor {floor}", floor + 1);
         }
-        assert_eq!(held(11), (13, 6, 9, 42));
-        assert_eq!(held(85), (5, 2, 3, 21));
+        assert_eq!(held(11), (6, 9, 42));
+        assert_eq!(held(85), (2, 3, 21));
         assert_eq!(Volume::of(81).unwrap().settlements, 1);
         assert_eq!(count(85, "places", "dwelling"), 6);
         assert_eq!(count(85, "places", "zone-ground"), count(85, "country", "zone"));
