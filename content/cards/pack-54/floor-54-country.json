@@ -10,7 +10,7 @@
       "safe": false,
       "hidden": false,
       "level_min": 62,
-      "level_max": 62,
+      "level_max": 63,
       "description": "The foot of the cliff of the tongue, where the ice melts and lets go what it carried down from the rim, a spread of grit and cobbles and boulders with the stream running grey with flour through the middle of it. The camp goes over it every morning with sieves and a long hook for the barrel staves, boots and spoons that come out thirty winters late, and a knee-high scrub with sour orange berries grows in the lee of the boulders.",
       "connects": [
         {
@@ -209,7 +209,7 @@
       "kind": "mountain",
       "safe": false,
       "hidden": false,
-      "level_min": 63,
+      "level_min": 62,
       "level_max": 63,
       "description": "The lowest slot of the fall, where the ice pulls away from the Pillar, forty paces of snow bridge across it that is the last thing before the Blue Stair, and the ice booming under whoever stands on it. The door of the stair is in the Pillar's wall under the south lip, and the cutters have nothing on that side of the slot.",
       "connects": [

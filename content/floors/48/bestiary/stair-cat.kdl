@@ -64,7 +64,7 @@ battle {
         }
     }
 
-    // The spotted shape low in the mist is the whole warning, and the bite at the back of the knee follows at once; the cat goes into the mist after each bite, so the fighter who stays upright and does not chase it takes the least.
+    // The spotted shape low in the mist is the whole warning, and the bite at the back of the knee follows at once; the cat goes into the mist after each bite.
     species "stair-cat" body="quadruped" doctrine="harry" bulk=350 tags="beast quadruped skirmisher" mirrors-monster="Stair Cat" {
         attribute "might" 11
         attribute "agility" 18

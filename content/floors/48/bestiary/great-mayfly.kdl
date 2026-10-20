@@ -74,7 +74,7 @@ text {
     term "cue" "great-mayfly-pond-surface-pale-with-rising-duns" "the pond surface going pale with rising duns"
     term "cue" "great-mayfly-cloud-leaning-over-the-nearest-fighter" "the cloud leaning over the nearest fighter"
     term "cue" "great-mayfly-column-folding-down-to-the-water" "the column folding down toward the water"
-    term "ability" "great-mayfly-wave-over" "wave over"
+    term "ability" "great-mayfly-wave-over" "dun wave"
     term "ability" "great-mayfly-dusk-fall" "dusk fall"
     term "equipment" "great-mayfly-wings" "wings"
     term "species" "great-mayfly" "great mayfly" plural="great mayflies"

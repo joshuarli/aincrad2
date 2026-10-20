@@ -227,12 +227,6 @@ creature-taste "Rock Penguin" {
     note "A file will let go of a fight for a smelt thrown down on the peat and run to it in a stream. Black pepper in the air of the colony's edge turns the line from it."
 }
 
-creature-taste "Kelp Shrimp" {
-    loves "Kelp Frond" does="stops-to-eat"
-    hates "Salt" does="driven-off"
-    note "The shrimp of the wrack line will stop for a frond torn up and thrown down and feed on it for as long as it lasts. Salt scattered on the weed drives them out of it."
-}
-
 gift-rule "Tussock Pith" {
     welcome "sociability" 0
 }

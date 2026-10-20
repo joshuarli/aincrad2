@@ -128,38 +128,27 @@ edge "floor-83-level-3-stair" {
 }
 
 encounter-table "The Tussock Bank" {
-    group "Wallow Heap" count=1 weight=30
-    group "Tussock Skua" count=1 weight=16
-    group "Tussock Skua" count=2 weight=8
-    group "Wallow Midge" count=1 weight=16
-    group "Wallow Midge" count=2 weight=8
-    group "Kelp Shrimp" count=3 weight=13
-    group "Kelp Shrimp" count=4 weight=6
+    group "Wallow Heap" count=1 weight=55
+    group "Tussock Skua" count=1 weight=30
+    group "Tussock Skua" count=2 weight=15
 }
 
 encounter-table "The Leopard Pool" {
-    group "Rock Penguin" count=1 weight=26
-    group "Rock Penguin" count=2 weight=13
-    group "Kelp Shrimp" count=3 weight=20
-    group "Kelp Shrimp" count=4 weight=10
-    group "Tussock Skua" count=1 weight=20
-    group "Tussock Skua" count=2 weight=10
+    group "Rock Penguin" count=1 weight=38
+    group "Rock Penguin" count=2 weight=19
+    group "Tussock Skua" count=1 weight=28
+    group "Tussock Skua" count=2 weight=14
 }
 
 encounter-table "The Surge Cave" {
-    group "Kelp Shrimp" count=3 weight=26
-    group "Kelp Shrimp" count=4 weight=13
-    group "Wallow Midge" count=1 weight=20
-    group "Wallow Midge" count=2 weight=10
     group "Rock Penguin" count=1 weight=30
+    group "Tussock Skua" count=1 weight=46
+    group "Tussock Skua" count=2 weight=23
 }
 
 encounter-table "The Hanging Gallery" {
-    group "Tussock Skua" count=1 weight=26
-    group "Tussock Skua" count=2 weight=13
-    group "Wallow Midge" count=1 weight=20
-    group "Wallow Midge" count=2 weight=10
-    group "Wallow Heap" count=1 weight=30
+    group "Tussock Skua" count=1 weight=57
+    group "Wallow Heap" count=1 weight=43
 }
 
 encounter-table "The Dry Flight" {

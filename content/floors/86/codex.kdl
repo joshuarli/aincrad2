@@ -15,6 +15,8 @@ fodder "Grike Carrion" "Whatever dies in a grike and is not taken first: a hare 
 fodder "Grike Water" "The water that sinks through the honeycomb of the Wet Rim and runs down the cracks toward the dark, which the roots follow."
 fodder "Beck Stone Film" "The green film on the stones of the Beck's pools, which the larvae of the midge graze."
 fodder "Spring Drift" "Whatever the spring of the Cleft Pool carries up from the rock, which the blind shrimp pick over."
+fodder "Beck Midge" "The small fly that breeds in the Beck pools and rises in clouds at dusk to feed the Stair Swiftlets; its larvae feed the Beck Minnow."
+fodder "Cleft Pool Shrimp" "The blind white shrimp that feeds on spring drift in the Cleft Pool and is eaten by the Cleft Blindfish, Cleft Eel and people."
 creature "Grike Root" {
     says "The surface root of a bristlecone, running under the pavement toward the water and showing in the grikes like a grey cable as thick as a wrist, its skin as smooth as the worn rail of a stair. It takes the ankle of whoever stands across its crack, which pins him, and lashes at the knee between takes. The knot at the cable's end carries both blows, and a root whose knot is broken has nothing left to throw. The knot comes away whole."
     sign "The lips of a grike worn bright on both sides at the width of a cable, and no moss in that crack when every other is furred."
@@ -29,16 +31,6 @@ creature "Stair Swiftlet" {
     says "A swiftlet of the cave floor above, dark and small, strayed down to the niches of the Turning Well where the draught from the cave reaches the Cleft. It flies by sound, and its click goes down the stair ahead of it. It runs the length of the file in a low flurry and wheels at the tail to come back, and both its blows are heavy, with a flap of the wings between. A broken wing yields its claw."
     sign "A dry clicking coming down the stair, and then no sound at all."
     eats "Beck Midge"
-}
-creature "Beck Midge" {
-    says "A small fly that breeds in the pools of the Beck and rises from them at dusk in a cloud, the food of the swiftlets of the Cleft. A cloud falls on one fighter at a time and bites, a thin part of it works at the eyes, and the whole breaks up and goes when it is hurt. No part of it carries its bites."
-    sign "A grey haze standing over a pool of the Beck, and a whine at the face."
-    eats "Beck Stone Film"
-}
-creature "Cleft Pool Shrimp" {
-    says "A blind white shrimp a hand long that crowds the gravel at the foot of the gorge and goes for the boot that shakes it. Three or four spring together and hang on by their claws, and the tails snap between springs. Its shell is thin and light."
-    sign "Gravel stirring at the edge of black water with no wind to stir it."
-    eats "Spring Drift"
 }
 item "Bristlecone Shaft Spear" "A spear with a shaft of dead bristlecone, straight in the grain and silvered by the blown dust, and an iron head carried up the stair. The shaft does not warp, split or rot, and in a fight it serves as a spear."
 item "Cutters' Yard Adze" "An adze with a steel head from Dukhmalt on a bent haft of dead bristlecone, the cutters' tool, kept sharp on the edge of the Slab. In a fight it is a hand-axe, a short chopping blade."
