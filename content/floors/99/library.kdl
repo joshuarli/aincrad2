@@ -1,0 +1,58 @@
+pack "world"
+
+item "The Imping Table Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 276020
+    sell-price 69005
+}
+
+book "The Imping Table Board" {
+    craft "cooking"
+    teaches "pheasant-pie"
+    teaches "tench-in-a-claypit-pot"
+    teaches "stonecrop-with-oil"
+    teaches "soaked-stockfish-and-mustard-greens"
+    min-proficiency 0
+    from how="shop" id="mew-loft-general"
+    price 276020
+}
+
+item "Feather and Cord" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 330225
+    sell-price 82556
+}
+
+book "Feather and Cord" {
+    craft "tailoring"
+    teaches "make-feather-quilted-hide-coat"
+    teaches "make-swing-cord"
+    min-proficiency 0
+    from how="shop" id="mew-loft-general"
+    price 330225
+}
+
+item "Lead and Ash" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 330225
+    sell-price 82556
+}
+
+book "Lead and Ash" {
+    craft "carpentry"
+    teaches "make-cadge-pole"
+    teaches "make-gutter-rake"
+    teaches "make-ash-hoop-shield"
+    min-proficiency 0
+    from how="shop" id="mew-loft-general"
+    price 330225
+}
+
+fact "The household's day of the year is the moult, when the falcons come to the Mews at dusk and the roof goes white with feathers at first light."
+fact "The Loft says walk to each person taking the lure outside, and the lure on its hook means nobody is on the roof."
+fact "The Bath and the two pools are joined by the Long Gutter, and the Pipe Pool drains toward the pipe through the roof of 98."
+fact "The wind's gusts cross the Nest Leads; the Roof Albatross rises only while the gust holds."
+fact "The lead of the Shaded Bay can be taken up on a hand and carried to the mouth, and the Gutterman forbids kneeling there."
