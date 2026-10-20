@@ -1,0 +1,48 @@
+pack "world"
+
+plot "Park Lodge troughs" {
+    location "Park Lodge"
+    rent 1
+    area 2
+    soil "loam"
+}
+
+item "Steam Cress Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 50
+    sell-price 12
+}
+
+item "Bank Mallow Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 50
+    sell-price 12
+}
+
+crop "Steam Cress" {
+    seed "Steam Cress Seed"
+    days 30
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=1000
+    season "autumn" yield=1000
+    season "winter" yield=1000
+    hardy #true
+    thirst 6
+    blight 4
+}
+
+crop "Bank Mallow" {
+    seed "Bank Mallow Seed"
+    days 40
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=1000
+    season "autumn" yield=1000
+    season "winter" yield=1000
+    hardy #true
+    thirst 4
+    blight 4
+}

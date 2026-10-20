@@ -2321,3 +2321,18 @@ Spout Gudgeon	fish	99	safe-raw				the general parasite caution only
 Bath Roach	fish	99	safe-raw				the general parasite caution only
 The Peeling Carp	fish	99	safe-raw				the general parasite caution only
 The Pipe Carp	fish	99	safe-raw				the general parasite caution only
+Steam Cress	greens	93	safe-raw				the peppery cress of the warm brook; no sheep graze above it
+Brook Crowfoot	greens	93	poisonous-raw	poisoning		none	the glossy cut-leaved water plant taken for the cress; blisters mouth and gut, and cooking does not take it out
+Bank Mallow	greens	93	safe-raw				the soft round-leaved mallow of the Bank
+Bank Hip	fruit	93	dangerous-unless-prepared	food-poisoned		boil	the red hip, whose hairy seeds gripe the gut unless boiled and strained
+Belt Juniper Berry	spice	93	safe-raw				the blue juniper berry of the belts
+Belt Milkcap	mushroom	93	dangerous-unless-prepared	food-poisoned		cook-through	the orange milkcap of the pine mould, griping raw
+Pine Hotcap	mushroom	93	poisonous-raw	violent-sickness		none	the acrid hotcap taken for the milkcap; cooking leaves the harm in
+Steam Carp	fish	93	dangerous-unless-prepared	food-poisoned		soak	warm-pool fish, muddy until soaked
+Steam Loach	fish	93	safe-raw				the general parasite caution only
+Bank Trout	fish	93	safe-raw				the general parasite caution only
+Bank Dace	fish	93	safe-raw				the general parasite caution only
+Lodge Char	fish	93	safe-raw				the general parasite caution only
+Lodge Grayling	fish	93	safe-raw				the general parasite caution only
+The Vein Carp	fish	93	safe-raw				the general parasite caution only
+The Dusk Char	fish	93	safe-raw				the general parasite caution only
