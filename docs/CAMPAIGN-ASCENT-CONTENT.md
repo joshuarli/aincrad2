@@ -92,8 +92,7 @@ Deliverables:
   `docs/content/pack-prompt.template.md`. Both are rewritten from the ladder. Reverse only if FND-1 finds the tree itself inconsistent.
 - *Route:* cards (`a2-cards check-cards` and `import-cards`) for bestiary, country and places; hand KDL for the rest. Lanes write the cards; no external service.
 - *Floors live in `content/floors/<n>/`*, unlisted in `pack.kdl`. The tree allows this and `import-cards` builds with every floor the tree holds.
-- *Volume (ordinary creatures a floor):* 11 to 30: 13; 31 to 50: 12; 51 to 60: 11; 61 to 70: 10; 71 to 80: 8; 81 to 90: 5 and one hamlet; 91 to 99: 6, the finest branch of each
-  lineage of the stratum kept; 100: the palace guard and its boss. A field boss and a floor boss on each floor unless CASTLE says otherwise.
+- *Volume (ordinary creatures a floor):* 11 to 30: 13; 31 to 50: 12; 51 to 60: 11; 61 to 70: 10; 71 to 80: 8; 81 to 90: 5 and one hamlet; 91 to 100: the counts in the Crown roster (6, 4, 3, 4, 4, 2, 3, 3, 3 and 3). Crown floors have three zones; floor 100 has no field boss. A field boss and a floor boss on each other floor unless CASTLE says otherwise.
 - *No battle sweep scenarios.* They cannot build while their floor is unlisted and calibration is deferred; they are written when a floor is listed.
 - *Canon:* use CASTLE §11's anchors; marks † are unchecked, so choose plainly and claim no canon (CONTENT §3). Web reads for the real country of a floor are allowed; nothing is downloaded or run.
 - *Name uniqueness* is enforced by building with every floor held (duplicate names are compile errors) and by `rg` over the books before naming.
@@ -249,6 +248,7 @@ town.kdl dwellings.kdl lodgings.kdl workshop.kdl making.kdl shelf.kdl waters.kdl
 - 2026-10-18: the previous run wound down after its floor 88 worker reported a weekly API limit at 08:47 UTC. Floors 85 and 86 merged; floors 82 and 87 to 89 remain on four parked branches. Integrated checks stop because floor 82 has not imported `The Nests`.
 - 2026-10-20: owner approved two Floor 82 card-contract extensions: the Waterhole Monitor's `On the Plain` phase carries soft battle ground, and source kinds distinguish forage fields, game animals and garden crops. The card contract keeps world zone ground separate from battle ground; garden sources name no id because crops define their yield.
 - 2026-10-20: owner approved multiple species-specific reinforcements per boss phase for Floor 91. `The Yard` opens with Plough Team, Bell Hounds and Hurdle Kobold, so the first phase's entries join encounter setup; later-phase entries keep their threshold trigger.
+- 2026-10-20: Crown volume follows its books: 35 ordinary creatures across floors 91–100, with the listed per-floor counts and three zone cards for each floor. “Written here” includes all of them; the previous 54-creature target and creature-scaled zone count contradicted the authored roster.
 
 ## For the owner afterwards
 
