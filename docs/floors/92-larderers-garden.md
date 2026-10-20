@@ -418,7 +418,7 @@ only the oak and the wear.
   and the trace is the bench under the pear wall, worn smooth, which the household says is a gardener's. What 91's tower says of
   this floor is true of it: plum stones under every tree, rusted pruning knives in the Barrow House and tied twigs in bundles at the
   foot of every wall; 91's water comes down from the Drain Well and the ditches in clay pipes, as its book has it.
-- **Content mechanics.** Forage points to the field: the Wall Walk for the espaliers, the Plum Orchard for windfall, and the Quarters for the cordon apple and herbs. Game meats name Quarter Hare or Wall Pigeon; garden produce is the Quarters' crops.
+- **Content mechanics.** Forage points to the field. It names espaliers on the Wall Walk, windfall in the Plum Orchard, and cordon apples and herbs in the Quarters. Game meats name Quarter Hare or Wall Pigeon. Garden produce comes from the Quarters. The book calls the Setting Loft an inn and places a bed on each tray shelf. It gives no separate let-room, lease or deed. The floor keeps the inn in `town.kdl` and adds no dwelling card, weekly rent or room capacity.
   `game.kdl` gives the Wall Pigeon one daily interval, from 5 to 7 in autumn and winter. The dusk interval
   is omitted. The book gives no crop cycle, yield or water catch values; the KDL files use authored gameplay values for those
   fields. Nobody has landed the Pipe Sturgeon or Drain Pike, so neither has a catch entry. The ingredient format has no

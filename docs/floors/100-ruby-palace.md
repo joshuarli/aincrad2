@@ -295,7 +295,7 @@ this floor nothing tells it.
   Ruby Stair begins, so the worn step is in it; the Red Hall is the middle ground between the Stair Hall and the Terrace Doors; the
   Ruby Stair rises from the Stair Hall and ends at the room at its head, which is a separate, roofless and nameless room and not the
   Red Hall. The sketch puts the Usher at the head of the stair "in the Red Hall"; here it stands in the doors of the room at the head,
-  comes the length of that room in its second phase, and its summons bring the guard up the stair behind the raid. The Door Guard keep
+  comes the length of the Red Hall in its second phase, and its summons bring the guard up the stair behind the raid. The Door Guard keep
   the Stair Hall doors and the Terrace Doors. The book adds the stone's nature, the Terrace channels and the coping with no rail, the
   three levels of the stair and their tells, the flaked lacquer of the Terrace Door Guard, the Usher's holly staff and lacquered coat,
   and the Loft's keeping of the red dawn. No creature, lineage or boss is added or taken away.
@@ -311,3 +311,15 @@ this floor nothing tells it.
   the hatch turned red in that stone: on 99 the red is a lamp's, and here it is the stone's, as the spine's half-true thing says. There
   is no lamp on 100. The peelings that fall on 99 are the lacquer of the palace's weather side, and the spouts that hang over 99's Roof
   Edge are the ends of the Terrace channels.
+- **Against the card request.** The built prompt asks for one ordinary creature on 100, while this book and the stratum roster name
+  three distinct guards. The cards follow the book. The prompt also asks for three open zones, but the book names two: the Red Hall
+  and the Terrace. The Stair Hall is the separate safe town, and the roofless room is the boss room. The cards follow those book-backed
+  counts.
+- **Against settlement data.** The country cards mark the Stair Hall as a safe town so the travel graph can use it. Floor 100 has no
+  settlement entry, lodging, vendor, tavern or library. The card does not add any of those services.
+- **Against the content model.** Encounter tables place each guard on its named ground but cannot trigger an attack only when a party
+  crosses its post. A pike's pin lasts its set time even if its paired keeper falls, and a Door Guard's turn cannot put it behind a
+  fighter. The cards give the Hall phase fixed reinforcements: two Door Guards, four Stair Guards and two Hall Guards. They cannot
+  make that call wait for the third stroke or set the number from the staircase and pillar count, which the book leaves unstated. The
+  Usher's broken staff arm yields its shoe, but the battle card cannot make that break remove only the summons; `disables` must stay
+  empty. These are the nearest the existing content model can say.

@@ -2247,3 +2247,14 @@ Ditch Ruffe	fish	92	safe-raw				the general parasite caution only
 The Pipe Sturgeon	fish	92	safe-raw				the general parasite caution only
 The Drain Pike	fish	92	safe-raw				the general parasite caution only
 Ditch Weatherfish	fish	92	dangerous-unless-prepared	food-poisoned		cook-through	a mud feeder that holds the ditch's gut germs
+Roof Stonecrop	greens	99	safe-raw				the tart blue-green rosette of the drips
+Lead Spurge	greens	99	poisonous-raw	poisoning	1000		the blue-green milky plant taken for the stonecrop; it blisters the mouth and gut, and cooking does not take it out
+Silt Mustard	greens	99	safe-raw				the peppery rosette of the gutter silt
+Bath Tench	fish	99	dangerous-unless-prepared	food-poisoned	500	soak	the pool fish of the silt, muddy until soaked
+Pipe Perch	fish	99	dangerous-unless-prepared	food-poisoned	500	soak	deep-pool fish of the lead-lined water, tasting of metal until soaked in the Tank's water
+Pipe Bream	fish	99	dangerous-unless-prepared	food-poisoned	500	soak	deep-pool fish of the lead-lined water, tasting of metal until soaked in the Tank's water
+Spout Rudd	fish	99	safe-raw				the general parasite caution only
+Spout Gudgeon	fish	99	safe-raw				the general parasite caution only
+Bath Roach	fish	99	safe-raw				the general parasite caution only
+The Peeling Carp	fish	99	safe-raw				the general parasite caution only
+The Pipe Carp	fish	99	safe-raw				the general parasite caution only

@@ -181,22 +181,6 @@
       "price": 300000,
       "sold_by": ["still-room-apothecary"],
       "making": {"craft": "mixing", "station": "kitchen", "difficulty": 480, "minutes": 65, "makes_qty": 1, "ingredients": [{"id": "honey", "group": null, "qty": 1}], "fuel": [{"stock": "fibre", "amount": 8}], "parts": []}
-    },
-    {
-      "card": "dwelling",
-      "id": "setting-loft-tray-shelf",
-      "name": "Setting Loft Tray Shelf",
-      "floor": 92,
-      "zone": "the-still-room",
-      "rung": "let-room",
-      "rent_weekly": 620000,
-      "price": null,
-      "beds": 1,
-      "comfort": 3,
-      "features": [],
-      "furnish_slots": 3,
-      "describe": "A bed on one tray-shelf over the Copper House, with a goose-down quilt and the furnace warmth rising through the boards.",
-      "drawback": "The copper is lit at dawn and kept going all day, and the boards carry its heat through the night."
     }
   ]
 }
