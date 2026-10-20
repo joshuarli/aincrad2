@@ -1,0 +1,109 @@
+{
+  "part": "floor-91-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "dovecote",
+      "name": "The Cote Floor",
+      "floor": 91,
+      "labyrinth": "dovecote",
+      "order": 1,
+      "level_min": 95,
+      "level_max": 95,
+      "stair_difficulty": 500,
+      "barred_by": "the-pen-boar",
+      "describe": "The lowest ring of brick cells under the first tier of nest boxes. Four arched doorways end blind; at the one that continues, the lime has blown clear in a fan from the potence shaft.",
+      "ground": ["narrow", "dark"],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "chests": [],
+      "holds": "The way on is the one cell whose doorway has a fan of bare brick where the draught has cleared the lime."
+    },
+    {
+      "card": "level",
+      "id": "dovecote-nesting-tiers",
+      "name": "The Nesting Tiers",
+      "floor": 91,
+      "labyrinth": "dovecote",
+      "order": 2,
+      "level_min": 95,
+      "level_max": 96,
+      "stair_difficulty": 540,
+      "barred_by": null,
+      "describe": "Three galleries of nest boxes circle the potence shaft. Four ladder arms swing to them; the rungs of three arms are smooth ash, while the fourth has one rusted bog-iron rung let in where the ash broke.",
+      "ground": ["narrow", "heights"],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "chests": [],
+      "holds": "The way on is the arm with one orange iron rung, third from the foot, which reaches the next gallery."
+    },
+    {
+      "card": "level",
+      "id": "dovecote-lantern",
+      "name": "The Lantern",
+      "floor": 91,
+      "labyrinth": "dovecote",
+      "order": 3,
+      "level_min": 95,
+      "level_max": 96,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A plank spiral climbs beneath a louvred lantern. Lime crust shuts three sides of the louvres; three flights end at hand-wide flight holes, and the open side lays bars of light across one flight's treads.",
+      "ground": ["narrow", "heights", "dark"],
+      "encounters": [{"monster":"pruner-hob","count_min":1,"count_max":1,"weight":100}],
+      "encounters_per_hour": 1,
+      "chests": [],
+      "holds": "The way on is the flight whose treads lie in bars of light; a door at the top opens into the Granary Yard. A Pruner Hob loose from its garden wall can be drawn down the flight."
+    },
+    {"card":"zone-ground","zone":"outer-bank","ground":["open","loose-footing"],"note":"Orchard grass slopes toward the moat and hides plum stones and windfalls. The sandstone bridge is slick with spray; the crocodile waits under the Sluice and leaves the bank alone."},
+    {"card":"zone-ground","zone":"home-ground","ground":["wooded","narrow"],"note":"Ridge-and-furrow fields run between hawthorn and blackthorn hedges grown into trees. Oak lanes close over in green half-light; the Byre Yard, Kitchen Yard, Fold and Barn lie along the carting road."},
+    {"card":"zone-ground","zone":"stack-plinth","ground":["open","heights"],"note":"The brick-faced plinth rises sheer above the Home Ground except for its packed-clay ramp. The Pen and Dovecote sit at its foot; the Granary Yard is open to the roof on top."},
+    {"card":"zone-ground","zone":"root-clamp","ground":["wooded","loose-footing"],"note":"A long mound of turf lies in the Barn's lee above the turnip pit. Hounds sleep on the warm rot in winter, and the turf holds underfoot."},
+    {"card":"zone-ground","zone":"windlass-room","ground":["narrow","dark"],"note":"The iron door opens into a vaulted cell in the Sluice pier, a stride below the Feeding Gap and within the crocodile's reach. The chained wheel fills the room."},
+    {
+      "card": "creature-kinds",
+      "floor": 91,
+      "of": [
+        {"creature":"sluice-crocodile","kinds":["beast","lizard"]},
+        {"creature":"plough-team","kinds":["beast","yoked-pair"]},
+        {"creature":"bell-hound","kinds":["beast","quadruped"]},
+        {"creature":"goad-drover","kinds":["humanoid","taurus"]},
+        {"creature":"granary-keeper","kinds":["humanoid","serpent"]},
+        {"creature":"hurdle-kobold","kinds":["humanoid"]},
+        {"creature":"pruner-hob","kinds":["humanoid"]},
+        {"creature":"the-pen-boar","kinds":["beast","tusker"]},
+        {"creature":"the-head-drover","kinds":["humanoid"]}
+      ]
+    },
+    {
+      "card":"dwelling","id":"cowmen-s-loft","name":"Cowmen's Loft","floor":91,"zone":"byre-end","rung":"let-room","rent_weekly":536365,"price":null,"beds":3,"comfort":3,"features":[],"furnish_slots":3,
+      "describe":"The hay loft over the Dairy Byre, floored with oak boards and divided into boxes for beds beneath flax sheets. The Press House chimney warms the boards at the ankle and leaves the eaves cold.",
+      "drawback":"The eaves stay cold after the stove goes out, and hay seed works through the loft boards."
+    },
+    {
+      "card":"dwelling","id":"picker-s-bay","name":"Picker's Bay","floor":91,"zone":"byre-end","rung":"let-room","rent_weekly":670000,"price":null,"beds":3,"comfort":2,"features":[],"furnish_slots":3,
+      "describe":"A household bay in the Dairy Byre, partitioned with wattle hurdles, with a hearth set on the old dung channel. Baskets stand under the hurdle where the Pickers leave them at night.",
+      "drawback":"The hearth smokes when damp hay is stacked overhead."
+    },
+    {
+      "card":"dwelling","id":"presser-s-bay","name":"Presser's Bay","floor":91,"zone":"byre-end","rung":"let-room","rent_weekly":804000,"price":null,"beds":3,"comfort":2,"features":[],"furnish_slots":3,
+      "describe":"A hurdle-partitioned bay of the Dairy Byre with its hearth on the old dung channel. The press beam and stone trough stand across the yard, and apple pulp dries on the outer wall.",
+      "drawback":"The room carries the sour smell of windfalls after the press has been cleared."
+    },
+    {
+      "card":"dwelling","id":"gatherer-s-bay","name":"Gatherer's Bay","floor":91,"zone":"byre-end","rung":"let-room","rent_weekly":938000,"price":null,"beds":3,"comfort":2,"features":[],"furnish_slots":3,
+      "describe":"A household bay in the Dairy Byre, walled from the next with hurdles and warmed by a hearth set on the old dung channel. Goose down is bagged outside before it is carried in.",
+      "drawback":"Down catches in the hurdle weave and has to be lifted out by hand."
+    },
+    {
+      "card":"dwelling","id":"porter-s-bay","name":"Porter's Bay","floor":91,"zone":"byre-end","rung":"lease","rent_weekly":3218455,"price":null,"beds":4,"comfort":3,"features":["kitchen"],"furnish_slots":5,
+      "describe":"A long household bay of the Dairy Byre partitioned with hurdles, with a hearth on the old dung channel and room for the pans and brick carried up the stair.",
+      "drawback":"The stair's warm draught brings hay seed through the hatch and across the floor."
+    },
+    {
+      "card":"dwelling","id":"six-household-bay","name":"Six-Household Bay","floor":91,"zone":"byre-end","rung":"lease","rent_weekly":4020000,"price":null,"beds":5,"comfort":3,"features":["kitchen"],"furnish_slots":5,
+      "describe":"A broad bay in the Dairy Byre, divided with hurdles for a household and its hearth set on the old dung channel. The near bridge pier is visible from its door.",
+      "drawback":"The geese raise the whole Outer Bank whenever anyone stops on the bridge."
+    }
+  ]
+}

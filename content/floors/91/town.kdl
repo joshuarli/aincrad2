@@ -1,0 +1,59 @@
+pack "world"
+
+floor-life "91" {
+    weather "clear" 560
+    weather "overcast" 300
+    weather "rain" 140
+    weather-note "The garden's drains keep the moat moving, and rain holds in the ridge furrows for a day. When the pipes flush, surplus runs through the Sluice and down the Race."
+}
+
+location "Byre End" {
+    kind "town"
+    safe #true
+    level-min 95
+    level-max 95
+    inn-price 89403
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 600 840
+    tavern-session 1080 1320
+}
+
+edge "floor-91-stair" {
+    from "The Rolling Stair"
+    to "Byre End"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+town "Byre End" {
+    tavern "The Press House"
+    describe "The cowmen's end of the Dairy Byre stands beyond the moat at the foot of the bridge. Six households keep their partitioned bays around the old dung channel, and the Pressers settle disputes at their long scrubbed table."
+    house-dish "Oatcake with Apple Cheese"
+    house-drink "Cider"
+    kitchen-fee 8
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Eggs"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+}
+
+vendor "byre-end-general" {
+    location "Byre End"
+    smith #false
+    stock "Rope" price=4500
+    stock "Lamp Oil" price=8200
+}
+
+vendor "byre-end-smith" {
+    location "Byre End"
+    smith #true
+}
+
+vendor "byre-end-armorer" {
+    location "Byre End"
+    smith #false
+}
