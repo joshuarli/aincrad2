@@ -1630,3 +1630,9 @@ Ascent content campaign, 2026-10-21. The book places the level-100 Roof Tortoise
 Ground on floor 99. Set that zone's level band to 99–100 so the imported encounter stays within it.
 This corrects floor content without changing a schema. *Reversed by* a book-backed change to the
 tortoise's level or habitat.
+
+### D190 — Rebuild battle packs for the BossPhase layout
+Ascent content campaign, 2026-10-21. `BossPhase` now stores a species-specific reinforcement list
+and optional battle ground, replacing the prior reinforcement-count fields and adding serialized
+data. Format 17 packs cannot be decoded as the new layout, so rebuild them using battle pack format
+18. The format constant remains code-owned. *Reversed by* a new compatible `BossPhase` layout.
