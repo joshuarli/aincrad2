@@ -105,7 +105,7 @@ labyrinth "Stem Foot" {
         holds "The way on is the passage where blue-black scale lies glittering in the angles of the treads, and the rest hold none."
     }
     level "Stem Crown" stair="floor-47-level-3-stair" difficulty=620 {
-        describe "The ring of broken stalk at the head of the Stem, open to the roof, where the galleries end in drifts of black soil and rotted petal and the light from the floor's open side reaches in. A draught sweeps the floor of it, always the same way."
+        describe "The ring of broken stalk at the head of the Stem is open to the roof, with drifts of black soil and rotted petal where the galleries end. A thin trickle runs down a wall groove and pools beneath an abandoned millstone; hammer scale frets the treads, and a steady draught sweeps the floor."
         holds "The way on is the way the draught blows, toward the gap in the roof where the stair goes on."
     }
 }

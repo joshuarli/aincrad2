@@ -108,7 +108,7 @@ labyrinth "The Brine Cellars" {
         holds "The way on is the door beside the window that whistles."
     }
     level "The Sun Lofts" stair="floor-18-level-3-stair" difficulty=575 {
-        describe "Drying frames stand in rows under louvres that lay bars of glare across the boards, and two polished grooves run from the hoist to every frame where the barrows went, the whole loft bright and dry after the cellars below."
+        describe "Drying frames stand in rows under louvres, but the light is dim even at noon and the air is cold, still and damp. Beech leaves bank on the landings and never dry, while salt whitens the walls."
         holds "One pair of grooves runs past the last frame into a blank wall, and that wall is a door on a counterweight."
     }
 }
