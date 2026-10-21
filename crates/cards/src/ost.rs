@@ -481,6 +481,7 @@ mod tests {
         assert_eq!(crown_tracks.len(), 80);
         for track in crown_tracks {
             assert!(!track.prompt.contains("a color voice answers"), "{}", track.name);
+            assert!(!track.prompt.contains("the colors join one by one"), "{}", track.name);
             assert!(!track.prompt.contains("The accent presses harder without rubato."), "{}", track.name);
         }
     }
