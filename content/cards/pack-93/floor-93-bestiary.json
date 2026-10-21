@@ -127,13 +127,13 @@
       "user": "natural",
       "kind": "area",
       "channel": "blunt",
-      "damage": 1800,
+      "damage": 1500,
       "accuracy": 2,
       "startup": 22,
       "active": 2,
       "recovery": 32,
       "stamina": 15,
-      "cooldown": 160,
+      "cooldown": 200,
       "aimable": false,
       "area": true,
       "min_proficiency": 0,
@@ -199,7 +199,7 @@
       "user": "natural",
       "kind": "skill",
       "channel": "blunt",
-      "damage": 1000,
+      "damage": 1300,
       "accuracy": 0,
       "startup": 18,
       "active": 2,
@@ -222,7 +222,8 @@
       "lookalike_of": "head-parker-mending-sweep",
       "verbs": [
         "turned his back",
-        "measured the throw"
+        "measured the throw",
+        "kept both hands to the rail"
       ],
       "description": "The false account of a keeper turning his back while he measures the rail; the tell resembles the mending stroke."
     },
@@ -481,7 +482,7 @@
       "active": 2,
       "recovery": 38,
       "stamina": 16,
-      "cooldown": 120,
+      "cooldown": 200,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -498,7 +499,8 @@
       "lookalike_of": "unhunted-stag-rush",
       "verbs": [
         "came on plainly",
-        "rushed forward"
+        "rushed forward",
+        "drove through the hall"
       ],
       "description": "The false account of a tame animal met with open hands; its lowering antlers resemble the straight rush."
     },
