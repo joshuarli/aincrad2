@@ -30,14 +30,6 @@ edge "floor-97-stair" {
     encounter-rate 0
 }
 
-edge "lodge-yard" {
-    from "Sculptors' Lodge"
-    to "The Middle Court"
-    minutes 10
-    hidden #false
-    encounter-rate 0
-}
-
 town "Sculptors' Lodge" {
     tavern "The Whiting Room"
     describe "A cold room off the Yard, roofed in lead and walled in marble a pace thick. The Lodge's mallet hangs by the door; whoever carries it speaks for the household that week."
@@ -60,7 +52,7 @@ vendor "sculptors-lodge-grocer" {
     smith #false
     stock "Flour" price=6200
     stock "Apple Cheese" price=9800
-    stock "Hung Stockfish" price=25000
+    stock "Stockfish" price=25000
 }
 
 vendor "sculptors-lodge-smith" {

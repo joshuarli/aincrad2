@@ -14,15 +14,15 @@ ingredient "Balustrade Spurge" {
 find "Balustrade Caper" {
     location "Statuary Walk"
     hours 6 18
-    rule "no-kitchen"
-    look-alike "Balustrade Spurge" outcome="poisonous" difficulty=560 chance=350 harm="violent-sickness" trained="Balustrade Caper is a trailing shrub with round leaves and pale flowers; Balustrade Spurge grows beside it with a similar bud but gives white milk when a stem is snapped."
+    rule "fills-more" amount=0
+    look-alike "Balustrade Spurge" cooked-as="Pigeon with Caper Sauce" difficulty=560 chance=350 harm="violent-sickness" trained="Balustrade Caper is a trailing shrub with round leaves and pale flowers; Balustrade Spurge grows beside it with a similar bud but gives white milk when a stem is snapped."
 }
 
 find "Plinth Garlic" {
     location "The Middle Court"
     hours 6 18
-    rule "no-kitchen"
-    look-alike "Plinth Crocus" outcome="poisonous" difficulty=580 chance=350 harm="poisoning" trained="Plinth Garlic is broad-leaved and strongly scented in spring; Plinth Crocus has a similar leaf but no smell and flowers in autumn after its leaves are gone."
+    rule "fills-more" amount=0
+    look-alike "Plinth Crocus" cooked-as="Hare with Bay and Garlic" difficulty=580 chance=350 harm="poisoning" trained="Plinth Garlic is broad-leaved and strongly scented in spring; Plinth Crocus has a similar leaf but no smell and flowers in autumn after its leaves are gone."
 }
 
 item "Yard Acanthus" {
@@ -38,7 +38,7 @@ ingredient "Yard Acanthus" {
 find "Yard Acanthus" {
     location "The Middle Court"
     hours 6 18
-    rule "no-kitchen"
+    rule "fills-more" amount=0
 }
 
 item "Plinth Clover" {
@@ -54,7 +54,7 @@ ingredient "Plinth Clover" {
 find "Plinth Clover" {
     location "The Middle Court"
     hours 6 18
-    rule "no-kitchen"
+    rule "fills-more" amount=0
 }
 
 item "Balustrade Caper" {

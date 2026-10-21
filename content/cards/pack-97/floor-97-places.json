@@ -3,18 +3,19 @@
   "cards": [
     {
       "card": "level",
-      "id": "core-mausoleum",
-      "name": "The Mausoleum and Vault",
+      "id": "mausoleum",
+      "name": "Hall of Reigns",
       "floor": 97,
-      "labyrinth": "core-mausoleum",
+      "labyrinth": "mausoleum",
       "order": 1,
       "level_min": 98,
       "level_max": 99,
       "stair_difficulty": 520,
-      "barred_by": "pointing-frame",
-      "describe": "Hall of Reigns fills the ground storey: a round hall of named kings on sarcophagi. Only the unfinished door, its jamb still marked by the point, opens to the rising stair.",
+      "barred_by": null,
+      "describe": "Round sarcophagi bear the names of kings. The way on is the unfinished door, with point marks across its jamb and its leaf left ajar.",
       "ground": [
-        "dark"
+        "dark",
+        "close"
       ],
       "encounters": [
         {
@@ -33,7 +34,7 @@
       "id": "sleepers-gallery",
       "name": "Sleepers' Gallery",
       "floor": 97,
-      "labyrinth": "core-mausoleum",
+      "labyrinth": "mausoleum",
       "order": 2,
       "level_min": 98,
       "level_max": 99,
@@ -61,15 +62,15 @@
       "id": "lantern-stair",
       "name": "Lantern Stair",
       "floor": 97,
-      "labyrinth": "core-mausoleum",
+      "labyrinth": "mausoleum",
       "order": 3,
       "level_min": 98,
       "level_max": 99,
       "stair_difficulty": 600,
-      "barred_by": null,
+      "barred_by": "the-tomb-warden",
       "describe": "The narrow stair climbs inside the dome in darkness. Hay lies in the upper dust, and a grille bar bends outward beside the smell of musk.",
       "ground": [
-        "dark",
+        "dim",
         "narrow"
       ],
       "encounters": [
@@ -107,6 +108,15 @@
         "slick"
       ],
       "note": "Polished wet flags border the lawn. The saw-scored Yard is dusty, and chalk corners mark the paving that rings hollow."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "core-mausoleum",
+      "ground": [
+        "dark",
+        "close"
+      ],
+      "note": "The vault is cold and still. Its flagged channel drains toward the Sump, and the Mausoleum stair turns through rooms that look alike."
     },
     {
       "card": "creature-kinds",
@@ -165,7 +175,7 @@
       "lasts_ticks": 300,
       "price": 120000,
       "sold_by": [
-        "sculptors-lodge-apothecary"
+        "tool-wall-apothecary"
       ],
       "making": {
         "craft": "mixing",
@@ -198,7 +208,7 @@
       "lasts_ticks": null,
       "price": 95000,
       "sold_by": [
-        "sculptors-lodge-apothecary"
+        "tool-wall-apothecary"
       ],
       "making": {
         "craft": "mixing",
@@ -231,7 +241,7 @@
       "lasts_ticks": null,
       "price": 90000,
       "sold_by": [
-        "sculptors-lodge-apothecary"
+        "tool-wall-apothecary"
       ],
       "making": {
         "craft": "mixing",
@@ -264,7 +274,7 @@
       "lasts_ticks": null,
       "price": 100000,
       "sold_by": [
-        "sculptors-lodge-apothecary"
+        "tool-wall-apothecary"
       ],
       "making": {
         "craft": "mixing",
@@ -294,7 +304,7 @@
       "lasts_ticks": 300,
       "price": 80000,
       "sold_by": [
-        "sculptors-lodge-apothecary"
+        "tool-wall-apothecary"
       ],
       "making": {
         "craft": "smithing",
@@ -315,7 +325,7 @@
     {
       "card": "field-tool",
       "id": "dust-veil",
-      "name": "Cutters' Dust Veil",
+      "name": "Dust Veil",
       "floor": 97,
       "rarity": "common",
       "kind": "net",
@@ -324,7 +334,7 @@
       "lasts_ticks": 150,
       "price": 80000,
       "sold_by": [
-        "sculptors-lodge-apothecary"
+        "tool-wall-apothecary"
       ],
       "making": {
         "craft": "smithing",

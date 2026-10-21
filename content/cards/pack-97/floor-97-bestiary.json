@@ -57,7 +57,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": "roughed-keeper-point",
+          "drop": null,
           "disables": []
         },
         {
@@ -95,8 +95,7 @@
       "floor": 97,
       "zones": [
         "core-mausoleum",
-        "sleepers-gallery",
-        "lantern-stair"
+        "mausoleum"
       ],
       "level": 98,
       "role": "guardian",
@@ -146,13 +145,13 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": "heir-dead-sword",
+          "drop": null,
           "disables": []
         }
       ],
       "drops": [
         {
-          "item": "burial-bronze",
+          "item": "heir-burial-bronze",
           "chance": 500,
           "quantity": 1
         }
@@ -228,13 +227,13 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": "murmur-bat-wing",
+          "drop": null,
           "disables": []
         }
       ],
       "drops": [
         {
-          "item": "plaster-hair",
+          "item": "bat-plaster-hair",
           "chance": 500,
           "quantity": 1
         }
@@ -446,7 +445,7 @@
         "breakable": [
           {
             "part": "right-hand",
-            "drop": "tomb-warden-key",
+            "drop": "the-tomb-warden-key",
             "disables": []
           }
         ],
@@ -518,7 +517,7 @@
           "the-tomb-warden-open-door"
         ]
       },
-      "reward": "tomb-warden-key",
+      "reward": "the-tomb-warden-key",
       "recommended_party": 3,
       "recommended_level": 99
     },
@@ -1062,7 +1061,7 @@
       "verbs": [
         "called the dead"
       ],
-      "description": "A hard knock runs along the marble as the staff's ferrule lands. The fighters flinch at the sudden report."
+      "description": "The staff rises at the end of a name. A niche opens and an heir steps into the room."
     },
     {
       "card": "move",

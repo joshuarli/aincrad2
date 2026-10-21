@@ -2,14 +2,14 @@ pack "world"
 
 plot "Lawn Garlic Bed" {
     location "The Middle Court"
-    commons #true
+    rent 5
     area 3
     soil "loam"
 }
 
 plot "Round Basin Lip" {
     location "The Middle Court"
-    commons #true
+    rent 2
     area 2
     soil "loam"
 }
@@ -26,6 +26,12 @@ item "Plinth Garlic Cloves" {
     kind "seed"
     buy-price 120
     sell-price 30
+}
+item "Plinth Crocus Bulbs" {
+    rarity "common"
+    kind "seed"
+    buy-price 100
+    sell-price 25
 }
 item "Tomb Chicory Roots" {
     rarity "common"
@@ -91,7 +97,6 @@ crop "Plinth Garlic" {
     hardy #true
     thirst 2
     blight 3
-    stray "Plinth Crocus" chance=350
 }
 
 crop "Tomb Chicory" {

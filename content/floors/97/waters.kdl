@@ -72,7 +72,7 @@ fish "The Tomb Eel" {
 }
 
 water "Round Basin" {
-    location "Round Basin"
+    location "The Middle Court"
     describe "The Round Basin lies below the Fountain Steps, wide as a threshing floor. Its ring of jets plays only during a flood from the Mask; the Lodge fishes from the steps-side lip."
     stock-per-day 90
     named-fish "The Lead Carp"
@@ -81,7 +81,7 @@ water "Round Basin" {
 }
 
 water "Fountain Steps" {
-    location "Fountain Steps"
+    location "The Middle Court"
     describe "A mask-cloth net held in a spilling lip catches the tiny fish carried down the Fountain Steps. Three low basins are sand-filled, and the water runs clear by the bottom."
     stock-per-day 75
     catch "Step Stickleback" weight=550 min-proficiency=0
@@ -89,7 +89,7 @@ water "Fountain Steps" {
 }
 
 water "Sump" {
-    location "Sump"
+    location "The Mausoleum and Vault"
     describe "From the Tomb Stair's first landing, a line passes down the drain's air shaft into the Sump. Bread on a bent pin draws the shrimp, then the pale cavefish that eats them."
     stock-per-day 35
     named-fish "The Tomb Eel"

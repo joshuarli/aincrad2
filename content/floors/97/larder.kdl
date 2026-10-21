@@ -162,7 +162,19 @@ recipe "stockfish-with-caper" {
     makes "Stockfish with Caper" qty=1
     difficulty 500
     minutes 90
-    ingredient "Hung Stockfish" 1
+    ingredient "Stockfish" 1
+    step "soak"
     ingredient "Balustrade Caper" 1
     servings 3
+}
+
+item "Stockfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 25000
+    sell-price 25000
+}
+ingredient "Stockfish" {
+    group "fish"
+    from how="shop" id="sculptors-lodge-grocer"
 }

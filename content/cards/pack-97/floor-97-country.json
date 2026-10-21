@@ -76,6 +76,10 @@
         {
           "to": "middle-court",
           "minutes": 20
+        },
+        {
+          "to": "wardens-chamber",
+          "minutes": 30
         }
       ],
       "encounters": [
@@ -282,7 +286,7 @@
       "description": "A round room under the Mausoleum lantern, ringed by small bronze niche-doors with names cut below them. The Warden stands in the Last Door with his back to the stair on.",
       "connects": [
         {
-          "to": "lantern-stair",
+          "to": "core-mausoleum",
           "minutes": 30
         }
       ],
