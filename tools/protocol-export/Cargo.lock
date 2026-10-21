@@ -620,7 +620,9 @@ dependencies = [
 
 [[package]]
 name = "h12tiny"
-version = "0.3.0"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b4558490d21c9eaad2ca25a693be21ae101a91a7edf5117411c9905d136d715b"
 dependencies = [
  "h12tiny-client",
  "h12tiny-core",
@@ -630,7 +632,9 @@ dependencies = [
 
 [[package]]
 name = "h12tiny-client"
-version = "0.3.0"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bed965470cb076d20b8a29a2b2f2bd13c23b3d73cb31b01b00ba78e49ed85211"
 dependencies = [
  "async-io",
  "async-net",
@@ -646,14 +650,18 @@ dependencies = [
 
 [[package]]
 name = "h12tiny-client-normalize"
-version = "0.3.0"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "664f98965870e40bbe1b42c90bc4cc37ae6dd82ac1330688f9c8c5f799d0e0e4"
 dependencies = [
  "http",
 ]
 
 [[package]]
 name = "h12tiny-core"
-version = "0.3.0"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "65b14f686f9d467159c65130277ea21667d25a4fa912ff257c78de52fb886e24"
 dependencies = [
  "async-io",
  "futures-io",
@@ -662,7 +670,9 @@ dependencies = [
 
 [[package]]
 name = "h12tiny-server"
-version = "0.3.0"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d1cd86aae2b10fa64f9743067e2a565690f84d0a3fd2080b7f4ff33f3c9df1f9"
 dependencies = [
  "async-net",
  "bytes",
@@ -678,7 +688,9 @@ dependencies = [
 
 [[package]]
 name = "h12tiny-util"
-version = "0.3.0"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b90467707a9683a12f89ae76c6d0908aebbdd18dde78aba92e049d7c8030a446"
 dependencies = [
  "async-io",
  "bytes",
@@ -777,6 +789,8 @@ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 [[package]]
 name = "laputa-hyper-futures-lite"
 version = "1.12.0-beta.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cf2f825e7b83ea97d3c32efe96cd423c2dee61fd735224da9577cef59ad68bc7"
 dependencies = [
  "atomic-waker",
  "bytes",
