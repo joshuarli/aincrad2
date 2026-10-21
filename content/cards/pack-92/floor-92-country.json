@@ -35,12 +35,11 @@
         {"to": "the-still-room", "minutes": 10},
         {"to": "the-plum-orchard", "minutes": 15},
         {"to": "the-sunk-bed", "minutes": 10},
-        {"to": "fruit-store", "minutes": 25}
+        {"to": "the-fruit-store", "minutes": 25}
       ],
       "encounters": [
-        {"monster": "pruner-hob", "count_min": 1, "count_max": 1, "weight": 40},
-        {"monster": "bean-frame", "count_min": 1, "count_max": 1, "weight": 35},
-        {"monster": "larder-mouse", "count_min": 1, "count_max": 1, "weight": 25}
+        {"monster": "pruner-hob", "count_min": 1, "count_max": 1, "weight": 50},
+        {"monster": "bean-frame", "count_min": 1, "count_max": 1, "weight": 50}
       ],
       "encounters_per_hour": 2,
       "inn_price": null
@@ -61,9 +60,8 @@
         {"to": "the-wall-walk", "minutes": 15}
       ],
       "encounters": [
-        {"monster": "plum-hornet", "count_min": 1, "count_max": 1, "weight": 60},
-        {"monster": "pruner-hob", "count_min": 1, "count_max": 1, "weight": 25},
-        {"monster": "larder-mouse", "count_min": 1, "count_max": 1, "weight": 15}
+        {"monster": "plum-hornet", "count_min": 1, "count_max": 1, "weight": 70},
+        {"monster": "pruner-hob", "count_min": 1, "count_max": 2, "weight": 30}
       ],
       "encounters_per_hour": 2,
       "inn_price": null
@@ -126,9 +124,8 @@
         {"to": "fruit-store", "minutes": 10}
       ],
       "encounters": [
-        {"monster": "larder-mouse", "count_min": 1, "count_max": 1, "weight": 50},
-        {"monster": "plum-hornet", "count_min": 1, "count_max": 1, "weight": 30},
-        {"monster": "bay-hound", "count_min": 1, "count_max": 1, "weight": 20}
+        {"monster": "larder-mouse", "count_min": 1, "count_max": 2, "weight": 60},
+        {"monster": "plum-hornet", "count_min": 1, "count_max": 1, "weight": 40}
       ],
       "encounters_per_hour": 2,
       "inn_price": null
@@ -222,7 +219,7 @@
       "encumbrance": 5,
       "upgrade_cap": 5,
       "buy_price": 610000,
-      "sell_price": 203000,
+      "sell_price": 203333,
       "sources": [{"how": "shop", "from": "still-room-smith"}],
       "flavor": "A short pear-wood dibber capped with iron, heavy enough to drive a planting hole and balanced for the hand."
     },
@@ -241,7 +238,7 @@
       "encumbrance": 2,
       "upgrade_cap": 5,
       "buy_price": 640000,
-      "sell_price": 213000,
+      "sell_price": 213333,
       "sources": [{"how": "shop", "from": "still-room-smith"}],
       "flavor": "A narrow garden blade with an antler haft, kept for cutting a stem cleanly from its wire."
     },
@@ -260,7 +257,7 @@
       "encumbrance": 9,
       "upgrade_cap": 5,
       "buy_price": 700000,
-      "sell_price": 233000,
+      "sell_price": 233333,
       "sources": [{"how": "shop", "from": "still-room-smith"}],
       "flavor": "A long-handled hoe with an iron blade, drawn through worked crumb without breaking the bed edge."
     },
@@ -279,7 +276,7 @@
       "encumbrance": 3,
       "upgrade_cap": 5,
       "buy_price": 575000,
-      "sell_price": 191000,
+      "sell_price": 191666,
       "sources": [{"how": "shop", "from": "still-room-smith"}],
       "flavor": "A crescent blade on an antler haft, for cutting the strawy prunings into short lengths."
     },
@@ -306,10 +303,10 @@
       "name": "Waxed Still-Room Apron",
       "floor": 92,
       "rarity": "common",
-      "slot": "cloak",
+      "slot": "torso",
       "class": "cloth",
-      "protection": {"slash": 4, "pierce": 3, "blunt": 3, "fire": 2},
-      "coverage": 650,
+      "protection": {"slash": 4, "pierce": 3, "blunt": 3, "fire": 0},
+      "coverage": 450,
       "encumbrance": 4,
       "durability": 400,
       "buy_price": 1950000,
@@ -325,12 +322,12 @@
       "rarity": "common",
       "slot": "shield",
       "class": "hide",
-      "protection": {"slash": 6, "pierce": 5, "blunt": 6, "fire": 1},
-      "coverage": 500,
+      "protection": {"slash": 6, "pierce": 5, "blunt": 6, "fire": 0},
+      "coverage": 700,
       "encumbrance": 5,
       "durability": 400,
       "buy_price": 2300000,
-      "sell_price": 766000,
+      "sell_price": 766666,
       "sources": [{"how": "shop", "from": "still-room-armorer"}],
       "flavor": "A basket lid stretched on an iron hoop and held over the forearm."
     }

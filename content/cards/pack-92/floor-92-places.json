@@ -9,7 +9,7 @@
       "labyrinth": "fruit-store",
       "order": 1,
       "level_min": 96,
-      "level_max": 96,
+      "level_max": 97,
       "stair_difficulty": 570,
       "barred_by": "the-prize-marrow",
       "describe": "Slatted racks hold apples apart, with painted boards naming the kind and year at the end of each rack. The aisle whose stair newel carries no board is the way up.",
@@ -37,7 +37,7 @@
       "ground": ["narrow", "dark"],
       "encounters": [
         {"monster": "larder-mouse", "count_min": 1, "count_max": 1, "weight": 60},
-        {"monster": "pruner-hob", "count_min": 1, "count_max": 1, "weight": 40}
+        {"monster": "plum-hornet", "count_min": 1, "count_max": 1, "weight": 40}
       ],
       "encounters_per_hour": 2,
       "chests": [],
@@ -50,17 +50,16 @@
       "floor": 92,
       "labyrinth": "fruit-store",
       "order": 3,
-      "level_min": 97,
+      "level_min": 96,
       "level_max": 97,
       "stair_difficulty": 650,
       "barred_by": null,
       "describe": "Pear-wood drawers and seed jars line the cold wall. Snow lies in the corners around a deer's print on the landing, and the stair continues to the Store Hall.",
       "ground": ["narrow", "dark"],
       "encounters": [
-        {"monster": "larder-mouse", "count_min": 1, "count_max": 1, "weight": 40},
+        {"monster": "larder-mouse", "count_min": 1, "count_max": 1, "weight": 30},
         {"monster": "plum-hornet", "count_min": 1, "count_max": 1, "weight": 30},
-        {"monster": "bay-hound", "count_min": 1, "count_max": 1, "weight": 20},
-        {"monster": "bean-frame", "count_min": 1, "count_max": 1, "weight": 10}
+        {"monster": "bay-hound", "count_min": 1, "count_max": 1, "weight": 40}
       ],
       "encounters_per_hour": 2,
       "chests": [],
@@ -101,6 +100,18 @@
       "zone": "the-fruit-store",
       "ground": ["narrow", "dark"],
       "note": "The slatted stair winds between racks on three levels, with narrow turns at each landing."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-sunk-bed",
+      "ground": ["narrow", "deep-water"],
+      "note": "The crumb ends at the brick lip; a man would drop into still water with a skin of duckweed."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-wall-cupboard",
+      "ground": ["narrow", "dark"],
+      "note": "Uneven brick closes to a shallow recess behind the espaliers, where the branches hide the doorway from the Walk."
     },
     {
       "card": "creature-kinds",
