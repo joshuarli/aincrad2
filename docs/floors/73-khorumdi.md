@@ -3,9 +3,9 @@
 Mangrove forest standing in a warm brown water that comes down out of the roof twice a day, and lizard-men on stilts who live by
 the hour of its coming. Plain country. Its danger is a matter of when, and of which way a person is facing.
 
-This book comes before the floor's content: there is no directory for floor 73 in the tree and `content/pack.kdl` does not list
-it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md); the words, cards and
-KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's prose and KDL live in `content/floors/73/`, and it remains outside `content/pack.kdl`. Its interfaces are fixed in
+[SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md); this page records the design reasons those fields
+cannot state.
 
 ## The country
 

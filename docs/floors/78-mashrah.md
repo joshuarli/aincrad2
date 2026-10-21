@@ -5,9 +5,9 @@ every tear of resin. The rich floor of the Last Charted: the castle buys its red
 earns it spends on flour and on water carried up the stairs. Its creatures are what the trees and the goats draw, each working the
 weather that suits it, so that the groves have a hunter for the mist and another for the clear.
 
-This book comes before the floor's content: there is no directory for floor 78 in the tree and `content/pack.kdl` does not
-list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md); the words,
-cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's prose and KDL live in `content/floors/78/`, and it remains outside `content/pack.kdl`. Its interfaces are fixed in
+[SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md); this page records the design reasons those fields
+cannot state.
 
 ## The country
 
