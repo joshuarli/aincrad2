@@ -225,7 +225,7 @@ pub(crate) fn makings_cost(content: &Content, recipe: &RecipeDef) -> i64 {
         + recipe.ingredients.iter().map(|&(need, qty)| i64::from(qty) * match need {
             IngredientNeed::Item(kind) if content.items[kind.index()].kind == ItemKind::Key => key_worth(content, kind),
             IngredientNeed::Item(kind) => priced(kind),
-            IngredientNeed::AnyOf(group) => content.ingredients.iter().filter(|def| def.group == group).map(|def| priced(def.item)).filter(|price| *price > 0).min().unwrap_or(0),
+            IngredientNeed::AnyOf(group) => content.ingredients.iter().filter(|def| def.group == Some(group)).map(|def| priced(def.item)).filter(|price| *price > 0).min().unwrap_or(0),
         }).sum::<i64>()
 }
 
@@ -365,7 +365,7 @@ pub(crate) fn supply_run(view: &Deliberation, content: &Content) -> Option<(Loca
             match lack {
                 Lack::Fuel(stock, _) => content.material(kind).filter(|def| def.stock == stock && def.worth > 0).map(|def| u32::from(def.worth)),
                 Lack::Ingredient(IngredientNeed::Item(asked), _) => (kind == asked).then_some(1),
-                Lack::Ingredient(IngredientNeed::AnyOf(group), _) => (content.ingredients.iter().any(|def| def.item == kind && def.group == group)).then_some(1),
+                Lack::Ingredient(IngredientNeed::AnyOf(group), _) => (content.ingredients.iter().any(|def| def.item == kind && def.group == Some(group))).then_some(1),
             }
         };
         let units = match lack { Lack::Fuel(_, short) | Lack::Ingredient(_, short) => short };

@@ -71,11 +71,16 @@ impl crate::Content {
                 if double.item.index()>=self.items.len()||double.item==find.item||!doubles.insert(double.item)||double.difficulty>1000||double.chance>1000||double.harm.index()>=self.conditions.len()||double.trained.trim().is_empty()||!origin {return Err("invalid countryside look-alike".into());}
             }
         }
+        let poisonous_doubles:std::collections::BTreeSet<_>=self.countryside.finds.iter().filter_map(|find|find.lookalike.as_ref()).filter(|double|matches!(double.outcome,LookAlikeOutcome::Poisonous)).map(|double|double.item).collect();
+        for ingredient in &self.ingredients {
+            if ingredient.group.is_none()&&!poisonous_doubles.contains(&ingredient.item) {return Err("a non-food ingredient must be a poisonous look-alike".into());}
+            if ingredient.group.is_some()&&poisonous_doubles.contains(&ingredient.item) {return Err("a poisonous look-alike must not have a food group".into());}
+        }
         for find in &self.countryside.finds {if let Some(double)=&find.lookalike {match double.outcome {
             LookAlikeOutcome::CookedDish {item:dish}=>if self.items.get(dish.index()).is_none_or(|item|item.kind!=crate::ItemKind::Food)||!self.recipes.iter().any(|recipe|recipe.makes==crate::Made::Item(dish)&&recipe.ingredients.iter().any(|(need,_)|*need==crate::IngredientNeed::Item(double.item))) {return Err("a cooked double needs a dish recipe using the actual double".into());},
             LookAlikeOutcome::Poisonous=>if self.recipes.iter().any(|recipe|self.made_to_swallow(recipe.id)&&recipe.ingredients.iter().any(|(need,_)|match need {
                 crate::IngredientNeed::Item(item)=>*item==double.item,
-                crate::IngredientNeed::AnyOf(group)=>self.ingredients.iter().any(|ingredient|ingredient.item==double.item&&ingredient.group==*group),
+                crate::IngredientNeed::AnyOf(group)=>self.ingredients.iter().any(|ingredient|ingredient.item==double.item&&ingredient.group==Some(*group)),
             })) {return Err("a poisonous look-alike cannot be used in a food or drink recipe".into());},
         }}}
         if finds.iter().any(|item|doubles.contains(item)) {return Err("a look-alike cannot also be a true find".into());}

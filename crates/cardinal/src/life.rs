@@ -54,7 +54,7 @@ const QTY:&[(&str,Is,bool)]=&[("qty",Is::Whole,true)];
 const MATERIAL:&[Field]=&[req("stock",T),req("worth",W)];
 const KEY:&[Field]=&[FROM,opt("harvest",&[]).with(&[("part",Is::Text,true),("state",Is::Text,true)]),req("chance",W)];
 const RAW_RISK:Field=opt("raw-risk",T).with(&[("chance",Is::Whole,false)]);
-const INGREDIENT:&[Field]=&[req("group",T),FROM,RAW_RISK,opt("prepare",T),many("season",T)];
+const INGREDIENT:&[Field]=&[opt("group",T),FROM,RAW_RISK,opt("prepare",T),many("season",T)];
 const FISH:&[Field]=&[opt("named",F),opt("strength",W),opt("lore",T),RAW_RISK,opt("prepare",T)];
 const WATER:&[Field]=&[req("location",T),opt("hidden",F),req("describe",T),req("stock-per-day",W),opt("named-fish",T),
     many("catch",T).with(&[("weight",Is::Whole,true),("min-proficiency",Is::Whole,true),("from-hour",Is::Whole,false),("to-hour",Is::Whole,false),("weather",Is::Text,false),("bait",Is::Text,false)])];
@@ -219,7 +219,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             pack.keys.push(KeyDef {item:d.item(&name)?,from:d.from()?,harvest,chance:d.permille("chance")?});
         }
         "ingredient"=>{
-            pack.ingredients.push(IngredientDef {item:d.item(&name)?,group:d.listed("food group",&d.text("group"),FoodGroup::parse)?,from:d.from()?});
+            pack.ingredients.push(IngredientDef {item:d.item(&name)?,group:d.opt_text("group").map(|name|d.listed("food group",&name,FoodGroup::parse)).transpose()?,from:d.from()?});
             pack.hazards.extend(d.hazard()?);
             // The seasons it is in, by the garden calendar; written once each, and never all four.
             let mut seasons=d.all("season").map(|node|d.listed("season",value(node,0),Season::parse)).collect::<Result<Vec<_>>>()?;
@@ -541,7 +541,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
                 if let Some(named)=water.named_fish && !pack.fish.iter().any(|def|def.item==named && def.named) {return refuse(format!("its named-fish {} is not a fish that is named",called(named)));}
                 for line in &water.catches {
                     if fish.binary_search(&line.fish).is_err() {return refuse(format!("it catches {}, which is not a fish",called(line.fish)));}
-                    if let Some(bait)=line.bait && !pack.ingredients.iter().any(|def|def.item==bait && def.group==FoodGroup::Bait)&&!pack.materials.iter().any(|def|def.item==bait) {return refuse(format!("{} is not a bait ingredient or a material",called(bait)));}
+                    if let Some(bait)=line.bait && !pack.ingredients.iter().any(|def|def.item==bait && def.group==Some(FoodGroup::Bait))&&!pack.materials.iter().any(|def|def.item==bait) {return refuse(format!("{} is not a bait ingredient or a material",called(bait)));}
                 }
                 if water.catches.iter().map(|line|u32::from(line.weight)).sum::<u32>()!=1000 {return refuse("its catch weights add to 1000".into());}
             }
@@ -552,7 +552,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
                 if place.safe || place.kind!=LocationKind::Field {return refuse(format!("it lives at {}, which is no field",place.name));}
                 if game.regrow==0 || game.regrow>game.stock {return refuse("it regrows at least one head a day and no more than it holds".into());}
                 let Some(meat)=pack.ingredients.iter().find(|def|def.item==game.meat) else {return refuse(format!("its meat {} is no ingredient",called(game.meat)));};
-                if meat.group!=FoodGroup::Game || !matches!(meat.from,Origin::Game(_)) {return refuse(format!("its meat {} is game: of the game group, and from how=\"game\"",called(game.meat)));}
+                if meat.group!=Some(FoodGroup::Game) || !matches!(meat.from,Origin::Game(_)) {return refuse(format!("its meat {} is game: of the game group, and from how=\"game\"",called(game.meat)));}
             }
             "recipe"=>{
                 let recipe=pack.recipes.iter().find(|def|def.name==name).expect("compiled recipe");
@@ -569,7 +569,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
                 for row in pack.recipe_steps.iter().filter(|row|row.recipe==recipe.id) {
                     let asked=recipe.ingredients.iter().any(|(need,_)|match need {
                         IngredientNeed::Item(item)=>pack.hazard(*item).and_then(|hazard|hazard.prepare)==Some(row.step),
-                        IngredientNeed::AnyOf(group)=>pack.ingredients.iter().any(|def|def.group==*group&&pack.hazard(def.item).and_then(|hazard|hazard.prepare)==Some(row.step)),
+                        IngredientNeed::AnyOf(group)=>pack.ingredients.iter().any(|def|def.group==Some(*group)&&pack.hazard(def.item).and_then(|hazard|hazard.prepare)==Some(row.step)),
                     });
                     if !asked||!pack.made_to_swallow(recipe.id) {return refuse(format!("its step {} prepares nothing it asks for that is to be eaten or drunk",row.step.name()));}
                 }

@@ -99,7 +99,7 @@ fn is_dish(content: &Content, kind: ItemKindId) -> bool { content.items[kind.ind
 /// no seasoning or bait.
 fn safe_raw(view: &AgentView<'_>, content: &Content, kind: ItemKindId) -> bool {
     content.items[kind.index()].kind == ItemKind::Ingredient && content.hazard(kind).is_none() && !knows_harm(view, content, kind)
-        && content.ingredients.iter().any(|raw| raw.item == kind && !matches!(raw.group, FoodGroup::Spice | FoodGroup::Bait))
+        && content.ingredients.iter().any(|raw| raw.item == kind && raw.group.is_some_and(|group| !matches!(group, FoodGroup::Spice | FoodGroup::Bait)))
 }
 /// Whether the person holds that eating a thing harms: it is a double of something harmless, or a
 /// dish cooked of one, and they have been made ill by it or told so, and are sure enough to act on it.
@@ -663,7 +663,7 @@ mod tests {
             id
         };
         let flour = add(&mut content, "Flour", ItemKind::Ingredient);
-        content.ingredients.push(IngredientDef { item: flour, group: FoodGroup::Grain, from: Origin::Shop(None) });
+        content.ingredients.push(IngredientDef { item: flour, group: Some(FoodGroup::Grain), from: Origin::Shop(None) });
         content.hazards.push(a2_content::HazardDef { item: flour, condition: table.hungry, chance: None, prepare: None });
         let rusk = add(&mut content, "Rusk", ItemKind::Food);
         content.dishes.push(DishDef { item: rusk, savour: FoodGroup::Grain, price: None, home_food: None, genuine: false, keeps: true });

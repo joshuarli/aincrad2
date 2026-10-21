@@ -159,8 +159,8 @@ mod tests {
         for (name, kind, price) in [("turnip seed", ItemKind::Seed, 3), ("turnips", ItemKind::Ingredient, 4), ("hop cuttings", ItemKind::Seed, 6), ("hops", ItemKind::Ingredient, 6)] {
             content.items.push(ItemKindDef { id: ItemKindId(u16::try_from(content.items.len()).unwrap()), name: name.into(), kind, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: price, sell_price: 1, weapon_type: None, armor_slot: None });
         }
-        content.ingredients.push(IngredientDef { item: TURNIPS, group: FoodGroup::Greens, from: Origin::Garden });
-        content.ingredients.push(IngredientDef { item: HOPS, group: FoodGroup::Spice, from: Origin::Garden });
+        content.ingredients.push(IngredientDef { item: TURNIPS, group: Some(FoodGroup::Greens), from: Origin::Garden });
+        content.ingredients.push(IngredientDef { item: HOPS, group: Some(FoodGroup::Spice), from: Origin::Garden });
         let rules = &mut content.garden;
         (rules.sow_minutes, rules.tend_minutes, rules.harvest_minutes, rules.tend_every, rules.neglect, rules.lost_below, rules.ripe_days, rules.urgency) = (60, 60, 60, 4, 120, 300, 7, 1200);
         rules.seasons = vec![(104, Season::Spring), (196, Season::Summer), (270, Season::Autumn), (340, Season::Winter)];

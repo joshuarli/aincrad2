@@ -235,7 +235,7 @@ fn bait_for_an_angler(view: &Deliberation, content: &Content) -> Option<Act> {
     let angler = content.runtime.career(CareerName::Angler)?;
     let on_a_shelf = |kind: ItemKindId| view.here.vendors.iter().any(|vendor| vendor.stock.iter().any(|stock| stock.kind == kind));
     let bait = view.me.larder.pantry.iter().filter(|entry| !on_a_shelf(entry.kind)
-        && content.ingredients.iter().any(|raw| raw.item == entry.kind && raw.group == FoodGroup::Bait) && content.waters.iter().any(|water| water.catches.iter().any(|line| line.bait == Some(entry.kind)))).min_by_key(|entry| (entry.kind, entry.grade))?;
+        && content.ingredients.iter().any(|raw| raw.item == entry.kind && raw.group == Some(FoodGroup::Bait)) && content.waters.iter().any(|water| water.catches.iter().any(|line| line.bait == Some(entry.kind)))).min_by_key(|entry| (entry.kind, entry.grade))?;
     let asked = |to: PlayerId| view.commitments.iter().any(|plan| plan.proposer == view.me.id && plan.recipient == to && matches!(plan.proposal, Proposal::Exchange { .. }) && matches!(plan.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active));
     let buyer = view.here.players.iter().map(|seen| seen.player).filter(|player| *player != view.me.id && !asked(*player)
         && occupation_of(view, *player) == Some(angler)).min()?;
@@ -618,7 +618,7 @@ mod tests {
     #[test]
     fn bait_nobody_sells_is_offered_to_an_angler_by_whoever_carries_it_and_is_worth_more_to_them_than_its_price() {
         let mut content = waters();
-        content.ingredients.push(a2_content::IngredientDef { item: WORM, group: a2_content::FoodGroup::Bait, from: a2_content::Origin::Shop(None)});
+        content.ingredients.push(a2_content::IngredientDef { item: WORM, group: Some(a2_content::FoodGroup::Bait), from: a2_content::Origin::Shop(None)});
         let offered = |actor: &Observation| asked(actor, &content, candidates);
         // A hunter with worms in their pantry, and someone here they hold to be an angler.
         let mut hunter = view();

@@ -772,7 +772,7 @@ pub(crate) mod tests {
             c.items.push(ItemKindDef {id,name:name.into(),kind,rarity,attack:if kind==ItemKind::Weapon {24}else{0},defense:0,per_plus:4,max_plus,durability:if kind==ItemKind::Weapon {100}else{0},heal:0,buy_price,sell_price:buy_price/4,weapon_type:None, armor_slot:if kind==a2_content::ItemKind::Armor {Some(a2_base::ArmorSlot::Torso)}else{None}});
         }
         c.materials.push(MaterialDef {item:ORE,stock:Stock::Metal,worth:4});
-        for (item,group) in [(TROUT,FoodGroup::Fish),(GREENS,FoodGroup::Greens)] {c.ingredients.push(IngredientDef {item,group,from:Origin::Shop(None)});}
+        for (item,group) in [(TROUT,FoodGroup::Fish),(GREENS,FoodGroup::Greens)] {c.ingredients.push(IngredientDef {item,group:Some(group),from:Origin::Shop(None)});}
         c.drinks.push(DrinkDef {item:ALE,kind:DrinkKind::Ale,strength:200,heals:None});
         c.drinks.push(DrinkDef {item:POTION,kind:DrinkKind::Draught,strength:0,heals:Some(150)});
         c.floor_lives.push(FloorLifeDef {floor:1,weather:Vec::new(),weather_note:String::new(),scarce:None,tempering_keys:vec![AMBER]});

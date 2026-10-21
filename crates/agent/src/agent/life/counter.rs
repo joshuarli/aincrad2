@@ -118,7 +118,7 @@ fn mix_price(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef) -> u32
     let cost: u32 = recipe.ingredients.iter().map(|&(need, qty)| {
         let listed = match need {
             IngredientNeed::Item(kind) => u32::from(content.items[kind.index()].buy_price),
-            IngredientNeed::AnyOf(group) => content.ingredients.iter().filter(|raw| raw.group == group).map(|raw| u32::from(content.items[raw.item.index()].buy_price)).filter(|price| *price > 0).min().unwrap_or(0),
+            IngredientNeed::AnyOf(group) => content.ingredients.iter().filter(|raw| raw.group == Some(group)).map(|raw| u32::from(content.items[raw.item.index()].buy_price)).filter(|price| *price > 0).min().unwrap_or(0),
         };
         shelf_price(view, &|kind| fits(content, recipe, need, kind)).unwrap_or(listed) * u32::from(qty)
     }).sum();
@@ -334,7 +334,7 @@ mod tests {
             id
         };
         let (apple, punch) = (add("Apple", ItemKind::Ingredient, 2), add("Punch", ItemKind::Drink, 10));
-        content.ingredients.push(IngredientDef { item: apple, group: FoodGroup::Fruit, from: Origin::Shop(None) });
+        content.ingredients.push(IngredientDef { item: apple, group: Some(FoodGroup::Fruit), from: Origin::Shop(None) });
         content.drinks.push(DrinkDef { item: punch, kind: DrinkKind::Cider, strength: 200, heals: None });
         content.recipes.push(RecipeDef { id: RecipeId(u16::try_from(content.recipes.len()).unwrap()), name: "punch".into(), craft: mixing, station: Station::Kitchen, tier: ItemRarity::Common, makes: Made::Item(punch), quantity: 1, difficulty: 0, minutes: 10,
             fuel: Vec::new(), parts: Vec::new(), keys: Vec::new(), ingredients: vec![(IngredientNeed::Item(table.cider), 1), (IngredientNeed::AnyOf(FoodGroup::Fruit), 2)], servings: None, batch_days: 0, ages: false, needs_cask: false });

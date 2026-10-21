@@ -28,7 +28,6 @@ item "Slope Cap" {
 }
 
 ingredient "Slope Cap" {
-    group "mushroom"
     from how="forage" id="The Nest Hall"
 }
 

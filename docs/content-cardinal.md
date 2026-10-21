@@ -810,8 +810,8 @@ places (`cast #true`; the extended cast only from `cast-extended-from` people).
   ingredient, a fish, a key or a drink (a drink only in a recipe that makes a drink at once with no
   cask; such a drink made with the mixing craft at a kitchen is one a bar mixes to order,
   `Content::mixed_to_order`). A look-alike uses `cooked-as` for a poisonous dish counterpart or
-  `outcome="poisonous"` when it has no edible cooked form; a poisonous outcome cannot enter a food
-  or drink recipe by item or food group. A pack with look-alike doubles has the `ingredient-harm`
+  `outcome="poisonous"` when it has no edible cooked form; its ingredient has no food group and
+  cannot enter a food or drink recipe. A pack with look-alike doubles has the `ingredient-harm`
   fact.
 - **Seasons of an ingredient.** An `ingredient`'s `season` lines name each season once and not
   all four (all year names none); they go to the side table `Content.in_season`.

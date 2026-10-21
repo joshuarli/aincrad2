@@ -139,8 +139,8 @@ State: `Larder.sitting: Option<Sitting { at, day, memory }>` (`life/sitting.rs`)
   sickened.
 - **Doubles.** A double is a real ingredient with its own item and codex line (a countryside
   find with `look-alike`). A `cooked-as` dish records its poisoned cooked form. An
-  `outcome="poisonous"` double has no edible counterpart, and the compiler refuses a food or
-  drink recipe that accepts it by name or food group. `identify_find` and a garden's `stray`
+  `outcome="poisonous"` double has no edible counterpart and no food group. The compiler
+  refuses a food or drink recipe that accepts it by name. `identify_find` and a garden's `stray`
   swap it for its twin unless the finder knows it or reach plus `Notice` beats its difficulty.
   A garden crop and its stray may use a no-rule `find` at the plot's location to record the
   same pair; the crop still yields only through gardening.

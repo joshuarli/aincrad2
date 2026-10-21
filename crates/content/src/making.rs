@@ -30,10 +30,9 @@ impl Content {
     /// The food group an edible ingredient or fish counts as when a recipe asks for any of one.
     pub fn food_group(&self, item: ItemKindId) -> Option<FoodGroup> {
         if let Some(group) = self.runtime.food_group_of(item, self.ingredients.len(), self.fish.len()) { return group; }
-        self.ingredients.iter().find(|def| def.item == item).map(|def| def.group).or_else(|| {
-            (self.items.get(item.index()).is_some_and(|def| def.kind == ItemKind::Ingredient)
-                && self.fish.iter().any(|def| def.item == item)).then_some(FoodGroup::Fish)
-        })
+        if let Some(def)=self.ingredients.iter().find(|def|def.item==item) {return def.group;}
+        (self.items.get(item.index()).is_some_and(|def| def.kind == ItemKind::Ingredient)
+            && self.fish.iter().any(|def| def.item == item)).then_some(FoodGroup::Fish)
     }
     /// What eating the item raw may bring on, if it may bring anything.
     pub fn hazard(&self, item: ItemKindId) -> Option<&crate::HazardDef> { self.hazards.iter().find(|def| def.item == item) }

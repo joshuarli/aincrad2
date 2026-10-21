@@ -277,6 +277,7 @@ town.kdl dwellings.kdl lodgings.kdl workshop.kdl making.kdl shelf.kdl waters.kdl
 - 2026-10-21: the Crown adds four Floor 98 body plans for book-named breakable parts; frontier recipes may use ingredients from lower floors; Floor 98 cards now include the quiet hidden Key Room; and the checker recognizes matching compiled labyrinth locations as legacy level rewrites (D185–D188).
 - 2026-10-21: Floor 99's Weathering Ground now spans levels 99–100 to hold the Roof Tortoise the book places there (D189).
 - 2026-10-21: battle pack format 18 now records the `BossPhase` reinforcement list and optional ground; format 17 packs must be rebuilt (D190). Opening-phase guards restored from a prior attempt are no longer spawned twice.
+- 2026-10-21: poisonous look-alikes have no food group, so they cannot enter recipes through an `AnyOf` group; ordinary ingredients still require one (D191; `PACK_FORMAT` 94).
 - 2026-10-20: owner approved a fourth Floor 88 shop weapon, the book's Wool-Sling. The country-card target now follows the four shop weapons the book names.
 - 2026-10-20: owner approved torso and shield armor cards for Floor 88's felt coat and bone-hoop shield, raising its shop armor count from two to four.
 - 2026-10-20: Floor 97's frontier request follows its book: five shop weapons, no trophy gear, and no dwelling offers where the book gives no rent or lease terms (D155).

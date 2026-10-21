@@ -30,7 +30,7 @@ fn brook() -> Brook {
     let salt = add(&mut content, "Salt", ItemKind::Ingredient, ItemRarity::Common, 1);
     let supper = add(&mut content, "Trout Supper", ItemKind::Food, ItemRarity::Uncommon, 0);
     content.fish.push(FishDef { item: trout, named: false, strength: None, lore: None });
-    content.ingredients.push(IngredientDef { item: salt, group: FoodGroup::Spice, from: Origin::Shop(None) });
+    content.ingredients.push(IngredientDef { item: salt, group: Some(FoodGroup::Spice), from: Origin::Shop(None) });
     content.dishes.push(DishDef { item: supper, savour: FoodGroup::Fish, price: None, home_food: None, genuine: false, keeps: false });
     content.waters.push(WaterDef { id: WaterId(0), name: "The Brook".into(), location: BROOK, hidden: false, describe: String::new(), stock_per_day: 100, named_fish: None,
         catches: vec![CatchDef { fish: trout, weight: 1000, min_proficiency: 0, hours: None, weather: None, bait: None }] });

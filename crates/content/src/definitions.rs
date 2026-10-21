@@ -546,8 +546,8 @@ definition!(
     /// harvest condition is met.
     KeyDef { item:ItemKindId, from:Origin, harvest:Option<HarvestDef>, chance:Permille });
 definition!(
-    /// Whether something is food that is gathered, caught or bought raw, and what it is a food of.
-    IngredientDef { item:ItemKindId, group:FoodGroup, from:Origin });
+    /// The food group of an edible ingredient; `None` marks a non-food ingredient such as a poisonous look-alike.
+    IngredientDef { item:ItemKindId, group:Option<FoodGroup>, from:Origin });
 spelled!(
     /// A step that a recipe must perform to take an authored hazard out of food.
     Preparation { Soak => "soak", Boil => "boil", Dress => "dress", CookThrough => "cook-through" });

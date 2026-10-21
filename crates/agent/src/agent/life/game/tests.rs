@@ -26,8 +26,8 @@ fn fields() -> Content {
     for (name, kind, sell) in [("hare", ItemKind::Ingredient, 10), ("venison", ItemKind::Ingredient, 30), ("smoked game", ItemKind::Food, 12), ("bow", ItemKind::Tool, 40)] {
         content.items.push(ItemKindDef { id: ItemKindId(u16::try_from(content.items.len()).unwrap()), name: name.into(), kind, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: sell * 2, sell_price: sell, weapon_type: None, armor_slot: None });
     }
-    content.ingredients.push(IngredientDef { item: HARE, group: FoodGroup::Game, from: Origin::Game(HARES) });
-    content.ingredients.push(IngredientDef { item: VENISON, group: FoodGroup::Game, from: Origin::Game(DEER) });
+    content.ingredients.push(IngredientDef { item: HARE, group: Some(FoodGroup::Game), from: Origin::Game(HARES) });
+    content.ingredients.push(IngredientDef { item: VENISON, group: Some(FoodGroup::Game), from: Origin::Game(DEER) });
     content.dishes.push(DishDef { item: SMOKED, savour: FoodGroup::RedMeat, price: None, home_food: None, genuine: false, keeps: true });
     content.recipes.push(RecipeDef { id: RecipeId(0), name: "smoked-game".into(), craft: COOKING, station: a2_base::Station::Campfire, tier: ItemRarity::Common, makes: Made::Item(SMOKED), quantity: 1, difficulty: 0, minutes: 90,
         fuel: Vec::new(), parts: Vec::new(), keys: Vec::new(), ingredients: vec![(IngredientNeed::AnyOf(FoodGroup::Game), 2)], servings: Some(3), batch_days: 0, ages: false, needs_cask: false });

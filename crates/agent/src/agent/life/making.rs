@@ -131,7 +131,7 @@ mod brewing_tests {
         let brewer_career = brewer_view.mind.career.unwrap();
         let berries = ItemKindId(u16::try_from(content.items.len()).unwrap());
         content.items.push(ItemKindDef { id: berries, name: "berries".into(), kind: ItemKind::Ingredient, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 0, sell_price: 2, weapon_type: None, armor_slot: None });
-        content.ingredients.push(IngredientDef { item: berries, group: FoodGroup::Fruit, from: Origin::Forage(LocationId(1)) });
+        content.ingredients.push(IngredientDef { item: berries, group: Some(FoodGroup::Fruit), from: Origin::Forage(LocationId(1)) });
         content.recipes[recipe.index()].ingredients = vec![(IngredientNeed::AnyOf(FoodGroup::Fruit), 6)];
         content.angling.ask_premium = 1200;
         content.angling.cook_premium = 1500;

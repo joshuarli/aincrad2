@@ -1026,7 +1026,7 @@ impl Content {
         }
         (runtime.book_teaching,runtime.book_items,runtime.book_table_books)=(Some(book_teaching),Some(book_items),self.books.len());
         let mut food_groups=vec![None;self.items.len()];
-        for ingredient in &self.ingredients {if let Some(slot)=food_groups.get_mut(ingredient.item.index())&&slot.is_none() {*slot=Some(ingredient.group);}}
+        for ingredient in &self.ingredients {if let Some(slot)=food_groups.get_mut(ingredient.item.index())&&slot.is_none() {*slot=ingredient.group;}}
         for fish in &self.fish {if self.items.get(fish.item.index()).is_some_and(|item|item.kind==crate::ItemKind::Ingredient)&&let Some(slot)=food_groups.get_mut(fish.item.index())&&slot.is_none() {*slot=Some(crate::FoodGroup::Fish);}}
         (runtime.food_groups,runtime.food_table)=(Some(food_groups),(self.ingredients.len(),self.fish.len()));
         let mut temperings=vec![None;usize::from(u8::MAX)+1];
@@ -1365,15 +1365,15 @@ mod tests {
     fn resolved_lookups_answer_as_a_scan_does_and_an_edited_pack_is_read_the_long_way() {
         let mut content=book_lookup_content();
         content.recipes[2].makes=crate::Made::Tempering {plus:1,success:a2_base::Permille::ONE};content.recipes[4].makes=crate::Made::Tempering {plus:1,success:a2_base::Permille::ONE};
-        content.ingredients.push(crate::IngredientDef {item:ItemKindId(1),group:crate::FoodGroup::Greens,from:crate::Origin::Shop(None)});
-        content.ingredients.push(crate::IngredientDef {item:ItemKindId(1),group:crate::FoodGroup::Fowl,from:crate::Origin::Shop(None)});
+        content.ingredients.push(crate::IngredientDef {item:ItemKindId(1),group:Some(crate::FoodGroup::Greens),from:crate::Origin::Shop(None)});
+        content.ingredients.push(crate::IngredientDef {item:ItemKindId(1),group:Some(crate::FoodGroup::Fowl),from:crate::Origin::Shop(None)});
         content.fish.push(crate::FishDef {item:ItemKindId(1),named:false,strength:None,lore:None});
         content.fish.push(crate::FishDef {item:ItemKindId(3),named:false,strength:None,lore:None});
         content.fish.push(crate::FishDef {item:ItemKindId(4),named:true,strength:Some(950),lore:None});
         let scans=|content:&Content| {
             let books:Vec<_>=(0..8).chain([65_000]).map(|raw|content.books.iter().position(|book|book.teaches.contains(&RecipeId(raw)))).collect();
             let items:Vec<_>=(0..7).map(|raw|(content.books.iter().position(|book|book.item==ItemKindId(raw)),
-                content.ingredients.iter().find(|row|row.item==ItemKindId(raw)).map(|row|row.group).or_else(||(content.items.get(usize::from(raw)).is_some_and(|item|item.kind==crate::ItemKind::Ingredient)&&content.fish.iter().any(|row|row.item==ItemKindId(raw))).then_some(crate::FoodGroup::Fish)))).collect();
+                content.ingredients.iter().find(|row|row.item==ItemKindId(raw)).and_then(|row|row.group).or_else(||(content.items.get(usize::from(raw)).is_some_and(|item|item.kind==crate::ItemKind::Ingredient)&&content.fish.iter().any(|row|row.item==ItemKindId(raw))).then_some(crate::FoodGroup::Fish)))).collect();
             let temperings:Vec<_>=(0..=u8::MAX).map(|plus|content.recipes.iter().position(|recipe|matches!(recipe.makes,crate::Made::Tempering {plus:to,..} if to==plus))).collect();
             (books,items,temperings)
         };
@@ -1390,7 +1390,7 @@ mod tests {
         assert_eq!(lookups(&content),scans(&content),"the tables keep the first match, retired or not");
         // Rows added since the tables were made are found by reading the pack.
         content.books.push(crate::BookDef {item:ItemKindId(6),craft:None,teaches:vec![RecipeId(5)],facts:Vec::new(),min_proficiency:0,from:crate::Origin::Shop(None),copies:None,price:None});
-        content.ingredients.push(crate::IngredientDef {item:ItemKindId(6),group:crate::FoodGroup::Grain,from:crate::Origin::Shop(None)});
+        content.ingredients.push(crate::IngredientDef {item:ItemKindId(6),group:Some(crate::FoodGroup::Grain),from:crate::Origin::Shop(None)});
         // So is a row whose edit undid what the table found in it.
         content.recipes[2].makes=crate::Made::Item(ItemKindId(0));
         assert_eq!(lookups(&content),scans(&content),"an edited pack is read the long way");

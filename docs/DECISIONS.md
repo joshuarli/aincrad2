@@ -1636,3 +1636,11 @@ Ascent content campaign, 2026-10-21. `BossPhase` now stores a species-specific r
 and optional battle ground, replacing the prior reinforcement-count fields and adding serialized
 data. Format 17 packs cannot be decoded as the new layout, so rebuild them using battle pack format
 18. The format constant remains code-owned. *Reversed by* a new compatible `BossPhase` layout.
+
+### D191 — Mark poisonous look-alikes as non-food ingredients
+Ascent content campaign, 2026-10-21. An ingredient may omit its food group only when it is the
+poisonous double of a countryside find; an ordinary ingredient still requires a group. This keeps
+poisonous look-alikes out of every `AnyOf` food recipe without misclassifying them as bait or spice.
+The ingredient layout changes, so `PACK_FORMAT` is 94 and format 93 packs must be rebuilt from KDL.
+The format constant remains code-owned. *Reversed by* a content model that represents non-food
+look-alikes without an ingredient group.

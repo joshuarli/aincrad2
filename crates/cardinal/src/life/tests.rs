@@ -80,8 +80,8 @@ fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
     let wolf=pack.monsters.iter().find(|def|def.name=="Hill Wolf").unwrap().id;
     assert_eq!(pack.keys,[KeyDef {item:fang,from:Origin::Drop(wolf),harvest:Some(HarvestDef {part:"head".into(),state:HarvestState::Intact}),chance:Permille::new(80)}]);
     // The shipped bestiary keeps one ingredient of its own, beside the creature that carries it; the rest are the sample's.
-    assert_eq!(pack.ingredients.iter().filter(|raw|!matches!(raw.from,Origin::Drop(_))).cloned().collect::<Vec<_>>(),[IngredientDef {item:barley,group:FoodGroup::Grain,from:Origin::Shop(None)},
-        IngredientDef {item:grubs,group:FoodGroup::Bait,from:Origin::Forage(place("West Field"))}]);
+    assert_eq!(pack.ingredients.iter().filter(|raw|!matches!(raw.from,Origin::Drop(_))).cloned().collect::<Vec<_>>(),[IngredientDef {item:barley,group:Some(FoodGroup::Grain),from:Origin::Shop(None)},
+        IngredientDef {item:grubs,group:Some(FoodGroup::Bait),from:Origin::Forage(place("West Field"))}]);
     assert_eq!(pack.hazards.iter().filter(|hazard|hazard.item==barley||hazard.item==grubs).cloned().collect::<Vec<_>>(),[HazardDef {item:grubs,condition:condition("food-poisoned"),chance:None,prepare:None}]);
     assert_eq!(pack.fish,[FishDef {item:perch,named:false,strength:None,lore:None},FishDef {item:king,named:true,strength:Some(600),lore:Some("They say.".into())}]);
     assert_eq!(pack.waters,[WaterDef {id:WaterId(0),name:"Test Mere".into(),location:place("West Field"),hidden:true,describe:"A mere.".into(),stock_per_day:160,named_fish:Some(king),catches:vec![
@@ -659,17 +659,25 @@ fn poisonous_lookalikes_have_no_cooked_dish_and_cannot_enter_food_recipes() {
     let fixture=Fixture::new();
     let mut pack=crate::compile(&fixture.dir).unwrap();
     let double=pack.items.iter().find(|item|item.name=="Wet Cap").unwrap().id;
+    let group=pack.ingredients.iter().find(|ingredient|ingredient.item==double).unwrap().group;
+    assert_eq!(group,Some(a2_content::FoodGroup::Mushroom));
+    pack.ingredients.iter_mut().find(|ingredient|ingredient.item==double).unwrap().group=None;
+    assert!(pack.validate_countryside().unwrap_err().contains("a non-food ingredient must be a poisonous look-alike"));
+    pack.ingredients.iter_mut().find(|ingredient|ingredient.item==double).unwrap().group=group;
     let find=pack.countryside.finds.iter_mut().find(|find|find.lookalike.as_ref().is_some_and(|lookalike|lookalike.item==double)).unwrap();
     let lookalike=find.lookalike.as_mut().unwrap();
     lookalike.outcome=a2_content::LookAlikeOutcome::Poisonous;
     assert_eq!(lookalike.cooked_dish(),None);
-    assert!(pack.validate_countryside().unwrap_err().contains("cannot be used in a food or drink recipe"));
     let recipe_id=pack.recipes.iter().find(|recipe|recipe.name=="wet-cap-fritters").unwrap().id;
     pack.recipes[recipe_id.index()].ingredients[0].0=IngredientNeed::AnyOf(a2_content::FoodGroup::Mushroom);
+    assert!(pack.validate_countryside().unwrap_err().contains("a poisonous look-alike must not have a food group"));
+    pack.ingredients.iter_mut().find(|ingredient|ingredient.item==double).unwrap().group=None;
+    pack.validate_countryside().unwrap();
+    let mut pack=a2_content::Content::from_bytes(&pack.to_bytes()).unwrap();
+    assert_eq!(pack.food_group(double),None);
+    pack.recipes[recipe_id.index()].ingredients[0].0=IngredientNeed::Item(double);
     assert!(pack.validate_countryside().unwrap_err().contains("cannot be used in a food or drink recipe"));
     assert!(!pack.sound_in(recipe_id,double));
-    pack.recipes.retain(|recipe|recipe.name!="wet-cap-fritters");
-    pack.validate_countryside().unwrap();
 }
 
 #[test]
