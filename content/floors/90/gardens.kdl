@@ -48,7 +48,6 @@ item "Wash Darnel" {
 }
 
 ingredient "Wash Darnel" {
-    group "grain"
     from how="garden"
     raw-risk "violent-sickness"
 }

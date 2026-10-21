@@ -30,7 +30,6 @@ item "Plinth Crocus" {
     sell-price 15
 }
 ingredient "Plinth Crocus" {
-    group "greens"
     from how="forage" id="The Middle Court"
     raw-risk "poisoning"
 }

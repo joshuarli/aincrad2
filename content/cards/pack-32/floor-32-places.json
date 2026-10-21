@@ -3,7 +3,7 @@
   "cards": [
     {
       "card": "level",
-      "id": "redpeel-chamber",
+      "id": "redpeel-stair",
       "name": "Redpeel Chamber",
       "floor": 32,
       "labyrinth": "redpeel-stair",

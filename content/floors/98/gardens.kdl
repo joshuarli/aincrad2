@@ -93,7 +93,6 @@ item "Heap Nightshade" {
 }
 
 ingredient "Heap Nightshade" {
-    group "greens"
     from how="forage" id="Dung Yard"
     raw-risk "poisoning"
 }

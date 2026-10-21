@@ -162,7 +162,7 @@ recipe "stockfish-with-caper" {
     makes "Stockfish with Caper" qty=1
     difficulty 500
     minutes 90
-    ingredient "Stockfish" 1
+    ingredient "Hung Stockfish" 1
     ingredient "Balustrade Caper" 1
     servings 3
 }

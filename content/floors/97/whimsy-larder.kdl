@@ -7,7 +7,6 @@ item "Balustrade Spurge" {
     sell-price 20
 }
 ingredient "Balustrade Spurge" {
-    group "greens"
     from how="forage" id="Statuary Walk"
     raw-risk "violent-sickness"
 }

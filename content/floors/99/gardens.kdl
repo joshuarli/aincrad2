@@ -41,7 +41,6 @@ item "Lead Spurge" {
 }
 
 ingredient "Lead Spurge" {
-    group "greens"
     from how="garden"
     raw-risk "poisoning"
 }

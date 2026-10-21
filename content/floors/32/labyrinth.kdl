@@ -98,7 +98,7 @@ encounter-table "Three Mouths" {
     group "Veil Moth" count=4 weight=6
 }
 
-labyrinth "Redpeel Stair" {
+labyrinth "Redpeel Chamber" {
     entrance "floor-32-labyrinth-door"
     level "Redpeel Chamber" stair="floor-32-level-1-stair" difficulty=540 barred-by="Old Mossback" {
         describe "A round chamber at the foot of the hollow redpeel, hung from the roof to the floor with roots so that every arch looks like every other. The lowest steps are slick with the wet clay the roots have pushed through the wall, and a leech sits on every third."

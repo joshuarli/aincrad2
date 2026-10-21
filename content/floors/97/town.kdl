@@ -52,7 +52,7 @@ vendor "sculptors-lodge-grocer" {
     smith #false
     stock "Flour" price=6200
     stock "Apple Cheese" price=9800
-    stock "Stockfish" price=25000
+    stock "Hung Stockfish" price=25000
 }
 
 vendor "sculptors-lodge-smith" {

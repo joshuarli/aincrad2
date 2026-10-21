@@ -94,7 +94,6 @@ item "Spotted Bean" {
 }
 
 ingredient "Spotted Bean" {
-    group "grain"
     from how="garden"
     raw-risk "poisoning"
 }
