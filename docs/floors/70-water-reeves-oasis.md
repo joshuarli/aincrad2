@@ -4,9 +4,9 @@ Date gardens in mud-brick walls along one line of water, a wind tower over the w
 other side. Plain country, open to the eye, with its danger in every shelter it offers: the wall, the channel, the shaft cover
 and the shade of a palm.
 
-This book comes before the floor's content: there is no directory for floor 70 in the tree and `content/pack.kdl` does not
-list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [61-70-stratum.md](61-70-stratum.md); the words,
-cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The KDL and cards are present under `content/floors/70` and `content/cards/pack-70`, but floor 70 is not listed in
+`content/pack.kdl`. This book keeps details the content does not state; its interfaces follow [SPINE.md](SPINE.md)
+and its roster follows [61-70-stratum.md](61-70-stratum.md).
 
 ## The country
 

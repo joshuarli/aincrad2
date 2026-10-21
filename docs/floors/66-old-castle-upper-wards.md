@@ -3,9 +3,9 @@
 A wall walked by iron men, a hall that kept its roof, and a wind that cracks every banner on the rim. The plain floor
 of the Old Works: the household's table is still laid by its dead, and a living town keeps its horn.
 
-The floor has no directory in the tree and is not in `content/pack.kdl`. It keeps the rows of [SPINE.md](SPINE.md) and
-the roster of [61-70-stratum.md](61-70-stratum.md); the words, cards and KDL come after this page and do not restate
-the reasons it holds.
+The KDL and cards are present under `content/floors/66` and `content/cards/pack-66`, but floor 66 is not listed in
+`content/pack.kdl`. This book keeps details the content does not state; its interfaces follow [SPINE.md](SPINE.md)
+and its roster follows [61-70-stratum.md](61-70-stratum.md).
 
 ## The country
 

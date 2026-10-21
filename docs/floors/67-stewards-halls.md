@@ -3,9 +3,9 @@
 Stone halls and the strangler figs that grew through them until neither stands without the other. The plain floor of the
 Old Works, where a roll of the household's offices is still read down its stele every morning and nobody answers it.
 
-The floor has no directory in the tree and no place in `content/pack.kdl`, so this book is written first and fixes what
-its words, cards and KDL will not state. Its interfaces are those of [SPINE.md](SPINE.md) and its roster that of
-[61-70-stratum.md](61-70-stratum.md).
+The KDL and cards are present under `content/floors/67` and `content/cards/pack-67`, but floor 67 is not listed in
+`content/pack.kdl`. This book keeps details the content does not state; its interfaces follow [SPINE.md](SPINE.md)
+and its roster follows [61-70-stratum.md](61-70-stratum.md).
 
 ## The country
 

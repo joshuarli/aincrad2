@@ -3,9 +3,9 @@
 A theatre cut into a crag over a gorge that breathes, goats asleep in its seats, and the bronze figures that still keep
 every part of the play. The plain floor of the Old Works: country to be crossed, and remembered for its seats.
 
-This book is written ahead of its content. The floor has no directory in the tree and no place in `content/pack.kdl`;
-[SPINE.md](SPINE.md) binds its interfaces and [61-70-stratum.md](61-70-stratum.md) its roster, and the words, cards and
-KDL that follow do not restate what the book decides.
+The KDL and cards are present under `content/floors/68` and `content/cards/pack-68`, but floor 68 is not listed in
+`content/pack.kdl`. This book keeps details the content does not state; its interfaces follow [SPINE.md](SPINE.md)
+and its roster follows [61-70-stratum.md](61-70-stratum.md).
 
 ## The country
 
