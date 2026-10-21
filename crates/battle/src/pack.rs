@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 17;
+pub const BATTLE_PACK_FORMAT: u32 = 18;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -1316,6 +1316,54 @@ mod strict_decode_tests {
     use super::*;
     fn small_budget() -> a2_base::decode::DecodeBudget {
         a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits { max_container_items: 4, max_total_items: 32, max_string_bytes: 32, max_depth: 8 })
+    }
+
+    #[test]
+    fn boss_phase_layout_rejects_format_17_and_roundtrips_format_18() {
+        let mut old = Vec::from(BATTLE_PACK_MAGIC);
+        old.extend_from_slice(&17u32.to_le_bytes());
+        old.push(0xff);
+        assert!(matches!(BattlePack::from_bytes(&old), Err(LoadError::Format { found: 17, expected: 18 })));
+
+        let mut pack = BattlePack::default();
+        pack.bridge = Some(BridgeDef {
+            player_species: SpeciesId(0),
+            player_doctrine: DoctrineId(0),
+            attributes: Vec::new(),
+            proficiency: 0,
+            searching: None,
+            use_gain: 0,
+            flee_share: 0,
+            fatigue_stamina: 0,
+            wear: 0,
+            stress_fade: 0,
+            untreated_heal: 0,
+            convalesce: 0,
+            convalesce_stress: 0,
+            stress_shaken: 0,
+            shaken_retreat: 0,
+            repair_base: 0,
+            repair_skill: 0,
+            repair_npc: 0,
+            loot_claim: 0,
+            retained_fights: 0,
+            retain: RetainWeights::default(),
+            bosses: vec![BossBridge {
+                phases: vec![BossPhase {
+                    below: 500,
+                    reinforcements: vec![BossReinforcement {
+                        species: SpeciesId(0),
+                        count: 2,
+                        per_raiders: 3,
+                    }],
+                    ground: Some(crate::tempo::Ground::Soft),
+                    ..Default::default()
+                }],
+                ..Default::default()
+            }],
+        });
+        let bytes = pack.to_bytes();
+        assert_eq!(BattlePack::from_bytes(&bytes).unwrap(), pack);
     }
 
     #[test]
