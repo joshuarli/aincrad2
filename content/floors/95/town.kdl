@@ -61,12 +61,7 @@ vendor "stove-house-grocer" {
     stock "Honey Cake" price=164000
 }
 
-vendor "stove-house-smith" {
+vendor "glaziers-store" {
     location "The Stove-House"
     smith #true
-}
-
-vendor "stove-house-apothecary" {
-    location "The Stove-House"
-    smith #false
 }

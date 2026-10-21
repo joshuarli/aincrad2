@@ -9,7 +9,7 @@
       "labyrinth": "the-stack",
       "order": 1,
       "level_min": 97,
-      "level_max": 97,
+      "level_max": 98,
       "stair_difficulty": 600,
       "barred_by": "the-pot-bound-nepent",
       "describe": "A round hall around the Stack's foot, with a ring of iron slides on rods in the wall. All but one damper rod is pushed home and furred with rust; the bright one stands drawn a hand's breadth.",
@@ -17,15 +17,8 @@
         "narrow",
         "dark"
       ],
-      "encounters": [
-        {
-          "monster": "putty-termite",
-          "count_min": 2,
-          "count_max": 4,
-          "weight": 100
-        }
-      ],
-      "encounters_per_hour": 2,
+      "encounters": [],
+      "encounters_per_hour": 0,
       "chests": [],
       "holds": "The stair rises beside the one damper rod that stands drawn and bright at the grip."
     },
@@ -45,21 +38,8 @@
         "narrow",
         "dark"
       ],
-      "encounters": [
-        {
-          "monster": "pane-bee",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 45
-        },
-        {
-          "monster": "putty-termite",
-          "count_min": 2,
-          "count_max": 4,
-          "weight": 55
-        }
-      ],
-      "encounters_per_hour": 2,
+      "encounters": [],
+      "encounters_per_hour": 0,
       "chests": [],
       "holds": "Take the landing with a clear pane into the flue; the other panes are fogged and their flights turn back."
     },
@@ -70,7 +50,7 @@
       "floor": 95,
       "labyrinth": "the-stack",
       "order": 3,
-      "level_min": 98,
+      "level_min": 97,
       "level_max": 98,
       "stair_difficulty": 680,
       "barred_by": null,
@@ -81,9 +61,9 @@
       ],
       "encounters": [
         {
-          "monster": "pane-bee",
+          "monster": "rack-kobold",
           "count_min": 1,
-          "count_max": 1,
+          "count_max": 3,
           "weight": 100
         }
       ],
@@ -213,175 +193,67 @@
     },
     {
       "card": "remedy",
-      "id": "resin-seal-dressing",
-      "name": "Resin Seal Dressing",
-      "floor": 95,
-      "rarity": "common",
-      "kind": "bandage",
-      "describe": "Felt strips painted with propolis from the louvre hinges and wrapped around a sting. The resin closes a bleeding cut.",
-      "heals": null,
-      "over_ticks": null,
-      "treats": "bleeding",
-      "gives": null,
-      "lasts_ticks": null,
-      "price": 250000,
-      "sold_by": [
-        "stove-house-apothecary"
-      ],
-      "making": {
-        "craft": "mixing",
-        "station": "kitchen",
-        "difficulty": 400,
-        "minutes": 30,
-        "makes_qty": 2,
-        "ingredients": [],
-        "fuel": [],
-        "parts": []
-      }
-    },
-    {
-      "card": "remedy",
-      "id": "sick-room-nest-broth",
-      "name": "Warm Honey Broth",
-      "floor": 95,
-      "rarity": "common",
-      "kind": "slow-draught",
-      "describe": "A small broth of honey and warm water taken slowly after the sting has been dressed.",
-      "heals": null,
-      "over_ticks": 300,
-      "treats": null,
-      "gives": null,
-      "lasts_ticks": null,
-      "price": 300000,
-      "sold_by": [
-        "stove-house-apothecary"
-      ],
-      "making": {
-        "craft": "mixing",
-        "station": "kitchen",
-        "difficulty": 400,
-        "minutes": 35,
-        "makes_qty": 2,
-        "ingredients": [],
-        "fuel": [],
-        "parts": []
-      }
-    },
-    {
-      "card": "remedy",
       "id": "propolis-sting-salve",
-      "name": "Propolis Sting Salve",
+      "name": "Propolis for a Sting",
       "floor": 95,
       "rarity": "common",
-      "kind": "antidote",
-      "describe": "Propolis scraped from the louvre hinges, warmed and spread over the sting to draw out its heat.",
+      "kind": "salve",
+      "describe": "Propolis scraped from the louvre hinges and spread on a sting.",
       "heals": null,
       "over_ticks": null,
       "treats": "poisoned",
       "gives": null,
       "lasts_ticks": null,
       "price": 310000,
-      "sold_by": [
-        "stove-house-apothecary"
-      ],
       "making": {
         "craft": "mixing",
         "station": "kitchen",
         "difficulty": 400,
         "minutes": 25,
-        "makes_qty": 2,
-        "ingredients": [],
+        "makes_qty": 1,
+        "ingredients": [
+          {
+            "id": "louvre-propolis",
+            "group": null,
+            "qty": 1
+          }
+        ],
         "fuel": [],
         "parts": []
-      }
+      },
+      "sold_by": []
     },
     {
       "card": "remedy",
       "id": "honey-burn-salve",
-      "name": "Honey Burn Salve",
+      "name": "Honey on a Burn",
       "floor": 95,
       "rarity": "common",
-      "kind": "tonic",
-      "describe": "Honey warmed until it loosens, spread over a burn and covered with gauze.",
+      "kind": "poultice",
+      "describe": "Honey spread on a burn.",
       "heals": null,
       "over_ticks": null,
       "treats": null,
       "gives": "braced",
       "lasts_ticks": 300,
       "price": 340000,
-      "sold_by": [
-        "stove-house-apothecary"
-      ],
       "making": {
         "craft": "mixing",
         "station": "kitchen",
         "difficulty": 400,
         "minutes": 25,
-        "makes_qty": 2,
-        "ingredients": [],
+        "makes_qty": 1,
+        "ingredients": [
+          {
+            "id": "lemon-pane-honey",
+            "group": null,
+            "qty": 1
+          }
+        ],
         "fuel": [],
         "parts": []
-      }
-    },
-    {
-      "card": "field-tool",
-      "id": "hive-smoke-pot",
-      "name": "Hive Smoke Pot",
-      "floor": 95,
-      "rarity": "common",
-      "kind": "smoke-pot",
-      "describe": "A clay pot of slow-burning straw and dry prunings. Its smoke sends the hive toward the vent rather than making it dull.",
-      "puts": "smoke-blind",
-      "lasts_ticks": 400,
-      "price": 300000,
-      "sold_by": [
-        "stove-house-apothecary"
-      ],
-      "making": {
-        "craft": "mixing",
-        "station": "kitchen",
-        "difficulty": 400,
-        "minutes": 30,
-        "makes_qty": 2,
-        "ingredients": [],
-        "fuel": [],
-        "parts": [
-          {
-            "id": "pot",
-            "qty": 1
-          }
-        ]
-      }
-    },
-    {
-      "card": "field-tool",
-      "id": "veil-hoop-net",
-      "name": "Veil-Hoop Net",
-      "floor": 95,
-      "rarity": "common",
-      "kind": "net",
-      "describe": "Silk gauze from the Glazier's Store stretched over a light hoop. Thrown over a fighter, it wraps the limbs for a moment.",
-      "puts": "netted",
-      "lasts_ticks": 200,
-      "price": 320000,
-      "sold_by": [
-        "stove-house-apothecary"
-      ],
-      "making": {
-        "craft": "tailoring",
-        "station": "loom",
-        "difficulty": 400,
-        "minutes": 35,
-        "makes_qty": 1,
-        "ingredients": [],
-        "fuel": [],
-        "parts": [
-          {
-            "id": "fittings",
-            "qty": 1
-          }
-        ]
-      }
+      },
+      "sold_by": []
     }
   ]
 }

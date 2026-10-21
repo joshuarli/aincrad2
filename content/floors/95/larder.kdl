@@ -145,6 +145,18 @@ ingredient "Azalea Pane Honey" {
     raw-risk "poisoning" chance=500
 }
 
+item "Louvre Propolis" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 5000
+}
+
+ingredient "Louvre Propolis" {
+    group "spice"
+    from how="forage" id="The Long Range"
+}
+
 item "Honey Cake" {
     rarity "common"
     kind "food"

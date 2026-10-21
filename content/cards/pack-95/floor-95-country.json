@@ -342,7 +342,7 @@
       "sources": [
         {
           "how": "shop",
-          "from": "stove-house-smith"
+          "from": "glaziers-store"
         }
       ],
       "flavor": "A long iron hook is bound to a straw-wrapped shaft with bramble cord, for drawing a louvre down from the path."
@@ -366,7 +366,7 @@
       "sources": [
         {
           "how": "shop",
-          "from": "stove-house-smith"
+          "from": "glaziers-store"
         }
       ],
       "flavor": "A cast-lead head sits on a short ash handle, heavy enough to crack putty from a sash bar."
@@ -383,14 +383,14 @@
       "accuracy": 2,
       "penetration": 100,
       "durability": 350,
-      "encumbrance": 1,
+      "encumbrance": 2,
       "upgrade_cap": 5,
       "buy_price": 652020,
       "sell_price": 217340,
       "sources": [
         {
           "how": "shop",
-          "from": "stove-house-smith"
+          "from": "glaziers-store"
         }
       ],
       "flavor": "A narrow knife with a short hook at its point, made for cutting a bud clean from a branch."
@@ -404,20 +404,20 @@
       "slot": "torso",
       "class": "cloth",
       "protection": {
-        "slash": 2,
-        "pierce": 1,
-        "blunt": 1,
-        "fire": 0
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 1
       },
-      "coverage": 700,
-      "encumbrance": 2,
-      "durability": 420,
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 400,
       "buy_price": 2147276,
       "sell_price": 715759,
       "sources": [
         {
           "how": "shop",
-          "from": "stove-house-smith"
+          "from": "glaziers-store"
         }
       ],
       "flavor": "Flax canvas quilted with skep straw, closed at the wrist so a bee cannot reach the skin."
@@ -431,20 +431,20 @@
       "slot": "head",
       "class": "cloth",
       "protection": {
-        "slash": 1,
-        "pierce": 1,
-        "blunt": 0,
-        "fire": 0
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 1
       },
-      "coverage": 600,
-      "encumbrance": 1,
-      "durability": 360,
+      "coverage": 800,
+      "encumbrance": 3,
+      "durability": 400,
       "buy_price": 2147276,
       "sell_price": 715759,
       "sources": [
         {
           "how": "shop",
-          "from": "stove-house-smith"
+          "from": "glaziers-store"
         }
       ],
       "flavor": "Silk gauze hangs from a deep straw hat and keeps the face behind a mesh."
@@ -468,10 +468,37 @@
       "sources": [
         {
           "how": "shop",
-          "from": "stove-house-smith"
+          "from": "glaziers-store"
         }
       ],
       "flavor": "A flat board with a short handle, brought up from the Rack at Ashgreen."
+    },
+    {
+      "card": "armor",
+      "id": "skep-lid-shield",
+      "name": "Skep-Lid Shield",
+      "floor": 95,
+      "rarity": "common",
+      "slot": "shield",
+      "class": "hide",
+      "protection": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 6,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 400,
+      "buy_price": 2147276,
+      "sell_price": 715759,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "glaziers-store"
+        }
+      ],
+      "flavor": "A skep lid bound at its rim with lead, held across the forearm against stings and falling glass."
     }
   ]
 }
