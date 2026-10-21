@@ -6,9 +6,8 @@ it hunts but a crab at its pit and a pair of birds at their length of rock, and 
 a lip. It gives the floor below fog and a rattle of broken coral, and it shows the floor above as a single stump of dark
 wood.
 
-This book comes before the floor's content: there is no directory for floor 85 in the tree and `content/pack.kdl` does
-not list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [81-90-stratum.md](81-90-stratum.md);
-the words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's interfaces follow [SPINE.md](SPINE.md), and its roster follows [81-90-stratum.md](81-90-stratum.md). This
+book fixes the places, words and content choices for floor 85.
 
 ## The country
 

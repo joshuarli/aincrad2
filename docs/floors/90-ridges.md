@@ -6,9 +6,8 @@ creatures and neither boss wanders: each fights from a piece of the ground that 
 takes from a party is slabs, dust and thirst. It is the last floor of the stratum, and what it shows of the one above is
 an apple.
 
-This book comes before the floor's content: there is no directory for floor 90 in the tree and `content/pack.kdl` does
-not list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [81-90-stratum.md](81-90-stratum.md);
-the words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's interfaces follow [SPINE.md](SPINE.md), and its roster follows [81-90-stratum.md](81-90-stratum.md).
+This book fixes the places, words and content choices for floor 90.
 
 ## The country
 
