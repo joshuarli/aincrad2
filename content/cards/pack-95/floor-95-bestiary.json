@@ -64,13 +64,7 @@
           "disables": []
         }
       ],
-      "drops": [
-        {
-          "item": "pane-bee-wing-case",
-          "chance": 600,
-          "quantity": 1
-        }
-      ],
+      "drops": [],
       "col_min": 1095239,
       "col_max": 1100000,
       "world": {
@@ -148,13 +142,7 @@
           "disables": []
         }
       ],
-      "drops": [
-        {
-          "item": "aphid-shepherd-jaw",
-          "chance": 600,
-          "quantity": 1
-        }
-      ],
+      "drops": [],
       "col_min": 1100000,
       "col_max": 1120000,
       "world": {
@@ -231,13 +219,7 @@
           "disables": []
         }
       ],
-      "drops": [
-        {
-          "item": "orchid-mantis-petal-limb",
-          "chance": 600,
-          "quantity": 1
-        }
-      ],
+      "drops": [],
       "col_min": 1120000,
       "col_max": 1140000,
       "world": {
@@ -314,13 +296,7 @@
           "disables": []
         }
       ],
-      "drops": [
-        {
-          "item": "putty-termite-paste",
-          "chance": 600,
-          "quantity": 1
-        }
-      ],
+      "drops": [],
       "col_min": 1140000,
       "col_max": 1160000,
       "world": {
@@ -343,6 +319,11 @@
       "floor": 95,
       "room": "the-palm-court",
       "creature": {
+        "verbs": [
+          "lowered a pitcher",
+          "coiled its roots",
+          "tipped its load"
+        ],
         "id": "the-pot-bound-nepent",
         "name": "The Pot-Bound Nepent",
         "plural": "The Pot-Bound Nepents",
@@ -364,7 +345,7 @@
         },
         "natural_weapons": [
           {
-            "id": "pot-bound-nepent-pitchers",
+            "id": "the-pot-bound-nepent-pitchers",
             "name": "pitchers",
             "type": "pitcher-leaves",
             "power": 8,
@@ -414,12 +395,7 @@
           "defense": 0
         },
         "lore": "A pitcher plant has outgrown its tub in the Palm Court, and its roots have gone through the drain under every bed. Long pitchers hang from the lantern and swing low enough to cover one fighter.",
-        "tell": "A pitcher swinging heavy bows its vine before it falls; breaking one brings away its lid whole.",
-        "verbs": [
-          "lowered a pitcher",
-          "coiled its roots",
-          "tipped its load"
-        ]
+        "tell": "A pitcher swinging heavy bows its vine before it falls; breaking one brings away its lid whole."
       },
       "phases": [
         {
@@ -427,24 +403,23 @@
           "pattern": "The Lowered Pitcher",
           "moves": [
             "nepent-lowered-pitcher",
-            "nepent-vine-turn"
+            "nepent-vine-turn",
+            "nepent-roof-drop"
           ],
-          "adds": [],
+          "adds": null,
           "status": null,
-          "ground": null,
-          "behavior": "Lowers one heavy pitcher over a fighter and draws him toward the rim while its hanging vines cut across a rank."
+          "behavior": "A lowered pitcher covers one fighter at a time and draws that fighter up to the rim."
         },
         {
-          "below": 450,
+          "below": 500,
           "pattern": "The Floor Drain",
           "moves": [
             "nepent-floor-drain",
-            "nepent-roof-drop"
+            "nepent-vine-turn"
           ],
-          "adds": [],
+          "adds": null,
           "status": null,
-          "ground": null,
-          "behavior": "Roots take the floor and bind ankles over the drain as hanging pitchers fall across the Palm Court."
+          "behavior": "The roots take the floor and the ankles, so the fight is the ground."
         }
       ],
       "rumor": {
@@ -473,9 +448,9 @@
           "the-glass-gallery"
         ],
         "level": 98,
-        "role": "elite",
+        "role": "field-boss",
         "body": "swarm",
-        "bulk": 300,
+        "bulk": 10000,
         "attributes": {
           "might": 17,
           "agility": 17,
@@ -486,7 +461,7 @@
         },
         "natural_weapons": [
           {
-            "id": "marked-queen-sting",
+            "id": "the-marked-queen-sting",
             "name": "crowd",
             "type": "crowd-bites",
             "power": 8,
@@ -510,8 +485,8 @@
           "queen-cell-step",
           "queen-wax-sweep",
           "queen-dot-turn",
-          "queen-dying-buzz",
-          "queen-rumor-death"
+          "queen-rumor-death",
+          "queen-dying-buzz"
         ],
         "behavior": {
           "doctrine": "mob",
@@ -531,15 +506,9 @@
             "disables": []
           }
         ],
-        "drops": [
-          {
-            "item": "queen-cell",
-            "chance": 1000,
-            "quantity": 1
-          }
-        ],
-        "col_min": 1208779,
-        "col_max": 1208779,
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
         "world": {
           "hp": 47040,
           "attack": 0,
@@ -602,12 +571,11 @@
         "phase": 1,
         "believed": "The Queen's Death",
         "moves": [
-          "queen-dying-buzz",
           "queen-rumor-death"
         ]
       },
       "reward": "queen-cell",
-      "recommended_party": 3,
+      "recommended_party": 20,
       "recommended_level": 98
     },
     {
@@ -1076,7 +1044,7 @@
         "coiled",
         "caught"
       ],
-      "description": "Roots take the floor and bind the ankles of fighters standing over the drain."
+      "description": "Runners spread beneath the iron grating and yank upward at the legs of anyone crossing it."
     },
     {
       "card": "move",
@@ -1101,7 +1069,7 @@
       "tells": [
         {
           "at": 10,
-          "cue": "nepent-vine-bows",
+          "cue": "nepent-lantern-shakes",
           "looks_like": "a pitcher bowing its vine as it swings",
           "specificity": 2
         },
@@ -1112,7 +1080,7 @@
           "specificity": 3
         }
       ],
-      "lookalike_of": "nepent-lowered-pitcher",
+      "lookalike_of": "nepent-roof-drop",
       "verbs": [
         "tipped",
         "poured",
@@ -1579,7 +1547,7 @@
       "tells": [
         {
           "at": 12,
-          "cue": "queen-hive-goes-still",
+          "cue": "queen-buzz-thins",
           "looks_like": "the hive falling quiet around the skep",
           "specificity": 1
         },
