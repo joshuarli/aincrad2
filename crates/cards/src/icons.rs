@@ -1,5 +1,7 @@
 use std::collections::BTreeSet;
-use std::path::Path;
+use std::ffi::OsStr;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use a2_cardinal::codex::icon_slug;
 use a2_content::{Content, ItemKind, ItemKindDef};
@@ -129,18 +131,122 @@ pub fn run(world: &Path, stratum: u8, template: &Path, out: &Path) -> crate::Res
     let template = std::fs::read_to_string(template).map_err(|error| format!("reading {}: {error}", template.display()))?;
     let entries = entries(world, stratum)?;
     let pictured = pictured(world)?;
-    let boards = boards(stratum, &template, &entries, &pictured)?;
-    std::fs::create_dir_all(out).map_err(|error| format!("creating {}: {error}", out.display()))?;
-    for (index, text) in boards.texts.iter().enumerate() {
-        let path = out.join(format!("board-{:03}.md", index + 1));
-        std::fs::write(&path, text).map_err(|error| format!("writing {}: {error}", path.display()))?;
-    }
+    let boards = write_boards(out, boards(stratum, &template, &entries, &pictured))?;
     Ok(format!("stratum {} ({}): {} names, {} rows, {} boards in {}", stratum.number, stratum.name, entries.len(), boards.rows, boards.texts.len(), out.display()))
+}
+
+static NEXT_STAGE: AtomicU64 = AtomicU64::new(0);
+
+fn board_file(name: &OsStr) -> bool {
+    let Some(name) = name.to_str() else { return false; };
+    let Some(number) = name.strip_prefix("board-").and_then(|name| name.strip_suffix(".md")) else { return false; };
+    number.len() == 3 && number.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+fn output_directory(out: &Path) -> Result<PathBuf, String> {
+    match std::fs::symlink_metadata(out) {
+        Ok(metadata) if metadata.file_type().is_symlink() => return Err(format!("{} is a symlinked output directory", out.display())),
+        Ok(metadata) if !metadata.is_dir() => return Err(format!("{} is not a directory", out.display())),
+        Ok(_) => {}
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            std::fs::create_dir_all(out).map_err(|error| format!("creating {}: {error}", out.display()))?;
+        }
+        Err(error) => return Err(format!("reading {}: {error}", out.display())),
+    }
+    std::fs::canonicalize(out).map_err(|error| format!("resolving {}: {error}", out.display()))
+}
+
+fn stage_directory(out: &Path) -> Result<PathBuf, String> {
+    for _ in 0..64 {
+        let index = NEXT_STAGE.fetch_add(1, Ordering::Relaxed);
+        let path = out.join(format!(".icon-prompts-stage-{}-{index}", std::process::id()));
+        match std::fs::create_dir(&path) {
+            Ok(()) => return Ok(path),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(error) => return Err(format!("creating {}: {error}", path.display())),
+        }
+    }
+    Err(format!("could not reserve a staging directory in {}", out.display()))
+}
+
+fn generated_files(out: &Path) -> Result<Vec<PathBuf>, String> {
+    let mut files = Vec::new();
+    for entry in std::fs::read_dir(out).map_err(|error| format!("reading {}: {error}", out.display()))? {
+        let entry = entry.map_err(|error| format!("reading {}: {error}", out.display()))?;
+        if board_file(&entry.file_name()) {
+            let file_type = entry.file_type().map_err(|error| format!("reading {}: {error}", entry.path().display()))?;
+            if file_type.is_file() || file_type.is_symlink() { files.push(entry.path()); }
+        }
+    }
+    Ok(files)
+}
+
+fn restore_boards(backup: &Path, backed_up: &[PathBuf], installed: &[PathBuf]) -> Vec<String> {
+    let mut errors = Vec::new();
+    for path in installed.iter().rev() {
+        if let Err(error) = std::fs::remove_file(path) { errors.push(format!("removing {}: {error}", path.display())); }
+    }
+    for original in backed_up.iter().rev() {
+        let Some(name) = original.file_name() else { continue; };
+        let saved = backup.join(name);
+        if let Err(error) = std::fs::rename(&saved, original) { errors.push(format!("restoring {} from {}: {error}", original.display(), saved.display())); }
+    }
+    errors
+}
+
+fn write_boards(out: &Path, rendered: Result<Boards, String>) -> Result<Boards, String> {
+    let boards = rendered?;
+    let out = output_directory(out)?;
+    let stage = stage_directory(&out)?;
+    let backup = stage.join("previous");
+    if let Err(error) = std::fs::create_dir(&backup) {
+        let _ = std::fs::remove_dir_all(&stage);
+        return Err(format!("creating {}: {error}", backup.display()));
+    }
+    for (index, text) in boards.texts.iter().enumerate() {
+        let path = stage.join(format!("board-{:03}.md", index + 1));
+        if let Err(error) = std::fs::write(&path, text) {
+            let _ = std::fs::remove_dir_all(&stage);
+            return Err(format!("writing {}: {error}", path.display()));
+        }
+    }
+    let existing = match generated_files(&out) {
+        Ok(files) => files,
+        Err(error) => {
+            let _ = std::fs::remove_dir_all(&stage);
+            return Err(error);
+        }
+    };
+    let mut backed_up = Vec::new();
+    for path in existing {
+        let Some(name) = path.file_name() else { continue; };
+        if let Err(error) = std::fs::rename(&path, backup.join(name)) {
+            let recovery = restore_boards(&backup, &backed_up, &[]);
+            if recovery.is_empty() { let _ = std::fs::remove_dir_all(&stage); }
+            return Err(format!("staging {}: {error}{}", path.display(), if recovery.is_empty() { String::new() } else { format!("; recovery failed: {}", recovery.join("; ")) }));
+        }
+        backed_up.push(path);
+    }
+    let mut installed = Vec::new();
+    for (index, _) in boards.texts.iter().enumerate() {
+        let name = format!("board-{:03}.md", index + 1);
+        let staged = stage.join(&name);
+        let path = out.join(&name);
+        if let Err(error) = std::fs::rename(&staged, &path) {
+            let recovery = restore_boards(&backup, &backed_up, &installed);
+            if recovery.is_empty() { let _ = std::fs::remove_dir_all(&stage); }
+            return Err(format!("installing {}: {error}{}", path.display(), if recovery.is_empty() { String::new() } else { format!("; recovery failed: {}", recovery.join("; ")) }));
+        }
+        installed.push(path);
+    }
+    std::fs::remove_dir_all(&stage).map_err(|error| format!("removing {}: {error}", stage.display()))?;
+    Ok(boards)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::BTreeMap;
 
     const TEMPLATE: &str = include_str!("../../../docs/content/icon-prompt.template.md");
 
@@ -149,6 +255,23 @@ mod tests {
     fn lowlands() -> &'static Stratum { Stratum::numbered(1).unwrap() }
 
     fn named(count: usize) -> Vec<Entry> { (1..=count).map(|at| entry(1, &format!("Thing {at}"), &format!("It is thing number {at}."))).collect() }
+
+    fn scratch(name: &str) -> PathBuf {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/tmp");
+        std::fs::create_dir_all(&root).unwrap();
+        let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let path = root.join(format!("icons-{name}-{}-{nonce}", std::process::id()));
+        std::fs::create_dir(&path).unwrap();
+        path
+    }
+
+    fn files(dir: &Path) -> BTreeSet<std::ffi::OsString> {
+        std::fs::read_dir(dir).unwrap().map(|entry| entry.unwrap().file_name()).collect()
+    }
+
+    fn rendered(texts: &[&str]) -> Result<Boards, String> {
+        Ok(Boards { texts: texts.iter().map(|text| (*text).to_owned()).collect(), rows: texts.len() * BOARD_SIZE })
+    }
 
     #[test]
     fn two_hundred_fifty_names_make_three_boards_with_nothing_unfilled() {
@@ -201,5 +324,107 @@ mod tests {
         assert_eq!(read[at("Boar Hide")].kind, Kind::Hide);
         assert!(read.iter().all(|entry| !entry.description.is_empty() && (1..=10).contains(&entry.floor)));
         assert!(read.windows(2).all(|pair| pair[0].floor <= pair[1].floor));
+    }
+
+    #[test]
+    fn shorter_generation_removes_only_stale_boards_and_repeats_identically() {
+        let root = scratch("shrink");
+        let out = root.join("boards");
+        std::fs::create_dir(&out).unwrap();
+        std::fs::write(out.join("keep.txt"), "keep").unwrap();
+        std::fs::write(out.join("board-1.md"), "not a generated name").unwrap();
+        write_boards(&out, rendered(&["one", "two", "three"])).unwrap();
+        assert!(out.join("board-003.md").is_file());
+        write_boards(&out, rendered(&["one", "two"])).unwrap();
+        assert!(!out.join("board-003.md").exists());
+        assert_eq!(files(&out), BTreeSet::from(["board-001.md".into(), "board-002.md".into(), "board-1.md".into(), "keep.txt".into()]));
+        let repeated: Vec<Vec<u8>> = (1..=2).map(|index| std::fs::read(out.join(format!("board-{index:03}.md"))).unwrap()).collect();
+        let fresh = root.join("fresh");
+        write_boards(&fresh, rendered(&["one", "two"])).unwrap();
+        let generated: Vec<Vec<u8>> = (1..=2).map(|index| std::fs::read(fresh.join(format!("board-{index:03}.md"))).unwrap()).collect();
+        assert_eq!(repeated, generated);
+        assert_eq!(files(&fresh), BTreeSet::from(["board-001.md".into(), "board-002.md".into()]));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn zero_board_generation_clears_only_generated_files() {
+        let root = scratch("empty");
+        let out = root.join("boards");
+        write_boards(&out, rendered(&["one", "two"])).unwrap();
+        std::fs::write(out.join("keep.txt"), "keep").unwrap();
+        write_boards(&out, boards(lowlands(), TEMPLATE, &[], &BTreeSet::new())).unwrap();
+        assert_eq!(files(&out), BTreeSet::from(["keep.txt".into()]));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn render_error_leaves_the_existing_output_set_unchanged() {
+        let root = scratch("render-error");
+        let out = root.join("boards");
+        write_boards(&out, rendered(&["old one", "old two", "old three"])).unwrap();
+        std::fs::write(out.join("keep.txt"), "keep").unwrap();
+        let before: BTreeMap<_, _> = std::fs::read_dir(&out).unwrap().map(|entry| {
+            let entry = entry.unwrap();
+            (entry.file_name(), std::fs::read(entry.path()).unwrap())
+        }).collect();
+        let invalid = boards(lowlands(), &TEMPLATE.replace("{{LAST}}", "{{FINAL}}"), &named(1), &BTreeSet::new());
+        assert!(invalid.is_err());
+        assert!(write_boards(&out, invalid).is_err());
+        let after: BTreeMap<_, _> = std::fs::read_dir(&out).unwrap().map(|entry| {
+            let entry = entry.unwrap();
+            (entry.file_name(), std::fs::read(entry.path()).unwrap())
+        }).collect();
+        assert_eq!(before, after);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn install_error_restores_the_previous_board_set() {
+        let root = scratch("install-error");
+        let out = root.join("boards");
+        std::fs::create_dir(&out).unwrap();
+        std::fs::write(out.join("board-001.md"), "old one").unwrap();
+        std::fs::create_dir(out.join("board-002.md")).unwrap();
+        let error = write_boards(&out, rendered(&["new one", "new two"])).unwrap_err();
+        assert!(error.contains("installing"), "{error}");
+        assert_eq!(std::fs::read(out.join("board-001.md")).unwrap(), b"old one");
+        assert!(out.join("board-002.md").is_dir());
+        assert_eq!(files(&out), BTreeSet::from(["board-001.md".into(), "board-002.md".into()]));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn generated_symlinks_are_replaced_without_touching_their_targets() {
+        use std::os::unix::fs::symlink;
+
+        let root = scratch("symlink");
+        let out = root.join("boards");
+        std::fs::create_dir(&out).unwrap();
+        let target = root.join("target.md");
+        std::fs::write(&target, "outside").unwrap();
+        symlink(&target, out.join("board-001.md")).unwrap();
+        write_boards(&out, rendered(&["one"])).unwrap();
+        assert_eq!(std::fs::read(&target).unwrap(), b"outside");
+        assert!(!std::fs::symlink_metadata(out.join("board-001.md")).unwrap().file_type().is_symlink());
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn symlinked_output_directories_are_rejected_without_writing_the_target() {
+        use std::os::unix::fs::symlink;
+
+        let root = scratch("output-symlink");
+        let target = root.join("target");
+        std::fs::create_dir(&target).unwrap();
+        std::fs::write(target.join("board-001.md"), "old").unwrap();
+        let out = root.join("boards");
+        symlink(&target, &out).unwrap();
+        let error = write_boards(&out, rendered(&["new"])).unwrap_err();
+        assert!(error.contains("symlinked output directory"), "{error}");
+        assert_eq!(std::fs::read(target.join("board-001.md")).unwrap(), b"old");
+        std::fs::remove_dir_all(root).unwrap();
     }
 }
