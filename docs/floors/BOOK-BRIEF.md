@@ -6,7 +6,7 @@ interfaces are [SPINE.md](SPINE.md); the roster and fighting ideas are the strat
 
 ## Read first
 
-`AGENTS.md`, `docs/CAMPAIGN-ASCENT-CONTENT.md`, `docs/CASTLE.md`, `docs/CONTENT.md` (§2 and §3),
+`AGENTS.md`, `docs/CASTLE.md`, `docs/CONTENT.md` (§2 and §3),
 `docs/WHIMSY.md`, the floor's rows in `SPINE.md`, its section of the stratum sketch, two finished books of
 an earlier stratum as the measure (`11-taft.md`, `15-ansell-heath.md`) and the Lowlands' best
 (`05-karluin.md`, `08-frieven.md`, `10-sazanka.md`). Books of neighbouring floors being written at the same

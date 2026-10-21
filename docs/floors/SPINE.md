@@ -10,8 +10,7 @@ against it and may not contradict it; a book that departs from it says so at its
 Floors 1 to 10 are built and their books say the rest; they appear here as the recap
 of [01-10-stratum.md](01-10-stratum.md), so one file shows all hundred. Floors 11 to 100
 are authored in floor books and source content, but remain outside the runtime pack while
-gameplay calibration is open. Their rows are implemented subject to the exceptions and
-engine limits recorded in the [ascent campaign closeout](../CAMPAIGN-ASCENT-CONTENT.md#final-acceptance).
+gameplay calibration is open.
 
 ## How to read it
 

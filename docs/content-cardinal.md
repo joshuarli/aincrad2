@@ -240,18 +240,10 @@ these kinds:
 | `a2-cards icon-prompts --world W --stratum S --template docs/content/icon-prompt.template.md --out DIR` | writes `DIR/board-NNN.md`, one prompt per 100 icons asked for the item and creature codex entries of the ten floors of stratum S (1 to 10), in floor then codex order; a name whose slug already has a file in `W/icons` is skipped and two names of one slug are one row; fails on an entry with no description or a floor the tree lacks |
 | `a2-cards ost-prompt --template docs/content/ost-prompt.template.md --tracks docs/content/ost --deny docs/content/ost/denied-names.txt --out FILE [--split stratum] [--require-all]` | assembles the album mega-prompt from the track CSVs of [STYLE](content/ost/STYLE.md) §1, numbering the tracks in album order; `--split stratum` writes `FILE-<stratum>.md` for the global set and each stratum; fails with one line per problem on a duplicate or malformed id, a floor that is not its eight roles, a prompt over 900 characters, a bad bpm, length or loop, a non-ASCII byte, a placeholder or `### ` line in a field, or a denied name; `--require-all` also asks for all 100 floors and 48 global tracks |
 
-A frontier pack is held, floor by floor, to the scales of `crates/cards/src/frontier_scale.rs`.
-Floors 11 to 100 take their levels and money from `a2_content::ladder` ([LADDER.md](LADDER.md)),
-and how many creatures, zones, plain weapons and dwellings each part holds from how far the cone
-has narrowed ([CASTLE.md](CASTLE.md) law 5): 13 ordinary creatures a floor from the eleventh to
-the thirtieth, then 12 to the fiftieth, 11 to the sixtieth, 10 to the seventieth, 8 to the
-eightieth, 5 and one settlement to the ninetieth, 6 to the ninety-ninth, and on the hundredth the
-palace's three guards and no settlement. Each has a labyrinth of three levels and two bosses, a
-field boss and a floor boss, but the palace has no field boss. Scales the card format caps (a weapon's tier at 12, a
-protection at 12, a proficiency at 1000) stay where floor 10 left them; a potion's healing keeps
-rising by 70 a floor. Floors 1 to 10 are checked to the table their packs were written to, on a
-level scale the tree has since left, and keep their six levels; a floor outside 1 to 100 is
-refused. The request prints the same bounds, so a request and its check cannot differ.
+A frontier pack is held, floor by floor, to the scales in `crates/cards/src/frontier_scale.rs`.
+Floors 11 to 100 take their levels and money from `a2_content::ladder` ([LADDER.md](LADDER.md)).
+The request and check read the same bounds, so they cannot differ. Floors 1 to 10 keep the six
+levels their packs were written to; a floor outside 1 to 100 is refused.
 
 A life pack is checked and imported against the tree with every floor it describes built, whether
 or not `pack.kdl` lists it. Any import is tried on a copy twice before the tree is touched: as the
@@ -340,8 +332,7 @@ Every step builds against the tree as it stands, so the order is the order below
      files too and stops at `the tree holds no floor <n>` without them.
 4. **The floor's cards**, in `content/cards/pack-<n>/`: `floor-<n>-bestiary.json`,
    `floor-<n>-country.json` and `floor-<n>-places.json`, in that order.
-   - *bestiary*: the floor's ordinary creatures (13 a floor from 11 to 30, fewer above, the
-     [volume table](CAMPAIGN-ASCENT-CONTENT.md)), a floor boss and a field boss (floor 100 has
+   - *bestiary*: the floor's ordinary creatures, a floor boss and a field boss (floor 100 has
      no field boss), a `move` card for each move a creature or boss has (2 for a
      creature, 5 for a field boss, 9 for a floor boss), and a field-boss trophy weapon or armor when the book names one.
      The floor boss is the boss fought at the floor boss's level, the field boss the one a level

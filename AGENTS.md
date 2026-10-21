@@ -33,7 +33,7 @@ aincrad2 is a persistent shared JRPG realm simulation and a Rust monorepo of nat
 | Content authoring, cards, floors, level and price ladder, castle rules and cooking | [CONTENT](docs/CONTENT.md), [content compiler](docs/content-cardinal.md), [card format](docs/content/card-format.md), [pack prompt](docs/content/pack-prompt.template.md), [LADDER](docs/LADDER.md), [CASTLE](docs/CASTLE.md), [COOKING](docs/COOKING.md), [floor guides](docs/floors/) |
 | Tuning, balance, performance and instrumentation | [TUNING](docs/TUNING.md), [BALANCE](docs/BALANCE.md), [BALANCE-MARKERS](docs/BALANCE-MARKERS.md), [PERF](docs/PERF.md), [INSTRUMENTATION](docs/INSTRUMENTATION.md) |
 | Development-only formal verification | [verification overview](verification/README.md) |
-| Dated campaigns and reader reports | [deep simulation](docs/CAMPAIGN-DEEP-SIMULATION.md), [history redesign](docs/CAMPAIGN-HISTORY-REDESIGN.md), [storytelling](docs/CAMPAIGN-IMPROVE-STORYTELLING.md), [verification](docs/CAMPAIGN-LEAN-VERIFICATION.md), [ascent content](docs/CAMPAIGN-ASCENT-CONTENT.md), [story reading](docs/story-reading/reader-1.md) |
+| Dated campaigns and reader reports | [deep simulation](docs/CAMPAIGN-DEEP-SIMULATION.md), [history redesign](docs/CAMPAIGN-HISTORY-REDESIGN.md), [storytelling](docs/CAMPAIGN-IMPROVE-STORYTELLING.md), [verification](docs/CAMPAIGN-LEAN-VERIFICATION.md), [story reading](docs/story-reading/reader-1.md) |
 
 ## Crates
 

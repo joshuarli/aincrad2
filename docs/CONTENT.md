@@ -12,8 +12,8 @@ book in `floors/` (§2). `a2-cardinal check-bridge content content` and
 `content/pack.kdl` builds floors 1 to 10, the Lowlands of [CASTLE.md](CASTLE.md) §4.
 Every world monster, weapon, armor, fight-use remedy and field tool has its battle counterpart,
 every item, place and creature has its words, every creature its sign and diet.
-The ascent campaign has authored floors 11 to 100, which stay out of `content/pack.kdl`
-while calibration is open. Their levels and prices come from [LADDER.md](LADDER.md).
+Floors 11 to 100 are authored but stay out of `content/pack.kdl` while calibration is open.
+Their levels and prices come from [LADDER.md](LADDER.md).
 
 | Floor | Hub; other settlements | Ordinary creatures (levels) | Field boss | Labyrinth | Floor boss |
 |---|---|---|---|---|---|
@@ -36,8 +36,8 @@ while calibration is open. Their levels and prices come from [LADDER.md](LADDER.
 has no field boss and no labyrinth, making or shelf file: its two labyrinth tiers are
 locations of its graph. It alone has a briefing (`briefing.kdl`: the Town of Beginnings
 tells arrivals West Field's danger) and stock markets (`stocks.kdl`). The authored floors
-11 to 100 do not inherit those counts as a quota; deliberate scarcity and engine limits
-are recorded in the [ascent campaign closeout](CAMPAIGN-ASCENT-CONTENT.md#final-acceptance).
+11 to 100 do not inherit those counts as a quota; [content-cardinal.md](content-cardinal.md)
+describes their card shape and checks.
 
 **How floors join.** A floor's field boss bars its labyrinth's first stair until it
 falls. The labyrinth's levels climb by visible stairs to the floor boss's room. The
@@ -254,6 +254,3 @@ air on the other", not "a perilous, breathtaking path").
 - **What the unbuilt frontier systems will ask of content**
   ([ROADMAP.md](ROADMAP.md)): manuals on every floor, authored rooms with elites and
   kits, a market for every town, and steps and camps for the elf war of floors 3, 6 and 9.
-- **Frontier pack inclusion.** The [ascent campaign](CAMPAIGN-ASCENT-CONTENT.md) authored
-  floors 11 to 100 from CASTLE.md, one stratum at a time (§2). They remain outside
-  the runtime `pack.kdl` while calibration is deferred; campaign checks compile copies.

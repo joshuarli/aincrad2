@@ -2,7 +2,7 @@
 
 Run this lane as a Codex subagent using `gpt-6-luna` with high reasoning. Do not switch models or providers, and do not delegate further. If the assigned model or effort is unavailable, report the blocker.
 
-You are a fresh reviewer with no memory of writing floor N. Your worktree is `.work/wt/rev-N` (branch `lane/rev-N`, based on ascent-content). Review the floor (`content/floors/N/`, `content/cards/pack-N/`) against its book `docs/floors/N-<name>.md` and apply the campaign's 'Gates for every floor' (section 'Gates for every floor (REV-f applies these)' of `docs/CAMPAIGN-ASCENT-CONTENT.md`), `docs/CONTENT.md` §2/§3, `docs/WHIMSY.md`, and the lessons of `docs/floors/FLOOR-BRIEF.md`.
+You are a fresh reviewer with no memory of writing floor N. Your worktree is `.work/wt/rev-N` (branch `lane/rev-N`, based on main). Review the floor (`content/floors/N/`, `content/cards/pack-N/`) against its book `docs/floors/N-<name>.md`, `docs/CONTENT.md` §2/§3, `docs/WHIMSY.md`, and the lessons of `docs/floors/FLOOR-BRIEF.md`.
 
 ## Procedure
 1. Read the book, then every codex entry, whimsy codex entry, moment, larder dish, quest, library book and creature card note as a stranger and as a veteran.
