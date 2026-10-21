@@ -22,6 +22,8 @@ item "Wallow Larva Bait" {
 ingredient "Wallow Larva Bait" {
     group "bait"
     from how="shop" id="haulout-general"
+    raw-risk "food-poisoned"
+    prepare "cook-through"
 }
 
 item "Pot-Lid Bannock" {

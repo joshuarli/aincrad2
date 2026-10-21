@@ -2424,3 +2424,19 @@ Sump Shrimp	fish	97	safe-raw				Safe raw; no species-specific raw hazard beyond 
 Sump Cavefish	fish	97	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Lead Carp	fish	97	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Tomb Eel	fish	97	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Smelt Strip Bait	bait	83	safe-raw				a strip of Bay Smelt kept wet for the Pale Cod line
+Wallow Larva Bait	bait	83	dangerous-unless-prepared	food-poisoned		cook-through	raw larvae from the Wallow's warm mud carry gut germs
+Red Apples	fruit	90	safe-raw				sound windfall apples are kept cool for eating
+Weep Toothcarp	fish	90	safe-raw				the general parasite caution only
+Crust Loach	fish	90	safe-raw				the general parasite caution only
+Cistern Minnow	fish	90	safe-raw				the general parasite caution only
+Cistern Crucian	fish	90	safe-raw				the general parasite caution only
+Bore Barb	fish	90	safe-raw				the general parasite caution only
+Bore Gudgeon	fish	90	safe-raw				the general parasite caution only
+The Rain Fish	fish	90	safe-raw				the general parasite caution only
+The Door Carp	fish	90	safe-raw				the general parasite caution only
+Run Stockfish	fish	93	safe-raw				dried stockfish from Stockfish Sound; no species-specific raw hazard is named
+Cheese	dairy	93	safe-raw				hard cheese from Marten; no species-specific raw hazard is named
+Apple Cheese	fruit	97	safe-raw				windfall apples boiled down and pressed for keeping
+Plinth Clover	greens	97	safe-raw				the short clover grass of the Lawn, gathered by the Plinth Hares
+Yard Acanthus	greens	97	safe-raw				the deep-green leaf used in a topical poultice; no oral hazard is named

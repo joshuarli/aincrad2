@@ -339,11 +339,14 @@ floor 97 (Court Pigeon takes 97 in the floors column of Game Bird, Plinth Hare i
 |---|---|---|---|
 | Balustrade Caper | spice | safe-raw | the bud of the trailing caper of the Balustrade joints, bitter and pickled |
 | Balustrade Spurge | greens | poisonous, violent-sickness, survives preparation | the milk-sapped double, a purge, taken for the caper by its bud |
+| Apple Cheese | fruit | safe-raw | windfall apples boiled down and pressed for keeping |
 | Plinth Garlic | greens | safe-raw | the broad-leaved wild garlic of the plinths' north side |
 | Plinth Crocus | greens | poisonous, poisoning, survives preparation | the crocus whose spring leaf is taken for the garlic's, a bulb poison |
+| Plinth Clover | greens | safe-raw | the short clover grass of the Lawn, gathered by the Plinth Hares |
 | Tomb Chicory | greens | safe-raw | the bleached bitter shoot forced in the dark |
 | Basin Mint | spice | safe-raw | the mint of the Round Basin's lip |
 | Court Bay | spice | safe-raw | the aromatic laurel leaf of the Lawn's hedge |
+| Yard Acanthus | greens | safe-raw | the deep-green leaf used in a topical poultice; no oral hazard is named |
 | Basin Carp, Basin Tench, Step Stickleback, Step Bleak, Sump Shrimp, Sump Cavefish, The Lead Carp, The Tomb Eel | fish | safe-raw | the general parasite caution only |
 
 ## The First Company

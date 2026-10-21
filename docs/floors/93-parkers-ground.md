@@ -365,6 +365,8 @@ floor 93 (Field Hare, Game Bird and Venison take 93 in their floors column):
 | Belt Juniper Berry | spice | safe-raw | the blue juniper berry of the belts |
 | Belt Milkcap | mushroom | dangerous-unless-prepared, food-poisoned, boil | The orange milkcap grips the gut raw; the boil step stands in for cooking it through. |
 | Pine Hotcap | — | poisonous-raw, violent-sickness, no preparation | Taken for the milkcap, it causes violent sickness even after cooking. |
+| Run Stockfish | fish | safe-raw | dried stockfish from Stockfish Sound; no species-specific raw hazard is named |
+| Cheese | dairy | safe-raw | hard cheese from Marten; no species-specific raw hazard is named |
 | Steam Carp | fish | dangerous-unless-prepared, food-poisoned, soak | warm-pool fish, muddy until soaked |
 | Steam Loach, Bank Trout, Bank Dace, Lodge Char, Lodge Grayling, The Vein Carp, The Dusk Char | fish | safe-raw | the general parasite caution only |
 

@@ -351,6 +351,8 @@ Bay Steamer take 83 in the floors column of Game Bird; Seal Meat takes 83 in the
 | Bay Limpet | fish | dangerous-unless-prepared, food-poisoned, cook-through | the limpet grazes a brackish film and carries what the film holds |
 | Penguin Egg | fowl | dangerous-unless-prepared, food-poisoned, cook-through | the colony's egg is rank in the wet and is boiled hard |
 | Dark Lamprey | fish | dangerous-unless-prepared, violent-sickness, cook-through | the lamprey's skin carries what the peat water holds |
+| Smelt Strip Bait | bait | safe-raw | a strip of Bay Smelt kept wet for the Pale Cod line |
+| Wallow Larva Bait | bait | dangerous-unless-prepared, food-poisoned, cook-through | raw larvae from the Wallow's warm mud carry gut germs |
 | Kelp Cod, Bay Smelt, Dark Bullhead, Tarn Stickleback, Tarn Loach, The Pale Cod, The Warm Carp | fish | safe-raw | the general parasite caution only |
 
 ## The First Company

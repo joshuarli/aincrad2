@@ -8,7 +8,7 @@ item "Apple Cheese" {
 }
 
 ingredient "Apple Cheese" {
-    group "dairy"
+    group "fruit"
     from how="shop"
 }
 

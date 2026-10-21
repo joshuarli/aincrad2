@@ -358,6 +358,7 @@ Partridge takes 90 in the floors column of Game Bird, Ridge Jerboa in that of Fi
 | Wash Barley | grain | safe-raw | the small hard-eared wild barley of the Wash crust |
 | Wash Darnel | grain | poisonous-raw, violent-sickness, no preparation | the grass among the barley whose ear is its twin and whose seed has a black spot at the tip |
 | Ridge Onion | greens | safe-raw | the small sharp onion of the north faces of the crests |
+| Red Apples | fruit | safe-raw | sound windfall apples are kept cool for eating |
 | Weep Toothcarp, Crust Loach, Cistern Minnow, Cistern Crucian, Bore Barb, Bore Gudgeon, The Rain Fish, The Door Carp | fish | safe-raw | the general parasite caution only |
 
 ## The First Company
