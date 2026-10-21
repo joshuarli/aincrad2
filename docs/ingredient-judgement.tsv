@@ -2321,6 +2321,18 @@ Spout Gudgeon	fish	99	safe-raw				the general parasite caution only
 Bath Roach	fish	99	safe-raw				the general parasite caution only
 The Peeling Carp	fish	99	safe-raw				the general parasite caution only
 The Pipe Carp	fish	99	safe-raw				the general parasite caution only
+Bank Red	fruit	91	safe-raw				the small hard tart red apple of the Outer Bank orchard
+Headland Oats	grain	91	safe-raw				the small bearded wild oat of the headlands
+Fold Sloe	fruit	91	safe-raw				the dusty-blue blackthorn plum, astringent until the frost
+Fold Privet	fruit	91	poisonous-raw	violent-sickness		none	the black cluster berry of the privet in the Fold Hedge, taken for the sloe
+Ditch Eel	fish	91	dangerous-unless-prepared	violent-sickness	400	cook-through	raw eel blood holds a toxin that cooking breaks down
+Willow Rudd	fish	91	safe-raw				the general parasite caution only
+Willow Tench	fish	91	safe-raw				the general parasite caution only
+Drain Gudgeon	fish	91	safe-raw				the general parasite caution only
+Drain Loach	fish	91	safe-raw				the general parasite caution only
+Ditch Roach	fish	91	safe-raw				the general parasite caution only
+The Sluice Pike	fish	91	safe-raw				the general parasite caution only
+The Drain Trout	fish	91	safe-raw				the general parasite caution only
 Steam Cress	greens	93	safe-raw				the peppery cress of the warm brook; no sheep graze above it
 Brook Crowfoot	greens	93	poisonous-raw	poisoning		none	the glossy cut-leaved water plant taken for the cress; blisters mouth and gut, and cooking does not take it out
 Bank Mallow	greens	93	safe-raw				the soft round-leaved mallow of the Bank
@@ -2336,3 +2348,19 @@ Lodge Char	fish	93	safe-raw				the general parasite caution only
 Lodge Grayling	fish	93	safe-raw				the general parasite caution only
 The Vein Carp	fish	93	safe-raw				the general parasite caution only
 The Dusk Char	fish	93	safe-raw				the general parasite caution only
+Walk Chestnut	grain	94	safe-raw				The sweet nut of the sweet chestnut, eaten raw or roasted.
+Walk Conker	grain	94	poisonous-raw	violent-sickness		none	The bitter seed of the horse chestnut taken for the chestnut; roasting leaves the harm in.
+Arch Fig	fruit	94	safe-raw				The small purple fig of the strangler fig of the hall.
+Pool Rice	grain	94	dangerous-unless-prepared	food-poisoned		boil	The wild rice of the cypress shallows, gripe-making raw.
+Bed Orach	greens	94	safe-raw				The soft arrow-leaved green of the Shed's beds.
+Bed Purslane	greens	94	safe-raw				The fat-leaved succulent of the Shed's beds.
+Stump Oyster	mushroom	94	dangerous-unless-prepared	food-poisoned		boil	The grey shelf on the cut stumps, gut-irritating raw.
+Stump Flame	mushroom	94	poisonous-raw	violent-sickness		none	The orange shelf taken for the oyster; cooking leaves the harm in.
+Pool Bowfin	fish	94	dangerous-unless-prepared	food-poisoned		soak	Cypress-pool fish, muddy until soaked.
+Head Bream	fish	94	safe-raw				The general parasite caution only.
+Head Roach	fish	94	safe-raw				The general parasite caution only.
+Brook Gudgeon	fish	94	safe-raw				The general parasite caution only.
+Brook Stickleback	fish	94	safe-raw				The general parasite caution only.
+Pool Sunfish	fish	94	safe-raw				The general parasite caution only.
+The Overflow Sturgeon	fish	94	safe-raw				The general parasite caution only.
+The Knee Gar	fish	94	safe-raw				The general parasite caution only.

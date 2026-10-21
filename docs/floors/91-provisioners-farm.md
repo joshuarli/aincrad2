@@ -425,3 +425,11 @@ confirms nothing. Floor 91 is not a stopper's floor, and the spine's count here 
 - **Against the book of 90.** The Clay Wright gates the stair, Byre End takes Claypit's pans, crocks, plaster and brick, and
   apple cheese and goose down go down, as 90 has them. The warm draught and the apple on the top step that 90's tower shows are
   this book's Stair Bay.
+- **The content model.** The Cowmen's Loft remains the town inn, and the six household bays remain in Byre End's description.
+  The book gives no room tenure, rents, bed counts or furnishings, so there are no Dwelling cards or garden plots. The crop records
+  have no plot offers. The three remedies remain in prose: vinegar on a bruise, goose down on a cut, and sloes steeped in vinegar
+  for a sore throat. The shop's five implements are weapon cards. Rope and Lamp Oil are general stock, with no separate
+  field-tool cards. The game record has one time window. Cote Pigeon uses the autumn and winter dawn period from hour 5 to 7 and
+  omits dusk. Forage has no frost gate, so Fold Sloe is available year-round even though it is astringent before frost. The book
+  names Cote Pigeon Pie, Oatcake with Apple Cheese and Cider but gives no complete recipes. The content keeps the named items
+  without recipe records.
