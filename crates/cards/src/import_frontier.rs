@@ -82,11 +82,22 @@ pub(crate) fn stair(number: u8, order: usize) -> String { format!("floor-{number
 /// Weapon types with a haft: making one asks for a haft as well as a grip.
 const HAFTED: [&str; 8] = ["spear", "mace", "hammer", "staff", "hand-axe", "greataxe", "halberd", "war-pick"];
 
-/// The technique of the battle pack that using a thing of each kind on the shelf is.
-fn ability(kind: &str) -> &'static str {
+fn ability(kind: &str) -> Option<&'static str> {
+    use a2_content::RemedyKind;
+
+    let kind = RemedyKind::parse(kind).expect("a remedy card has a known shelf kind");
     match kind {
-        "slow-draught" => "drink-slow-draught", "bandage" => "bind-wound", "antidote" => "drink-antidote", "tonic" => "drink-tonic", "nerve-draught" => "drink-nerve",
-        "smoke-pot" => "throw-smoke", "net" => "throw-net", "fire-flask" => "throw-flask", "venom-phial" => "coat-blade", _ => "drink-draught",
+        RemedyKind::QuickDraught => Some("drink-draught"),
+        RemedyKind::SlowDraught => Some("drink-slow-draught"),
+        RemedyKind::Bandage | RemedyKind::Medkit => Some("bind-wound"),
+        RemedyKind::Antidote => Some("drink-antidote"),
+        RemedyKind::Tonic => Some("drink-tonic"),
+        RemedyKind::NerveDraught => Some("drink-nerve"),
+        RemedyKind::Salve | RemedyKind::Poultice | RemedyKind::SleepingDraught => None,
+        RemedyKind::SmokePot => Some("throw-smoke"),
+        RemedyKind::Net => Some("throw-net"),
+        RemedyKind::FireFlask => Some("throw-flask"),
+        RemedyKind::VenomPhial => Some("coat-blade"),
     }
 }
 
@@ -208,7 +219,6 @@ fn labyrinth<'a>(writer: &mut Writer<'a, '_>, rewrites: &Rewrites<'a>, number: u
 
 fn shelf<'a>(writer: &mut Writer<'a, '_>, rewrites: &Rewrites<'a>, number: u8, more: &frontier::Floor<'a>) -> Written {
     let (mut world, mut battle) = (String::new(), String::new());
-    // What a kind does outside a fight is the kind's, as the plain remedy of it already on the shelf has it.
     let outside = |kind: &str| rewrites.world.and_then(|content| content.remedies.iter().find(|def| def.kind.name() == kind && def.potency == 1000 && (def.condition.is_some() || def.eases > 0)).map(|def| (def.eases, def.condition.map(|held| content.conditions[held.index()].name.clone()))));
     let mut thing = |id: &str, name: &str, rarity: &str, kind: &str, price: u32, heals: Option<u32>| {
         let _ = writeln!(world, "    item {name:?} {{\n        rarity {rarity:?}\n        kind \"consumable\"\n        buy-price {price}\n        sell-price {}\n    }}\n", price / 4);
@@ -219,7 +229,7 @@ fn shelf<'a>(writer: &mut Writer<'a, '_>, rewrites: &Rewrites<'a>, number: u8, m
             if let Some(condition) = condition { let _ = writeln!(world, "        condition {condition:?}"); }
         }
         let _ = writeln!(world, "    }}\n");
-        let _ = writeln!(battle, "    item {id:?} ability={:?} mirrors-item={name:?}", ability(kind));
+        if let Some(ability) = ability(kind) { let _ = writeln!(battle, "    item {id:?} ability={ability:?} mirrors-item={name:?}"); }
     };
     for card in &more.remedies { thing(&card.id, &card.name, &card.rarity, &card.kind, card.price, card.heals); }
     for card in &more.tools { thing(&card.id, &card.name, &card.rarity, &card.kind, card.price, None); }
@@ -331,6 +341,15 @@ mod tests {
     use super::*;
     use crate::import::tests::{builds, root, tree};
     use a2_content::{Ground, RemedyKind};
+
+    #[test]
+    fn remedies_without_a_fight_use_have_no_battle_ability() {
+        assert_eq!(ability("salve"), None);
+        assert_eq!(ability("poultice"), None);
+        assert_eq!(ability("sleeping-draught"), None);
+        assert_eq!(ability("antidote"), Some("drink-antidote"));
+        assert_eq!(ability("medkit"), Some("bind-wound"));
+    }
 
     #[test]
     fn utility_tools_write_world_items_without_battle_items() {

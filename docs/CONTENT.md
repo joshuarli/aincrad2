@@ -10,7 +10,7 @@ book in `floors/` (§2). `a2-cardinal check-bridge content content` and
 ## 1. The shipped ten floors
 
 `content/pack.kdl` builds floors 1 to 10, the Lowlands of [CASTLE.md](CASTLE.md) §4.
-Every world monster, weapon, armor, remedy and field tool has its battle counterpart,
+Every world monster, weapon, armor, fight-use remedy and field tool has its battle counterpart,
 every item, place and creature has its words, every creature its sign and diet.
 The ascent campaign is writing floors 11 to 100, which stay out of `content/pack.kdl`
 while calibration is open. Their levels and prices come from [LADDER.md](LADDER.md).

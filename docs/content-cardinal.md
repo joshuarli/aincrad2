@@ -632,7 +632,7 @@ status "hungry" tags="carried" mirrors-condition="hungry" { ... }
 ```
 
 `a2-cardinal check-bridge content content` fails unless every world monster, weapon, armor,
-remedy and field tool has exactly one counterpart; every `mirrors` names something the world
+fight-use remedy and field tool has exactly one counterpart; every `mirrors` names something the world
 pack defines; no condition is mirrored twice; every condition with an `in-a-fight` line either
 modifies a fight attribute or `shaken-at` or has its one mirroring status; every fight attribute
 a condition modifies is an attribute of the battle pack; and the battle pack has a `bridge`
