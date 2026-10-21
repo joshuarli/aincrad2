@@ -5,9 +5,9 @@ only water belongs to someone. Plain country, open to the eye and empty of anyth
 sand: the floor is a set of rules the arena keeps, and each of its eight creatures answers one thing a person does inside it.
 The third wall.
 
-This book comes before the floor's content: there is no directory for floor 75 in the tree and `content/pack.kdl` does not
-list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md); the words,
-cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's prose and KDL live in `content/floors/75/`, and it remains outside `content/pack.kdl`. Its interfaces are fixed in
+[SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md); this page records the design reasons those fields
+cannot state.
 
 ## The country
 

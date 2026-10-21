@@ -4,9 +4,9 @@ A beech and fir wood on a limestone upland, held by lizard-men whose rank is bul
 before its lord comes, and the villages that run the stones to it. Plain country, to be crossed, in which every creature answers one
 question, who is warm and since when, and a veteran of the lizard-men of floor 7 has half the answer.
 
-This book comes before the floor's content: there is no directory for floor 74 in the tree and `content/pack.kdl` does not list
-it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md); the words, cards and
-KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's prose and KDL live in `content/floors/74/`, and it remains outside `content/pack.kdl`. Its interfaces are fixed in
+[SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md); this page records the design reasons those fields
+cannot state.
 
 ## The country
 

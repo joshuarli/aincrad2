@@ -4,9 +4,9 @@ A fern forest under a roof of cloud where the deer are birds as tall as a man, t
 ground booms from dusk to first light. The plain floor of the Last Charted: one hamlet of hunters at the head of the stair, a
 river that begins in a cave and ends over a cliff, and a cave under the roots whose ceiling hangs with lights.
 
-This book comes before the floor's content: there is no directory for floor 79 in the tree and `content/pack.kdl` does not
-list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md); the words,
-cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's prose and KDL live in `content/floors/79/`, and it remains outside `content/pack.kdl`. Its interfaces are fixed in
+[SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md); this page records the design reasons those fields
+cannot state.
 
 ## The country
 

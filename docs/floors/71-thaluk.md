@@ -4,9 +4,9 @@ A flat teak forest that spends half the year under water, with one rise of dry r
 across the flood to a drum of laterite that swallows the rains, and an ash-grey river falling in at the rim. Plain
 country, hot, wet and green, whose danger is in what the water hides and in what the trees were made to drop.
 
-This book comes before the floor's content: there is no directory for floor 71 in the tree and `content/pack.kdl` does
-not list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md);
-the words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's prose and KDL live in `content/floors/71/`, and it remains outside `content/pack.kdl`. Its interfaces are fixed in
+[SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md); this page records the design reasons those fields
+cannot state.
 
 ## The country
 

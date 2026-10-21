@@ -4,9 +4,9 @@ A table of dark rock standing in cloud, cut by rain into a maze of slots with bl
 on it but one cleft of guides. The feared floor of the Last Charted: the ground is what hunts, and a party learns it cannot
 trust its way back before it meets anything that wants it.
 
-This book comes before the floor's content: there is no directory for floor 76 in the tree and `content/pack.kdl` does not
-list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md); the words,
-cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's prose and KDL live in `content/floors/76/`, and it remains outside `content/pack.kdl`. Its interfaces are fixed in
+[SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md); this page records the design reasons those fields
+cannot state.
 
 ## The country
 

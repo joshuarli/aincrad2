@@ -6,9 +6,9 @@ nothing flees. Its creatures wait to be struck or crossed, so every fight on it 
 floor takes more from a party in boot leather, thirst and glare than in blood. It is the last floor of the stratum, and
 what it shows of the one above is feathers.
 
-This book comes before the floor's content: there is no directory for floor 80 in the tree and `content/pack.kdl` does
-not list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md);
-the words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's prose and KDL live in `content/floors/80/`, and it remains outside `content/pack.kdl`. Its interfaces are fixed in
+[SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md); this page records the design reasons those fields
+cannot state.
 
 ## The country
 

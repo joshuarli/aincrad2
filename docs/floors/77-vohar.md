@@ -4,9 +4,9 @@ A thicket of grey spined pillars on pale limestone, eleven months without rain a
 well by lot. Plain country, crossed by one dry road: everything on it is armed, and most of the arms are aimed at what a stranger
 carries, wears or holds.
 
-This book comes before the floor's content: there is no directory for floor 77 in the tree and `content/pack.kdl` does not list it.
-Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md); the words, cards and KDL
-are written from here, and this page keeps the design reasons they will not state.
+The floor's prose and KDL live in `content/floors/77/`, and it remains outside `content/pack.kdl`. Its interfaces are fixed in
+[SPINE.md](SPINE.md) and its roster in [71-80-stratum.md](71-80-stratum.md); this page records the design reasons those fields
+cannot state.
 
 ## The country
 
