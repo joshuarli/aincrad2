@@ -330,7 +330,7 @@
       "active": 2,
       "recovery": 30,
       "stamina": 16,
-      "cooldown": 180,
+      "cooldown": 240,
       "aimable": true,
       "area": false,
       "min_proficiency": 0,
@@ -480,7 +480,7 @@
       "active": 2,
       "recovery": 30,
       "stamina": 15,
-      "cooldown": 180,
+      "cooldown": 240,
       "aimable": false,
       "area": true,
       "min_proficiency": 0,
@@ -522,15 +522,15 @@
       "name": "stacked hurdle shove",
       "known_as": null,
       "user": "natural",
-      "kind": "heavy",
-      "channel": "blunt",
-      "damage": 1600,
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
       "accuracy": 0,
       "startup": 16,
       "active": 2,
       "recovery": 26,
       "stamina": 14,
-      "cooldown": 160,
+      "cooldown": 120,
       "aimable": false,
       "area": true,
       "min_proficiency": 0,
@@ -759,7 +759,7 @@
       "group_max": 1,
       "resists": [],
       "weak_to": [],
-      "breakable": [],
+      "breakable": [{"part": "right-hand", "drop": "pruner-hob-hook-blade", "disables": []}],
       "drops": [],
       "col_min": 901055,
       "col_max": 927000,
@@ -821,11 +821,11 @@
           "fire": 0
         },
         "moves": [
-          "pen-boar-capped-drive",
-          "pen-boar-dust-snort",
-          "pen-boar-tusk-hook",
-          "pen-boar-head-sweep",
-          "pen-boar-cap-charge-ruse"
+          "the-pen-boar-capped-drive",
+          "the-pen-boar-dust-snort",
+          "the-pen-boar-tusk-hook",
+          "the-pen-boar-head-sweep",
+          "the-pen-boar-cap-charge-ruse"
         ],
         "behavior": {
           "doctrine": "mob",
@@ -843,7 +843,7 @@
         "col_min": 0,
         "col_max": 0,
         "world": {
-          "hp": 39744,
+          "hp": 18240,
           "attack": 0,
           "defense": 0
         },
@@ -860,8 +860,8 @@
           "below": 1000,
           "pattern": "The Capped Drive",
           "moves": [
-            "pen-boar-dust-snort",
-            "pen-boar-capped-drive"
+            "the-pen-boar-dust-snort",
+            "the-pen-boar-capped-drive"
           ],
           "adds": null,
           "status": null,
@@ -871,8 +871,8 @@
           "below": 450,
           "pattern": "Bare Tusks",
           "moves": [
-            "pen-boar-tusk-hook",
-            "pen-boar-head-sweep"
+            "the-pen-boar-tusk-hook",
+            "the-pen-boar-head-sweep"
           ],
           "adds": null,
           "status": null,
@@ -883,7 +883,7 @@
         "phase": 1,
         "believed": "The Iron Caps",
         "moves": [
-          "pen-boar-cap-charge-ruse"
+          "the-pen-boar-cap-charge-ruse"
         ]
       },
       "reward": "the-pen-boar-s-capped-tusk",
@@ -935,15 +935,15 @@
           "fire": 0
         },
         "moves": [
-          "head-drover-pointing-call",
-          "head-drover-yard-herd-call",
-          "head-drover-hound-direct",
-          "head-drover-yoke-grip",
-          "head-drover-yoke-bar-drive",
-          "head-drover-rut-sweep",
-          "head-drover-dropped-goad",
-          "head-drover-open-stalls",
-          "head-drover-goad-drop-ruse"
+          "the-head-drover-pointing-call",
+          "the-head-drover-yard-herd-call",
+          "the-head-drover-hound-direct",
+          "the-head-drover-yoke-grip",
+          "the-head-drover-yoke-bar-drive",
+          "the-head-drover-rut-sweep",
+          "the-head-drover-dropped-goad",
+          "the-head-drover-open-stalls",
+          "the-head-drover-goad-drop-ruse"
         ],
         "behavior": {
           "doctrine": "captain",
@@ -978,9 +978,9 @@
           "below": 1000,
           "pattern": "The Yard",
           "moves": [
-            "head-drover-pointing-call",
-            "head-drover-yard-herd-call",
-            "head-drover-hound-direct"
+            "the-head-drover-pointing-call",
+            "the-head-drover-yard-herd-call",
+            "the-head-drover-hound-direct"
           ],
           "adds": [
             {"monster": "plough-team", "count": 1, "per_raiders": 0},
@@ -994,9 +994,9 @@
           "below": 650,
           "pattern": "The Headland",
           "moves": [
-            "head-drover-yoke-grip",
-            "head-drover-yoke-bar-drive",
-            "head-drover-rut-sweep"
+            "the-head-drover-yoke-grip",
+            "the-head-drover-yoke-bar-drive",
+            "the-head-drover-rut-sweep"
           ],
           "adds": null,
           "status": null,
@@ -1006,8 +1006,8 @@
           "below": 300,
           "pattern": "The Gate",
           "moves": [
-            "head-drover-dropped-goad",
-            "head-drover-open-stalls"
+            "the-head-drover-dropped-goad",
+            "the-head-drover-open-stalls"
           ],
           "adds": null,
           "status": null,
@@ -1018,7 +1018,7 @@
         "phase": 1,
         "believed": "The Dropped Goad",
         "moves": [
-          "head-drover-goad-drop-ruse"
+          "the-head-drover-goad-drop-ruse"
         ]
       },
       "reward": "the-head-drover-s-keys",
@@ -1327,7 +1327,7 @@
         "knocked away",
         "cut off"
       ],
-      "description": "The hook catches the longest weapon and takes it down to a stump."
+      "description": "The hooked pole reaches past short blades toward the raid's longest weapon."
     },
     {
       "card": "move",
@@ -1367,7 +1367,7 @@
     },
     {
       "card": "move",
-      "id": "pen-boar-capped-drive",
+      "id": "the-pen-boar-capped-drive",
       "name": "capped drive",
       "known_as": null,
       "user": "natural",
@@ -1428,7 +1428,7 @@
     },
     {
       "card": "move",
-      "id": "pen-boar-dust-snort",
+      "id": "the-pen-boar-dust-snort",
       "name": "dust snort",
       "known_as": null,
       "user": "natural",
@@ -1464,7 +1464,7 @@
     },
     {
       "card": "move",
-      "id": "pen-boar-tusk-hook",
+      "id": "the-pen-boar-tusk-hook",
       "name": "bare tusk hook",
       "known_as": null,
       "user": "natural",
@@ -1500,7 +1500,7 @@
     },
     {
       "card": "move",
-      "id": "pen-boar-head-sweep",
+      "id": "the-pen-boar-head-sweep",
       "name": "head sweep",
       "known_as": null,
       "user": "natural",
@@ -1536,7 +1536,7 @@
     },
     {
       "card": "move",
-      "id": "pen-boar-cap-charge-ruse",
+      "id": "the-pen-boar-cap-charge-ruse",
       "name": "cap charge",
       "known_as": null,
       "user": "natural",
@@ -1573,7 +1573,7 @@
           "specificity": 3
         }
       ],
-      "lookalike_of": "pen-boar-capped-drive",
+      "lookalike_of": "the-pen-boar-capped-drive",
       "verbs": [
         "drove through",
         "knocked aside",
@@ -1583,7 +1583,7 @@
     },
     {
       "card": "move",
-      "id": "head-drover-pointing-call",
+      "id": "the-head-drover-pointing-call",
       "name": "pointing call",
       "known_as": null,
       "user": "natural",
@@ -1619,7 +1619,7 @@
     },
     {
       "card": "move",
-      "id": "head-drover-yard-herd-call",
+      "id": "the-head-drover-yard-herd-call",
       "name": "yard herd call",
       "known_as": null,
       "user": "natural",
@@ -1655,7 +1655,7 @@
     },
     {
       "card": "move",
-      "id": "head-drover-hound-direct",
+      "id": "the-head-drover-hound-direct",
       "name": "hound direction",
       "known_as": null,
       "user": "natural",
@@ -1691,7 +1691,7 @@
     },
     {
       "card": "move",
-      "id": "head-drover-yoke-grip",
+      "id": "the-head-drover-yoke-grip",
       "name": "grip the yoke bar",
       "known_as": null,
       "user": "natural",
@@ -1727,7 +1727,7 @@
     },
     {
       "card": "move",
-      "id": "head-drover-yoke-bar-drive",
+      "id": "the-head-drover-yoke-bar-drive",
       "name": "yoke bar drive",
       "known_as": null,
       "user": "natural",
@@ -1781,7 +1781,7 @@
     },
     {
       "card": "move",
-      "id": "head-drover-rut-sweep",
+      "id": "the-head-drover-rut-sweep",
       "name": "sweep along the rut",
       "known_as": null,
       "user": "natural",
@@ -1822,7 +1822,7 @@
     },
     {
       "card": "move",
-      "id": "head-drover-dropped-goad",
+      "id": "the-head-drover-dropped-goad",
       "name": "dropped goad",
       "known_as": null,
       "user": "natural",
@@ -1854,11 +1854,11 @@
         "dropped the goad",
         "called the yard"
       ],
-      "description": "He lets the goad fall to the clay, the evening call that brings in whatever the yard still holds."
+      "description": "Its iron shoe rings on the clay when he lets the goad fall."
     },
     {
       "card": "move",
-      "id": "head-drover-open-stalls",
+      "id": "the-head-drover-open-stalls",
       "name": "open stalls",
       "known_as": null,
       "user": "natural",
@@ -1894,7 +1894,7 @@
     },
     {
       "card": "move",
-      "id": "head-drover-goad-drop-ruse",
+      "id": "the-head-drover-goad-drop-ruse",
       "name": "goad drop",
       "known_as": null,
       "user": "natural",
@@ -1920,7 +1920,7 @@
           "specificity": 1
         }
       ],
-      "lookalike_of": "head-drover-pointing-call",
+      "lookalike_of": "the-head-drover-pointing-call",
       "verbs": [
         "dropped the goad",
         "lost the herd",

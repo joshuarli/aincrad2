@@ -44,9 +44,9 @@
       "level_min": 95,
       "level_max": 96,
       "description": "The brick-faced stackyard rises above the Home Ground on a steep clay ramp. Its top is the Granary Yard, where the Dovecote door opens from the Pen and the Corn Stair climbs behind the Stack Granary.",
-      "connects": [{"to":"home-ground","minutes":30},{"to":"dovecote","minutes":10},{"to":"granary-yard","minutes":10}],
+      "connects": [{"to":"home-ground","minutes":30},{"to":"dovecote","minutes":10}],
       "encounters": [],
-      "encounters_per_hour": 1,
+      "encounters_per_hour": 0,
       "inn_price": null
     },
     {
@@ -200,10 +200,10 @@
       "rarity": "common",
       "slot": "torso",
       "class": "hide",
-      "protection": {"slash":4,"pierce":3,"blunt":3,"fire":0},
+      "protection": {"slash":4,"pierce":4,"blunt":4,"fire":0},
       "coverage": 820,
       "encumbrance": 5,
-      "durability": 370,
+      "durability": 400,
       "buy_price": 2050000,
       "sell_price": 683333,
       "sources": [{"how":"shop","from":"byre-end-armorer"}],
@@ -211,20 +211,20 @@
     },
     {
       "card": "armor",
-      "id": "ash-board-shield",
-      "name": "Ash Board Shield",
+      "id": "farm-hobnailed-boots",
+      "name": "Farm Hobnailed Boots",
       "floor": 91,
       "rarity": "common",
-      "slot": "shield",
-      "class": "plate",
-      "protection": {"slash":5,"pierce":4,"blunt":3,"fire":0},
-      "coverage": 650,
+      "slot": "legs",
+      "class": "leather",
+      "protection": {"slash":4,"pierce":4,"blunt":4,"fire":0},
+      "coverage": 750,
       "encumbrance": 5,
       "durability": 390,
       "buy_price": 2400000,
       "sell_price": 800000,
       "sources": [{"how":"shop","from":"byre-end-armorer"}],
-      "flavor": "An ash board bound at the rim and across the face with bog iron, broad enough to turn a horn or a hooked blade."
+      "flavor": "Stout boots fitted with iron hobnails for the hard roads between orchard, fields and byre."
     }
   ]
 }
