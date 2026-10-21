@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// What the shops of floor 51 sell of the weapons, armor, remedies and field tools the cards bring.
+// What the shops of floor 51 sell of the weapons, armor, remedies and tools the cards bring.
 
 shelf "hammerpond-apothecary" {
     stock "Waste-Wool Lint Dressing" price=26700

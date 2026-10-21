@@ -1,0 +1,79 @@
+// Imported from content cards.
+// Dovecote Pruner. A small grey figure loose from its espalier wall, with a hook on a pole as long as a hedger's. It eats pigeon eggs it reaches in the Lantern and goes hungry away from its garden.
+
+world {
+    monster "Dovecote Pruner" {
+        level 95
+        col-min 901055
+        col-max 927000
+    }
+}
+
+battle {
+    cue "dovecote-pruner-pole-hook-bends"
+
+    // The hob chops with its pruning hook at the longest weapon in reach.
+    ability "dovecote-pruner-short-hook-cut" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="slash"
+        telegraph at=0 cue="dovecote-pruner-pole-hook-bends" specificity=1
+    }
+
+    // The hook catches the longest weapon and takes it down to a stump.
+    ability "dovecote-pruner-hook-the-long-reach" tags="melee utility edged natural" {
+        intent "control" "single"
+        phases startup=12 resolve=1 recovery=16
+        cost stamina=7
+        selector "enemy"
+        effect "apply-status" "disarmed" ticks=104
+        telegraph at=0 cue="dovecote-pruner-pole-hook-bends" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+        aimable
+    }
+
+    equipment "dovecote-pruner-hook" slot="jaws" natural=#true {
+        weapon family="hedger-billhook" power=4 channel="slash" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "dovecote-pruner-short-hook-cut"
+        grants "dovecote-pruner-hook-the-long-reach"
+    }
+
+    equipment "dovecote-pruner-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // The hooked pole reaches past the short blades. It chops at the longest weapon in the raid and takes it down to a stump; a bowl at the foot of its flight buys a walk past.
+    species "dovecote-pruner" body="humanoid" doctrine="warden" bulk=700 tags="humanoid guardian" mirrors-monster="Dovecote Pruner" {
+        attribute "might" 12
+        attribute "agility" 15
+        attribute "endurance" 12
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "dovecote-pruner-hook"
+        natural "dovecote-pruner-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "dovecote-pruner-pole-hook-bends" "the long pole hook bending toward a weapon"
+    term "ability" "dovecote-pruner-short-hook-cut" "short hook cut"
+    term "ability" "dovecote-pruner-hook-the-long-reach" "hook the long reach"
+    term "equipment" "dovecote-pruner-hook" "pruning hook on a pole"
+    term "species" "dovecote-pruner" "dovecote pruner" plural="dovecote pruners"
+}

@@ -275,9 +275,13 @@ battle {
     }
 
     boss mirrors-boss="The Flowstone Beetle" species="the-flowstone-beetle" sentinel="cave-scorpion" {
-        phase below=1000 doctrine="the-flowstone-beetle-phase-1"
-        phase below=650 doctrine="the-flowstone-beetle-phase-2"
-        phase below=300 doctrine="the-flowstone-beetle-phase-3" adds=1 per=4 status="hasted"
+        phase below=1000 doctrine="the-flowstone-beetle-phase-1" {
+        }
+        phase below=650 doctrine="the-flowstone-beetle-phase-2" {
+        }
+        phase below=300 doctrine="the-flowstone-beetle-phase-3" status="hasted" {
+            reinforcement species="cave-scorpion" count=1 per=4
+        }
         pattern "The Formation" tag="the-formation"
         pattern "The Roll" tag="the-roll"
         pattern "Bare" tag="bare"

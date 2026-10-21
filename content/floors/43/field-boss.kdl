@@ -182,8 +182,11 @@ battle {
     }
 
     boss mirrors-boss="Thorn Tusker" species="thorn-tusker" sentinel="whistle-wasp" {
-        phase below=1000 doctrine="thorn-tusker-phase-1" adds=1
-        phase below=450 doctrine="thorn-tusker-phase-2"
+        phase below=1000 doctrine="thorn-tusker-phase-1" {
+            reinforcement species="whistle-wasp" count=1
+        }
+        phase below=450 doctrine="thorn-tusker-phase-2" {
+        }
         pattern "Browse" tag="browse"
         pattern "Musth" tag="musth"
         pattern "The Browse Rule" tag="the-browse-rule"

@@ -1,0 +1,19 @@
+pack "battle"
+
+equipment "falconers-hood" slot="head" integrity=430 encumbrance=3 mirrors-item="Falconer's Hood" {
+    armor layer=1 {
+        covers "head" 800
+        protection "slash" 7
+        protection "pierce" 6
+        protection "blunt" 5
+    }
+}
+
+equipment "deer-hide-gauntlets" slot="arms" integrity=440 encumbrance=4 mirrors-item="Deer-Hide Gauntlets" {
+    armor layer=1 {
+        covers "arm" 750
+        protection "slash" 8
+        protection "pierce" 7
+        protection "blunt" 5
+    }
+}

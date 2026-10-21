@@ -59,7 +59,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "lamplighter-s-snuffing-cap",
           "disables": []
         }
       ],
@@ -147,7 +147,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "bellman-s-rope-hand",
           "disables": []
         }
       ],
@@ -235,7 +235,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "herald-s-horn",
           "disables": []
         }
       ],
@@ -323,7 +323,7 @@
       "breakable": [
         {
           "part": "left-arm",
-          "drop": null,
+          "drop": "ferryman-s-pole-shoe",
           "disables": []
         }
       ],
@@ -412,7 +412,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "tollman-s-measuring-stick",
           "disables": []
         }
       ],
@@ -502,7 +502,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "quay-otter-s-pelt",
           "disables": []
         }
       ],
@@ -684,7 +684,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "peregrine-s-flight-feather",
           "disables": []
         }
       ],

@@ -1,0 +1,265 @@
+// Imported from content cards.
+// The Gallery Tiger, lord of floor 98. The tiger raised by the Beastmaster and never caged keeps the Long Hundred, walking it from the Tiger Gate to the Aviary Stair. It goes up onto the cloud-side coping and fights from the rail, where its shadow runs ahead on the cloud.
+
+world {
+    pattern "The Pace" {
+    }
+
+    pattern "The Rail" {
+    }
+
+    pattern "The Fixed Loop" {
+    }
+
+    boss "The Gallery Tiger" {
+        location "The Long Hundred"
+        sentinel "Cage Leopard"
+        reward "Gallery Tiger's Forepaw"
+        recommended-power 6000
+        xp 295286200
+        col 8435480
+        raid-min-level 100
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Pace" hp=12000
+        phase 2 below-hp=500 pattern="The Rail" hp=12000
+    }
+}
+
+battle {
+    cue "gallery-tiger-shadow-runs-ahead"
+    cue "gallery-tiger-turns-at-end"
+    cue "gallery-tiger-paw-sets-on-coping"
+    cue "gallery-tiger-drops-from-rail"
+    cue "gallery-tiger-returns-along-coping"
+    cue "gallery-tiger-near-paw-lifts"
+    cue "gallery-tiger-counted-steps"
+    cue "gallery-tiger-nears-counted-corner"
+    cue "gallery-tiger-withdraws-rail-paw"
+    cue "gallery-tiger-pounces-over-rail"
+
+    // At either end of the Long Hundred the tiger turns into the nearest fighter.
+    ability "gallery-tiger-pace-turn" tags="melee skill edged natural the-pace" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=28
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+        telegraph at=0 cue="gallery-tiger-shadow-runs-ahead" specificity=1
+        telegraph at=10 cue="gallery-tiger-turns-at-end" specificity=3
+        interrupt by="stagger"
+        cooldown 56
+        aimable
+    }
+
+    // From the narrow coping, the tiger drops its weight on the walk and pushes everyone in reach away.
+    ability "gallery-tiger-rail-slam" tags="melee heavy blunt area natural the-rail" {
+        intent "damage" "area"
+        phases startup=28 resolve=2 recovery=36
+        cost stamina=17
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2800 accuracy=5 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=35
+            }
+        }
+        telegraph at=0 cue="gallery-tiger-paw-sets-on-coping" specificity=2
+        telegraph at=20 cue="gallery-tiger-drops-from-rail" specificity=3
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    // The tiger bites at the fighter beside the rail as it comes back along the coping.
+    ability "gallery-tiger-return-bite" tags="melee skill pointed natural the-rail" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1550 accuracy=4 channel="pierce"
+        telegraph at=0 cue="gallery-tiger-shadow-runs-ahead" specificity=1
+        telegraph at=9 cue="gallery-tiger-returns-along-coping" specificity=3
+        interrupt by="stagger"
+        cooldown 64
+        aimable
+    }
+
+    // The tiger rakes along the coping as it passes a fighter on the walk.
+    ability "gallery-tiger-shadow-rake" tags="melee skill edged natural the-pace" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="slash"
+        telegraph at=0 cue="gallery-tiger-shadow-runs-ahead" specificity=1
+        telegraph at=10 cue="gallery-tiger-near-paw-lifts" specificity=3
+        interrupt by="stagger"
+        cooldown 75
+        aimable
+    }
+
+    // A false fixed-loop technique: the tiger appears to follow a measured count and strikes at its expected corner.
+    ability "gallery-tiger-fixed-count" tags="melee heavy blunt area natural the-pace the-fixed-loop" {
+        intent "damage" "area"
+        phases startup=25 resolve=2 recovery=34
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2450 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=20
+            }
+        }
+        telegraph at=0 cue="gallery-tiger-shadow-runs-ahead" specificity=1
+        telegraph at=18 cue="gallery-tiger-counted-steps" specificity=3
+        interrupt by="stagger"
+        cooldown 170
+    }
+
+    // A false fixed-loop technique: it rakes at the corner where a counted pace would bring it.
+    ability "gallery-tiger-loop-rake" tags="melee skill edged natural the-pace the-fixed-loop" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=25
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=4 channel="slash"
+        telegraph at=0 cue="gallery-tiger-shadow-runs-ahead" specificity=1
+        telegraph at=8 cue="gallery-tiger-nears-counted-corner" specificity=3
+        interrupt by="stagger"
+        cooldown 60
+        aimable
+    }
+
+    // The tiger feints a drop from the rail and cuts at the fighter waiting below.
+    ability "gallery-tiger-rail-feint" tags="melee skill edged natural the-rail" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=24
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=4 channel="slash"
+        telegraph at=0 cue="gallery-tiger-paw-sets-on-coping" specificity=2
+        telegraph at=8 cue="gallery-tiger-withdraws-rail-paw" specificity=3
+        interrupt by="stagger"
+        cooldown 65
+        aimable
+    }
+
+    // The tiger launches from the coping onto the Gallery and knocks the line apart.
+    ability "gallery-tiger-cloud-pounce" tags="melee heavy edged area natural the-rail" {
+        intent "damage" "area"
+        phases startup=29 resolve=2 recovery=38
+        cost stamina=17
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2800 accuracy=5 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="gallery-tiger-paw-sets-on-coping" specificity=2
+        telegraph at=21 cue="gallery-tiger-pounces-over-rail" specificity=3
+        interrupt by="stagger"
+        cooldown 190
+    }
+
+    equipment "gallery-tiger-claws" slot="jaws" natural=#true {
+        weapon family="great-cat-claws" power=7 channel="slash" penetration=260 hands=0
+        modifier stat="accuracy" kind="flat" amount=-45
+        grants "gallery-tiger-pace-turn"
+        grants "gallery-tiger-rail-slam"
+        grants "gallery-tiger-return-bite"
+        grants "gallery-tiger-shadow-rake"
+        grants "gallery-tiger-fixed-count"
+        grants "gallery-tiger-loop-rake"
+        grants "gallery-tiger-rail-feint"
+        grants "gallery-tiger-cloud-pounce"
+    }
+
+    equipment "the-gallery-tiger-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 4
+            protection "fire" 2
+        }
+    }
+
+    // In The Pace, watch the shadow crossing the cloud to see the tiger's direction a round early. In The Rail, the near forepaw drives the slam; break it and the tiger can no longer fight from the coping.
+    species "the-gallery-tiger" body="tailed-quadruped" doctrine="skilled" bulk=3600 tags="beast quadruped tailed-quadruped boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 18
+        attribute "endurance" 18
+        attribute "perception" 19
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 5000
+        scale "blood" 3750
+        scale "shock" 2500
+        scale "poise" 2500
+        natural "gallery-tiger-claws"
+        natural "the-gallery-tiger-hide"
+        ability "advance"
+    }
+
+    // It walks from end to end, turns at the Tiger Gate and the Aviary Stair, and fights as it comes.
+    doctrine "the-gallery-tiger-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="gallery-tiger-fixed-count"
+        rule do="gallery-tiger-shadow-rake" target="highest(threat)"
+        rule do="gallery-tiger-loop-rake" target="highest(threat)"
+        rule do="gallery-tiger-pace-turn" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // It climbs the coping and slams from the rail, then bites on its return.
+    doctrine "the-gallery-tiger-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="gallery-tiger-rail-slam"
+        rule do="gallery-tiger-cloud-pounce"
+        rule do="gallery-tiger-return-bite" target="highest(threat)"
+        rule do="gallery-tiger-rail-feint" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Gallery Tiger" species="the-gallery-tiger" sentinel="cage-leopard" {
+        phase below=1000 doctrine="the-gallery-tiger-phase-1" {
+        }
+        phase below=500 doctrine="the-gallery-tiger-phase-2" {
+        }
+        pattern "The Pace" tag="the-pace"
+        pattern "The Rail" tag="the-rail"
+        pattern "The Fixed Loop" tag="the-fixed-loop"
+        drop part="near-forepaw" item="Gallery Tiger's Forepaw"
+    }
+}
+
+text {
+    term "cue" "gallery-tiger-shadow-runs-ahead" "the tiger's shadow running ahead over the cloud"
+    term "cue" "gallery-tiger-turns-at-end" "the tiger turning at one end of the walk"
+    term "cue" "gallery-tiger-paw-sets-on-coping" "the near forepaw setting on the coping"
+    term "cue" "gallery-tiger-drops-from-rail" "the tiger dropping from the rail"
+    term "cue" "gallery-tiger-returns-along-coping" "the tiger returning along the coping"
+    term "cue" "gallery-tiger-near-paw-lifts" "the near forepaw lifting from the rail"
+    term "cue" "gallery-tiger-counted-steps" "the tiger taking measured steps to a fixed mark"
+    term "cue" "gallery-tiger-nears-counted-corner" "the tiger nearing the corner its count predicts"
+    term "cue" "gallery-tiger-withdraws-rail-paw" "the paw drawing back from the coping"
+    term "cue" "gallery-tiger-pounces-over-rail" "the tiger pouncing across the rail"
+    term "ability" "gallery-tiger-pace-turn" "turn at the end of the Hundred"
+    term "ability" "gallery-tiger-rail-slam" "slam from the coping"
+    term "ability" "gallery-tiger-return-bite" "bite on the return"
+    term "ability" "gallery-tiger-shadow-rake" "rake along the rail"
+    term "ability" "gallery-tiger-fixed-count" "counted turn"
+    term "ability" "gallery-tiger-loop-rake" "rake at the counted corner"
+    term "ability" "gallery-tiger-rail-feint" "feint from the coping"
+    term "ability" "gallery-tiger-cloud-pounce" "pounce from the cloud rail"
+    term "equipment" "gallery-tiger-claws" "foreclaws"
+    term "species" "the-gallery-tiger" "the gallery tiger" plural="gallery tigers"
+}

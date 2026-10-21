@@ -1,58 +1,3168 @@
 {
   "part": "floor-34-bestiary",
   "cards": [
-    {"card": "monster", "id": "shelf-conk", "name": "Shelf Conk", "plural": "Shelf Conks", "floor": 34, "zones": ["the-trunk-road", "the-fallen-giant", "bracket-stair"], "level": 38, "role": "guardian", "body": "fungus", "bulk": 1200, "attributes": {"might": 12, "agility": 3, "endurance": 15, "perception": 10, "will": 8, "experience": 20}, "natural_weapons": [{"id": "shelf-conk-pores", "name": "pores", "type": "fungus-puff", "power": 5, "channel": "blunt", "accuracy": 0, "penetration": 0}], "wears": [], "hide": {"slash": 2, "pierce": 3, "blunt": 5, "fire": 0}, "moves": ["shelf-conk-cone-spit", "shelf-conk-full-jet"], "behavior": {"doctrine": "thrower", "boldness": 600, "retreat_below": 0, "focus": "nearest", "notes": "Never leaves the flank of its trunk and spits at whoever stands nearest it, slowly and without end; a fighter who steps back out of the length of the cone is let be."}, "group_min": 1, "group_max": 2, "resists": [], "weak_to": [], "breakable": [{"part": "cap", "drop": null, "disables": []}], "drops": [{"item": "conk-shaving", "chance": 550, "quantity": 1}, {"item": "bracket-shard", "chance": 300, "quantity": 1}], "col_min": 56200, "col_max": 57800, "world": {"hp": 1824, "attack": 0, "defense": 0}, "lore": "A bracket of grey wood-flesh as wide as a door, standing out from the shaded flank of a fallen trunk at the height of a chest, with the bark round it scoured clean in a ring and the leaves below it dusted white. It has lived on the dead oak since the oak fell, and has spat at everything that has come near the trunk.", "tell": "It cannot move and spits only at what is nearest, so a ring of scoured bark on a trunk marks where its cone falls; every jet fogs the breath, and a bracket cut off the trunk spits no more.", "verbs": ["spat at", "fogged", "dusted"]},
-    {"card": "monster", "id": "giant-puffball", "name": "Giant Puffball", "plural": "Giant Puffballs", "floor": 34, "zones": ["the-noon-lane", "the-cap-groves"], "level": 38, "role": "ambusher", "body": "fungus", "bulk": 1500, "attributes": {"might": 6, "agility": 2, "endurance": 14, "perception": 4, "will": 4, "experience": 20}, "natural_weapons": [{"id": "giant-puffball-skin", "name": "skin", "type": "fungus-puff", "power": 3, "channel": "blunt", "accuracy": 0, "penetration": 0}], "wears": [], "hide": {"slash": 1, "pierce": 0, "blunt": 3, "fire": 0}, "moves": ["giant-puffball-burst-cloud", "giant-puffball-ripe-puff"], "behavior": {"doctrine": "lurk", "boldness": 100, "retreat_below": 0, "focus": "nearest", "notes": "Does nothing while nothing is within its reach, and lets go its cloud on the first that comes; it has no other way of fighting and no way of following."}, "group_min": 1, "group_max": 1, "resists": [], "weak_to": [], "breakable": [], "drops": [{"item": "puffball-skin", "chance": 550, "quantity": 1}, {"item": "puffball-spore-sac", "chance": 250, "quantity": 1}], "col_min": 56600, "col_max": 58200, "world": {"hp": 1824, "attack": 0, "defense": 0}, "lore": "A puffball the size of a cart wheel sitting in a gap in the canopy where the windthrow let the light in, white and firm while it is young and the colour of old paper when it is ripe. Flies will not settle on a ripe one, and it does nothing for as long as nothing touches it.", "tell": "Keep out of its reach: it waits for someone to come within it and then lets go one cloud that fogs everyone there. A ripe one is the colour of old paper with a dimple in the crown and a hair crack across it.", "verbs": ["clouded", "choked", "dusted"]},
-    {"card": "monster", "id": "carrion-horn", "name": "Carrion Horn", "plural": "Carrion Horns", "floor": 34, "zones": ["the-noon-lane", "the-windfall"], "level": 38, "role": "fodder", "body": "fungus", "bulk": 700, "attributes": {"might": 5, "agility": 3, "endurance": 10, "perception": 12, "will": 6, "experience": 20}, "natural_weapons": [{"id": "carrion-horn-cap", "name": "cap", "type": "fungus-puff", "power": 2, "channel": "blunt", "accuracy": 0, "penetration": 0}], "wears": [], "hide": {"slash": 1, "pierce": 1, "blunt": 2, "fire": 0}, "moves": ["carrion-horn-slime-spatter", "carrion-horn-calling-stink"], "behavior": {"doctrine": "warden", "boldness": 300, "retreat_below": 0, "focus": "nearest", "notes": "Does little itself and keeps to the stalk it grows from; its smell is the fight, since what it draws comes down on the fighter nearest to it."}, "group_min": 1, "group_max": 1, "resists": [], "weak_to": [], "breakable": [], "drops": [{"item": "horn-stalk-pith", "chance": 500, "quantity": 1}], "col_min": 56000, "col_max": 57200, "world": {"hp": 1824, "attack": 0, "defense": 0}, "lore": "A stinkhorn, a stalk white as a candle topped with a cap of olive slime that smells of a dead deer, growing wherever something has died on the floor of the wood. The flies and beetles of the log come to it in numbers, and so does whatever hunts by smell.", "tell": "The smell comes before the sight, and so does a column of flies standing over a place where nothing has died. Cut the stalk and the Horn is done; the wolf that its stink brings is the fight.", "verbs": ["spattered", "fouled", "stank over"]},
-    {"card": "monster", "id": "black-bootlace", "name": "Black Bootlace", "plural": "Black Bootlaces", "floor": 34, "zones": ["the-windfall", "the-cap-groves", "bracket-stair"], "level": 39, "role": "ambusher", "body": "fungus", "bulk": 900, "attributes": {"might": 11, "agility": 4, "endurance": 13, "perception": 8, "will": 9, "experience": 20}, "natural_weapons": [{"id": "black-bootlace-fruit", "name": "fruit", "type": "fungus-puff", "power": 4, "channel": "blunt", "accuracy": 2, "penetration": 0}], "wears": [], "hide": {"slash": 2, "pierce": 2, "blunt": 3, "fire": 0}, "moves": ["black-bootlace-patch-close", "black-bootlace-tightening-cord"], "behavior": {"doctrine": "lurk", "boldness": 400, "retreat_below": 400, "focus": "weakest", "notes": "Lies under the litter and closes its cords on a patch of ground at once, then tightens on whoever is held; a hard cut loosens it and it lets go."}, "group_min": 1, "group_max": 1, "resists": [], "weak_to": [], "breakable": [], "drops": [{"item": "bootlace-cord", "chance": 600, "quantity": 1}, {"item": "bootlace-core", "chance": 220, "quantity": 1}], "col_min": 57000, "col_max": 58600, "world": {"hp": 1872, "attack": 0, "defense": 0}, "lore": "Black cords as thick as a finger that run under the litter between the trunks, whose fruit is the honey-coloured stalks that stand in clumps at the foot of the logs. It kills the standing lime from the roots and eats what dies on its cords.", "tell": "A clump of honey-coloured stalks at the foot of a log, and a patch of litter with no seedling in it, mean cords underneath; a white fan that smells of mushroom lies under a peeled corner of bark. Hold still and the cords only hold; strain against them and they tighten.", "verbs": ["bound", "tightened on", "closed on"]},
-    {"card": "monster", "id": "glowrot", "name": "Glowrot", "plural": "Glowrots", "floor": 34, "zones": ["the-noon-lane", "the-windfall", "the-door-log", "bracket-stair"], "level": 38, "role": "fodder", "body": "fungus", "bulk": 400, "attributes": {"might": 4, "agility": 3, "endurance": 9, "perception": 8, "will": 5, "experience": 20}, "natural_weapons": [{"id": "glowrot-dust-pores", "name": "dust pores", "type": "fungus-puff", "power": 2, "channel": "blunt", "accuracy": 0, "penetration": 0}], "wears": [], "hide": {"slash": 0, "pierce": 1, "blunt": 1, "fire": 0}, "moves": ["glowrot-clinging-dust", "glowrot-glow-haze"], "behavior": {"doctrine": "lurk", "boldness": 250, "retreat_below": 0, "focus": "nearest", "notes": "Lies in the soft white wood of a lime log and dusts whoever comes near it; weak in itself, it is the one a party leaves for last, and the one that has marked someone for the others."}, "group_min": 1, "group_max": 2, "resists": [], "weak_to": [], "breakable": [], "drops": [{"item": "glowrot-punk", "chance": 500, "quantity": 1}], "col_min": 55900, "col_max": 57000, "world": {"hp": 1824, "attack": 0, "defense": 0}, "lore": "A cold green glow in soft white lime, spreading in the wood of a log that is going to punk, whose dust is its spore. The pickers cut the punk for their jars, and by night every log that is going soft shows as a pale green length.", "tell": "By day the log is pale and wet and takes a thumb like cheese, and a glow at the height of a knee is not a jar; wipe the dust off a sleeve with moss, for a fighter who wears it is struck more easily for a spell.", "verbs": ["dusted", "smeared", "hazed"]},
-    {"card": "monster", "id": "log-borer", "name": "Log Borer", "plural": "Log Borers", "floor": 34, "zones": ["the-trunk-road", "the-fallen-giant", "the-door-log", "bracket-stair"], "level": 39, "role": "ambusher", "body": "insect", "bulk": 1000, "attributes": {"might": 14, "agility": 4, "endurance": 14, "perception": 8, "will": 6, "experience": 20}, "natural_weapons": [{"id": "log-borer-jaws", "name": "jaws", "type": "mandible-grind", "power": 7, "channel": "pierce", "accuracy": 0, "penetration": 150}], "wears": [], "hide": {"slash": 1, "pierce": 1, "blunt": 1, "fire": 0}, "moves": ["log-borer-trunk-burst", "log-borer-jaw-block-bite"], "behavior": {"doctrine": "lurk", "boldness": 450, "retreat_below": 0, "focus": "nearest", "notes": "Lies inside a trunk and bursts out of it under the party's feet, then bites; once out it is slow, and it does not go back into the wood."}, "group_min": 1, "group_max": 2, "resists": [], "weak_to": [], "breakable": [{"part": "head", "drop": null, "disables": []}], "drops": [{"item": "borer-grub-hide", "chance": 580, "quantity": 1}, {"item": "borer-jaw-plate", "chance": 260, "quantity": 1}], "col_min": 57400, "col_max": 59000, "world": {"hp": 1872, "attack": 0, "defense": 0}, "lore": "A pale grub the length of a man's leg, with a head like a block of brown jaw, that eats the heart out of the great fallen trunks until they are shells of bark. It has no armour, and nothing that keeps to the dry wood is as heavy.", "tell": "Fresh frass heaped at the foot of a trunk, pale as flour, and a ticking in the wood under the palm that stops a breath before the burst. Once it is out it is slow, so give it the first blow of the bite and take the next.", "verbs": ["bit", "crushed", "burst out under"]},
-    {"card": "monster", "id": "dead-wood-tusker", "name": "Dead-Wood Tusker", "plural": "Dead-Wood Tuskers", "floor": 34, "zones": ["the-windfall"], "level": 39, "role": "bruiser", "body": "tusker", "bulk": 1100, "attributes": {"might": 16, "agility": 6, "endurance": 16, "perception": 8, "will": 8, "experience": 20}, "natural_weapons": [{"id": "dead-wood-tusker-tusks", "name": "tusks", "type": "boar-tusk", "power": 8, "channel": "pierce", "accuracy": 0, "penetration": 60}], "wears": [], "hide": {"slash": 4, "pierce": 3, "blunt": 4, "fire": 0}, "moves": ["dead-wood-tusker-long-charge", "dead-wood-tusker-turning-toss"], "behavior": {"doctrine": "mob", "boldness": 700, "retreat_below": 0, "focus": "nearest", "notes": "Roots alone in the rotten logs of the windfall and charges the first fighter it finds once, long and straight, turning slowly after; it keeps to the ground and does not climb."}, "group_min": 1, "group_max": 1, "resists": [], "weak_to": [], "breakable": [], "drops": [{"item": "tusker-hide", "chance": 600, "quantity": 1}, {"item": "worn-tusker-tusk", "chance": 220, "quantity": 1}], "col_min": 58200, "col_max": 60200, "world": {"hp": 1872, "attack": 0, "defense": 0}, "lore": "A lone old boar that roots in the rotten logs of the windfall for the grubs of the borers, with tusks worn flat from it. The logs it has worked lie split open like loaves, with pale grubs shining in the wet.", "tell": "Step out of the line of the charge and the boar has to turn before it comes again, which is two free blows; the second blow of the turn is the swing of the tusks, so do not linger. It cannot climb, and the trunk-tops are out of its reach.", "verbs": ["gored", "tossed", "ran over"]},
-    {"card": "monster", "id": "truffle-boar", "name": "Truffle Boar", "plural": "Truffle Boars", "floor": 34, "zones": ["the-cap-groves"], "level": 38, "role": "pack-hunter", "body": "boar", "bulk": 800, "attributes": {"might": 12, "agility": 8, "endurance": 13, "perception": 12, "will": 7, "experience": 20}, "natural_weapons": [{"id": "truffle-boar-tusks", "name": "tusks", "type": "boar-tusk", "power": 5, "channel": "pierce", "accuracy": 0, "penetration": 40}], "wears": [], "hide": {"slash": 2, "pierce": 2, "blunt": 2, "fire": 0}, "moves": ["truffle-boar-cord-flick", "truffle-boar-puffball-toss"], "behavior": {"doctrine": "mob", "boldness": 650, "retreat_below": 250, "focus": "nearest", "notes": "Goes in threes and fights with what it roots up as much as with its tusks: a cord, a puffball, a cloud of spore thrown at the fighter in front; hurt, it breaks off and goes on rooting."}, "group_min": 3, "group_max": 3, "resists": [], "weak_to": [], "breakable": [], "drops": [{"item": "boar-bristle", "chance": 550, "quantity": 1}, {"item": "digging-tusk", "chance": 230, "quantity": 1}], "col_min": 56800, "col_max": 58400, "world": {"hp": 1824, "attack": 0, "defense": 0}, "lore": "A sounder of three that digs the fungus out of the litter in the groves and under the oaks, with yellow dust on the snouts and neat cups left behind in a row with puffball skins in them. What they root up is not always food.", "tell": "Neat cups in the litter in a row with puffball skins in them, and yellow dust on a snout, mean a sounder is near. Watch the tusks: a cord or a puffball on them is about to be thrown, and the fight is also with the fungus they turn.", "verbs": ["gored", "rooted at", "tossed"]},
-    {"card": "monster", "id": "windfall-wolf", "name": "Windfall Wolf", "plural": "Windfall Wolves", "floor": 34, "zones": ["the-noon-lane", "the-trunk-road", "the-fallen-giant"], "level": 39, "role": "pack-hunter", "body": "quadruped", "bulk": 800, "attributes": {"might": 13, "agility": 16, "endurance": 13, "perception": 15, "will": 12, "experience": 20}, "natural_weapons": [{"id": "windfall-wolf-fangs", "name": "fangs", "type": "trail-wolf-fangs", "power": 6, "channel": "pierce", "accuracy": 2, "penetration": 110}], "wears": [], "hide": {"slash": 2, "pierce": 2, "blunt": 1, "fire": 0}, "moves": ["windfall-wolf-trunk-drop", "windfall-wolf-trunk-rake"], "behavior": {"doctrine": "harry", "boldness": 600, "retreat_below": 350, "focus": "weakest", "notes": "Holds the high trunk and comes down on whoever stands at the edge of the party, one bite, then goes back up; hurt, it takes to the trunk-tops for good."}, "group_min": 1, "group_max": 3, "resists": [], "weak_to": [], "breakable": [{"part": "head", "drop": null, "disables": []}], "drops": [{"item": "windfall-wolf-pelt", "chance": 600, "quantity": 1}, {"item": "windfall-wolf-fang", "chance": 240, "quantity": 1}], "col_min": 58000, "col_max": 60000, "world": {"hp": 1872, "attack": 0, "defense": 0}, "lore": "A grey wolf that runs the tops of the fallen giants, above the litter and the cords, where nothing can follow it but another wolf. The trunk-tops are the only level ground on the floor, and at night the pack uses the road the pickers use by day.", "tell": "A trickle of bark dust from the top of a trunk with no wind, and a scratch along the wood, mean a wolf is above you. It comes down on the one at the edge of the party and goes straight back, so keep the edge covered.", "verbs": ["bit", "dropped on", "snapped at"]},
-    {"card": "monster", "id": "hollow-bat", "name": "Hollow Bat", "plural": "Hollow Bats", "floor": 34, "zones": ["the-trunk-road", "the-cap-groves", "the-fallen-giant", "the-door-log", "bracket-stair"], "level": 38, "role": "swarm", "body": "bat", "bulk": 200, "attributes": {"might": 6, "agility": 17, "endurance": 7, "perception": 14, "will": 6, "experience": 20}, "natural_weapons": [{"id": "hollow-bat-fangs", "name": "fangs", "type": "bat-fangs", "power": 3, "channel": "pierce", "accuracy": 2, "penetration": 60}], "wears": [], "hide": {"slash": 0, "pierce": 0, "blunt": 1, "fire": 0}, "moves": ["hollow-bat-rear-dive", "hollow-bat-streaming-bite"], "behavior": {"doctrine": "harry", "boldness": 550, "retreat_below": 300, "focus": "weakest", "notes": "Roosts inside a hollow trunk in numbers and leaves it by the far end when the trunk is struck, coming at the party from behind; each bat bites and goes, and none stays to be fought."}, "group_min": 2, "group_max": 4, "resists": [], "weak_to": [], "breakable": [], "drops": [{"item": "hollow-bat-wing", "chance": 550, "quantity": 1}, {"item": "hollow-bat-claw", "chance": 230, "quantity": 1}], "col_min": 55900, "col_max": 57000, "world": {"hp": 1824, "attack": 0, "defense": 0}, "lore": "A bat of the hollow trunks, roosting inside them by the hundred so that a trunk with bats in it hums under a hand. They hunt the log gnats over the road at dusk and sleep through the day in the dark of the wood.", "tell": "A hum under the palm and black droppings like rice at a hole mean a roost; strike the trunk and it rings, and the bats leave by the far end and come at the party from behind. Wrap the maul in bark cloth and go round.", "verbs": ["bit", "dived at", "buffeted"]},
-    {"card": "monster", "id": "cone-ape", "name": "Cone Ape", "plural": "Cone Apes", "floor": 34, "zones": ["bracket-stair"], "level": 38, "role": "skirmisher", "body": "giant", "bulk": 1200, "attributes": {"might": 12, "agility": 12, "endurance": 11, "perception": 10, "will": 7, "experience": 20}, "natural_weapons": [{"id": "cone-ape-thrown-cones", "name": "thrown cones", "type": "thrown-limb", "power": 4, "channel": "blunt", "accuracy": 0, "penetration": 20}], "wears": [], "hide": {"slash": 2, "pierce": 2, "blunt": 3, "fire": 0}, "moves": ["cone-ape-bark-slab", "cone-ape-cone-volley"], "behavior": {"doctrine": "thrower", "boldness": 450, "retreat_below": 450, "focus": "nearest", "notes": "Sits at the head of a flight and throws what the stair gives it, cones and bark and anything it can lift; hurt, it falls back up the stair and does not come down after the party."}, "group_min": 1, "group_max": 1, "resists": [], "weak_to": [], "breakable": [], "drops": [{"item": "cone-ape-fur", "chance": 550, "quantity": 1}], "col_min": 56400, "col_max": 57600, "world": {"hp": 1824, "attack": 0, "defense": 0}, "lore": "A young ape of the cedar floor above that came down the stair after a falling cone and is living badly on it, on cedar cones and bark and nothing else it has found. Its bark is the call of a floor where every glade is the glade before.", "tell": "It throws from the landing above and is out of reach, so shield the front of the file and climb; alone it does nothing but throw, and the red strings hung on the landings are no part of it.", "verbs": ["pelted", "hurled bark at", "threw cones at"]},
-    {"card": "monster", "id": "stair-wolf", "name": "Stair Wolf", "plural": "Stair Wolves", "floor": 34, "zones": ["bracket-stair"], "level": 39, "role": "pack-hunter", "body": "quadruped", "bulk": 750, "attributes": {"might": 12, "agility": 15, "endurance": 12, "perception": 15, "will": 11, "experience": 20}, "natural_weapons": [{"id": "stair-wolf-fangs", "name": "fangs", "type": "trail-wolf-fangs", "power": 6, "channel": "pierce", "accuracy": 2, "penetration": 100}], "wears": [], "hide": {"slash": 2, "pierce": 2, "blunt": 1, "fire": 0}, "moves": ["stair-wolf-last-man-bite", "stair-wolf-turn-snap"], "behavior": {"doctrine": "harry", "boldness": 550, "retreat_below": 400, "focus": "weakest", "notes": "Waits at the turn of the stair and takes the last fighter of the file, then falls back out of sight round the turn; it never comes with the party in order."}, "group_min": 1, "group_max": 1, "resists": [], "weak_to": [], "breakable": [], "drops": [{"item": "stair-wolf-ruff", "chance": 550, "quantity": 1}], "col_min": 57600, "col_max": 59000, "world": {"hp": 1872, "attack": 0, "defense": 0}, "lore": "A tail wolf of the cedar floor above that followed a party down the stair and stayed, thin and grey and scarred from the landings, eating what the apes leave on them. It waits at a turn because a turn is where a file comes apart.", "tell": "It never shows itself to the front of the file: the last in line is the one it wants, so close the file up at every turn and shield the rear. When the lip lifts, it is on the way.", "verbs": ["bit", "took", "snapped at"]},
-    {"card": "boss", "id": "great-borer", "title": "Great Borer", "floor": 34, "room": "the-door-log", "creature": {"id": "great-borer", "name": "Great Borer", "plural": "Great Borers", "floor": 34, "zones": ["the-door-log"], "level": 38, "role": "field-boss", "body": "insect", "bulk": 3200, "attributes": {"might": 18, "agility": 8, "endurance": 18, "perception": 10, "will": 14, "experience": 20}, "natural_weapons": [{"id": "great-borer-jaws", "name": "jaws", "type": "mandible", "power": 8, "channel": "pierce", "accuracy": 0, "penetration": 250}], "wears": [], "hide": {"slash": 5, "pierce": 5, "blunt": 4, "fire": 0}, "moves": ["great-borer-under-burst", "great-borer-gallery-gnaw", "great-borer-shield-bite", "great-borer-anvil-slam", "great-borer-root-halt"], "behavior": {"doctrine": "bold", "boldness": 850, "retreat_below": 0, "focus": "threat", "notes": "Bores under the trunk the party stands on and comes up where the ticking stopped; once its galleries are gone it fights above ground, slowly, and does not leave the Door Log."}, "group_min": 1, "group_max": 1, "resists": [], "weak_to": [], "breakable": [{"part": "head", "drop": "great-borer-s-jaw", "disables": []}], "drops": [], "col_min": 0, "col_max": 0, "world": {"hp": 6384, "attack": 0, "defense": 0}, "lore": "A borer the size of a hog, pale as a root, with a head like an anvil of brown jaw, that has hollowed the Door Log from end to end until it is a shell of bark with the door of the tower at its inner end. It is not seen coming: the party hears it tick in the wood, and then it stands on air.", "tell": "The ticking in the log stops a breath before it comes up through the footing. Sound timber does not hold it: it goes under a living root as it goes under a rotten log. Break the head and the jaw comes away whole.", "verbs": ["burst up under", "bit through", "slammed"]}, "phases": [{"below": 1000, "pattern": "Heartwood", "moves": ["great-borer-under-burst", "great-borer-gallery-gnaw"], "adds": null, "status": null, "behavior": "It is not seen at all: it bores beneath the trunk the party stands on, gnaws the log from under one fighter's feet and, where the ticking stopped, bursts up through the footing so that the party stands on a log that is not there."}, {"below": 450, "pattern": "Open Ground", "moves": ["great-borer-shield-bite", "great-borer-anvil-slam"], "adds": {"monster": "log-borer", "count": 1, "per_raiders": 4}, "status": null, "behavior": "Its galleries are behind it and it comes up into the open and fights above ground, slow, with a bite that goes through a shield and a head thrown down like a maul, while the log borers that shared its galleries come out of the shells beside it."}], "rumor": {"phase": 1, "believed": "The Dry Log", "moves": ["great-borer-root-halt"]}, "reward": "jawblock-greataxe", "recommended_party": 8, "recommended_level": 39},
-    {"card": "boss", "id": "armund-the-underroot", "title": "Armund The Underroot", "floor": 34, "room": "the-mat", "creature": {"id": "armund-the-underroot", "name": "Armund The Underroot", "plural": "Armund The Underroots", "floor": 34, "zones": ["the-mat"], "level": 39, "role": "field-boss", "body": "fungus", "bulk": 11000, "attributes": {"might": 18, "agility": 6, "endurance": 19, "perception": 12, "will": 16, "experience": 20}, "natural_weapons": [{"id": "armund-the-underroot-stalks", "name": "stalks", "type": "claw", "power": 8, "channel": "pierce", "accuracy": 0, "penetration": 200}, {"id": "armund-the-underroot-spore", "name": "spore", "type": "spore", "power": 6, "channel": "blunt", "accuracy": 0, "penetration": 50}], "wears": [], "hide": {"slash": 4, "pierce": 3, "blunt": 6, "fire": 0}, "moves": ["armund-rising-stalk", "armund-mat-hold", "armund-feeding-stalk", "armund-cord-close", "armund-corner-cord-wake", "armund-cut-cord-starve", "armund-cap-flush", "armund-fruiting-press", "armund-spore-jet"], "behavior": {"doctrine": "bold", "boldness": 800, "retreat_below": 0, "focus": "threat", "notes": "Is the floor of the room, and fights the whole raid from every side of it at once; he does not move and cannot be left, and his cords do not stop at the room's edge."}, "group_min": 1, "group_max": 1, "resists": [], "weak_to": [], "breakable": [{"part": "left-cord", "drop": "armund-s-cord", "disables": []}], "drops": [], "col_min": 0, "col_max": 0, "world": {"hp": 16848, "attack": 0, "defense": 0}, "lore": "One honey fungus whose black cords run under every log of the floor and whose fruit is the groves and the honey-coloured stalks along the road; in the Mat at the top of the Hollow Bole he is the floor of the room, and the pale stalks that stand up out of him are his hands. His oldest stalk stands in the middle of the room, black as a post.", "tell": "A pale ring lifts on the mat a breath before a stalk comes up under whoever is standing still, so keep moving. Nothing in the room is separate from the rest: cut a corner cord and the next wakes and closes on the cutter. Break the heart stalk in the middle, the oldest, and a cord comes away whole.", "verbs": ["rose under", "closed on", "clouded"]}, "phases": [{"below": 1000, "pattern": "The Mat", "moves": ["armund-rising-stalk", "armund-mat-hold"], "adds": null, "status": null, "behavior": "The mat is the floor: pale stalks rise under whoever stands still and hold him, and the raid fights a whole hall that has no front and no back."}, {"below": 650, "pattern": "The Cords", "moves": ["armund-feeding-stalk", "armund-cord-close", "armund-corner-cord-wake"], "adds": null, "status": null, "behavior": "The black cords at the room's corners wake and feed the stalks of the middle; each cut wakes the next along the wall, which closes on whoever cut it."}, {"below": 300, "pattern": "The Fruiting", "moves": ["armund-spore-jet", "armund-fruiting-press", "armund-cap-flush"], "adds": {"monster": "shelf-conk", "count": 1, "per_raiders": 6}, "status": null, "behavior": "Hurt past a third, he puts up caps across the whole floor at once and the room fills with spore, while the brackets stand up out of the mat to spit at the nearest of the raid."}], "rumor": {"phase": 2, "believed": "The Cut Cord", "moves": ["armund-cut-cord-starve"]}, "reward": "black-cord-flail", "recommended_party": 20, "recommended_level": 39},
-    {"card": "move", "id": "shelf-conk-cone-spit", "name": "cone of spore", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1350, "accuracy": 0, "startup": 14, "active": 2, "recovery": 26, "stamina": 10, "cooldown": 80, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "dust-choked", "ticks": 120, "on_self": false, "chance": 1000}], "tells": [{"at": 0, "cue": "shelf-conk-bark-ring", "looks_like": "the bark round the bracket scoured clean in a ring", "specificity": 1}, {"at": 8, "cue": "shelf-conk-pores-whitening", "looks_like": "the pores along the lip of the bracket turning white", "specificity": 2}], "lookalike_of": null, "verbs": ["spat at", "fogged", "coned"], "description": "A short cone of dry spore thrown at the nearest fighter from the lip of the bracket, thick enough to fog the breath and carrying no farther than a long pace."},
-    {"card": "move", "id": "shelf-conk-full-jet", "name": "full jet", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 2500, "accuracy": -2, "startup": 28, "active": 3, "recovery": 40, "stamina": 16, "cooldown": 300, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "dust-choked", "ticks": 200, "on_self": false, "chance": 1000}], "tells": [{"at": 0, "cue": "shelf-conk-bark-ring", "looks_like": "the bark round the bracket scoured clean in a ring", "specificity": 1}, {"at": 14, "cue": "shelf-conk-lip-drawing-in", "looks_like": "the lip of the bracket drawing in on itself", "specificity": 2}, {"at": 24, "cue": "shelf-conk-underside-swelling", "looks_like": "the underside of the bracket swelling like a fist", "specificity": 3}], "lookalike_of": null, "verbs": ["drove a jet into", "fogged", "spat at"], "description": "The whole bracket squeezed at once into one jet that takes the breath out of whoever stands at the end of it; it comes slowly, and it comes again."},
-    {"card": "move", "id": "giant-puffball-burst-cloud", "name": "burst cloud", "known_as": null, "user": "natural", "kind": "area", "channel": "blunt", "damage": 1300, "accuracy": 0, "startup": 12, "active": 3, "recovery": 30, "stamina": 14, "cooldown": 400, "aimable": false, "area": true, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "dust-choked", "ticks": 240, "on_self": false, "chance": 1000}], "tells": [{"at": 0, "cue": "giant-puffball-crown-dimple", "looks_like": "the crown dimpling where the paper has gone thin", "specificity": 1}, {"at": 7, "cue": "giant-puffball-hair-crack", "looks_like": "a hair crack opening across the crown", "specificity": 3}], "lookalike_of": null, "verbs": ["clouded", "choked", "burst over"], "description": "One cloud let go all round at once by the ball that has been touched or trodden: everyone within the reach of it is choked, and the ball is a sack of dust after."},
-    {"card": "move", "id": "giant-puffball-ripe-puff", "name": "ripe puff", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1350, "accuracy": 0, "startup": 12, "active": 2, "recovery": 24, "stamina": 8, "cooldown": 120, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "dust-choked", "ticks": 140, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "giant-puffball-crown-dimple", "looks_like": "the crown dimpling where the paper has gone thin", "specificity": 1}], "lookalike_of": null, "verbs": ["puffed at", "dusted", "choked"], "description": "A puff squeezed out of the cracked crown of a ripe ball by a boot or a haft, thick enough to choke one fighter and not enough to empty the ball."},
-    {"card": "move", "id": "carrion-horn-slime-spatter", "name": "slime spatter", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1300, "accuracy": 0, "startup": 12, "active": 2, "recovery": 24, "stamina": 8, "cooldown": 100, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "fly-bitten", "ticks": 160, "on_self": false, "chance": 800}], "tells": [{"at": 0, "cue": "carrion-horn-flies-standing", "looks_like": "a column of flies standing over a place where nothing has died", "specificity": 1}, {"at": 8, "cue": "carrion-horn-cap-running", "looks_like": "the olive slime running down the stalk", "specificity": 2}], "lookalike_of": null, "verbs": ["spattered", "fouled", "slimed"], "description": "Olive slime thrown from the cap with a flick of the stalk, thick with spore and with the flies that follow it on to the fighter it lands on."},
-    {"card": "move", "id": "carrion-horn-calling-stink", "name": "calling stink", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 0, "accuracy": 0, "startup": 16, "active": 3, "recovery": 30, "stamina": 10, "cooldown": 600, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "fly-bitten", "ticks": 200, "on_self": false, "chance": 1000}, {"effect": "summon", "monster": "windfall-wolf", "count": 1}], "tells": [{"at": 0, "cue": "carrion-horn-flies-standing", "looks_like": "a column of flies standing over a place where nothing has died", "specificity": 1}, {"at": 10, "cue": "carrion-horn-stalk-swelling", "looks_like": "the stalk swelling white under the cap", "specificity": 3}], "lookalike_of": null, "verbs": ["stank over", "fouled", "called on"], "description": "The cap lets go the whole of its smell at once, strong enough to reach the trunk tops, and whatever hunts by smell leaves the ridge and comes down to see."},
-    {"card": "move", "id": "black-bootlace-patch-close", "name": "patch close", "known_as": null, "user": "natural", "kind": "area", "channel": "blunt", "damage": 1100, "accuracy": 0, "startup": 14, "active": 3, "recovery": 28, "stamina": 12, "cooldown": 360, "aimable": false, "area": true, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "netted", "ticks": 70, "on_self": false, "chance": 1000}], "tells": [{"at": 0, "cue": "black-bootlace-bare-patch", "looks_like": "a patch of litter with no seedling in it", "specificity": 1}, {"at": 8, "cue": "black-bootlace-litter-lifting", "looks_like": "the litter lifting over the cords like a held breath", "specificity": 3}], "lookalike_of": null, "verbs": ["closed on", "bound", "caught"], "description": "Every cord under the patch closes at once on the ankles standing on it, so that the whole party is held where it stands."},
-    {"card": "move", "id": "black-bootlace-tightening-cord", "name": "tightening cord", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1500, "accuracy": 2, "startup": 14, "active": 2, "recovery": 26, "stamina": 10, "cooldown": 100, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "hamstrung", "ticks": 140, "on_self": false, "chance": 600}], "tells": [{"at": 0, "cue": "black-bootlace-bare-patch", "looks_like": "a patch of litter with no seedling in it", "specificity": 1}], "lookalike_of": null, "verbs": ["drew in on", "tightened on", "hobbled"], "description": "A cord that has closed draws in as its prisoner shifts, tightening on the ankle with every step until the leg gives."},
-    {"card": "move", "id": "glowrot-clinging-dust", "name": "clinging dust", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1300, "accuracy": 0, "startup": 12, "active": 2, "recovery": 22, "stamina": 8, "cooldown": 90, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "armor-cracked", "ticks": 120, "on_self": false, "chance": 900}], "tells": [{"at": 0, "cue": "glowrot-knee-glow", "looks_like": "a green glow at the height of a knee", "specificity": 1}, {"at": 7, "cue": "glowrot-pale-wet-wood", "looks_like": "the log pale and wet and soft as cheese", "specificity": 2}], "lookalike_of": null, "verbs": ["dusted", "smeared", "lit up"], "description": "Wet dust of rotten lime thrown from the log, which sticks to a sleeve and a collar and glows there in the dim so that the one wearing it is plain to every eye."},
-    {"card": "move", "id": "glowrot-glow-haze", "name": "glow haze", "known_as": null, "user": "natural", "kind": "area", "channel": "blunt", "damage": 900, "accuracy": 0, "startup": 14, "active": 3, "recovery": 26, "stamina": 8, "cooldown": 300, "aimable": false, "area": true, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "dust-choked", "ticks": 80, "on_self": false, "chance": 800}], "tells": [{"at": 0, "cue": "glowrot-knee-glow", "looks_like": "a green glow at the height of a knee", "specificity": 1}], "lookalike_of": null, "verbs": ["hazed", "fogged", "glowed over"], "description": "A thin green haze of spore let go over the near side of the whole log, cold and harmless but for the breath it fogs."},
-    {"card": "move", "id": "log-borer-trunk-burst", "name": "trunk burst", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 2600, "accuracy": -2, "startup": 30, "active": 3, "recovery": 40, "stamina": 16, "cooldown": 300, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "off-balance", "ticks": 150, "on_self": false, "chance": 1000}], "tells": [{"at": 0, "cue": "log-borer-ticking-stops", "looks_like": "the ticking in the wood stopping", "specificity": 2}, {"at": 18, "cue": "log-borer-frass-sliding", "looks_like": "pale frass sliding down the foot of the trunk", "specificity": 2}, {"at": 26, "cue": "log-borer-bark-bulging", "looks_like": "the bark of the trunk bulging out like a blister", "specificity": 3}], "lookalike_of": null, "verbs": ["burst out under", "threw down", "hurled"], "description": "The borer bursts out through the side of the trunk the party stands on or beside, and the footing goes with the wood."},
-    {"card": "move", "id": "log-borer-jaw-block-bite", "name": "jaw block bite", "known_as": null, "user": "natural", "kind": "skill", "channel": "pierce", "damage": 1800, "accuracy": 0, "startup": 18, "active": 2, "recovery": 44, "stamina": 14, "cooldown": 120, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "bleeding", "ticks": 160, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "log-borer-brown-jaw-gaping", "looks_like": "the brown block of its jaw gaping", "specificity": 2}, {"at": 12, "cue": "log-borer-grub-rearing", "looks_like": "the pale length of the grub rearing back", "specificity": 3}], "lookalike_of": null, "verbs": ["bit", "crushed", "gnawed"], "description": "The block of jaw that hollowed the trunk comes down on one fighter in a single bite, and the grub is slow to draw back from it."},
-    {"card": "move", "id": "dead-wood-tusker-long-charge", "name": "long charge", "known_as": null, "user": "natural", "kind": "heavy", "channel": "pierce", "damage": 3200, "accuracy": 0, "startup": 36, "active": 3, "recovery": 44, "stamina": 18, "cooldown": 400, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "off-balance", "ticks": 140, "on_self": false, "chance": 1000}], "tells": [{"at": 0, "cue": "dead-wood-tusker-head-low", "looks_like": "the head dropped low to the log", "specificity": 1}, {"at": 20, "cue": "dead-wood-tusker-hooves-digging", "looks_like": "the forehooves digging into the litter", "specificity": 2}, {"at": 32, "cue": "dead-wood-tusker-flat-tusks-set", "looks_like": "the flat tusks set in a line at the party", "specificity": 3}], "lookalike_of": null, "verbs": ["charged down", "tossed", "ran over"], "description": "One charge in a straight line down the length of the trunk-side, ending in a toss of the head, after which the boar must turn its weight round a pace at a time."},
-    {"card": "move", "id": "dead-wood-tusker-turning-toss", "name": "turning toss", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 2500, "accuracy": 0, "startup": 22, "active": 2, "recovery": 40, "stamina": 12, "cooldown": 200, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "off-balance", "ticks": 100, "on_self": false, "chance": 1000}], "tells": [{"at": 0, "cue": "dead-wood-tusker-slow-swing", "looks_like": "the shoulders swinging slowly round", "specificity": 2}, {"at": 14, "cue": "dead-wood-tusker-tusks-sweeping", "looks_like": "the flat tusks sweeping low across the litter", "specificity": 3}], "lookalike_of": null, "verbs": ["swept", "tossed", "hooked"], "description": "The tusks swung low across the litter on the turn, to catch the fighter who has stepped aside and stayed too near."},
-    {"card": "move", "id": "truffle-boar-cord-flick", "name": "cord flick", "known_as": null, "user": "natural", "kind": "heavy", "channel": "pierce", "damage": 2500, "accuracy": 0, "startup": 24, "active": 2, "recovery": 38, "stamina": 14, "cooldown": 300, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "netted", "ticks": 80, "on_self": false, "chance": 600}], "tells": [{"at": 0, "cue": "truffle-boar-snout-in-the-litter", "looks_like": "the snout buried to the eyes in the litter", "specificity": 1}, {"at": 14, "cue": "truffle-boar-cord-lifting", "looks_like": "a black cord lifting out of the litter on a tusk", "specificity": 3}], "lookalike_of": null, "verbs": ["flicked a cord at", "snared", "tore up under"], "description": "A cord torn up by the roots with the tusks and flicked across the party's ankles, closing on whatever it lands on."},
-    {"card": "move", "id": "truffle-boar-puffball-toss", "name": "puffball toss", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 2400, "accuracy": -2, "startup": 22, "active": 2, "recovery": 36, "stamina": 12, "cooldown": 200, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "dust-choked", "ticks": 150, "on_self": false, "chance": 1000}], "tells": [{"at": 0, "cue": "truffle-boar-snout-in-the-litter", "looks_like": "the snout buried to the eyes in the litter", "specificity": 1}, {"at": 12, "cue": "truffle-boar-skin-on-the-tusks", "looks_like": "a puffball skin hanging from the tusks", "specificity": 3}], "lookalike_of": null, "verbs": ["tossed a puffball at", "burst a cap on", "clouded"], "description": "A puffball rooted up whole and thrown with the head, bursting on the first fighter it meets and fogging the breath of those beside him."},
-    {"card": "move", "id": "windfall-wolf-trunk-drop", "name": "trunk drop", "known_as": null, "user": "natural", "kind": "heavy", "channel": "pierce", "damage": 2800, "accuracy": 2, "startup": 30, "active": 2, "recovery": 40, "stamina": 16, "cooldown": 360, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "bleeding", "ticks": 120, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "windfall-wolf-bark-dust-falling", "looks_like": "bark dust trickling from the top of a trunk with no wind", "specificity": 1}, {"at": 16, "cue": "windfall-wolf-haunches-gathered", "looks_like": "the haunches gathered at the trunk edge above the party", "specificity": 2}, {"at": 26, "cue": "windfall-wolf-lip-lifting", "looks_like": "the lip lifting off the long teeth", "specificity": 3}], "lookalike_of": null, "verbs": ["dropped on", "bit", "tore at"], "description": "The wolf comes down from the trunk top on the fighter at the edge of the party, one bite at the shoulder and neck, and is up the bark again before the rest have turned."},
-    {"card": "move", "id": "windfall-wolf-trunk-rake", "name": "trunk rake", "known_as": null, "user": "natural", "kind": "skill", "channel": "pierce", "damage": 1400, "accuracy": 2, "startup": 12, "active": 2, "recovery": 22, "stamina": 8, "cooldown": 100, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "hamstrung", "ticks": 140, "on_self": false, "chance": 500}], "tells": [{"at": 0, "cue": "windfall-wolf-bark-dust-falling", "looks_like": "bark dust trickling from the top of a trunk with no wind", "specificity": 1}], "lookalike_of": null, "verbs": ["snapped at", "raked", "hamstrung"], "description": "A snap and a raking pull at the back of a knee as it goes along the trunk-side, so that the fighter bitten cannot keep step with the party."},
-    {"card": "move", "id": "hollow-bat-rear-dive", "name": "rear dive", "known_as": null, "user": "natural", "kind": "skill", "channel": "pierce", "damage": 1400, "accuracy": 2, "startup": 12, "active": 1, "recovery": 22, "stamina": 8, "cooldown": 90, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "bleeding", "ticks": 100, "on_self": false, "chance": 500}], "tells": [{"at": 0, "cue": "hollow-bat-hum-stopped", "looks_like": "the hum in the trunk stopping", "specificity": 1}, {"at": 6, "cue": "hollow-bat-wings-folding", "looks_like": "wings folding in the dark behind the party", "specificity": 2}], "lookalike_of": null, "verbs": ["dived at", "bit", "nicked"], "description": "A bat comes out of the far end of the trunk and down on the back of a fighter who has already passed it, one bite and away."},
-    {"card": "move", "id": "hollow-bat-streaming-bite", "name": "streaming bite", "known_as": null, "user": "natural", "kind": "heavy", "channel": "pierce", "damage": 2400, "accuracy": 0, "startup": 24, "active": 3, "recovery": 36, "stamina": 14, "cooldown": 280, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "dazed", "ticks": 80, "on_self": false, "chance": 800}], "tells": [{"at": 0, "cue": "hollow-bat-hum-stopped", "looks_like": "the hum in the trunk stopping", "specificity": 1}, {"at": 12, "cue": "hollow-bat-droppings-falling", "looks_like": "black droppings falling like rice from the hole", "specificity": 2}, {"at": 20, "cue": "hollow-bat-roost-emptying", "looks_like": "the whole roost leaving the hole in one rush", "specificity": 3}], "lookalike_of": null, "verbs": ["streamed over", "bit", "buffeted"], "description": "The roost leaves its trunk in a rush, and the first bats through bite the head of whoever is nearest the hole while the rest go round the party in the dark."},
-    {"card": "move", "id": "cone-ape-bark-slab", "name": "bark slab", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 2400, "accuracy": -2, "startup": 24, "active": 2, "recovery": 36, "stamina": 14, "cooldown": 300, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "dazed", "ticks": 80, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "cone-ape-arm-raised-with-bark", "looks_like": "an arm raised with a slab of bark", "specificity": 1}, {"at": 14, "cue": "cone-ape-slab-swinging-back", "looks_like": "the slab swinging back over the shoulder", "specificity": 3}], "lookalike_of": null, "verbs": ["hurled bark at", "flung a slab at", "struck"], "description": "A slab of stair-bark torn from the wall and thrown with both arms from the landing above, hard enough to dent a helm."},
-    {"card": "move", "id": "cone-ape-cone-volley", "name": "cone volley", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1300, "accuracy": 0, "startup": 10, "active": 2, "recovery": 22, "stamina": 6, "cooldown": 60, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "dazed", "ticks": 60, "on_self": false, "chance": 300}], "tells": [{"at": 0, "cue": "cone-ape-hand-full-of-cones", "looks_like": "a hand full of cones", "specificity": 1}], "lookalike_of": null, "verbs": ["pelted", "threw cones at", "rained on"], "description": "A handful of cones thrown one after another down the flight at the nearest fighter, each small and the whole of them a rain."},
-    {"card": "move", "id": "stair-wolf-last-man-bite", "name": "last man bite", "known_as": null, "user": "natural", "kind": "heavy", "channel": "pierce", "damage": 2600, "accuracy": 2, "startup": 28, "active": 2, "recovery": 40, "stamina": 16, "cooldown": 360, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "bleeding", "ticks": 120, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "stair-wolf-head-low-at-the-turn", "looks_like": "the head low at the turn of the stair", "specificity": 1}, {"at": 14, "cue": "stair-wolf-ears-pinned", "looks_like": "the ears pinned flat to the skull", "specificity": 2}, {"at": 24, "cue": "stair-wolf-lip-rising", "looks_like": "the lip rising off the long teeth", "specificity": 3}], "lookalike_of": null, "verbs": ["bit", "took", "tore at"], "description": "From the turn of the stair the wolf takes the last fighter of the file, one bite at the thigh, and is back round the turn before the others have faced it."},
-    {"card": "move", "id": "stair-wolf-turn-snap", "name": "turn snap", "known_as": null, "user": "natural", "kind": "skill", "channel": "pierce", "damage": 1400, "accuracy": 2, "startup": 12, "active": 2, "recovery": 22, "stamina": 8, "cooldown": 100, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "off-balance", "ticks": 140, "on_self": false, "chance": 500}], "tells": [{"at": 0, "cue": "stair-wolf-head-low-at-the-turn", "looks_like": "the head low at the turn of the stair", "specificity": 1}], "lookalike_of": null, "verbs": ["snapped at", "nipped", "tripped"], "description": "A snap at the heel as the file climbs past the turn, hard enough to take the footing from the fighter at its tail."},
-    {"card": "move", "id": "great-borer-under-burst", "name": "under burst", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 3000, "accuracy": -2, "startup": 32, "active": 3, "recovery": 44, "stamina": 18, "cooldown": 360, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "off-balance", "ticks": 160, "on_self": false, "chance": 1000}], "tells": [{"at": 0, "cue": "great-borer-ticking-stops", "looks_like": "the ticking in the log stopping", "specificity": 2}, {"at": 18, "cue": "great-borer-bark-ridge", "looks_like": "a ridge running under the bark toward the party", "specificity": 3}], "lookalike_of": null, "verbs": ["burst up under", "threw down", "split the log under"], "description": "It comes up through the log under the party's feet in one burst, and what was footing is splinters."},
-    {"card": "move", "id": "great-borer-gallery-gnaw", "name": "gallery gnaw", "known_as": null, "user": "natural", "kind": "skill", "channel": "pierce", "damage": 1500, "accuracy": 2, "startup": 14, "active": 2, "recovery": 30, "stamina": 10, "cooldown": 100, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "hamstrung", "ticks": 140, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "great-borer-frass-falling", "looks_like": "pale frass sifting down from the underside of the trunk", "specificity": 1}, {"at": 8, "cue": "great-borer-wood-sagging", "looks_like": "the wood sagging under one fighter", "specificity": 2}], "lookalike_of": null, "verbs": ["gnawed", "bit through", "hollowed"], "description": "The jaws take the log away from under one fighter's feet, a bite at a time, until he is standing on bark."},
-    {"card": "move", "id": "great-borer-shield-bite", "name": "shield bite", "known_as": null, "user": "natural", "kind": "heavy", "channel": "pierce", "damage": 3200, "accuracy": 0, "startup": 34, "active": 2, "recovery": 44, "stamina": 18, "cooldown": 360, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "armor-cracked", "ticks": 220, "on_self": false, "chance": 1000}], "tells": [{"at": 0, "cue": "great-borer-head-plate-lowering", "looks_like": "the anvil of the head lowering", "specificity": 1}, {"at": 20, "cue": "great-borer-jaws-opening", "looks_like": "the brown jaws opening wider than a shield", "specificity": 3}], "lookalike_of": null, "verbs": ["bit through", "crushed", "tore through"], "description": "A bite that goes through a shield and the arm behind it, taken slowly and ending with the jaws shut on the splinters of what they held."},
-    {"card": "move", "id": "great-borer-anvil-slam", "name": "anvil slam", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1700, "accuracy": 0, "startup": 16, "active": 2, "recovery": 32, "stamina": 12, "cooldown": 120, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "dazed", "ticks": 80, "on_self": false, "chance": 600}], "tells": [{"at": 0, "cue": "great-borer-head-plate-lowering", "looks_like": "the anvil of the head lowering", "specificity": 1}], "lookalike_of": null, "verbs": ["slammed", "struck", "drove down on"], "description": "The flat of the head brought down on the nearest fighter like a maul, with the weight of the whole pale length behind it."},
-    {"card": "move", "id": "great-borer-root-halt", "name": "root halt", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 3000, "accuracy": -2, "startup": 32, "active": 3, "recovery": 44, "stamina": 18, "cooldown": 360, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [], "tells": [{"at": 0, "cue": "great-borer-ticking-stops", "looks_like": "the ticking in the log stopping", "specificity": 2}, {"at": 18, "cue": "great-borer-ticking-at-the-root", "looks_like": "the ticking stopping at the foot of a living root and not going on", "specificity": 3}], "lookalike_of": "great-borer-under-burst", "verbs": ["halted at", "stalled under", "stood off from"], "description": "What the old story says the borer does at sound timber: it halts at the living root, and the party above it stands on a log that holds."},
-    {"card": "move", "id": "armund-rising-stalk", "name": "rising stalk", "known_as": null, "user": "natural", "kind": "heavy", "channel": "pierce", "damage": 3200, "accuracy": 0, "startup": 30, "active": 3, "recovery": 44, "stamina": 18, "cooldown": 360, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "pinned", "ticks": 60, "on_self": false, "chance": 800}], "tells": [{"at": 0, "cue": "armund-pale-ring", "looks_like": "a pale ring lifting on the mat", "specificity": 1}, {"at": 14, "cue": "armund-ring-cracking", "looks_like": "the ring cracking along its length", "specificity": 3}], "lookalike_of": null, "verbs": ["rose under", "held", "drove up into"], "description": "A stalk comes up through the mat under whoever stood still, hard as a post and white as a candle, and closes on him where it stands."},
-    {"card": "move", "id": "armund-mat-hold", "name": "mat hold", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1500, "accuracy": 2, "startup": 14, "active": 2, "recovery": 30, "stamina": 10, "cooldown": 100, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "netted", "ticks": 60, "on_self": false, "chance": 600}], "tells": [{"at": 0, "cue": "armund-pale-ring", "looks_like": "a pale ring lifting on the mat", "specificity": 1}], "lookalike_of": null, "verbs": ["closed on", "drew down", "held"], "description": "Several small stalks close on the ankles of a fighter at once and draw him down into the mat."},
-    {"card": "move", "id": "armund-feeding-stalk", "name": "feeding stalk", "known_as": null, "user": "natural", "kind": "heavy", "channel": "pierce", "damage": 2800, "accuracy": 0, "startup": 28, "active": 2, "recovery": 42, "stamina": 16, "cooldown": 340, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "bleeding", "ticks": 120, "on_self": false, "chance": 500}], "tells": [{"at": 0, "cue": "armund-cord-swelling", "looks_like": "a corner cord swelling and running with white", "specificity": 2}, {"at": 16, "cue": "armund-stalk-bending", "looks_like": "the middle stalk bending toward the raid", "specificity": 3}], "lookalike_of": null, "verbs": ["thrust at", "speared", "drove into"], "description": "A corner cord pushes its sap into the stalks of the middle, and the oldest of them is thrust at the raid like a pike."},
-    {"card": "move", "id": "armund-cord-close", "name": "cord close", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1700, "accuracy": 2, "startup": 14, "active": 2, "recovery": 30, "stamina": 12, "cooldown": 110, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "netted", "ticks": 80, "on_self": false, "chance": 800}], "tells": [{"at": 0, "cue": "armund-cord-swelling", "looks_like": "a corner cord swelling and running with white", "specificity": 2}], "lookalike_of": null, "verbs": ["closed on", "wrapped", "bound"], "description": "The cord a fighter has cut wakes the next along the wall, which closes on him where he stands."},
-    {"card": "move", "id": "armund-corner-cord-wake", "name": "corner cord wake", "known_as": null, "user": "natural", "kind": "area", "channel": "blunt", "damage": 1300, "accuracy": 0, "startup": 18, "active": 3, "recovery": 32, "stamina": 12, "cooldown": 300, "aimable": false, "area": true, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "netted", "ticks": 70, "on_self": false, "chance": 600}], "tells": [{"at": 0, "cue": "armund-cord-swelling", "looks_like": "a corner cord swelling and running with white", "specificity": 2}, {"at": 12, "cue": "armund-corners-rustling", "looks_like": "all four corners of the room rustling at once", "specificity": 3}], "lookalike_of": null, "verbs": ["swept", "bound", "dragged"], "description": "The cords in the corners wake together and sweep the floor of the room toward the middle."},
-    {"card": "move", "id": "armund-cut-cord-starve", "name": "cut cord starve", "known_as": null, "user": "natural", "kind": "area", "channel": "blunt", "damage": 900, "accuracy": 0, "startup": 18, "active": 3, "recovery": 32, "stamina": 12, "cooldown": 300, "aimable": false, "area": true, "min_proficiency": 0, "interruptible": true, "effects": [], "tells": [{"at": 0, "cue": "armund-cord-swelling", "looks_like": "a corner cord swelling and running with white", "specificity": 2}, {"at": 12, "cue": "armund-corner-cord-slack", "looks_like": "a corner cord going slack and grey", "specificity": 3}], "lookalike_of": "armund-corner-cord-wake", "verbs": ["slackened", "withered", "starved"], "description": "What the old story says follows the cutting of a corner cord: the cord goes slack, the stalks of the middle wither, and the raid has only the hall to fight."},
-    {"card": "move", "id": "armund-cap-flush", "name": "cap flush", "known_as": null, "user": "natural", "kind": "area", "channel": "blunt", "damage": 1500, "accuracy": -2, "startup": 26, "active": 3, "recovery": 36, "stamina": 16, "cooldown": 300, "aimable": false, "area": true, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "dust-choked", "ticks": 240, "on_self": false, "chance": 1000}], "tells": [{"at": 0, "cue": "armund-caps-budding", "looks_like": "pale buds pushing up through the mat", "specificity": 2}, {"at": 16, "cue": "armund-caps-opening", "looks_like": "every bud opening at once", "specificity": 3}], "lookalike_of": null, "verbs": ["clouded", "choked", "smothered"], "description": "Caps stand up across the whole floor in a breath and let go together, so that the room is a cloud and nowhere in it is clear."},
-    {"card": "move", "id": "armund-fruiting-press", "name": "fruiting press", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1800, "accuracy": 0, "startup": 16, "active": 2, "recovery": 34, "stamina": 14, "cooldown": 120, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "dazed", "ticks": 100, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "armund-caps-budding", "looks_like": "pale buds pushing up through the mat", "specificity": 2}], "lookalike_of": null, "verbs": ["lifted", "burst under", "broke over"], "description": "A cap pressed up under a fighter's feet from below, lifting him off the mat and breaking over him."},
-    {"card": "move", "id": "armund-spore-jet", "name": "spore jet", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 3400, "accuracy": -2, "startup": 32, "active": 3, "recovery": 44, "stamina": 18, "cooldown": 360, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "armor-cracked", "ticks": 240, "on_self": false, "chance": 1000}], "tells": [{"at": 0, "cue": "armund-heart-stalk-shaking", "looks_like": "the black stalk in the middle shaking", "specificity": 2}, {"at": 20, "cue": "armund-jet-gathering", "looks_like": "one cap swelling over the heart stalk", "specificity": 3}], "lookalike_of": null, "verbs": ["drove a jet into", "rotted into", "spat at"], "description": "One huge cap over the heart stalk squeezes its rot into a single jet down the raid's front rank, and armour it strikes goes soft."},
-    {"card": "weapon", "id": "jawblock-greataxe", "name": "Jawblock Greataxe", "type": "greataxe", "floor": 34, "rarity": "rare", "power": 12, "channel": "slash", "accuracy": -2, "penetration": 300, "durability": 360, "encumbrance": 12, "upgrade_cap": 5, "buy_price": null, "sell_price": 41000, "sources": [{"how": "boss-reward", "from": "great-borer"}], "flavor": "A greataxe hafted in a block of the Great Borer's brown jaw, the cutting edge ground along the grain where the jaw bit through the Door Log, so heavy in the head that it carries itself through a swing and leaves the arm to guide it."}
+    {
+      "card": "monster",
+      "id": "shelf-conk",
+      "name": "Shelf Conk",
+      "plural": "Shelf Conks",
+      "floor": 34,
+      "zones": [
+        "the-trunk-road",
+        "the-fallen-giant",
+        "bracket-stair"
+      ],
+      "level": 38,
+      "role": "guardian",
+      "body": "fungus",
+      "bulk": 1200,
+      "attributes": {
+        "might": 12,
+        "agility": 3,
+        "endurance": 15,
+        "perception": 10,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "shelf-conk-pores",
+          "name": "pores",
+          "type": "fungus-puff",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 3,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "shelf-conk-cone-spit",
+        "shelf-conk-full-jet"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Never leaves the flank of its trunk and spits at whoever stands nearest it, slowly and without end; a fighter who steps back out of the length of the cone is let be."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "cap",
+          "drop": "shelf-conk-s-bracket",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "conk-shaving",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "bracket-shard",
+          "chance": 300,
+          "quantity": 1
+        }
+      ],
+      "col_min": 56200,
+      "col_max": 57800,
+      "world": {
+        "hp": 1824,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bracket of grey wood-flesh as wide as a door, standing out from the shaded flank of a fallen trunk at the height of a chest, with the bark round it scoured clean in a ring and the leaves below it dusted white. It has lived on the dead oak since the oak fell, and has spat at everything that has come near the trunk.",
+      "tell": "It cannot move and spits only at what is nearest, so a ring of scoured bark on a trunk marks where its cone falls; every jet fogs the breath, and a bracket cut off the trunk spits no more.",
+      "verbs": [
+        "spat at",
+        "fogged",
+        "dusted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "giant-puffball",
+      "name": "Giant Puffball",
+      "plural": "Giant Puffballs",
+      "floor": 34,
+      "zones": [
+        "the-noon-lane",
+        "the-cap-groves"
+      ],
+      "level": 38,
+      "role": "ambusher",
+      "body": "fungus",
+      "bulk": 1500,
+      "attributes": {
+        "might": 6,
+        "agility": 2,
+        "endurance": 14,
+        "perception": 4,
+        "will": 4,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "giant-puffball-skin",
+          "name": "skin",
+          "type": "fungus-puff",
+          "power": 3,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "giant-puffball-burst-cloud",
+        "giant-puffball-ripe-puff"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 100,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Does nothing while nothing is within its reach, and lets go its cloud on the first that comes; it has no other way of fighting and no way of following."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "puffball-skin",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "puffball-spore-sac",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 56600,
+      "col_max": 58200,
+      "world": {
+        "hp": 1824,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A puffball the size of a cart wheel sitting in a gap in the canopy where the windthrow let the light in, white and firm while it is young and the colour of old paper when it is ripe. Flies will not settle on a ripe one, and it does nothing for as long as nothing touches it.",
+      "tell": "Keep out of its reach: it waits for someone to come within it and then lets go one cloud that fogs everyone there. A ripe one is the colour of old paper with a dimple in the crown and a hair crack across it.",
+      "verbs": [
+        "clouded",
+        "choked",
+        "dusted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "carrion-horn",
+      "name": "Carrion Horn",
+      "plural": "Carrion Horns",
+      "floor": 34,
+      "zones": [
+        "the-noon-lane",
+        "the-windfall"
+      ],
+      "level": 38,
+      "role": "fodder",
+      "body": "fungus",
+      "bulk": 700,
+      "attributes": {
+        "might": 5,
+        "agility": 3,
+        "endurance": 10,
+        "perception": 12,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "carrion-horn-cap",
+          "name": "cap",
+          "type": "fungus-puff",
+          "power": 2,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "carrion-horn-slime-spatter",
+        "carrion-horn-calling-stink"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 300,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Does little itself and keeps to the stalk it grows from; its smell is the fight, since what it draws comes down on the fighter nearest to it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "horn-stalk-pith",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 56000,
+      "col_max": 57200,
+      "world": {
+        "hp": 1824,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A stinkhorn, a stalk white as a candle topped with a cap of olive slime that smells of a dead deer, growing wherever something has died on the floor of the wood. The flies and beetles of the log come to it in numbers, and so does whatever hunts by smell.",
+      "tell": "The smell comes before the sight, and so does a column of flies standing over a place where nothing has died. Cut the stalk and the Horn is done; the wolf that its stink brings is the fight.",
+      "verbs": [
+        "spattered",
+        "fouled",
+        "stank over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "black-bootlace",
+      "name": "Black Bootlace",
+      "plural": "Black Bootlaces",
+      "floor": 34,
+      "zones": [
+        "the-windfall",
+        "the-cap-groves",
+        "bracket-stair"
+      ],
+      "level": 39,
+      "role": "ambusher",
+      "body": "fungus",
+      "bulk": 900,
+      "attributes": {
+        "might": 11,
+        "agility": 4,
+        "endurance": 13,
+        "perception": 8,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "black-bootlace-fruit",
+          "name": "fruit",
+          "type": "fungus-puff",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "black-bootlace-patch-close",
+        "black-bootlace-tightening-cord"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 400,
+        "retreat_below": 400,
+        "focus": "weakest",
+        "notes": "Lies under the litter and closes its cords on a patch of ground at once, then tightens on whoever is held; a hard cut loosens it and it lets go."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "bootlace-cord",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "bootlace-core",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 57000,
+      "col_max": 58600,
+      "world": {
+        "hp": 1872,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Black cords as thick as a finger that run under the litter between the trunks, whose fruit is the honey-coloured stalks that stand in clumps at the foot of the logs. It kills the standing lime from the roots and eats what dies on its cords.",
+      "tell": "A clump of honey-coloured stalks at the foot of a log, and a patch of litter with no seedling in it, mean cords underneath; a white fan that smells of mushroom lies under a peeled corner of bark. Hold still and the cords only hold; strain against them and they tighten.",
+      "verbs": [
+        "bound",
+        "tightened on",
+        "closed on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "glowrot",
+      "name": "Glowrot",
+      "plural": "Glowrots",
+      "floor": 34,
+      "zones": [
+        "the-noon-lane",
+        "the-windfall",
+        "the-door-log",
+        "bracket-stair"
+      ],
+      "level": 38,
+      "role": "fodder",
+      "body": "fungus",
+      "bulk": 400,
+      "attributes": {
+        "might": 4,
+        "agility": 3,
+        "endurance": 9,
+        "perception": 8,
+        "will": 5,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "glowrot-dust-pores",
+          "name": "dust pores",
+          "type": "fungus-puff",
+          "power": 2,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "glowrot-clinging-dust",
+        "glowrot-glow-haze"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 250,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in the soft white wood of a lime log and dusts whoever comes near it; weak in itself, it is the one a party leaves for last, and the one that has marked someone for the others."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "glowrot-punk",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 55900,
+      "col_max": 57000,
+      "world": {
+        "hp": 1824,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A cold green glow in soft white lime, spreading in the wood of a log that is going to punk, whose dust is its spore. The pickers cut the punk for their jars, and by night every log that is going soft shows as a pale green length.",
+      "tell": "By day the log is pale and wet and takes a thumb like cheese, and a glow at the height of a knee is not a jar; wipe the dust off a sleeve with moss, for a fighter who wears it is struck more easily for a spell.",
+      "verbs": [
+        "dusted",
+        "smeared",
+        "hazed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "log-borer",
+      "name": "Log Borer",
+      "plural": "Log Borers",
+      "floor": 34,
+      "zones": [
+        "the-trunk-road",
+        "the-fallen-giant",
+        "the-door-log",
+        "bracket-stair"
+      ],
+      "level": 39,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 1000,
+      "attributes": {
+        "might": 14,
+        "agility": 4,
+        "endurance": 14,
+        "perception": 8,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "log-borer-jaws",
+          "name": "jaws",
+          "type": "mandible-grind",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "log-borer-trunk-burst",
+        "log-borer-jaw-block-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies inside a trunk and bursts out of it under the party's feet, then bites; once out it is slow, and it does not go back into the wood."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": "log-borer-s-jaw-block",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "borer-grub-hide",
+          "chance": 580,
+          "quantity": 1
+        },
+        {
+          "item": "borer-jaw-plate",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 57400,
+      "col_max": 59000,
+      "world": {
+        "hp": 1872,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale grub the length of a man's leg, with a head like a block of brown jaw, that eats the heart out of the great fallen trunks until they are shells of bark. It has no armour, and nothing that keeps to the dry wood is as heavy.",
+      "tell": "Fresh frass heaped at the foot of a trunk, pale as flour, and a ticking in the wood under the palm that stops a breath before the burst. Once it is out it is slow, so give it the first blow of the bite and take the next.",
+      "verbs": [
+        "bit",
+        "crushed",
+        "burst out under"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dead-wood-tusker",
+      "name": "Dead-Wood Tusker",
+      "plural": "Dead-Wood Tuskers",
+      "floor": 34,
+      "zones": [
+        "the-windfall"
+      ],
+      "level": 39,
+      "role": "bruiser",
+      "body": "tusker",
+      "bulk": 1100,
+      "attributes": {
+        "might": 16,
+        "agility": 6,
+        "endurance": 16,
+        "perception": 8,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dead-wood-tusker-tusks",
+          "name": "tusks",
+          "type": "boar-tusk",
+          "power": 8,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "dead-wood-tusker-long-charge",
+        "dead-wood-tusker-turning-toss"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Roots alone in the rotten logs of the windfall and charges the first fighter it finds once, long and straight, turning slowly after; it keeps to the ground and does not climb."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "tusker-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "worn-tusker-tusk",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 58200,
+      "col_max": 60200,
+      "world": {
+        "hp": 1872,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A lone old boar that roots in the rotten logs of the windfall for the grubs of the borers, with tusks worn flat from it. The logs it has worked lie split open like loaves, with pale grubs shining in the wet.",
+      "tell": "Step out of the line of the charge and the boar has to turn before it comes again, which is two free blows; the second blow of the turn is the swing of the tusks, so do not linger. It cannot climb, and the trunk-tops are out of its reach.",
+      "verbs": [
+        "gored",
+        "tossed",
+        "ran over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "truffle-boar",
+      "name": "Truffle Boar",
+      "plural": "Truffle Boars",
+      "floor": 34,
+      "zones": [
+        "the-cap-groves"
+      ],
+      "level": 38,
+      "role": "pack-hunter",
+      "body": "boar",
+      "bulk": 800,
+      "attributes": {
+        "might": 12,
+        "agility": 8,
+        "endurance": 13,
+        "perception": 12,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "truffle-boar-tusks",
+          "name": "tusks",
+          "type": "boar-tusk",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "truffle-boar-cord-flick",
+        "truffle-boar-puffball-toss"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Goes in threes and fights with what it roots up as much as with its tusks: a cord, a puffball, a cloud of spore thrown at the fighter in front; hurt, it breaks off and goes on rooting."
+      },
+      "group_min": 3,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "boar-bristle",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "digging-tusk",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 56800,
+      "col_max": 58400,
+      "world": {
+        "hp": 1824,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A sounder of three that digs the fungus out of the litter in the groves and under the oaks, with yellow dust on the snouts and neat cups left behind in a row with puffball skins in them. What they root up is not always food.",
+      "tell": "Neat cups in the litter in a row with puffball skins in them, and yellow dust on a snout, mean a sounder is near. Watch the tusks: a cord or a puffball on them is about to be thrown, and the fight is also with the fungus they turn.",
+      "verbs": [
+        "gored",
+        "rooted at",
+        "tossed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "windfall-wolf",
+      "name": "Windfall Wolf",
+      "plural": "Windfall Wolves",
+      "floor": 34,
+      "zones": [
+        "the-noon-lane",
+        "the-trunk-road",
+        "the-fallen-giant"
+      ],
+      "level": 39,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 800,
+      "attributes": {
+        "might": 13,
+        "agility": 16,
+        "endurance": 13,
+        "perception": 15,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "windfall-wolf-fangs",
+          "name": "fangs",
+          "type": "trail-wolf-fangs",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "windfall-wolf-trunk-drop",
+        "windfall-wolf-trunk-rake"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 600,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Holds the high trunk and comes down on whoever stands at the edge of the party, one bite, then goes back up; hurt, it takes to the trunk-tops for good."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": "windfall-wolf-s-tooth",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "windfall-wolf-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "windfall-wolf-fang",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 58000,
+      "col_max": 60000,
+      "world": {
+        "hp": 1872,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey wolf that runs the tops of the fallen giants, above the litter and the cords, where nothing can follow it but another wolf. The trunk-tops are the only level ground on the floor, and at night the pack uses the road the pickers use by day.",
+      "tell": "A trickle of bark dust from the top of a trunk with no wind, and a scratch along the wood, mean a wolf is above you. It comes down on the one at the edge of the party and goes straight back, so keep the edge covered.",
+      "verbs": [
+        "bit",
+        "dropped on",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hollow-bat",
+      "name": "Hollow Bat",
+      "plural": "Hollow Bats",
+      "floor": 34,
+      "zones": [
+        "the-trunk-road",
+        "the-cap-groves",
+        "the-fallen-giant",
+        "the-door-log",
+        "bracket-stair"
+      ],
+      "level": 38,
+      "role": "swarm",
+      "body": "bat",
+      "bulk": 200,
+      "attributes": {
+        "might": 6,
+        "agility": 17,
+        "endurance": 7,
+        "perception": 14,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hollow-bat-fangs",
+          "name": "fangs",
+          "type": "bat-fangs",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "hollow-bat-rear-dive",
+        "hollow-bat-streaming-bite"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 550,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Roosts inside a hollow trunk in numbers and leaves it by the far end when the trunk is struck, coming at the party from behind; each bat bites and goes, and none stays to be fought."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "hollow-bat-wing",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "hollow-bat-claw",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 55900,
+      "col_max": 57000,
+      "world": {
+        "hp": 1824,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bat of the hollow trunks, roosting inside them by the hundred so that a trunk with bats in it hums under a hand. They hunt the log gnats over the road at dusk and sleep through the day in the dark of the wood.",
+      "tell": "A hum under the palm and black droppings like rice at a hole mean a roost; strike the trunk and it rings, and the bats leave by the far end and come at the party from behind. Wrap the maul in bark cloth and go round.",
+      "verbs": [
+        "bit",
+        "dived at",
+        "buffeted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cone-ape",
+      "name": "Cone Ape",
+      "plural": "Cone Apes",
+      "floor": 34,
+      "zones": [
+        "bracket-stair"
+      ],
+      "level": 38,
+      "role": "skirmisher",
+      "body": "giant",
+      "bulk": 1200,
+      "attributes": {
+        "might": 12,
+        "agility": 12,
+        "endurance": 11,
+        "perception": 10,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cone-ape-thrown-cones",
+          "name": "thrown cones",
+          "type": "thrown-limb",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "cone-ape-bark-slab",
+        "cone-ape-cone-volley"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 450,
+        "retreat_below": 450,
+        "focus": "nearest",
+        "notes": "Sits at the head of a flight and throws what the stair gives it, cones and bark and anything it can lift; hurt, it falls back up the stair and does not come down after the party."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "cone-ape-fur",
+          "chance": 550,
+          "quantity": 1
+        }
+      ],
+      "col_min": 56400,
+      "col_max": 57600,
+      "world": {
+        "hp": 1824,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A young ape of the cedar floor above that came down the stair after a falling cone and is living badly on it, on cedar cones and bark and nothing else it has found. Its bark is the call of a floor where every glade is the glade before.",
+      "tell": "It throws from the landing above and is out of reach, so shield the front of the file and climb; alone it does nothing but throw, and the red strings hung on the landings are no part of it.",
+      "verbs": [
+        "pelted",
+        "hurled bark at",
+        "threw cones at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stair-wolf",
+      "name": "Stair Wolf",
+      "plural": "Stair Wolves",
+      "floor": 34,
+      "zones": [
+        "bracket-stair"
+      ],
+      "level": 39,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 750,
+      "attributes": {
+        "might": 12,
+        "agility": 15,
+        "endurance": 12,
+        "perception": 15,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stair-wolf-fangs",
+          "name": "fangs",
+          "type": "trail-wolf-fangs",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "stair-wolf-last-man-bite",
+        "stair-wolf-turn-snap"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 550,
+        "retreat_below": 400,
+        "focus": "weakest",
+        "notes": "Waits at the turn of the stair and takes the last fighter of the file, then falls back out of sight round the turn; it never comes with the party in order."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "stair-wolf-ruff",
+          "chance": 550,
+          "quantity": 1
+        }
+      ],
+      "col_min": 57600,
+      "col_max": 59000,
+      "world": {
+        "hp": 1872,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A tail wolf of the cedar floor above that followed a party down the stair and stayed, thin and grey and scarred from the landings, eating what the apes leave on them. It waits at a turn because a turn is where a file comes apart.",
+      "tell": "It never shows itself to the front of the file: the last in line is the one it wants, so close the file up at every turn and shield the rear. When the lip lifts, it is on the way.",
+      "verbs": [
+        "bit",
+        "took",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "great-borer",
+      "title": "Great Borer",
+      "floor": 34,
+      "room": "the-door-log",
+      "creature": {
+        "id": "great-borer",
+        "name": "Great Borer",
+        "plural": "Great Borers",
+        "floor": 34,
+        "zones": [
+          "the-door-log"
+        ],
+        "level": 38,
+        "role": "field-boss",
+        "body": "insect",
+        "bulk": 3200,
+        "attributes": {
+          "might": 18,
+          "agility": 8,
+          "endurance": 18,
+          "perception": 10,
+          "will": 14,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "great-borer-jaws",
+            "name": "jaws",
+            "type": "mandible",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 250
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "great-borer-under-burst",
+          "great-borer-gallery-gnaw",
+          "great-borer-shield-bite",
+          "great-borer-anvil-slam",
+          "great-borer-root-halt"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Bores under the trunk the party stands on and comes up where the ticking stopped; once its galleries are gone it fights above ground, slowly, and does not leave the Door Log."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "great-borer-s-jaw",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 6384,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A borer the size of a hog, pale as a root, with a head like an anvil of brown jaw, that has hollowed the Door Log from end to end until it is a shell of bark with the door of the tower at its inner end. It is not seen coming: the party hears it tick in the wood, and then it stands on air.",
+        "tell": "The ticking in the log stops a breath before it comes up through the footing. Sound timber does not hold it: it goes under a living root as it goes under a rotten log. Break the head and the jaw comes away whole.",
+        "verbs": [
+          "burst up under",
+          "bit through",
+          "slammed"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Heartwood",
+          "moves": [
+            "great-borer-under-burst",
+            "great-borer-gallery-gnaw"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "It is not seen at all: it bores beneath the trunk the party stands on, gnaws the log from under one fighter's feet and, where the ticking stopped, bursts up through the footing so that the party stands on a log that is not there."
+        },
+        {
+          "below": 450,
+          "pattern": "Open Ground",
+          "moves": [
+            "great-borer-shield-bite",
+            "great-borer-anvil-slam"
+          ],
+          "adds": {
+            "monster": "log-borer",
+            "count": 1,
+            "per_raiders": 4
+          },
+          "status": null,
+          "behavior": "Its galleries are behind it and it comes up into the open and fights above ground, slow, with a bite that goes through a shield and a head thrown down like a maul, while the log borers that shared its galleries come out of the shells beside it."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Dry Log",
+        "moves": [
+          "great-borer-root-halt"
+        ]
+      },
+      "reward": "jawblock-greataxe",
+      "recommended_party": 8,
+      "recommended_level": 39
+    },
+    {
+      "card": "boss",
+      "id": "armund-the-underroot",
+      "title": "Armund The Underroot",
+      "floor": 34,
+      "room": "the-mat",
+      "creature": {
+        "id": "armund-the-underroot",
+        "name": "Armund The Underroot",
+        "plural": "Armund The Underroots",
+        "floor": 34,
+        "zones": [
+          "the-mat"
+        ],
+        "level": 39,
+        "role": "field-boss",
+        "body": "fungus",
+        "bulk": 11000,
+        "attributes": {
+          "might": 18,
+          "agility": 6,
+          "endurance": 19,
+          "perception": 12,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "armund-the-underroot-stalks",
+            "name": "stalks",
+            "type": "claw",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 200
+          },
+          {
+            "id": "armund-the-underroot-spore",
+            "name": "spore",
+            "type": "spore",
+            "power": 6,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 50
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 6,
+          "fire": 0
+        },
+        "moves": [
+          "armund-rising-stalk",
+          "armund-mat-hold",
+          "armund-feeding-stalk",
+          "armund-cord-close",
+          "armund-corner-cord-wake",
+          "armund-cut-cord-starve",
+          "armund-cap-flush",
+          "armund-fruiting-press",
+          "armund-spore-jet"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Is the floor of the room, and fights the whole raid from every side of it at once; he does not move and cannot be left, and his cords do not stop at the room's edge."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-cord",
+            "drop": "armund-s-cord",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 16848,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "One honey fungus whose black cords run under every log of the floor and whose fruit is the groves and the honey-coloured stalks along the road; in the Mat at the top of the Hollow Bole he is the floor of the room, and the pale stalks that stand up out of him are his hands. His oldest stalk stands in the middle of the room, black as a post.",
+        "tell": "A pale ring lifts on the mat a breath before a stalk comes up under whoever is standing still, so keep moving. Nothing in the room is separate from the rest: cut a corner cord and the next wakes and closes on the cutter. Break the heart stalk in the middle, the oldest, and a cord comes away whole.",
+        "verbs": [
+          "rose under",
+          "closed on",
+          "clouded"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Mat",
+          "moves": [
+            "armund-rising-stalk",
+            "armund-mat-hold"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The mat is the floor: pale stalks rise under whoever stands still and hold him, and the raid fights a whole hall that has no front and no back."
+        },
+        {
+          "below": 650,
+          "pattern": "The Cords",
+          "moves": [
+            "armund-feeding-stalk",
+            "armund-cord-close",
+            "armund-corner-cord-wake"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The black cords at the room's corners wake and feed the stalks of the middle; each cut wakes the next along the wall, which closes on whoever cut it."
+        },
+        {
+          "below": 300,
+          "pattern": "The Fruiting",
+          "moves": [
+            "armund-spore-jet",
+            "armund-fruiting-press",
+            "armund-cap-flush"
+          ],
+          "adds": {
+            "monster": "shelf-conk",
+            "count": 1,
+            "per_raiders": 6
+          },
+          "status": null,
+          "behavior": "Hurt past a third, he puts up caps across the whole floor at once and the room fills with spore, while the brackets stand up out of the mat to spit at the nearest of the raid."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Cut Cord",
+        "moves": [
+          "armund-cut-cord-starve"
+        ]
+      },
+      "reward": "black-cord-flail",
+      "recommended_party": 20,
+      "recommended_level": 39
+    },
+    {
+      "card": "move",
+      "id": "shelf-conk-cone-spit",
+      "name": "cone of spore",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "shelf-conk-bark-ring",
+          "looks_like": "the bark round the bracket scoured clean in a ring",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "shelf-conk-pores-whitening",
+          "looks_like": "the pores along the lip of the bracket turning white",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spat at",
+        "fogged",
+        "coned"
+      ],
+      "description": "A short cone of dry spore thrown at the nearest fighter from the lip of the bracket, thick enough to fog the breath and carrying no farther than a long pace."
+    },
+    {
+      "card": "move",
+      "id": "shelf-conk-full-jet",
+      "name": "full jet",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": -2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "shelf-conk-bark-ring",
+          "looks_like": "the bark round the bracket scoured clean in a ring",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "shelf-conk-lip-drawing-in",
+          "looks_like": "the lip of the bracket drawing in on itself",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "shelf-conk-underside-swelling",
+          "looks_like": "the underside of the bracket swelling like a fist",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove a jet into",
+        "fogged",
+        "spat at"
+      ],
+      "description": "The whole bracket squeezed at once into one jet that takes the breath out of whoever stands at the end of it; it comes slowly, and it comes again."
+    },
+    {
+      "card": "move",
+      "id": "giant-puffball-burst-cloud",
+      "name": "burst cloud",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 400,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "giant-puffball-crown-dimple",
+          "looks_like": "the crown dimpling where the paper has gone thin",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "giant-puffball-hair-crack",
+          "looks_like": "a hair crack opening across the crown",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clouded",
+        "choked",
+        "burst over"
+      ],
+      "description": "One cloud let go all round at once by the ball that has been touched or trodden: everyone within the reach of it is choked, and the ball is a sack of dust after."
+    },
+    {
+      "card": "move",
+      "id": "giant-puffball-ripe-puff",
+      "name": "ripe puff",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "giant-puffball-crown-dimple",
+          "looks_like": "the crown dimpling where the paper has gone thin",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "puffed at",
+        "dusted",
+        "choked"
+      ],
+      "description": "A puff squeezed out of the cracked crown of a ripe ball by a boot or a haft, thick enough to choke one fighter and not enough to empty the ball."
+    },
+    {
+      "card": "move",
+      "id": "carrion-horn-slime-spatter",
+      "name": "slime spatter",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "fly-bitten",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "carrion-horn-flies-standing",
+          "looks_like": "a column of flies standing over a place where nothing has died",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "carrion-horn-cap-running",
+          "looks_like": "the olive slime running down the stalk",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spattered",
+        "fouled",
+        "slimed"
+      ],
+      "description": "Olive slime thrown from the cap with a flick of the stalk, thick with spore and with the flies that follow it on to the fighter it lands on."
+    },
+    {
+      "card": "move",
+      "id": "carrion-horn-calling-stink",
+      "name": "calling stink",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 600,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "fly-bitten",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "summon",
+          "monster": "windfall-wolf",
+          "count": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "carrion-horn-flies-standing",
+          "looks_like": "a column of flies standing over a place where nothing has died",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "carrion-horn-stalk-swelling",
+          "looks_like": "the stalk swelling white under the cap",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stank over",
+        "fouled",
+        "called on"
+      ],
+      "description": "The cap lets go the whole of its smell at once, strong enough to reach the trunk tops, and whatever hunts by smell leaves the ridge and comes down to see."
+    },
+    {
+      "card": "move",
+      "id": "black-bootlace-patch-close",
+      "name": "patch close",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 3,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 360,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-bootlace-bare-patch",
+          "looks_like": "a patch of litter with no seedling in it",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "black-bootlace-litter-lifting",
+          "looks_like": "the litter lifting over the cords like a held breath",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed on",
+        "bound",
+        "caught"
+      ],
+      "description": "Every cord under the patch closes at once on the ankles standing on it, so that the whole party is held where it stands."
+    },
+    {
+      "card": "move",
+      "id": "black-bootlace-tightening-cord",
+      "name": "tightening cord",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-bootlace-bare-patch",
+          "looks_like": "a patch of litter with no seedling in it",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drew in on",
+        "tightened on",
+        "hobbled"
+      ],
+      "description": "A cord that has closed draws in as its prisoner shifts, tightening on the ankle with every step until the leg gives."
+    },
+    {
+      "card": "move",
+      "id": "glowrot-clinging-dust",
+      "name": "clinging dust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "glowrot-knee-glow",
+          "looks_like": "a green glow at the height of a knee",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "glowrot-pale-wet-wood",
+          "looks_like": "the log pale and wet and soft as cheese",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dusted",
+        "smeared",
+        "lit up"
+      ],
+      "description": "Wet dust of rotten lime thrown from the log, which sticks to a sleeve and a collar and glows there in the dim so that the one wearing it is plain to every eye."
+    },
+    {
+      "card": "move",
+      "id": "glowrot-glow-haze",
+      "name": "glow haze",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 900,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 3,
+      "recovery": 26,
+      "stamina": 8,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "glowrot-knee-glow",
+          "looks_like": "a green glow at the height of a knee",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hazed",
+        "fogged",
+        "glowed over"
+      ],
+      "description": "A thin green haze of spore let go over the near side of the whole log, cold and harmless but for the breath it fogs."
+    },
+    {
+      "card": "move",
+      "id": "log-borer-trunk-burst",
+      "name": "trunk burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 150,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "log-borer-ticking-stops",
+          "looks_like": "the ticking in the wood stopping",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "log-borer-frass-sliding",
+          "looks_like": "pale frass sliding down the foot of the trunk",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "log-borer-bark-bulging",
+          "looks_like": "the bark of the trunk bulging out like a blister",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst out under",
+        "threw down",
+        "hurled"
+      ],
+      "description": "The borer bursts out through the side of the trunk the party stands on or beside, and the footing goes with the wood."
+    },
+    {
+      "card": "move",
+      "id": "log-borer-jaw-block-bite",
+      "name": "jaw block bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 14,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "log-borer-brown-jaw-gaping",
+          "looks_like": "the brown block of its jaw gaping",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "log-borer-grub-rearing",
+          "looks_like": "the pale length of the grub rearing back",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "crushed",
+        "gnawed"
+      ],
+      "description": "The block of jaw that hollowed the trunk comes down on one fighter in a single bite, and the grub is slow to draw back from it."
+    },
+    {
+      "card": "move",
+      "id": "dead-wood-tusker-long-charge",
+      "name": "long charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dead-wood-tusker-head-low",
+          "looks_like": "the head dropped low to the log",
+          "specificity": 1
+        },
+        {
+          "at": 20,
+          "cue": "dead-wood-tusker-hooves-digging",
+          "looks_like": "the forehooves digging into the litter",
+          "specificity": 2
+        },
+        {
+          "at": 32,
+          "cue": "dead-wood-tusker-flat-tusks-set",
+          "looks_like": "the flat tusks set in a line at the party",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged down",
+        "tossed",
+        "ran over"
+      ],
+      "description": "One charge in a straight line down the length of the trunk-side, ending in a toss of the head, after which the boar must turn its weight round a pace at a time."
+    },
+    {
+      "card": "move",
+      "id": "dead-wood-tusker-turning-toss",
+      "name": "turning toss",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dead-wood-tusker-slow-swing",
+          "looks_like": "the shoulders swinging slowly round",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "dead-wood-tusker-tusks-sweeping",
+          "looks_like": "the flat tusks sweeping low across the litter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "tossed",
+        "hooked"
+      ],
+      "description": "The tusks swung low across the litter on the turn, to catch the fighter who has stepped aside and stayed too near."
+    },
+    {
+      "card": "move",
+      "id": "truffle-boar-cord-flick",
+      "name": "cord flick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "truffle-boar-snout-in-the-litter",
+          "looks_like": "the snout buried to the eyes in the litter",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "truffle-boar-cord-lifting",
+          "looks_like": "a black cord lifting out of the litter on a tusk",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flicked a cord at",
+        "snared",
+        "tore up under"
+      ],
+      "description": "A cord torn up by the roots with the tusks and flicked across the party's ankles, closing on whatever it lands on."
+    },
+    {
+      "card": "move",
+      "id": "truffle-boar-puffball-toss",
+      "name": "puffball toss",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": -2,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 150,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "truffle-boar-snout-in-the-litter",
+          "looks_like": "the snout buried to the eyes in the litter",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "truffle-boar-skin-on-the-tusks",
+          "looks_like": "a puffball skin hanging from the tusks",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tossed a puffball at",
+        "burst a cap on",
+        "clouded"
+      ],
+      "description": "A puffball rooted up whole and thrown with the head, bursting on the first fighter it meets and fogging the breath of those beside him."
+    },
+    {
+      "card": "move",
+      "id": "windfall-wolf-trunk-drop",
+      "name": "trunk drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "windfall-wolf-bark-dust-falling",
+          "looks_like": "bark dust trickling from the top of a trunk with no wind",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "windfall-wolf-haunches-gathered",
+          "looks_like": "the haunches gathered at the trunk edge above the party",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "windfall-wolf-lip-lifting",
+          "looks_like": "the lip lifting off the long teeth",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "bit",
+        "tore at"
+      ],
+      "description": "The wolf comes down from the trunk top on the fighter at the edge of the party, one bite at the shoulder and neck, and is up the bark again before the rest have turned."
+    },
+    {
+      "card": "move",
+      "id": "windfall-wolf-trunk-rake",
+      "name": "trunk rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "windfall-wolf-bark-dust-falling",
+          "looks_like": "bark dust trickling from the top of a trunk with no wind",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "raked",
+        "hamstrung"
+      ],
+      "description": "A snap and a raking pull at the back of a knee as it goes along the trunk-side, so that the fighter bitten cannot keep step with the party."
+    },
+    {
+      "card": "move",
+      "id": "hollow-bat-rear-dive",
+      "name": "rear dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hollow-bat-hum-stopped",
+          "looks_like": "the hum in the trunk stopping",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "hollow-bat-wings-folding",
+          "looks_like": "wings folding in the dark behind the party",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dived at",
+        "bit",
+        "nicked"
+      ],
+      "description": "A bat comes out of the far end of the trunk and down on the back of a fighter who has already passed it, one bite and away."
+    },
+    {
+      "card": "move",
+      "id": "hollow-bat-streaming-bite",
+      "name": "streaming bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hollow-bat-hum-stopped",
+          "looks_like": "the hum in the trunk stopping",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "hollow-bat-droppings-falling",
+          "looks_like": "black droppings falling like rice from the hole",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "hollow-bat-roost-emptying",
+          "looks_like": "the whole roost leaving the hole in one rush",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "streamed over",
+        "bit",
+        "buffeted"
+      ],
+      "description": "The roost leaves its trunk in a rush, and the first bats through bite the head of whoever is nearest the hole while the rest go round the party in the dark."
+    },
+    {
+      "card": "move",
+      "id": "cone-ape-bark-slab",
+      "name": "bark slab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": -2,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cone-ape-arm-raised-with-bark",
+          "looks_like": "an arm raised with a slab of bark",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "cone-ape-slab-swinging-back",
+          "looks_like": "the slab swinging back over the shoulder",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hurled bark at",
+        "flung a slab at",
+        "struck"
+      ],
+      "description": "A slab of stair-bark torn from the wall and thrown with both arms from the landing above, hard enough to dent a helm."
+    },
+    {
+      "card": "move",
+      "id": "cone-ape-cone-volley",
+      "name": "cone volley",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 6,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cone-ape-hand-full-of-cones",
+          "looks_like": "a hand full of cones",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pelted",
+        "threw cones at",
+        "rained on"
+      ],
+      "description": "A handful of cones thrown one after another down the flight at the nearest fighter, each small and the whole of them a rain."
+    },
+    {
+      "card": "move",
+      "id": "stair-wolf-last-man-bite",
+      "name": "last man bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-wolf-head-low-at-the-turn",
+          "looks_like": "the head low at the turn of the stair",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "stair-wolf-ears-pinned",
+          "looks_like": "the ears pinned flat to the skull",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "stair-wolf-lip-rising",
+          "looks_like": "the lip rising off the long teeth",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "took",
+        "tore at"
+      ],
+      "description": "From the turn of the stair the wolf takes the last fighter of the file, one bite at the thigh, and is back round the turn before the others have faced it."
+    },
+    {
+      "card": "move",
+      "id": "stair-wolf-turn-snap",
+      "name": "turn snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-wolf-head-low-at-the-turn",
+          "looks_like": "the head low at the turn of the stair",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "nipped",
+        "tripped"
+      ],
+      "description": "A snap at the heel as the file climbs past the turn, hard enough to take the footing from the fighter at its tail."
+    },
+    {
+      "card": "move",
+      "id": "great-borer-under-burst",
+      "name": "under burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": -2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-borer-ticking-stops",
+          "looks_like": "the ticking in the log stopping",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "great-borer-bark-ridge",
+          "looks_like": "a ridge running under the bark toward the party",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst up under",
+        "threw down",
+        "split the log under"
+      ],
+      "description": "It comes up through the log under the party's feet in one burst, and what was footing is splinters."
+    },
+    {
+      "card": "move",
+      "id": "great-borer-gallery-gnaw",
+      "name": "gallery gnaw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-borer-frass-falling",
+          "looks_like": "pale frass sifting down from the underside of the trunk",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "great-borer-wood-sagging",
+          "looks_like": "the wood sagging under one fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gnawed",
+        "bit through",
+        "hollowed"
+      ],
+      "description": "The jaws take the log away from under one fighter's feet, a bite at a time, until he is standing on bark."
+    },
+    {
+      "card": "move",
+      "id": "great-borer-shield-bite",
+      "name": "shield bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 220,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-borer-head-plate-lowering",
+          "looks_like": "the anvil of the head lowering",
+          "specificity": 1
+        },
+        {
+          "at": 20,
+          "cue": "great-borer-jaws-opening",
+          "looks_like": "the brown jaws opening wider than a shield",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit through",
+        "crushed",
+        "tore through"
+      ],
+      "description": "A bite that goes through a shield and the arm behind it, taken slowly and ending with the jaws shut on the splinters of what they held."
+    },
+    {
+      "card": "move",
+      "id": "great-borer-anvil-slam",
+      "name": "anvil slam",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-borer-head-plate-lowering",
+          "looks_like": "the anvil of the head lowering",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slammed",
+        "struck",
+        "drove down on"
+      ],
+      "description": "The flat of the head brought down on the nearest fighter like a maul, with the weight of the whole pale length behind it."
+    },
+    {
+      "card": "move",
+      "id": "great-borer-root-halt",
+      "name": "root halt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": -2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-borer-ticking-stops",
+          "looks_like": "the ticking in the log stopping",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "great-borer-ticking-at-the-root",
+          "looks_like": "the ticking stopping at the foot of a living root and not going on",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "great-borer-under-burst",
+      "verbs": [
+        "halted at",
+        "stalled under",
+        "stood off from"
+      ],
+      "description": "What the old story says the borer does at sound timber: it halts at the living root, and the party above it stands on a log that holds."
+    },
+    {
+      "card": "move",
+      "id": "armund-rising-stalk",
+      "name": "rising stalk",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "armund-pale-ring",
+          "looks_like": "a pale ring lifting on the mat",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "armund-ring-cracking",
+          "looks_like": "the ring cracking along its length",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rose under",
+        "held",
+        "drove up into"
+      ],
+      "description": "A stalk comes up through the mat under whoever stood still, hard as a post and white as a candle, and closes on him where it stands."
+    },
+    {
+      "card": "move",
+      "id": "armund-mat-hold",
+      "name": "mat hold",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "armund-pale-ring",
+          "looks_like": "a pale ring lifting on the mat",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed on",
+        "drew down",
+        "held"
+      ],
+      "description": "Several small stalks close on the ankles of a fighter at once and draw him down into the mat."
+    },
+    {
+      "card": "move",
+      "id": "armund-feeding-stalk",
+      "name": "feeding stalk",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 2,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "armund-cord-swelling",
+          "looks_like": "a corner cord swelling and running with white",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "armund-stalk-bending",
+          "looks_like": "the middle stalk bending toward the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust at",
+        "speared",
+        "drove into"
+      ],
+      "description": "A corner cord pushes its sap into the stalks of the middle, and the oldest of them is thrust at the raid like a pike."
+    },
+    {
+      "card": "move",
+      "id": "armund-cord-close",
+      "name": "cord close",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "armund-cord-swelling",
+          "looks_like": "a corner cord swelling and running with white",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed on",
+        "wrapped",
+        "bound"
+      ],
+      "description": "The cord a fighter has cut wakes the next along the wall, which closes on him where he stands."
+    },
+    {
+      "card": "move",
+      "id": "armund-corner-cord-wake",
+      "name": "corner cord wake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "armund-cord-swelling",
+          "looks_like": "a corner cord swelling and running with white",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "armund-corners-rustling",
+          "looks_like": "all four corners of the room rustling at once",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "bound",
+        "dragged"
+      ],
+      "description": "The cords in the corners wake together and sweep the floor of the room toward the middle."
+    },
+    {
+      "card": "move",
+      "id": "armund-cut-cord-starve",
+      "name": "cut cord starve",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 900,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "armund-cord-swelling",
+          "looks_like": "a corner cord swelling and running with white",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "armund-corner-cord-slack",
+          "looks_like": "a corner cord going slack and grey",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "armund-corner-cord-wake",
+      "verbs": [
+        "slackened",
+        "withered",
+        "starved"
+      ],
+      "description": "What the old story says follows the cutting of a corner cord: the cord goes slack, the stalks of the middle wither, and the raid has only the hall to fight."
+    },
+    {
+      "card": "move",
+      "id": "armund-cap-flush",
+      "name": "cap flush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": -2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "armund-caps-budding",
+          "looks_like": "pale buds pushing up through the mat",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "armund-caps-opening",
+          "looks_like": "every bud opening at once",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clouded",
+        "choked",
+        "smothered"
+      ],
+      "description": "Caps stand up across the whole floor in a breath and let go together, so that the room is a cloud and nowhere in it is clear."
+    },
+    {
+      "card": "move",
+      "id": "armund-fruiting-press",
+      "name": "fruiting press",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1800,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "armund-caps-budding",
+          "looks_like": "pale buds pushing up through the mat",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lifted",
+        "burst under",
+        "broke over"
+      ],
+      "description": "A cap pressed up under a fighter's feet from below, lifting him off the mat and breaking over him."
+    },
+    {
+      "card": "move",
+      "id": "armund-spore-jet",
+      "name": "spore jet",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": -2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "armund-heart-stalk-shaking",
+          "looks_like": "the black stalk in the middle shaking",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "armund-jet-gathering",
+          "looks_like": "one cap swelling over the heart stalk",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove a jet into",
+        "rotted into",
+        "spat at"
+      ],
+      "description": "One huge cap over the heart stalk squeezes its rot into a single jet down the raid's front rank, and armour it strikes goes soft."
+    },
+    {
+      "card": "weapon",
+      "id": "jawblock-greataxe",
+      "name": "Jawblock Greataxe",
+      "type": "greataxe",
+      "floor": 34,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": -2,
+      "penetration": 300,
+      "durability": 360,
+      "encumbrance": 12,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 41000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "great-borer"
+        }
+      ],
+      "flavor": "A greataxe hafted in a block of the Great Borer's brown jaw, the cutting edge ground along the grain where the jaw bit through the Door Log, so heavy in the head that it carries itself through a swing and leaves the arm to guide it."
+    }
   ]
 }

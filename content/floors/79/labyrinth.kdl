@@ -4,6 +4,89 @@ pack "world"
 // The labyrinth of floor 79 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// A long cavern under the roots of the great pines, where roots as thick as a man hang from the ceiling in columns and stand in the Hall Water, black and still. Three stairs cut in root go up from it, and black glass threads lie in the corners of every tread.
+location "The Root Colonnade" {
+    kind "labyrinth"
+    safe #false
+    level-min 89
+    level-max 90
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Root Colonnade"
+}
+
+// A stair in a tunnel of root down which the spring runs, with a rail that is warm to the hand, the only warm wood on the floor, because the root drinks the water from the lava. A black lizard lies along the rail, and black glass threads dust the treads.
+location "The Warm Flight" {
+    kind "labyrinth"
+    safe #false
+    level-min 89
+    level-max 90
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Warm Flight"
+}
+
+// A stair climbing a chimney of rock and roots to the Dome, with a faint green light lying on the treads, thrown down the chimney from the beads above. A fighter who looks up the chimney at the beads loses his place on the stair.
+location "The Lamp Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 89
+    level-max 90
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Lamp Stair"
+}
+
+edge "floor-79-level-1-stair" {
+    from "The Root Colonnade"
+    to "The Warm Flight"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-79-level-2-stair" {
+    from "The Warm Flight"
+    to "The Lamp Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-79-level-3-stair" {
+    from "The Lamp Stair"
+    to "The Lamp Dome"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Root Colonnade" {
+    group "Floor Bat" count=3 weight=23
+    group "Floor Bat" count=4 weight=11
+    group "Glow Spider" count=1 weight=25
+    group "Fern Tuatara" count=1 weight=40
+}
+
+encounter-table "The Warm Flight" {
+    group "Stair Iguana" count=1 weight=40
+    group "Glow Spider" count=1 weight=30
+    group "Floor Bat" count=3 weight=20
+    group "Floor Bat" count=4 weight=10
+}
+
+encounter-table "The Lamp Stair" {
+    group "Glow Spider" count=1 weight=40
+    group "Fern Tuatara" count=1 weight=30
+    group "Stair Iguana" count=1 weight=30
+}
+
 labyrinth "The Root Colonnade" {
     entrance "floor-79-labyrinth-door"
     level "The Root Colonnade" stair="floor-79-level-1-stair" difficulty=540 barred-by="Old Boomer" {

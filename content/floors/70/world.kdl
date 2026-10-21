@@ -79,45 +79,6 @@ location "Turn Room" {
     respawn-per-hour 0
 }
 
-// The round room at the foot of the Wind Tower's stair, floored in wet tiles and ringed with shallow clay pans into which the falls overflow, so that the draught is cooled over water before it goes out. Every pan is skinned with grit like every other standing water on the floor, except one, whose skin is broken into slow rings.
-location "Cooling Hall" {
-    kind "labyrinth"
-    safe #false
-    level-min 82
-    level-max 83
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Cooling Hall"
-}
-
-// A stair winding up the outside of the shaft with the five gutters of the falls running in their slots in the inner wall, and at every landing a door in the outer wall to a cell where the keepers of the falls lived. On the upper flights teak leaves lie in drifts on the landings, green and whole, and the walls are dark with a seep that comes through the stone from above.
-location "Falls Stair" {
-    kind "labyrinth"
-    safe #false
-    level-min 82
-    level-max 83
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Falls Stair"
-}
-
-// The ring under the roof behind the louvres of the Wind Tower, with the five bores opening in the stone above and a hush over the head like rain. The floor is a hand of drift dust swept by the draught into long ridges that all lie one way, toward the louvres of the dry side.
-location "Louver Gallery" {
-    kind "labyrinth"
-    safe #false
-    level-min 82
-    level-max 83
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Louver Gallery"
-}
-
 edge "floor-70-route-0" {
     from "Boardkeeper's Garden"
     to "The Sinker's Line"
@@ -174,30 +135,6 @@ edge "floor-70-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-70-level-1-stair" {
-    from "Cooling Hall"
-    to "Falls Stair"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-70-level-2-stair" {
-    from "Falls Stair"
-    to "Louver Gallery"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-70-level-3-stair" {
-    from "Louver Gallery"
-    to "Turn Room"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Sinker's Line" {
     group "Cover Snake" count=1 weight=30
     group "Shaft Gerbil" count=2 weight=17
@@ -247,28 +184,5 @@ encounter-table "The Mother Well" {
     group "Channel Skimmer" count=3 weight=6
     group "Shaft Gerbil" count=2 weight=13
     group "Shaft Gerbil" count=3 weight=6
-}
-
-encounter-table "Cooling Hall" {
-    group "Channel Keeper" count=1 weight=35
-    group "Channel Skimmer" count=2 weight=23
-    group "Channel Skimmer" count=3 weight=11
-    group "Shaft Gerbil" count=2 weight=20
-    group "Shaft Gerbil" count=3 weight=10
-}
-
-encounter-table "Falls Stair" {
-    group "Teak Cub" count=1 weight=35
-    group "Lintel Leech" count=1 weight=23
-    group "Lintel Leech" count=2 weight=11
-    group "Wall Hornet" count=2 weight=20
-    group "Wall Hornet" count=3 weight=10
-}
-
-encounter-table "Louver Gallery" {
-    group "Louver Keeper" count=1 weight=40
-    group "Teak Cub" count=1 weight=30
-    group "Lintel Leech" count=1 weight=20
-    group "Lintel Leech" count=2 weight=10
 }
 

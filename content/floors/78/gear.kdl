@@ -117,7 +117,7 @@ world {
 }
 
 battle {
-    equipment "tappers-slant-billhook" slot="main-hand" integrity=352 encumbrance=4 tags="able-to-parry" mirrors-item="Tapper's Slant Billhook" {
+    equipment "tappers-slant-billhook" slot="main-hand" integrity=352 encumbrance=4 mirrors-item="Tapper's Slant Billhook" {
         weapon family="billhook" power=30 channel="slash" penetration=140 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=2
     }
@@ -131,7 +131,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "kid-hide-sling" slot="main-hand" integrity=354 encumbrance=2 tags="able-to-parry" mirrors-item="Kid-Hide Sling" {
+    equipment "kid-hide-sling" slot="main-hand" integrity=354 encumbrance=2 mirrors-item="Kid-Hide Sling" {
         weapon family="sling" power=30 channel="blunt" penetration=70 reach=1 hands=1 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }

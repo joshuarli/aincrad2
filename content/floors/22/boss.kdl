@@ -268,9 +268,13 @@ battle {
     }
 
     boss mirrors-boss="Lakecoil The Mere Serpent" species="lakecoil-the-mere-serpent" sentinel="water-tiger" {
-        phase below=1000 doctrine="lakecoil-the-mere-serpent-phase-1"
-        phase below=650 doctrine="lakecoil-the-mere-serpent-phase-2"
-        phase below=300 doctrine="lakecoil-the-mere-serpent-phase-3" adds=1 per=8
+        phase below=1000 doctrine="lakecoil-the-mere-serpent-phase-1" {
+        }
+        phase below=650 doctrine="lakecoil-the-mere-serpent-phase-2" {
+        }
+        phase below=300 doctrine="lakecoil-the-mere-serpent-phase-3" {
+            reinforcement species="water-tiger" count=1 per=8
+        }
         pattern "Still Water" tag="still-water"
         pattern "Coil Round" tag="coil-round"
         pattern "Ring and Drown" tag="ring-and-drown"

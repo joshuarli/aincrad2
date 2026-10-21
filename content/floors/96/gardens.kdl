@@ -2,14 +2,14 @@ pack "world"
 
 plot "The Straw Plot" {
     location "The Rack Walk"
-    rent 4
+    commons #true
     area 4
     soil "stony"
 }
 
 plot "The Shed Tubs" {
     location "Burnishing Shed"
-    rent 3
+    commons #true
     area 2
     soil "loam"
 }

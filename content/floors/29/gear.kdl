@@ -179,7 +179,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "tamarack-sinew-bow" slot="main-hand" integrity=340 encumbrance=4 tags="able-to-parry" mirrors-item="Tamarack Sinew Bow" {
+    equipment "tamarack-sinew-bow" slot="main-hand" integrity=340 encumbrance=4 mirrors-item="Tamarack Sinew Bow" {
         weapon family="bow" power=33 channel="pierce" penetration=90 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }

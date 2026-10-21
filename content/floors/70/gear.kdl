@@ -135,7 +135,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "silt-hoe" slot="main-hand" integrity=366 encumbrance=9 tags="able-to-parry" mirrors-item="Silt Hoe" {
+    equipment "silt-hoe" slot="main-hand" integrity=366 encumbrance=9 mirrors-item="Silt Hoe" {
         weapon family="maul" power=33 channel="blunt" penetration=150 reach=0 hands=2 block=4
     }
 
@@ -144,7 +144,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "frond-plait-sling" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Frond-Plait Sling" {
+    equipment "frond-plait-sling" slot="main-hand" integrity=352 encumbrance=2 mirrors-item="Frond-Plait Sling" {
         weapon family="sling" power=30 channel="blunt" penetration=70 reach=1 hands=1 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }

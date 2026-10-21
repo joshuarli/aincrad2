@@ -1,0 +1,102 @@
+pack "world"
+
+item "Balustrade Spurge" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 90
+    sell-price 20
+}
+ingredient "Balustrade Spurge" {
+    group "greens"
+    from how="forage" id="Statuary Walk"
+    raw-risk "violent-sickness"
+}
+find "Balustrade Caper" {
+    location "Statuary Walk"
+    hours 6 18
+    rule "no-kitchen"
+    look-alike "Balustrade Spurge" outcome="poisonous" difficulty=560 chance=350 harm="violent-sickness" trained="Balustrade Caper is a trailing shrub with round leaves and pale flowers; Balustrade Spurge grows beside it with a similar bud but gives white milk when a stem is snapped."
+}
+
+find "Plinth Garlic" {
+    location "The Middle Court"
+    hours 6 18
+    rule "no-kitchen"
+    look-alike "Plinth Crocus" outcome="poisonous" difficulty=580 chance=350 harm="poisoning" trained="Plinth Garlic is broad-leaved and strongly scented in spring; Plinth Crocus has a similar leaf but no smell and flowers in autumn after its leaves are gone."
+}
+
+item "Yard Acanthus" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 170
+    sell-price 42
+}
+ingredient "Yard Acanthus" {
+    group "greens"
+    from how="forage" id="The Middle Court"
+}
+find "Yard Acanthus" {
+    location "The Middle Court"
+    hours 6 18
+    rule "no-kitchen"
+}
+
+item "Plinth Clover" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 40
+    sell-price 10
+}
+ingredient "Plinth Clover" {
+    group "greens"
+    from how="forage" id="The Middle Court"
+}
+find "Plinth Clover" {
+    location "The Middle Court"
+    hours 6 18
+    rule "no-kitchen"
+}
+
+item "Balustrade Caper" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 190
+    sell-price 48
+}
+ingredient "Balustrade Caper" {
+    group "spice"
+    from how="forage" id="Statuary Walk"
+}
+
+item "Court Bay" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 150
+    sell-price 38
+}
+ingredient "Court Bay" {
+    group "spice"
+    from how="forage" id="The Middle Court"
+}
+
+fare-rule "Hare with Bay and Garlic" {
+    rule "fills-more" amount=2
+}
+fare-rule "Pigeon with Caper Sauce" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+fare-rule "Basin Carp with Mint and Bay" {
+    rule "warms" amount=180 condition="warmed-through"
+}
+fare-rule "Fried Step Bleak" {
+    rule "fills-more" amount=2
+}
+fare-rule "Chicory with Apple Cheese" {
+    rule "settles-stomach"
+}
+fare-rule "Flatbread on a Hot Slab" {
+    rule "keeps-walking" amount=180 condition="long-stride"
+}
+fare-rule "Stockfish with Caper" {
+    rule "wakes" amount=120 condition="alert"
+}

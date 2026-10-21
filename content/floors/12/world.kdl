@@ -93,45 +93,6 @@ location "The Great Chamber" {
     respawn-per-hour 0
 }
 
-// The vaulted cellar under Corbet Hall, entered from inside the gatehouse arch past the mouth of the badger's sett, with a drain down the middle of its floor to a hole in the end wall and every drip in the vault running to it.
-location "The Undercroft" {
-    kind "labyrinth"
-    safe #false
-    level-min 12
-    level-max 13
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Undercroft"
-}
-
-// The flagged passage between buttery, pantry and kitchen, where every flue is black but one, whose hearthstone is rubbed bright at the height of a ten-year-old's hand.
-location "The Screens" {
-    kind "labyrinth"
-    safe #false
-    level-min 12
-    level-max 13
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Screens"
-}
-
-// A turret stair that runs up past five barred windows to the gallery across the end of the hall, with grey-green paper nests hung in the bars and roots come down through the wall from the roof to split the plaster, fig and olive, where a boar has rooted a fig seedling into the mortar.
-location "The Gallery Stair" {
-    kind "labyrinth"
-    safe #false
-    level-min 12
-    level-max 13
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Gallery Stair"
-}
-
 edge "floor-12-route-0" {
     from "Corbet's Gap"
     to "Sedley's Cross"
@@ -204,30 +165,6 @@ edge "floor-12-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-12-level-1-stair" {
-    from "The Screens"
-    to "The Undercroft"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-12-level-2-stair" {
-    from "The Gallery Stair"
-    to "The Screens"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-12-level-3-stair" {
-    from "The Gallery Stair"
-    to "The Great Chamber"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "Corbet's Gap" {
     group "Elm Marten" count=1 weight=30
     group "Elm Bat" count=2 weight=23
@@ -276,25 +213,5 @@ encounter-table "The Blind Lane" {
     group "Hedge Weaver" count=2 weight=11
     group "Lamp Moth" count=2 weight=20
     group "Lamp Moth" count=3 weight=10
-}
-
-encounter-table "The Undercroft" {
-    group "Bank Badger" count=1 weight=40
-    group "Elm Bat" count=2 weight=20
-    group "Elm Bat" count=3 weight=10
-    group "Hedge Weaver" count=1 weight=30
-}
-
-encounter-table "The Screens" {
-    group "Carter Hob" count=1 weight=30
-    group "Lane Hornet" count=1 weight=23
-    group "Lane Hornet" count=2 weight=11
-    group "Lamp Moth" count=2 weight=23
-    group "Lamp Moth" count=3 weight=11
-}
-
-encounter-table "The Gallery Stair" {
-    group "Stair Wasp" count=1 weight=50
-    group "Rubble Boar" count=1 weight=50
 }
 

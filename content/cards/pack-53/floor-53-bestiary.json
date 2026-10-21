@@ -60,7 +60,7 @@
       "breakable": [
         {
           "part": "shell",
-          "drop": null,
+          "drop": "urchin-s-longest-spine",
           "disables": []
         }
       ],
@@ -228,7 +228,7 @@
       "breakable": [
         {
           "part": "rear-plate",
-          "drop": null,
+          "drop": "cobble-mussel-s-hinge",
           "disables": []
         }
       ],
@@ -742,7 +742,7 @@
       "breakable": [
         {
           "part": "horns",
-          "drop": null,
+          "drop": "velvet-stag-s-whole-velvet",
           "disables": []
         }
       ],
@@ -830,7 +830,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "lake-harrier-s-wing-quill",
           "disables": []
         }
       ],

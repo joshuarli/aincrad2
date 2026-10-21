@@ -43,6 +43,10 @@
           "minutes": 8
         },
         {
+          "to": "dung-yard",
+          "minutes": 14
+        },
+        {
           "to": "key-yard",
           "minutes": 15
         },
@@ -68,16 +72,37 @@
           "monster": "cage-leopard",
           "count_min": 1,
           "count_max": 3,
-          "weight": 4
+          "weight": 67
         },
         {
           "monster": "basket-cobra",
           "count_min": 1,
           "count_max": 2,
-          "weight": 2
+          "weight": 33
         }
       ],
       "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "dung-yard",
+      "floor": 98,
+      "name": "Dung Yard",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 99,
+      "level_max": 100,
+      "description": "A walled yard of seven heaps holds the manure and bedding of every beast the court has kept. The dungman forks it over each week and carries it out in baskets by the Outer Way.",
+      "connects": [
+        {
+          "to": "outer-way",
+          "minutes": 14
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
       "inn_price": null
     },
     {
@@ -114,19 +139,13 @@
           "monster": "lamp-handler",
           "count_min": 1,
           "count_max": 2,
-          "weight": 3
+          "weight": 60
         },
         {
           "monster": "cage-leopard",
           "count_min": 1,
           "count_max": 2,
-          "weight": 2
-        },
-        {
-          "monster": "the-coated-ape",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 1
+          "weight": 40
         }
       ],
       "encounters_per_hour": 2,
@@ -149,26 +168,22 @@
           "minutes": 18
         },
         {
-          "to": "the-long-hundred",
-          "minutes": 30
-        },
-        {
           "to": "feed-tower",
           "minutes": 20
         }
       ],
       "encounters": [
         {
-          "monster": "lure-falcon",
+          "monster": "stray-lure-falcon",
           "count_min": 1,
           "count_max": 2,
-          "weight": 2
+          "weight": 67
         },
         {
           "monster": "cage-leopard",
           "count_min": 1,
           "count_max": 2,
-          "weight": 1
+          "weight": 33
         }
       ],
       "encounters_per_hour": 2,
@@ -208,13 +223,13 @@
           "monster": "lamp-handler",
           "count_min": 1,
           "count_max": 2,
-          "weight": 4
+          "weight": 80
         },
         {
           "monster": "basket-cobra",
           "count_min": 1,
           "count_max": 1,
-          "weight": 1
+          "weight": 20
         }
       ],
       "encounters_per_hour": 3,
@@ -246,13 +261,13 @@
           "monster": "cage-leopard",
           "count_min": 1,
           "count_max": 2,
-          "weight": 2
+          "weight": 67
         },
         {
           "monster": "basket-cobra",
           "count_min": 1,
           "count_max": 1,
-          "weight": 1
+          "weight": 33
         }
       ],
       "encounters_per_hour": 2,
@@ -284,13 +299,13 @@
           "monster": "basket-cobra",
           "count_min": 1,
           "count_max": 3,
-          "weight": 4
+          "weight": 80
         },
         {
           "monster": "lamp-handler",
           "count_min": 1,
           "count_max": 1,
-          "weight": 1
+          "weight": 20
         }
       ],
       "encounters_per_hour": 3,
@@ -340,10 +355,10 @@
       ],
       "encounters": [
         {
-          "monster": "lure-falcon",
+          "monster": "stray-lure-falcon",
           "count_min": 1,
           "count_max": 1,
-          "weight": 1
+          "weight": 100
         }
       ],
       "encounters_per_hour": 2,
@@ -375,7 +390,13 @@
           "monster": "basket-cobra",
           "count_min": 1,
           "count_max": 2,
-          "weight": 1
+          "weight": 70
+        },
+        {
+          "monster": "stray-lure-falcon",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
         }
       ],
       "encounters_per_hour": 2,
@@ -404,10 +425,10 @@
       ],
       "encounters": [
         {
-          "monster": "lure-falcon",
+          "monster": "stray-lure-falcon",
           "count_min": 1,
           "count_max": 2,
-          "weight": 2
+          "weight": 100
         }
       ],
       "encounters_per_hour": 2,

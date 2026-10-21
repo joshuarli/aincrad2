@@ -1,0 +1,82 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 88 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Frame-Side Let Room" {
+    location "Lipside"
+    rung "let-room"
+    rent-weekly 463335
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room under the town frame, looking across the square to the salt wall."
+    drawback "The frame poles hum when wind sounds across the Heave."
+}
+
+dwelling "Gauge-Keeper Room" {
+    location "Lipside"
+    rung "let-room"
+    rent-weekly 579225
+    beds 4
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A broad room behind the Gauge with a shelf for tally marks."
+    drawback "The shutter is kept open for morning light."
+}
+
+dwelling "Cord House Let Room" {
+    location "Lipside"
+    rung "let-room"
+    rent-weekly 772230
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room in the Cord-keepers house at the marked lane end."
+    drawback "Its keeper rises before first light to check the Cord."
+}
+
+dwelling "Bell House Let Room" {
+    location "Lipside"
+    rung "let-room"
+    rent-weekly 859060
+    beds 4
+    comfort 4
+    feature "kitchen"
+    feature "view"
+    furnish-slots 5
+    describe "A heated room above the bell that carries over town and Camp."
+    drawback "The bell sounds at both ends of the salt cut."
+}
+
+dwelling "Wall House" {
+    location "Lipside"
+    rung "lease"
+    rent-weekly 2277340
+    beds 4
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A salt-block house against the inner bank, with a cool cellar and splitting bench."
+    drawback "Salt dust settles on every shelf."
+}
+
+dwelling "Market Buyer House" {
+    location "Lipside"
+    rung "lease"
+    rent-weekly 7413990
+    beds 3
+    comfort 4
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 7
+    describe "A large salt-block house off the Market, with a cool cellar for flour and salt and a kitchen for buyers who stay through the cut."
+    drawback "The Market opens before first light during the salt cut."
+}

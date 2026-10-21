@@ -16,7 +16,7 @@ moment "The wind over the rim" {
 moment "The listener at the back wall" {
     title "The listener at the back wall"
     describe "At dusk a household member sets a fired pot against the back of a hollow and holds its rim still. A low note comes through the clay. The listener moves the pot a hand's breadth and listens again, then marks the door before the household carries it to another ridge."
-    location "The Middle Ridge"
+    location "The Three Ridges"
     occasion "evening"
     flavour "craft"
     condition "inspired-craft"
@@ -53,7 +53,7 @@ moment "A pot left on the shelf" {
 moment "Dust at the Ridge End" {
     title "Dust at the Ridge End"
     describe "At the lee lip, the Wash's thin threads of water and the pink dust cross the same black edge and leave together. A gust carries the dust beyond the Ridge End, out over the cloud below, while the wet line sinks beneath the crust behind it."
-    location "The Ridge End"
+    location "The Clay Wash"
     occasion "vista"
     flavour "wonder"
     condition "inspired-wonder"

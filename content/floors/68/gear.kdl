@@ -140,7 +140,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "harness-iron-billhook" slot="main-hand" integrity=362 encumbrance=5 tags="able-to-parry" mirrors-item="Harness-Iron Billhook" {
+    equipment "harness-iron-billhook" slot="main-hand" integrity=362 encumbrance=5 mirrors-item="Harness-Iron Billhook" {
         weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
     }
 

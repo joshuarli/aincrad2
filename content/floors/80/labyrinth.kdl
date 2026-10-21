@@ -4,6 +4,92 @@ pack "world"
 // The labyrinth of floor 80 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// A round hall at the foot of the Cone's stair, glazed grey and dry, with five bores leading off it and the floor of each drifted with fine grey cinder. The crater draws the air up the inside of the Cone like a flue, and the hall is never still.
+location "Cinder Foot" {
+    kind "labyrinth"
+    safe #false
+    level-min 90
+    level-max 91
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Cinder Foot"
+}
+
+// A gallery curving round the inside of the Cone, with ledges in its wall at the height of a hand and a bore opening off it every few paces. The cinder of the wall is red under a grey glaze, and the smell of old fish oil lies on the whole length of it.
+location "Whitewash" {
+    kind "labyrinth"
+    safe #false
+    level-min 90
+    level-max 91
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Whitewash"
+}
+
+// A straight flight of broad steps in the red cinder with the warm air coming down it from the bowl. The south wall is streaked white and the steps carry a pale crust where oil has dried, and loose feathers lie on every one of them.
+location "Crater Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 90
+    level-max 91
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Crater Stair"
+}
+
+edge "floor-80-level-1-stair" {
+    from "Cinder Foot"
+    to "Whitewash"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-80-level-2-stair" {
+    from "Whitewash"
+    to "Crater Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-80-level-3-stair" {
+    from "Crater Stair"
+    to "Nesting Bowl"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Cinder Foot" {
+    group "Lava Crab" count=1 weight=26
+    group "Lava Crab" count=2 weight=13
+    group "Lava Iguana" count=1 weight=30
+    group "Blood Finch" count=1 weight=20
+    group "Blood Finch" count=2 weight=10
+}
+
+encounter-table "Whitewash" {
+    group "Stair Fulmar" count=1 weight=40
+    group "Roost Gannet" count=1 weight=23
+    group "Roost Gannet" count=2 weight=11
+    group "Lava Crab" count=1 weight=25
+}
+
+encounter-table "Crater Stair" {
+    group "Stair Fulmar" count=1 weight=23
+    group "Stair Fulmar" count=2 weight=11
+    group "Brink Hawk" count=1 weight=30
+    group "Roost Gannet" count=1 weight=20
+    group "Dome Tortoise" count=1 weight=15
+}
+
 labyrinth "Cinder Foot" {
     entrance "floor-80-labyrinth-door"
     level "Cinder Foot" stair="floor-80-level-1-stair" difficulty=540 barred-by="The Lagoon Bull" {

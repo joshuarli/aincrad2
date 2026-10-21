@@ -1,0 +1,132 @@
+// Imported from content cards.
+// The weapons and armor of floor 89: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A steel bar on a short bristlecone haft, its point made to prise a seam in the Net Valley before the dipper takes the grit. It works as a pick in the hand that carries it and as a point when a face closes in.
+    item "Streamfoot Digger's Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 356
+        buy-price 512000
+        sell-price 170666
+    }
+
+    // A short adze with a steel head carried up from below and a bristlecone haft, for opening the first hole in the Lake's lid and cutting a clean edge on a flag.
+    item "Lee Bank Ice Adze" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 489000
+        sell-price 163000
+    }
+
+    // A maul whose head is the Grinder’s rasping plate, the ridged mouth set into a steel collar and carried on a bristlecone haft; it rings like a flag over rock when it strikes.
+    item "Grinder Rasp Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "maul"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 380
+        buy-price 0
+        sell-price 1035000
+    }
+
+    // A round of felt stretched over a bristlecone hoop, its edge bound in the Matron’s wing bone; the feathers lie outside and break the glare.
+    item "Matron-Winged Felt Guard" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 18
+        durability 390
+        buy-price 0
+        sell-price 558000
+    }
+
+    // A jerkin lined with coney pelt and quilted in the felt carried up from Lipside, its collar turned high to keep the Outbreath from the neck on the walk to the Notch Wall.
+    item "Felt-Layered Carry Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 15
+        durability 410
+        buy-price 1840000
+        sell-price 613333
+    }
+
+    // A stiff felt visor with a narrow slit for each eye, the one thing every buyer is told to wear before crossing the white pavement.
+    item "Streamfoot Slit Visor" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 9
+        durability 360
+        buy-price 1660000
+        sell-price 553333
+    }
+
+}
+
+battle {
+    equipment "streamfoot-diggers-pick" slot="main-hand" integrity=356 encumbrance=7 tags="able-to-parry" mirrors-item="Streamfoot Digger's Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=240 reach=0 hands=1 block=7
+    }
+
+    equipment "lee-bank-ice-adze" slot="main-hand" integrity=352 encumbrance=4 tags="able-to-parry" mirrors-item="Lee Bank Ice Adze" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=180 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "grinder-rasp-maul" slot="main-hand" integrity=380 encumbrance=9 mirrors-item="Grinder Rasp Maul" {
+        weapon family="maul" power=35 channel="blunt" penetration=220 reach=0 hands=2 block=4
+    }
+
+    equipment "matron-winged-felt-guard" slot="off-hand" integrity=390 encumbrance=5 mirrors-item="Matron-Winged Felt Guard" {
+        armor layer=1 {
+            covers "arm" 210
+            covers "torso" 168
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "felt-layered-carry-coat" slot="torso" integrity=410 encumbrance=7 mirrors-item="Felt-Layered Carry Coat" {
+        armor layer=1 {
+            covers "torso" 790
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "slit-visor-of-streamfoot" slot="head" integrity=360 encumbrance=2 mirrors-item="Streamfoot Slit Visor" {
+        armor layer=1 {
+            covers "head" 830
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+}
+
+text {
+    term "equipment" "streamfoot-diggers-pick" "Streamfoot Digger's Pick"
+    term "equipment" "lee-bank-ice-adze" "Lee Bank Ice Adze"
+    term "equipment" "grinder-rasp-maul" "Grinder Rasp Maul"
+    term "equipment" "matron-winged-felt-guard" "Matron-Winged Felt Guard"
+    term "equipment" "felt-layered-carry-coat" "Felt-Layered Carry Coat"
+    term "equipment" "slit-visor-of-streamfoot" "Streamfoot Slit Visor"
+}

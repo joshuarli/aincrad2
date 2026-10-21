@@ -39,18 +39,9 @@ town "The Potting Shed" {
 vendor "potting-shed-smith" {
     location "The Potting Shed"
     smith #true
-    stock "Pole Pruner" price=620976
-    stock "Billhook" price=645000
-    stock "Grafting Knife" price=640000
-    stock "Stake-Mallet" price=610000
-    stock "Mattock" price=690000
 }
 
 vendor "potting-shed-general" {
     location "The Potting Shed"
     smith #false
-    stock "Woodward's Apron" price=2100000
-    stock "Woodward's Gaiters" price=2045039
-    stock "Woodward's Hat" price=900000
-    stock "Seed-Sieve Shield" price=1100000
 }

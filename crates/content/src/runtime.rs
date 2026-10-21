@@ -1027,7 +1027,7 @@ impl Content {
         (runtime.book_teaching,runtime.book_items,runtime.book_table_books)=(Some(book_teaching),Some(book_items),self.books.len());
         let mut food_groups=vec![None;self.items.len()];
         for ingredient in &self.ingredients {if let Some(slot)=food_groups.get_mut(ingredient.item.index())&&slot.is_none() {*slot=Some(ingredient.group);}}
-        for fish in &self.fish {if let Some(slot)=food_groups.get_mut(fish.item.index())&&slot.is_none() {*slot=Some(crate::FoodGroup::Fish);}}
+        for fish in &self.fish {if self.items.get(fish.item.index()).is_some_and(|item|item.kind==crate::ItemKind::Ingredient)&&let Some(slot)=food_groups.get_mut(fish.item.index())&&slot.is_none() {*slot=Some(crate::FoodGroup::Fish);}}
         (runtime.food_groups,runtime.food_table)=(Some(food_groups),(self.ingredients.len(),self.fish.len()));
         let mut temperings=vec![None;usize::from(u8::MAX)+1];
         for (index,recipe) in self.recipes.iter().enumerate() {
@@ -1328,7 +1328,7 @@ mod tests {
         let mut content=Content::empty("shelf-lookups");
         content.skills.push(crate::SkillDef {id:SkillId(0),name:"mixing".into()});
         for raw in 0..5 {
-            content.items.push(ItemKindDef {id:ItemKindId(raw),name:format!("item-{raw}"),kind:if raw==1||raw==3 {ItemKind::Consumable}else {ItemKind::Weapon},rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:1,sell_price:1,weapon_type:None,armor_slot:None});
+            content.items.push(ItemKindDef {id:ItemKindId(raw),name:format!("item-{raw}"),kind:if raw==1||raw==3 {ItemKind::Consumable}else if raw==4 {ItemKind::Key}else {ItemKind::Weapon},rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:1,sell_price:1,weapon_type:None,armor_slot:None});
         }
         for (item,kind) in [(ItemKindId(3),RemedyKind::SlowDraught),(ItemKindId(1),RemedyKind::QuickDraught)] {
             content.remedies.push(RemedyDef {item,kind,potency:1000,heals:10,eases:0,condition:None});
@@ -1369,10 +1369,11 @@ mod tests {
         content.ingredients.push(crate::IngredientDef {item:ItemKindId(1),group:crate::FoodGroup::Fowl,from:crate::Origin::Shop(None)});
         content.fish.push(crate::FishDef {item:ItemKindId(1),named:false,strength:None,lore:None});
         content.fish.push(crate::FishDef {item:ItemKindId(3),named:false,strength:None,lore:None});
+        content.fish.push(crate::FishDef {item:ItemKindId(4),named:true,strength:Some(950),lore:None});
         let scans=|content:&Content| {
             let books:Vec<_>=(0..8).chain([65_000]).map(|raw|content.books.iter().position(|book|book.teaches.contains(&RecipeId(raw)))).collect();
             let items:Vec<_>=(0..7).map(|raw|(content.books.iter().position(|book|book.item==ItemKindId(raw)),
-                content.ingredients.iter().find(|row|row.item==ItemKindId(raw)).map(|row|row.group).or_else(||content.fish.iter().any(|row|row.item==ItemKindId(raw)).then_some(crate::FoodGroup::Fish)))).collect();
+                content.ingredients.iter().find(|row|row.item==ItemKindId(raw)).map(|row|row.group).or_else(||(content.items.get(usize::from(raw)).is_some_and(|item|item.kind==crate::ItemKind::Ingredient)&&content.fish.iter().any(|row|row.item==ItemKindId(raw))).then_some(crate::FoodGroup::Fish)))).collect();
             let temperings:Vec<_>=(0..=u8::MAX).map(|plus|content.recipes.iter().position(|recipe|matches!(recipe.makes,crate::Made::Tempering {plus:to,..} if to==plus))).collect();
             (books,items,temperings)
         };

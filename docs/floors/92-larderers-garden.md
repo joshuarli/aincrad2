@@ -4,9 +4,9 @@ A walled kitchen garden and a plum orchard, trained to a wire by hobs and picked
 sells what a household of fifty could not have eaten. The rich floor of the Crown: the Marches' trade at its finest, kept to feed
 a household that is not there, and its danger is what plenty draws: hornets at the plums, mice in the larder, a bean that nets a row.
 
-This book comes before the floor's content: there is no directory for floor 92 in the tree and `content/pack.kdl` does not
-list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md); the words,
-cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor remains outside the simulation pack, but its cards and KDL are authored under `content/floors/92/`. Its interfaces
+are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md); this page keeps the design reasons
+the cards and KDL do not state.
 
 ## The country
 

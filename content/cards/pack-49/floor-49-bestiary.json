@@ -149,7 +149,7 @@
       "breakable": [
         {
           "part": "left-foreleg",
-          "drop": null,
+          "drop": "cloud-leopard-s-dark-claw",
           "disables": []
         }
       ],
@@ -238,7 +238,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "mist-langur-s-tail",
           "disables": []
         }
       ],

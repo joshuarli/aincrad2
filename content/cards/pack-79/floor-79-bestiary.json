@@ -60,7 +60,7 @@
    "breakable": [
     {
      "part": "right-leg",
-     "drop": null,
+     "drop": "fern-runner-s-shank-scale",
      "disables": []
     }
    ],
@@ -239,7 +239,7 @@
    "breakable": [
     {
      "part": "neck",
-     "drop": null,
+     "drop": "boom-bird-s-quill",
      "disables": []
     }
    ],
@@ -420,7 +420,7 @@
    "breakable": [
     {
      "part": "left-leg",
-     "drop": null,
+     "drop": "gaunt-strider-s-claw",
      "disables": []
     }
    ],
@@ -608,7 +608,7 @@
    "breakable": [
     {
      "part": "legs",
-     "drop": null,
+     "drop": "fern-falcon-s-talon",
      "disables": []
     }
    ],
@@ -784,7 +784,7 @@
    "breakable": [
     {
      "part": "left-wing",
-     "drop": null,
+     "drop": "floor-bat-s-wing-skin",
      "disables": []
     }
    ],
@@ -967,7 +967,7 @@
    "breakable": [
     {
      "part": "abdomen",
-     "drop": null,
+     "drop": "glow-spider-s-bead",
      "disables": []
     }
    ],
@@ -1156,7 +1156,7 @@
    "breakable": [
     {
      "part": "body",
-     "drop": null,
+     "drop": "fern-tuatara-s-crest",
      "disables": []
     }
    ],
@@ -1338,7 +1338,7 @@
    "breakable": [
     {
      "part": "tail",
-     "drop": null,
+     "drop": "stair-iguana-s-salt-glass-scale",
      "disables": []
     }
    ],

@@ -59,7 +59,7 @@
    "breakable": [
     {
      "part": "left-foreleg",
-     "drop": null,
+     "drop": "teak-tiger-s-dew-claw",
      "disables": []
     }
    ],
@@ -148,7 +148,7 @@
    "breakable": [
     {
      "part": "right-arm",
-     "drop": null,
+     "drop": "girdle-langur-s-grip-pad",
      "disables": []
     }
    ],
@@ -238,7 +238,7 @@
    "breakable": [
     {
      "part": "rear",
-     "drop": null,
+     "drop": "raft-snake-s-cast-skin",
      "disables": []
     }
    ],
@@ -329,7 +329,7 @@
    "breakable": [
     {
      "part": "left-wing",
-     "drop": null,
+     "drop": "tent-bat-s-wing-skin",
      "disables": []
     }
    ],
@@ -418,7 +418,7 @@
    "breakable": [
     {
      "part": "head",
-     "drop": null,
+     "drop": "stem-comb-paper",
      "disables": []
     }
    ],
@@ -507,7 +507,7 @@
    "breakable": [
     {
      "part": "left-flank",
-     "drop": null,
+     "drop": "leech-sucker-ring",
      "disables": []
     }
    ],
@@ -595,7 +595,7 @@
    "breakable": [
     {
      "part": "forelegs",
-     "drop": null,
+     "drop": "flue-gecko-s-toe-pad",
      "disables": []
     }
    ],
@@ -683,7 +683,7 @@
    "breakable": [
     {
      "part": "left-tusk",
-     "drop": null,
+     "drop": "sulphur-boar-s-tusk",
      "disables": []
     }
    ],

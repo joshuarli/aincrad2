@@ -122,7 +122,6 @@ recipe "steam-cress-soup" {
     difficulty 420
     minutes 45
     ingredient "Steam Cress" 3
-    step "boil"
     servings 2
 }
 
@@ -135,7 +134,6 @@ recipe "roe-broth" {
     minutes 60
     ingredient "Venison" 2
     ingredient "Steam Cress" 1
-    step "boil"
     servings 2
 }
 
@@ -148,8 +146,6 @@ recipe "stockfish-and-cheese" {
     minutes 45
     ingredient "Stockfish" 2
     ingredient "Cheese" 1
-    step "soak"
-    step "boil"
     servings 2
 }
 

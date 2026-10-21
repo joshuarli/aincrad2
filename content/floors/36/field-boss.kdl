@@ -173,8 +173,11 @@ battle {
     }
 
     boss mirrors-boss="Great Wall Viper" species="great-wall-viper" sentinel="thicket-moth" {
-        phase below=1000 doctrine="great-wall-viper-phase-1" adds=2
-        phase below=450 doctrine="great-wall-viper-phase-2"
+        phase below=1000 doctrine="great-wall-viper-phase-1" {
+            reinforcement species="thicket-moth" count=2
+        }
+        phase below=450 doctrine="great-wall-viper-phase-2" {
+        }
         pattern "The Wall" tag="the-wall"
         pattern "The Slab" tag="the-slab"
         pattern "The Sunning" tag="the-sunning"

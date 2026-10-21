@@ -13,19 +13,6 @@ floor-life "95" {
     tempering-key "Putty Termite Paste"
 }
 
-location "The Stove-House" {
-    kind "town"
-    safe #true
-    level-min 97
-    level-max 98
-    inn-price 400000
-    encounters-per-hour 0
-    spawn-pool 0
-    respawn-per-hour 0
-    tavern-session 660 780
-    tavern-session 1080 1200
-}
-
 edge "floor-95-stair" {
     from "The Herbarium Yard"
     to "The Stove-House"

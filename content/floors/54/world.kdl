@@ -79,45 +79,6 @@ location "Court of Towers" {
     respawn-per-hour 0
 }
 
-// A lattice of narrow slots where the dead ice that the Pillar holds meets the fall, with the stair doubling back on itself between them, the treads worn hollow in the middle as a stair is by boots. The walls of every slot but one are dirt bands folded and slanting, because that ice flows; in the one the bands run level.
-location "The Rifts" {
-    kind "labyrinth"
-    safe #false
-    level-min 62
-    level-max 63
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Rifts"
-}
-
-// Tunnels bored by the Grit Worms in the dead ice and joined, round in section with a floor of fine grit, the ice of their walls the clear blue of the Wall. On the last flights the walls are set with glints, needles standing in the ice at every angle like frozen sparks, the treads are streaked orange, and the iron rail along the second flight is eaten to bright stumps with a fine grey grit under them.
-location "The Worm Halls" {
-    kind "labyrinth"
-    safe #false
-    level-min 62
-    level-max 63
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Worm Halls"
-}
-
-// The lanes between the towers of dead ice in the wide hall below the Court, open to the roof by a shaft, with glints standing in every tower and a draught coming down the shaft with a few flakes of dry snow in it. A ring of the roof is rimed white and the marks of a claw made for rock are scored in the ice.
-location "Tower Lanes" {
-    kind "labyrinth"
-    safe #false
-    level-min 62
-    level-max 63
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Tower Lanes"
-}
-
 edge "floor-54-route-0" {
     from "Cutters' Fall"
     to "The Gleanings"
@@ -174,30 +135,6 @@ edge "floor-54-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-54-level-1-stair" {
-    from "The Rifts"
-    to "The Worm Halls"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-54-level-2-stair" {
-    from "The Worm Halls"
-    to "Tower Lanes"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-54-level-3-stair" {
-    from "Court of Towers"
-    to "Tower Lanes"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Gleanings" {
     group "Camp Jay" count=1 weight=15
     group "Camp Jay" count=2 weight=10
@@ -244,33 +181,5 @@ encounter-table "The Great Slot" {
     group "Fixed Rope" count=1 weight=25
     group "Dirt Cone" count=1 weight=13
     group "Dirt Cone" count=2 weight=6
-}
-
-encounter-table "The Rifts" {
-    group "Snow Lid" count=1 weight=30
-    group "Lip Caller" count=1 weight=30
-    group "Blue Bat" count=2 weight=13
-    group "Blue Bat" count=3 weight=6
-    group "Rime Moth" count=2 weight=13
-    group "Rime Moth" count=3 weight=6
-}
-
-encounter-table "The Worm Halls" {
-    group "Grit Worm" count=1 weight=40
-    group "Blue Bat" count=2 weight=20
-    group "Blue Bat" count=3 weight=10
-    group "Rime Moth" count=2 weight=15
-    group "Rime Moth" count=3 weight=10
-    group "Rime Moth" count=4 weight=5
-}
-
-encounter-table "Tower Lanes" {
-    group "Helm Dropper" count=1 weight=25
-    group "Rime Moth" count=2 weight=16
-    group "Rime Moth" count=3 weight=8
-    group "Blue Bat" count=2 weight=16
-    group "Blue Bat" count=3 weight=8
-    group "Dirt Cone" count=1 weight=16
-    group "Dirt Cone" count=2 weight=8
 }
 

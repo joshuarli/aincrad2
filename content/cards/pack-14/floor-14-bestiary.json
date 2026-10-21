@@ -660,7 +660,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "row-spade",
           "disables": []
         }
       ],
@@ -749,7 +749,7 @@
       "breakable": [
         {
           "part": "torso",
-          "drop": null,
+          "drop": "unspilt-creel",
           "disables": []
         }
       ],

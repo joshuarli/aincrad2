@@ -8,7 +8,7 @@ item "Roast Pigeon Stuffed with Bank Red" {
 }
 
 dish "Roast Pigeon Stuffed with Bank Red" {
-    savour "fowl"
+    savour "red-meat"
     price 0
 }
 
@@ -20,7 +20,7 @@ item "Cote Pigeon Pie" {
 }
 
 dish "Cote Pigeon Pie" {
-    savour "fowl"
+    savour "red-meat"
     price 0
 }
 
@@ -45,7 +45,6 @@ recipe "roast-pigeon-stuffed-with-bank-red" {
     minutes 90
     ingredient "Game Bird" 1
     ingredient "Bank Red" 1
-    step "cook-through"
     servings 3
 }
 

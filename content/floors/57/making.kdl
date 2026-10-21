@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 57 gained are made, and the
+// How the shelf tools and plain gear that floor 57 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "tallow-linen-dressing" {
@@ -14,7 +14,6 @@ recipe "tallow-linen-dressing" {
     ingredient-of "red-meat" 1
     fuel "fibre" 6
     fuel "hide" 2
-    in-book "Tawed and Horned"
 }
 
 recipe "hay-flower-draught" {
@@ -27,7 +26,6 @@ recipe "hay-flower-draught" {
     ingredient-of "sweet" 1
     ingredient-of "dairy" 1
     fuel "bone" 2
-    in-book "Whey and Hay"
 }
 
 recipe "soured-whey-antidote" {
@@ -39,7 +37,6 @@ recipe "soured-whey-antidote" {
     minutes 60
     ingredient-of "dairy" 2
     fuel "bone" 1
-    in-book "Whey and Hay"
 }
 
 recipe "buttermilk-climbing-tonic" {
@@ -52,7 +49,6 @@ recipe "buttermilk-climbing-tonic" {
     ingredient-of "dairy" 1
     ingredient-of "greens" 1
     fuel "bone" 1
-    in-book "Whey and Hay"
 }
 
 recipe "juniper-smoke-jar" {
@@ -64,7 +60,6 @@ recipe "juniper-smoke-jar" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
-    in-book "Whey and Hay"
 }
 
 recipe "hay-rope-throw-net" {
@@ -75,154 +70,5 @@ recipe "hay-rope-throw-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
-    in-book "Tawed and Horned"
-}
-
-recipe "make-three-tine-hay-fork" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Three-Tine Hay-Fork" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Wall Juniper and Hay"
-}
-
-recipe "make-iron-tipped-goad" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Iron-Tipped Goad" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Wall Juniper and Hay"
-}
-
-recipe "make-bell-hammer" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Bell-Hammer" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Wall Juniper and Hay"
-}
-
-recipe "make-curd-knife" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Curd Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 520
-    fuel "bone" 120
-    part "grip" 1
-    in-book "Bell Iron and Brash"
-}
-
-recipe "make-brash-hook" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Brash Hook" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 520
-    fuel "bone" 120
-    part "grip" 1
-    in-book "Bell Iron and Brash"
-}
-
-recipe "make-juniper-hatchet" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Juniper Hatchet" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Wall Juniper and Hay"
-}
-
-recipe "make-stack-cutting-hay-knife" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Stack-Cutting Hay-Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 520
-    fuel "bone" 120
-    part "grip" 1
-    in-book "Bell Iron and Brash"
-}
-
-recipe "make-tawed-horn-plate-sleeves" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Tawed Horn-Plate Sleeves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Tawed and Horned"
-}
-
-recipe "make-whey-tawed-gaiters" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Whey-Tawed Gaiters" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Tawed and Horned"
-}
-
-pages "Bell Iron and Brash" {
-    teaches "make-curd-knife"
-    teaches "make-brash-hook"
-    teaches "make-stack-cutting-hay-knife"
-}
-
-pages "Tawed and Horned" {
-    teaches "tallow-linen-dressing"
-    teaches "hay-rope-throw-net"
-    teaches "make-tawed-horn-plate-sleeves"
-    teaches "make-whey-tawed-gaiters"
-}
-
-pages "Wall Juniper and Hay" {
-    teaches "make-three-tine-hay-fork"
-    teaches "make-iron-tipped-goad"
-    teaches "make-bell-hammer"
-    teaches "make-juniper-hatchet"
-}
-
-pages "Whey and Hay" {
-    teaches "hay-flower-draught"
-    teaches "soured-whey-antidote"
-    teaches "buttermilk-climbing-tonic"
-    teaches "juniper-smoke-jar"
 }
 

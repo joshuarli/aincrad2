@@ -262,9 +262,13 @@ battle {
     }
 
     boss mirrors-boss="The Knot" species="the-knot" sentinel="snake-raft" {
-        phase below=1000 doctrine="the-knot-phase-1"
-        phase below=640 doctrine="the-knot-phase-2"
-        phase below=300 doctrine="the-knot-phase-3" adds=2
+        phase below=1000 doctrine="the-knot-phase-1" {
+        }
+        phase below=640 doctrine="the-knot-phase-2" {
+        }
+        phase below=300 doctrine="the-knot-phase-3" {
+            reinforcement species="snake-raft" count=2
+        }
         pattern "Knotted" tag="knotted"
         pattern "Unwound (The Knot)" tag="unwound-the-knot"
         pattern "Down the Shaft" tag="down-the-shaft"

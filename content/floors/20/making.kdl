@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 20 gained are made, and the
+// How the shelf tools and plain gear that floor 20 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "tanbark-bandage" {
@@ -14,7 +14,6 @@ recipe "tanbark-bandage" {
     ingredient-of "greens" 1
     fuel "wood" 3
     fuel "fibre" 4
-    in-book "Oak-Bark Leather"
 }
 
 recipe "acorn-pork-broth" {
@@ -27,7 +26,6 @@ recipe "acorn-pork-broth" {
     ingredient-of "red-meat" 1
     ingredient-of "greens" 1
     fuel "wood" 1
-    in-book "Strawberry and Acorn"
 }
 
 recipe "glade-leek-antidote" {
@@ -40,7 +38,6 @@ recipe "glade-leek-antidote" {
     ingredient "Vinegar" 1
     ingredient-of "greens" 2
     fuel "wood" 1
-    in-book "Strawberry and Acorn"
 }
 
 recipe "rockrose-gum-tonic" {
@@ -53,7 +50,6 @@ recipe "rockrose-gum-tonic" {
     ingredient-of "greens" 1
     ingredient-of "spice" 2
     fuel "wood" 1
-    in-book "Strawberry and Acorn"
 }
 
 recipe "smouldering-cork-pot" {
@@ -65,7 +61,6 @@ recipe "smouldering-cork-pot" {
     minutes 40
     fuel "wood" 5
     part "pot" 1
-    in-book "Strawberry and Acorn"
 }
 
 recipe "drove-net" {
@@ -76,166 +71,5 @@ recipe "drove-net" {
     difficulty 400
     minutes 60
     fuel "fibre" 10
-    in-book "Oak-Bark Leather"
-}
-
-recipe "make-swineherds-pole" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Swineherd's Pole" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Iron to a Sliver"
-}
-
-recipe "make-corkers-wedge-butt-hatchet" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Corker's Wedge-Butt Hatchet" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Iron to a Sliver"
-}
-
-recipe "make-mast-maul" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Mast Maul" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Iron to a Sliver"
-}
-
-recipe "make-kemble-headed-boar-spear" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Kemble-Headed Boar Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Iron to a Sliver"
-}
-
-recipe "make-loppers-billhook" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Lopper's Billhook" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "grip" 1
-    in-book "Iron to a Sliver"
-}
-
-recipe "make-swineherds-killing-knife" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Swineherd's Killing Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "grip" 1
-    in-book "Iron to a Sliver"
-}
-
-recipe "make-knotted-oak-cudgel" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Knotted Oak Cudgel" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Iron to a Sliver"
-}
-
-recipe "make-kemble-sword" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Kemble Sword" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "grip" 1
-    in-book "Iron to a Sliver"
-}
-
-recipe "make-pigskin-bracers" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Pigskin Bracers" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Oak-Bark Leather"
-}
-
-recipe "make-bark-tanned-gaiters" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Bark-Tanned Gaiters" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Oak-Bark Leather"
-}
-
-pages "Iron to a Sliver" {
-    teaches "make-swineherds-pole"
-    teaches "make-corkers-wedge-butt-hatchet"
-    teaches "make-mast-maul"
-    teaches "make-kemble-headed-boar-spear"
-    teaches "make-loppers-billhook"
-    teaches "make-swineherds-killing-knife"
-    teaches "make-knotted-oak-cudgel"
-    teaches "make-kemble-sword"
-}
-
-pages "Oak-Bark Leather" {
-    teaches "tanbark-bandage"
-    teaches "drove-net"
-    teaches "make-pigskin-bracers"
-    teaches "make-bark-tanned-gaiters"
-}
-
-pages "Strawberry and Acorn" {
-    teaches "acorn-pork-broth"
-    teaches "glade-leek-antidote"
-    teaches "rockrose-gum-tonic"
-    teaches "smouldering-cork-pot"
 }
 

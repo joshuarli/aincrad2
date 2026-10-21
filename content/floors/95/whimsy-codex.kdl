@@ -1,4 +1,4 @@
 pack "codex"
 
-item "Hook Burr" "A brown seed the size of a walnut, covered in fine hooks, falls over the rim from the glasshouse above."
-item "Wing Seed" "A pale flat seed with a long wing turns as it falls from the glasshouse above."
+fodder "Hook Burr" "A brown seed the size of a walnut, covered in fine hooks, falls over the rim from the glasshouse above."
+fodder "Wing Seed" "A pale flat seed with a long wing turns as it falls from the glasshouse above."

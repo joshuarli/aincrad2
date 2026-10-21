@@ -23,10 +23,13 @@ spelled!(CreatureResponse { LeavesFight => "leaves-fight", StopsToEat => "stops-
 /// One authored effect, shared by a raw find and any fare that features it.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct ItemRuleDef { pub item:ItemKindId, pub kind:SmallRuleKind, pub amount:u16, pub condition:Option<ConditionId> }
-/// The double is a real ingredient. Skill distinguishes it before picking; its harm
-/// follows its own item identity through the pantry, trade and cooking.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum LookAlikeOutcome { CookedDish { item:ItemKindId }, Poisonous }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct LookAlikeDef { pub item:ItemKindId, pub difficulty:u16, pub chance:u16, pub harm:Option<ConditionId>, pub cooked_as:ItemKindId, pub trained:String }
+pub struct LookAlikeDef { pub item:ItemKindId, pub difficulty:u16, pub chance:u16, pub harm:ConditionId, pub outcome:LookAlikeOutcome, pub trained:String }
+impl LookAlikeDef {
+    pub const fn cooked_dish(&self)->Option<ItemKindId> {match self.outcome {LookAlikeOutcome::CookedDish {item}=>Some(item),LookAlikeOutcome::Poisonous=>None}}
+}
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct FindDef { pub item:ItemKindId, pub location:LocationId, pub weather:Option<Weather>, pub after:Option<AfterWeather>, pub hours:(u8,u8), pub lookalike:Option<LookAlikeDef> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -52,11 +55,29 @@ impl crate::Content {
         }
         let mut finds=std::collections::BTreeSet::new();
         let mut doubles=std::collections::BTreeSet::new();
+        let garden_double_at=|item,location|self.garden.plots.iter().any(|plot|plot.location==location)&&self.garden.crops.iter().any(|crop|crop.stray.as_ref().is_some_and(|stray|stray.item==item));
+        let garden_pair_at=|item,double,location|self.garden.plots.iter().any(|plot|plot.location==location)&&self.garden.crops.iter().any(|crop|crop.item==item&&crop.stray.as_ref().is_some_and(|stray|stray.item==double));
         for find in &self.countryside.finds {
-            if find.location.index()>=self.locations.len()||!finds.insert(find.item)||!items.contains(&find.item)||self.ingredients.iter().find(|raw|raw.item==find.item).is_none_or(|raw|raw.from!=crate::Origin::Forage(find.location))||find.hours.0>=24||find.hours.1>=24 {return Err("invalid countryside find origin or hours".into());}
-            if let Some(double)=&find.lookalike {if double.item.index()>=self.items.len()||double.item==find.item||!doubles.insert(double.item)||double.difficulty>1000||double.chance>1000||double.harm.is_some_and(|kind|kind.index()>=self.conditions.len())||double.trained.trim().is_empty()||self.ingredients.iter().find(|raw|raw.item==double.item).is_none_or(|raw|raw.from!=crate::Origin::Forage(find.location)) {return Err("invalid countryside look-alike".into());}}
+            let source=self.ingredients.iter().find(|raw|raw.item==find.item).map(|raw|raw.from);
+            let origin=match source {
+                Some(crate::Origin::Forage(location))=>location==find.location&&items.contains(&find.item),
+                Some(crate::Origin::Garden)=>find.lookalike.as_ref().is_some_and(|double|garden_pair_at(find.item,double.item,find.location)),
+                _=>false,
+            };
+            if find.location.index()>=self.locations.len()||find.item.index()>=self.items.len()||!finds.insert(find.item)||!origin||find.hours.0>=24||find.hours.1>=24 {return Err("invalid countryside find origin or hours".into());}
+            if let Some(double)=&find.lookalike {
+                let source=self.ingredients.iter().find(|raw|raw.item==double.item).map(|raw|raw.from);
+                let origin=match source {Some(crate::Origin::Forage(location))=>location==find.location,Some(crate::Origin::Garden)=>garden_double_at(double.item,find.location),_=>false};
+                if double.item.index()>=self.items.len()||double.item==find.item||!doubles.insert(double.item)||double.difficulty>1000||double.chance>1000||double.harm.index()>=self.conditions.len()||double.trained.trim().is_empty()||!origin {return Err("invalid countryside look-alike".into());}
+            }
         }
-        for find in &self.countryside.finds {if let Some(double)=&find.lookalike {let dish=double.cooked_as;if self.items.get(dish.index()).is_none_or(|item|item.kind!=crate::ItemKind::Food)||!self.recipes.iter().any(|recipe|recipe.makes==crate::Made::Item(dish)&&recipe.ingredients.iter().any(|(need,_)|*need==crate::IngredientNeed::Item(double.item))) {return Err("a cooked double needs a dish recipe using the actual double".into());}}}
+        for find in &self.countryside.finds {if let Some(double)=&find.lookalike {match double.outcome {
+            LookAlikeOutcome::CookedDish {item:dish}=>if self.items.get(dish.index()).is_none_or(|item|item.kind!=crate::ItemKind::Food)||!self.recipes.iter().any(|recipe|recipe.makes==crate::Made::Item(dish)&&recipe.ingredients.iter().any(|(need,_)|*need==crate::IngredientNeed::Item(double.item))) {return Err("a cooked double needs a dish recipe using the actual double".into());},
+            LookAlikeOutcome::Poisonous=>if self.recipes.iter().any(|recipe|self.made_to_swallow(recipe.id)&&recipe.ingredients.iter().any(|(need,_)|match need {
+                crate::IngredientNeed::Item(item)=>*item==double.item,
+                crate::IngredientNeed::AnyOf(group)=>self.ingredients.iter().any(|ingredient|ingredient.item==double.item&&ingredient.group==*group)&&self.sound_in(recipe.id,double.item),
+            })) {return Err("a poisonous look-alike cannot be used in a food or drink recipe".into());},
+        }}}
         if finds.iter().any(|item|doubles.contains(item)) {return Err("a look-alike cannot also be a true find".into());}
         let mut creatures=std::collections::BTreeSet::new();
         for taste in &self.countryside.tastes {

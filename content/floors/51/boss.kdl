@@ -260,9 +260,13 @@ battle {
     }
 
     boss mirrors-boss="The Tapper" species="the-tapper" sentinel="bellows-kobold" {
-        phase below=1000 doctrine="the-tapper-phase-1"
-        phase below=650 doctrine="the-tapper-phase-2" adds=2
-        phase below=300 doctrine="the-tapper-phase-3"
+        phase below=1000 doctrine="the-tapper-phase-1" {
+        }
+        phase below=650 doctrine="the-tapper-phase-2" {
+            reinforcement species="bellows-kobold" count=2
+        }
+        phase below=300 doctrine="the-tapper-phase-3" {
+        }
         pattern "At the Throat" tag="at-the-throat"
         pattern "Slag Run" tag="slag-run"
         pattern "Stopped Up" tag="stopped-up"

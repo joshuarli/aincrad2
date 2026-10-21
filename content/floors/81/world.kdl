@@ -40,45 +40,6 @@ location "The Landing" {
     respawn-per-hour 0
 }
 
-// The lowest hall of the First Stack, round, with a floor of shingle and its roof lost in dark, entered by the door that faces the Foot Pools. Six stair-mouths open round the wall and all of them breathe the same cold air of fish and oil; the treads of five are slick and yellow.
-location "The Low Hall" {
-    kind "labyrinth"
-    safe #false
-    level-min 90
-    level-max 91
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Low Hall"
-}
-
-// A gallery cut round the hollow of the pillar at the height of the Wall's lip, grey with the light of the Bridge Door, where the fowlers' bridge is made fast to a stump of dead wood. Four of its stair-mouths end in ledges on the pillar's face, and the white of a colony is on each.
-location "The Bridge Gallery" {
-    kind "labyrinth"
-    safe #false
-    level-min 90
-    level-max 91
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Bridge Gallery"
-}
-
-// The last stair of the First Stack, which forks at its foot: one flight breathes the bowl's wet air and ends at a ledge over the drop, and the other is warm and dry as an oven with its steps drifted in fine grey scale-dust. The Cry falls away behind a party on the warm flight.
-location "The Chimney Stair" {
-    kind "labyrinth"
-    safe #false
-    level-min 90
-    level-max 91
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Chimney Stair"
-}
-
 edge "floor-81-route-0" {
     from "Ropehead"
     to "The Turf"
@@ -111,30 +72,6 @@ edge "floor-81-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-81-level-1-stair" {
-    from "The Bridge Gallery"
-    to "The Low Hall"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-81-level-2-stair" {
-    from "The Bridge Gallery"
-    to "The Chimney Stair"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-81-level-3-stair" {
-    from "The Chimney Stair"
-    to "The Landing"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Turf" {
     group "Turf Puffin" count=3 weight=26
     group "Turf Puffin" count=4 weight=13
@@ -148,29 +85,5 @@ encounter-table "The Foot Shingle" {
     group "Wall Guillemot" count=4 weight=11
     group "Stack Gannet" count=1 weight=35
     group "Stack Skua" count=1 weight=30
-}
-
-encounter-table "The Low Hall" {
-    group "Wall Guillemot" count=2 weight=26
-    group "Wall Guillemot" count=3 weight=13
-    group "Ledge Fulmar" count=2 weight=23
-    group "Ledge Fulmar" count=3 weight=11
-    group "Stack Skua" count=1 weight=25
-}
-
-encounter-table "The Bridge Gallery" {
-    group "Ledge Fulmar" count=3 weight=30
-    group "Ledge Fulmar" count=4 weight=15
-    group "Stack Skua" count=1 weight=30
-    group "Turf Puffin" count=2 weight=16
-    group "Turf Puffin" count=3 weight=8
-}
-
-encounter-table "The Chimney Stair" {
-    group "Stack Gannet" count=1 weight=40
-    group "Ledge Fulmar" count=2 weight=20
-    group "Ledge Fulmar" count=3 weight=10
-    group "Wall Guillemot" count=2 weight=20
-    group "Wall Guillemot" count=3 weight=10
 }
 

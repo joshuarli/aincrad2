@@ -95,9 +95,6 @@ pub(crate) struct Importer<'a> {
 }
 
 impl Importer<'_> {
-    /// These received labels asserted hand allocation without an action contract.
-    /// The exact reviewed wording correction is reported; unfamiliar claims still
-    /// reach the compiler and must establish their own mechanical evidence.
     pub(crate) fn reviewed_word(&mut self,id:&str,word:&str)->String {
         let replacement=match (id,word) {
             ("greatsword-hewing-cut","two-handed hewing cut")=>Some("hewing cut"),
@@ -110,6 +107,7 @@ impl Importer<'_> {
             ("rooted-thrust-drive","the back foot stamping as both hands extend")=>Some("the back foot stamping as the staff extends"),
             ("greatsword-giving-ground","the two-handed sword giving ground behind its guard")=>Some("the sword giving ground behind its guard"),
             ("greataxe-giving-ground","the two-handed axe giving ground behind its guard")=>Some("the axe giving ground behind its guard"),
+            ("head-drover-grips-yoke-bar","both hands closing on the broken yoke bar")=>Some("hands closing on the broken yoke bar"),
             _=>None,
         };
         if let Some(replacement)=replacement {self.notes.push(format!("{id}: reviewed wording {word:?} became {replacement:?}; the action does not declare two-grip allocation"));replacement.to_owned()}else{word.to_owned()}
@@ -357,6 +355,9 @@ pub fn import_with(parts: &[PackPart], frontier: &[crate::frontier::Part], rewri
         statuses: cards().filter_map(|card| match card { Card::Status(card) => Some(card), _ => None }).collect(),
         cues: BTreeSet::new(), notes: Vec::new(), removes: Vec::new(),
     };
+    for species in frontier.iter().flat_map(|part| &part.cards).filter_map(|card| match card { crate::frontier::Card::GameSpecies(species) => Some(species), _ => None }) {
+        importer.notes.push(format!("game species {}: kept as a noncombat catalog identity; no harvest record is written", species.name));
+    }
     // A technique of a floor the arsenal pack does not describe whole is in no part of it.
     for card in rewrites.floors.values().flat_map(|floor| floor.moves.iter().copied()) { if !importer.moves.iter().any(|known| known.id == card.id) { importer.moves.push(card); } }
     let mut files = Vec::new();
@@ -651,6 +652,15 @@ pub(crate) mod tests {
     use std::path::{Path, PathBuf};
 
     pub(crate) fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
+
+    #[test]
+    fn reviewed_cue_wording_drops_an_unsupported_two_grip_claim() {
+        let have=Inventory::default();
+        let engine=Engine {slots:Vec::new(),bodies:Vec::new()};
+        let mut importer=Importer {have:&have,engine:&engine,moves:Vec::new(),statuses:Vec::new(),cues:BTreeSet::new(),notes:Vec::new(),removes:Vec::new()};
+        assert_eq!(importer.reviewed_word("head-drover-grips-yoke-bar","both hands closing on the broken yoke bar"),"hands closing on the broken yoke bar");
+        assert_eq!(importer.notes,["head-drover-grips-yoke-bar: reviewed wording \"both hands closing on the broken yoke bar\" became \"hands closing on the broken yoke bar\"; the action does not declare two-grip allocation"]);
+    }
 
     pub(crate) fn check_imported_armor_slots(name:&str,file:Written,expected:&[(String,a2_content::ArmorSlot)]) {
         let dir=tree(name);

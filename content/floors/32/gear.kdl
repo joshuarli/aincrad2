@@ -143,7 +143,7 @@ world {
 }
 
 battle {
-    equipment "felt-pouched-gorge-sling" slot="main-hand" integrity=348 encumbrance=3 tags="able-to-parry" mirrors-item="Felt-Pouched Gorge Sling" {
+    equipment "felt-pouched-gorge-sling" slot="main-hand" integrity=348 encumbrance=3 mirrors-item="Felt-Pouched Gorge Sling" {
         weapon family="sling" power=30 channel="blunt" penetration=60 reach=1 hands=1 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }
@@ -153,12 +153,12 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "hooked-cane-knife" slot="main-hand" integrity=356 encumbrance=5 tags="able-to-parry" mirrors-item="Hooked Cane Knife" {
+    equipment "hooked-cane-knife" slot="main-hand" integrity=356 encumbrance=5 mirrors-item="Hooked Cane Knife" {
         weapon family="billhook" power=30 channel="slash" penetration=100 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "ridge-redpeel-bow" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Ridge Redpeel Bow" {
+    equipment "ridge-redpeel-bow" slot="main-hand" integrity=352 encumbrance=6 mirrors-item="Ridge Redpeel Bow" {
         weapon family="bow" power=33 channel="pierce" penetration=120 reach=1 hands=2 block=5
     }
 

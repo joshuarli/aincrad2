@@ -183,8 +183,11 @@ battle {
     }
 
     boss mirrors-boss="The Causeway Otter" species="the-causeway-otter" sentinel="holt-otter" {
-        phase below=1000 doctrine="the-causeway-otter-phase-1"
-        phase below=450 doctrine="the-causeway-otter-phase-2" adds=2 status="braced"
+        phase below=1000 doctrine="the-causeway-otter-phase-1" {
+        }
+        phase below=450 doctrine="the-causeway-otter-phase-2" status="braced" {
+            reinforcement species="holt-otter" count=2
+        }
         pattern "The Causeway Slide" tag="the-causeway-slide"
         pattern "The Holt Door" tag="the-holt-door"
         pattern "The Other Door" tag="the-other-door"

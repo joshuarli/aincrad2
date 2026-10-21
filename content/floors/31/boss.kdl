@@ -278,9 +278,13 @@ battle {
     }
 
     boss mirrors-boss="Hurrod The Drift Bear" species="hurrod-the-drift-bear" sentinel="wrack-raven" {
-        phase below=1000 doctrine="hurrod-the-drift-bear-phase-1"
-        phase below=650 doctrine="hurrod-the-drift-bear-phase-2"
-        phase below=300 doctrine="hurrod-the-drift-bear-phase-3" adds=2
+        phase below=1000 doctrine="hurrod-the-drift-bear-phase-1" {
+        }
+        phase below=650 doctrine="hurrod-the-drift-bear-phase-2" {
+        }
+        phase below=300 doctrine="hurrod-the-drift-bear-phase-3" {
+            reinforcement species="wrack-raven" count=2
+        }
         pattern "The Heap" tag="the-heap"
         pattern "The Shallows" tag="the-shallows"
         pattern "The Risen River" tag="the-risen-river"

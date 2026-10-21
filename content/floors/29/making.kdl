@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 29 gained are made, and the
+// How the shelf tools and plain gear that floor 29 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "lichen-pack" {
@@ -13,7 +13,6 @@ recipe "lichen-pack" {
     minutes 50
     fuel "hide" 3
     fuel "fibre" 4
-    in-book "Moosehide and Babiche"
 }
 
 recipe "cranberry-steep" {
@@ -26,7 +25,6 @@ recipe "cranberry-steep" {
     ingredient-of "fruit" 1
     ingredient-of "greens" 1
     fuel "wood" 1
-    in-book "Gum and Fireweed"
 }
 
 recipe "gum-and-fat-salve" {
@@ -38,7 +36,6 @@ recipe "gum-and-fat-salve" {
     minutes 65
     ingredient-of "spice" 2
     fuel "wood" 1
-    in-book "Gum and Fireweed"
 }
 
 recipe "pole-bearers-tonic" {
@@ -51,7 +48,6 @@ recipe "pole-bearers-tonic" {
     ingredient-of "greens" 1
     ingredient-of "fruit" 1
     fuel "wood" 1
-    in-book "Gum and Fireweed"
 }
 
 recipe "smudge-tin" {
@@ -63,7 +59,6 @@ recipe "smudge-tin" {
     minutes 40
     fuel "wood" 5
     part "pot" 1
-    in-book "Gum and Fireweed"
 }
 
 recipe "coal-tin" {
@@ -75,167 +70,5 @@ recipe "coal-tin" {
     minutes 60
     fuel "metal" 6
     fuel "wood" 3
-    in-book "Iron by the Pinch"
-}
-
-recipe "make-carriers-pole" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Carrier's Pole" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Iron by the Pinch"
-}
-
-recipe "make-trappers-hatchet" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Trapper's Hatchet" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Iron by the Pinch"
-}
-
-recipe "make-spruce-bark-knife" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Spruce Bark Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "grip" 1
-    in-book "Iron by the Pinch"
-}
-
-recipe "make-pike-pole" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Pike Pole" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Iron by the Pinch"
-}
-
-recipe "make-jackfish-spear" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Jackfish Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Iron by the Pinch"
-}
-
-recipe "make-tamarack-sinew-bow" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Tamarack Sinew Bow" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "grip" 1
-    in-book "Iron by the Pinch"
-}
-
-recipe "make-stake-maul" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Stake Maul" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Iron by the Pinch"
-}
-
-recipe "make-stint-axe" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Stint Axe" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Iron by the Pinch"
-}
-
-recipe "make-moosehide-mitts" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Moosehide Mitts" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Moosehide and Babiche"
-}
-
-recipe "make-babiche-laced-leggings" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Babiche-Laced Leggings" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Moosehide and Babiche"
-}
-
-pages "Gum and Fireweed" {
-    teaches "cranberry-steep"
-    teaches "gum-and-fat-salve"
-    teaches "pole-bearers-tonic"
-    teaches "smudge-tin"
-}
-
-pages "Iron by the Pinch" {
-    teaches "coal-tin"
-    teaches "make-carriers-pole"
-    teaches "make-trappers-hatchet"
-    teaches "make-spruce-bark-knife"
-    teaches "make-pike-pole"
-    teaches "make-jackfish-spear"
-    teaches "make-tamarack-sinew-bow"
-    teaches "make-stake-maul"
-    teaches "make-stint-axe"
-}
-
-pages "Moosehide and Babiche" {
-    teaches "lichen-pack"
-    teaches "make-moosehide-mitts"
-    teaches "make-babiche-laced-leggings"
 }
 

@@ -2526,7 +2526,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "wall-boar-s-tusk",
           "disables": []
         }
       ],

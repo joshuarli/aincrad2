@@ -255,9 +255,13 @@ battle {
     }
 
     boss mirrors-boss="The Water-Reeve" species="the-water-reeve" sentinel="channel-keeper" {
-        phase below=1000 doctrine="the-water-reeve-phase-1"
-        phase below=640 doctrine="the-water-reeve-phase-2" adds=2
-        phase below=300 doctrine="the-water-reeve-phase-3"
+        phase below=1000 doctrine="the-water-reeve-phase-1" {
+        }
+        phase below=640 doctrine="the-water-reeve-phase-2" {
+            reinforcement species="channel-keeper" count=2
+        }
+        phase below=300 doctrine="the-water-reeve-phase-3" {
+        }
         pattern "Oldest First" tag="oldest-first"
         pattern "Turn and Turn" tag="turn-and-turn"
         pattern "Youngest First" tag="youngest-first"

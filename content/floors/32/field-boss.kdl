@@ -184,8 +184,11 @@ battle {
     }
 
     boss mirrors-boss="Old Mossback" species="old-mossback" sentinel="cloud-bat" {
-        phase below=1000 doctrine="old-mossback-phase-1" adds=2
-        phase below=450 doctrine="old-mossback-phase-2"
+        phase below=1000 doctrine="old-mossback-phase-1" {
+            reinforcement species="cloud-bat" count=2
+        }
+        phase below=450 doctrine="old-mossback-phase-2" {
+        }
         pattern "On the Limb" tag="on-the-limb"
         pattern "On the Ground" tag="on-the-ground"
         pattern "The Limb Return" tag="the-limb-return"

@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Sluice Crocodile. The moat's crocodile lies in the sluice mouth beneath the middle bridge arch, where the household once dropped scraps through the parapet. It takes whoever stops over the Feeding Gap and rolls the fighter into the water.
+
+world {
+    monster "Sluice Crocodile" {
+        level 95
+        col-min 901055
+        col-max 927000
+        drop "Sluice Crocodile Gap-Scute" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "sluice-crocodile-geese-rise"
+    cue "sluice-crocodile-jaws-at-gap"
+    cue "sluice-crocodile-shoulder-turns"
+
+    // The crocodile clamps up through the Feeding Gap at the leg of someone stopped on the bridge.
+    ability "sluice-crocodile-gap-clamp" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="sluice-crocodile-geese-rise" specificity=1
+        telegraph at=12 cue="sluice-crocodile-jaws-at-gap" specificity=3
+        interrupt by="stagger"
+        cooldown 180
+        aimable
+    }
+
+    // After clamping its jaws, the crocodile rolls and drags the fighter into the moat.
+    ability "sluice-crocodile-moat-roll" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=32
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=45
+            }
+        }
+        telegraph at=0 cue="sluice-crocodile-geese-rise" specificity=1
+        telegraph at=12 cue="sluice-crocodile-shoulder-turns" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "sluice-crocodile-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "sluice-crocodile-gap-clamp"
+        grants "sluice-crocodile-moat-roll"
+    }
+
+    equipment "sluice-crocodile-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // The geese rise from the moat a round before it moves; keep walking across the span, since the bank is safe and stopping over the Feeding Gap is what brings the jaws up.
+    species "sluice-crocodile" body="lizard" doctrine="lurk" bulk=2300 tags="beast lizard ambusher" mirrors-monster="Sluice Crocodile" {
+        attribute "might" 17
+        attribute "agility" 9
+        attribute "endurance" 18
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sluice-crocodile-jaws"
+        natural "sluice-crocodile-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "sluice-crocodile-geese-rise" "the geese rising from the moat"
+    term "cue" "sluice-crocodile-jaws-at-gap" "jaws coming up through the Feeding Gap"
+    term "cue" "sluice-crocodile-shoulder-turns" "the crocodile's shoulder turning beneath the bridge"
+    term "ability" "sluice-crocodile-gap-clamp" "gap clamp"
+    term "ability" "sluice-crocodile-moat-roll" "moat roll"
+    term "equipment" "sluice-crocodile-jaws" "jaws"
+    term "species" "sluice-crocodile" "sluice crocodile" plural="sluice crocodiles"
+}

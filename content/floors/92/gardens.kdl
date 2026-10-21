@@ -2,7 +2,7 @@ pack "world"
 
 plot "The Quarters" {
     location "The Still-Room"
-    rent 0
+    commons #true
     area 4
     soil "loam"
 }

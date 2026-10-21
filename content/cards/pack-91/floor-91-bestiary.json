@@ -707,9 +707,9 @@
     },
     {
       "card": "monster",
-      "id": "pruner-hob",
-      "name": "Pruner Hob",
-      "plural": "Pruner Hobs",
+      "id": "dovecote-pruner",
+      "name": "Dovecote Pruner",
+      "plural": "Dovecote Pruners",
       "floor": 91,
       "zones": [
         "dovecote"
@@ -728,7 +728,7 @@
       },
       "natural_weapons": [
         {
-          "id": "pruner-hob-hook",
+          "id": "dovecote-pruner-hook",
           "name": "pruning hook on a pole",
           "type": "hedger-billhook",
           "power": 5,
@@ -745,8 +745,8 @@
         "fire": 0
       },
       "moves": [
-        "pruner-hob-short-hook-cut",
-        "pruner-hob-hook-the-long-reach"
+        "dovecote-pruner-short-hook-cut",
+        "dovecote-pruner-hook-the-long-reach"
       ],
       "behavior": {
         "doctrine": "warden",
@@ -983,9 +983,21 @@
             "head-drover-hound-direct"
           ],
           "adds": [
-            {"monster": "plough-team", "count": 1, "per_raiders": 0},
-            {"monster": "bell-hound", "count": 1, "per_raiders": 0},
-            {"monster": "hurdle-kobold", "count": 1, "per_raiders": 0}
+            {
+              "monster": "plough-team",
+              "count": 1,
+              "per_raiders": 0
+            },
+            {
+              "monster": "bell-hound",
+              "count": 1,
+              "per_raiders": 0
+            },
+            {
+              "monster": "hurdle-kobold",
+              "count": 1,
+              "per_raiders": 0
+            }
           ],
           "status": null,
           "behavior": "He holds still and points. The Plough Team, Bell Hounds and Hurdle Kobold go for the fighter he names."
@@ -1251,7 +1263,7 @@
     },
     {
       "card": "move",
-      "id": "pruner-hob-short-hook-cut",
+      "id": "dovecote-pruner-short-hook-cut",
       "name": "short hook cut",
       "known_as": null,
       "user": "natural",
@@ -1272,7 +1284,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "pruner-hob-pole-hook-bends",
+          "cue": "dovecote-pruner-pole-hook-bends",
           "looks_like": "the long pole hook bending toward a weapon",
           "specificity": 1
         }
@@ -1287,7 +1299,7 @@
     },
     {
       "card": "move",
-      "id": "pruner-hob-hook-the-long-reach",
+      "id": "dovecote-pruner-hook-the-long-reach",
       "name": "hook the long reach",
       "known_as": null,
       "user": "natural",
@@ -1316,7 +1328,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "pruner-hob-pole-hook-bends",
+          "cue": "dovecote-pruner-pole-hook-bends",
           "looks_like": "the hook sweeping down toward the longest weapon",
           "specificity": 1
         }

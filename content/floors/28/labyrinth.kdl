@@ -4,6 +4,93 @@ pack "world"
 // The labyrinth of floor 28 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// The wide spiral cut for horses round the inside of the cone, its packed floor pitted with fist-wide holes and drifted along one wall with blown awns; at each turn a side-passage runs off down toward the sound of water.
+location "The Horse Ramp" {
+    kind "labyrinth"
+    safe #false
+    level-min 31
+    level-max 32
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Horse Ramp"
+}
+
+// A ring of slit windows with the light lying along the floor in bars and a drift of blown seed in every corner, and at each turn of the true way a wooden peg set in the wall at the height of a horse's head, worn bright on top where a rein has hung.
+location "The Halter Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 31
+    level-max 32
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Halter Gallery"
+}
+
+// The last of the cone, climbing on a draught that sways strands of grey lichen hung from every lintel, with dark spruce needles strewn along the steps, a few flies at the windows, a skin of brown standing water in the hollows of the treads and a young marten sitting wet-coated in a corner.
+location "The Needle Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 31
+    level-max 32
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Needle Stair"
+}
+
+edge "floor-28-level-1-stair" {
+    from "The Horse Ramp"
+    to "The Halter Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-28-level-2-stair" {
+    from "The Halter Gallery"
+    to "The Needle Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-28-level-3-stair" {
+    from "The Needle Stair"
+    to "The Wind Court"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Horse Ramp" {
+    group "Plain Stallion" count=1 weight=30
+    group "Burrow Suslik" count=2 weight=26
+    group "Burrow Suslik" count=3 weight=13
+    group "Turf Worm" count=1 weight=30
+}
+
+encounter-table "The Halter Gallery" {
+    group "Dusk Jerboa" count=3 weight=26
+    group "Dusk Jerboa" count=4 weight=13
+    group "Saker Falcon" count=1 weight=20
+    group "Saker Falcon" count=2 weight=10
+    group "Turf Wasp" count=2 weight=20
+    group "Turf Wasp" count=3 weight=10
+}
+
+encounter-table "The Needle Stair" {
+    group "Cull Wolf" count=2 weight=26
+    group "Cull Wolf" count=3 weight=13
+    group "Steppe Eagle" count=1 weight=30
+    group "Turf Wasp" count=2 weight=20
+    group "Turf Wasp" count=3 weight=10
+}
+
 labyrinth "The Horse Ramp" {
     entrance "floor-28-labyrinth-door"
     level "The Horse Ramp" stair="floor-28-level-1-stair" difficulty=520 barred-by="The Sod Worm" {

@@ -384,7 +384,7 @@ Plunge Fern and Doline Taro in felt-lined boxes of guano on the Shelf, and Spray
 | Guano Cap | mushroom | dangerous-unless-prepared, food-poisoned, cook-through | the grey-gilled cap of the guano, gut-irritating raw |
 | Slope Cap | mushroom | poisonous-raw, poisoning, no preparation | the cap beside the Guano Cap that the crickets leave, whose poison survives any cooking |
 | Tile Salt | spice | safe-raw | the grey-white salt of the fallen crust |
-| Hall Cricket Meat | fish | dangerous-unless-prepared, food-poisoned, cook-through | raw arthropod flesh can hold gut germs and is cooked through |
+| Hall Cricket Meat | bait | dangerous-unless-prepared, food-poisoned, cook-through | raw arthropod flesh can hold gut germs and is cooked through |
 | Basin Eel | fish | dangerous-unless-prepared, violent-sickness, cook-through | raw eel blood holds a toxin that cooking breaks down |
 | Shelf Chub, Shelf Loach, Basin Catfish, Doline Trout, Doline Sculpin, The Dumb Pike, The Salt Eel | fish | safe-raw | the general parasite caution only |
 

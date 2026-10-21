@@ -1,0 +1,38 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 98 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "keeper-claw-rake-salve" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Keeper's Claw-Rake Salve" qty=2
+    difficulty 600
+    minutes 80
+    ingredient-of "spice" 1
+    ingredient-of "sweet" 1
+    part "pot" 1
+}
+
+recipe "sacking-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Sacking Bandage" qty=4
+    difficulty 600
+    minutes 40
+    fuel "fibre" 1
+}
+
+recipe "dung-yard-flower-leaf" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Dung Yard Flower Leaf" qty=2
+    difficulty 600
+    minutes 45
+    ingredient-of "greens" 1
+    part "pot" 1
+}

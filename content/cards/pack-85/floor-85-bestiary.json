@@ -60,7 +60,7 @@
       "breakable": [
         {
           "part": "forelegs",
-          "drop": null,
+          "drop": "coconut-crab-s-claw-tip",
           "disables": []
         }
       ],
@@ -149,7 +149,7 @@
       "breakable": [
         {
           "part": "body",
-          "drop": null,
+          "drop": "tropicbird-s-streamer",
           "disables": []
         }
       ],

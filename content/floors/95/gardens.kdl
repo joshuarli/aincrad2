@@ -2,7 +2,7 @@ pack "world"
 
 plot "The Pit Frames" {
     location "The Stove-House"
-    rent 0
+    commons #true
     area 2
     soil "loam"
 }

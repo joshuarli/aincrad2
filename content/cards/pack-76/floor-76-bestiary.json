@@ -59,7 +59,7 @@
       "breakable": [
         {
           "part": "roots",
-          "drop": null,
+          "drop": "corkscrew-hair-root",
           "disables": []
         }
       ],
@@ -149,7 +149,7 @@
       "breakable": [
         {
           "part": "bulb",
-          "drop": null,
+          "drop": "lure-pitcher-s-wet-lip",
           "disables": []
         }
       ],
@@ -240,7 +240,7 @@
       "breakable": [
         {
           "part": "spinnerets",
-          "drop": null,
+          "drop": "maze-spider-s-anchor-line",
           "disables": []
         }
       ],
@@ -329,7 +329,7 @@
       "breakable": [
         {
           "part": "abdomen",
-          "drop": null,
+          "drop": "water-spider-s-air-bell",
           "disables": []
         }
       ],
@@ -419,7 +419,7 @@
       "breakable": [
         {
           "part": "left-flank",
-          "drop": null,
+          "drop": "roll-frog-s-black-skin",
           "disables": []
         }
       ],
@@ -508,7 +508,7 @@
       "breakable": [
         {
           "part": "pseudopods",
-          "drop": null,
+          "drop": "tarn-skin-s-rim-flake",
           "disables": []
         }
       ],
@@ -598,7 +598,7 @@
       "breakable": [
         {
           "part": "front-plate",
-          "drop": null,
+          "drop": "cairn-thing-s-grey-cement",
           "disables": []
         }
       ],
@@ -686,7 +686,7 @@
       "breakable": [
         {
           "part": "cap",
-          "drop": null,
+          "drop": "spine-pod-s-spent-husk",
           "disables": []
         }
       ],

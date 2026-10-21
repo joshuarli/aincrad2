@@ -270,9 +270,13 @@ battle {
     }
 
     boss mirrors-boss="The Long Coat" species="the-long-coat" sentinel="drain-tide" {
-        phase below=1000 doctrine="the-long-coat-phase-1"
-        phase below=650 doctrine="the-long-coat-phase-2" adds=1 per=5
-        phase below=300 doctrine="the-long-coat-phase-3"
+        phase below=1000 doctrine="the-long-coat-phase-1" {
+        }
+        phase below=650 doctrine="the-long-coat-phase-2" {
+            reinforcement species="drain-tide" count=1 per=5
+        }
+        phase below=300 doctrine="the-long-coat-phase-3" {
+        }
         pattern "The Counter" tag="the-counter"
         pattern "The Walk (The Long Coat)" tag="the-walk-the-long-coat"
         pattern "The Ledger Shut" tag="the-ledger-shut"

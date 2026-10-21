@@ -1,0 +1,295 @@
+// Imported from content cards.
+// The Lip Condor, lord of floor 88. A condor with wings as wide as the Open Stair, roosting on the ledge above it and feeding on what the cold leaves and the Salt Puma abandons. On foot, it walks the steps with its crop full and its wings mantled.
+
+world {
+    pattern "Stoop (The Lip Condor)" {
+    }
+
+    pattern "On Foot (The Lip Condor)" {
+    }
+
+    pattern "The Open Stair" {
+    }
+
+    pattern "The Full Crop" {
+    }
+
+    boss "The Lip Condor" {
+        location "The Lip Condor's Ledge"
+        sentinel "Salt Cat"
+        reward "Lip Condor Quill Mantle"
+        recommended-power 15200
+        xp 146809400
+        col 5178630
+        raid-min-level 95
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Stoop (The Lip Condor)" hp=7790
+        phase 2 below-hp=620 pattern="On Foot (The Lip Condor)" hp=6560
+        phase 3 below-hp=300 pattern="The Open Stair" hp=6150
+    }
+}
+
+battle {
+    cue "lip-condor-hide-taut"
+    cue "lip-condor-wings-open"
+    cue "lip-condor-feathers-flare"
+    cue "lip-condor-beak-turns"
+    cue "lip-condor-beak-drawn-back"
+    cue "lip-condor-beak-raised"
+    cue "lip-condor-wings-set-wide"
+    cue "lip-condor-feathers-press-down"
+    cue "lip-condor-crop-swells"
+    cue "lip-condor-crop-leads"
+    cue "lip-condor-wing-wrist-turns"
+
+    // The condor falls from its ledge onto a single fighter, then climbs back on the wind off the Isle's face.
+    ability "lip-condor-stoop" tags="melee heavy blunt natural stoop-the-lip-condor" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=75
+            }
+        }
+        telegraph at=0 cue="lip-condor-hide-taut" specificity=2
+        telegraph at=18 cue="lip-condor-wings-open" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+        aimable
+    }
+
+    // A beat of the condor's wings catches the fighters at the front of the stair.
+    ability "lip-condor-wing-clap" tags="melee skill blunt area natural stoop-the-lip-condor" {
+        intent "damage" "area"
+        phases startup=13 resolve=2 recovery=25
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1600 accuracy=1 channel="blunt"
+        telegraph at=0 cue="lip-condor-feathers-flare" specificity=1
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    // A quick jab of the hooked beak at a fighter within reach.
+    ability "lip-condor-close-peck" tags="melee skill pointed natural stoop-the-lip-condor" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="pierce"
+        telegraph at=0 cue="lip-condor-beak-turns" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+        aimable
+    }
+
+    // The condor takes one step down the stair, wings mantled, and drives its weight into the fighter ahead.
+    ability "lip-condor-mantled-step" tags="melee basic blunt natural on-foot-the-lip-condor" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=1 channel="blunt"
+    }
+
+    // A full downward blow of the hooked beak at a fighter on the steps.
+    ability "lip-condor-beak-hammer" tags="melee heavy pointed natural on-foot-the-lip-condor the-open-stair" {
+        intent "damage" "single"
+        phases startup=27 resolve=3 recovery=38
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=2 channel="pierce"
+        telegraph at=0 cue="lip-condor-beak-drawn-back" specificity=2
+        telegraph at=15 cue="lip-condor-beak-raised" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+        aimable
+    }
+
+    // The condor sweeps both wings across the narrow stair and pushes the front rank back.
+    ability "lip-condor-stair-sweep" tags="melee area blunt natural on-foot-the-lip-condor" {
+        intent "damage" "area"
+        phases startup=20 resolve=2 recovery=31
+        cost stamina=13
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1250 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="lip-condor-wings-set-wide" specificity=2
+        telegraph at=12 cue="lip-condor-feathers-press-down" specificity=3
+        interrupt by="stagger"
+        cooldown 250
+    }
+
+    // The condor thrusts forward with its full crop and bears its weight into the nearest fighter.
+    ability "lip-condor-crop-lunge" tags="melee heavy blunt natural the-open-stair" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=38
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=49
+            }
+        }
+        telegraph at=0 cue="lip-condor-crop-swells" specificity=2
+        telegraph at=16 cue="lip-condor-crop-leads" specificity=3
+        interrupt by="stagger"
+        cooldown 330
+        aimable
+    }
+
+    // The old story says a fed condor cannot rise and must be baited below; this blow is a falling strike instead.
+    ability "lip-condor-full-crop-fall" tags="melee heavy blunt natural the-full-crop" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=90
+            }
+        }
+        telegraph at=0 cue="lip-condor-hide-taut" specificity=2
+        telegraph at=18 cue="lip-condor-wings-open" specificity=3
+        cooldown 360
+        aimable
+    }
+
+    // A rake of the long outer quills across the steps.
+    ability "lip-condor-quill-rake" tags="melee skill edged area natural the-open-stair" {
+        intent "damage" "area"
+        phases startup=15 resolve=2 recovery=26
+        cost stamina=11
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1700 accuracy=2 channel="slash"
+        telegraph at=0 cue="lip-condor-wing-wrist-turns" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "lip-condor-beak" slot="jaws" natural=#true {
+        weapon family="beak" power=6 channel="pierce" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "lip-condor-stoop"
+        grants "lip-condor-wing-clap"
+        grants "lip-condor-close-peck"
+        grants "lip-condor-mantled-step"
+        grants "lip-condor-beak-hammer"
+        grants "lip-condor-stair-sweep"
+        grants "lip-condor-crop-lunge"
+        grants "lip-condor-full-crop-fall"
+        grants "lip-condor-quill-rake"
+    }
+
+    equipment "lip-condor-wings" slot="natural" natural=#true {
+        weapon family="wing" power=6 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "lip-condor-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // A taut hide-sound comes from above before the stoop's shadow crosses the stair; once it walks, its mantled wings hold the guard that a broken wing loses.
+    species "lip-condor" body="bird" doctrine="bold" bulk=9000 tags="bird boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 8
+        attribute "endurance" 20
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4495
+        scale "blood" 3371
+        scale "shock" 2247
+        scale "poise" 2247
+        natural "lip-condor-beak"
+        natural "lip-condor-wings"
+        natural "lip-condor-hide"
+        ability "advance"
+    }
+
+    // Drops from the ledge onto a single fighter and climbs back on the wind, striking with its wing between stoops.
+    doctrine "lip-condor-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="lip-condor-stoop" target="highest(threat)"
+        rule do="lip-condor-wing-clap"
+        rule do="lip-condor-close-peck" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Walks the steps with its crop full and its wings mantled, keeping the guard as it pecks and sweeps the stair.
+    doctrine "lip-condor-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="lip-condor-beak-hammer" target="highest(threat)"
+        rule do="lip-condor-stair-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Keeps to the stair on foot and strikes close, leading with the crop and following with its hooked beak.
+    doctrine "lip-condor-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="lip-condor-crop-lunge" target="highest(threat)"
+        rule do="lip-condor-beak-hammer" target="highest(threat)"
+        rule do="lip-condor-quill-rake"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Lip Condor" species="lip-condor" sentinel="salt-cat" {
+        phase below=1000 doctrine="lip-condor-phase-1" {
+        }
+        phase below=620 doctrine="lip-condor-phase-2" {
+        }
+        phase below=300 doctrine="lip-condor-phase-3" {
+        }
+        pattern "Stoop (The Lip Condor)" tag="stoop-the-lip-condor"
+        pattern "On Foot (The Lip Condor)" tag="on-foot-the-lip-condor"
+        pattern "The Open Stair" tag="the-open-stair"
+        pattern "The Full Crop" tag="the-full-crop"
+        drop part="left-wing" item="Lip Condor's Wing Quill"
+    }
+}
+
+text {
+    term "cue" "lip-condor-hide-taut" "a hide pulled taut above the Open Stair"
+    term "cue" "lip-condor-wings-open" "the broad wings opening over the ledge"
+    term "cue" "lip-condor-feathers-flare" "the feathers opening over the stair"
+    term "cue" "lip-condor-beak-turns" "the hooked beak turning toward the nearest fighter"
+    term "cue" "lip-condor-beak-drawn-back" "the beak drawing back under the mantle"
+    term "cue" "lip-condor-beak-raised" "the hooked beak lifted over a fighter"
+    term "cue" "lip-condor-wings-set-wide" "the wings spreading across the narrow stair"
+    term "cue" "lip-condor-feathers-press-down" "the great feathers pressing down over the steps"
+    term "cue" "lip-condor-crop-swells" "the full crop shifting beneath its mantle"
+    term "cue" "lip-condor-crop-leads" "the crop thrust out ahead of the beak"
+    term "cue" "lip-condor-wing-wrist-turns" "the wing wrist turning against the stair"
+    term "ability" "lip-condor-stoop" "the ledge stoop"
+    term "ability" "lip-condor-wing-clap" "the wing clap"
+    term "ability" "lip-condor-close-peck" "the close peck"
+    term "ability" "lip-condor-mantled-step" "the mantled step"
+    term "ability" "lip-condor-beak-hammer" "the beak hammer"
+    term "ability" "lip-condor-stair-sweep" "the stair sweep"
+    term "ability" "lip-condor-crop-lunge" "the crop lunge"
+    term "ability" "lip-condor-full-crop-fall" "the full crop fall"
+    term "ability" "lip-condor-quill-rake" "the quill rake"
+    term "equipment" "lip-condor-beak" "hooked beak"
+    term "equipment" "lip-condor-wings" "mantled wings"
+    term "species" "lip-condor" "the lip condor" plural="lip condors"
+}

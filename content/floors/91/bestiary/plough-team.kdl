@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Plough Team. Two oxen under one yoke still walk the headland where the farm turned them. Their charge fills the furrow, and if one falls the other drags it on the bar for a round.
+
+world {
+    monster "Plough Team" {
+        level 95
+        col-min 919000
+        col-max 945000
+        drop "Plough Team Yoke Pin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "plough-team-near-head-drops"
+    cue "plough-team-traces-straight"
+    cue "plough-team-fallen-ox"
+    cue "plough-team-yoke-hauls"
+
+    // Both oxen drive down the furrow under the yoke, catching the line across its width.
+    ability "plough-team-furrow-charge" tags="melee heavy blunt area natural" {
+        intent "damage" "area"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=19
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2800 accuracy=-1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=65
+            }
+        }
+        telegraph at=0 cue="plough-team-near-head-drops" specificity=1
+        telegraph at=16 cue="plough-team-traces-straight" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The standing ox swings the fallen one around on the yoke bar as a dead weight.
+    ability "plough-team-dead-weight-swing" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="plough-team-fallen-ox" specificity=1
+        telegraph at=12 cue="plough-team-yoke-hauls" specificity=3
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    equipment "plough-team-horns" slot="jaws" natural=#true {
+        weapon family="butting-horn" power=6 channel="blunt" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-51
+        grants "plough-team-furrow-charge"
+        grants "plough-team-dead-weight-swing"
+    }
+
+    equipment "plough-team-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // The near ox drops its head under the yoke and the traces draw straight before the charge; one step aside is not enough to clear the width of the bar.
+    species "plough-team" body="yoked-pair" doctrine="mob" bulk=7000 tags="beast yoked-pair bruiser" mirrors-monster="Plough Team" {
+        attribute "might" 19
+        attribute "agility" 8
+        attribute "endurance" 20
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "plough-team-horns"
+        natural "plough-team-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "plough-team-near-head-drops" "the near ox lowering its head under the yoke"
+    term "cue" "plough-team-traces-straight" "the traces pulling straight across the furrow"
+    term "cue" "plough-team-fallen-ox" "one ox down in the furrow"
+    term "cue" "plough-team-yoke-hauls" "the standing ox dragging the fallen one around"
+    term "ability" "plough-team-furrow-charge" "furrow charge"
+    term "ability" "plough-team-dead-weight-swing" "dead-weight swing"
+    term "equipment" "plough-team-horns" "horns and yoke"
+    term "species" "plough-team" "plough team" plural="plough teams"
+}

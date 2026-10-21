@@ -76,7 +76,7 @@ world {
         sell-price 0
     }
     key "Lure Falcon's Pinion" {
-        from how="drop" id="Lure Falcon"
+        from how="drop" id="Stray Lure Falcon"
         harvest part="left-wing" state="broken"
         chance 300
     }
@@ -125,96 +125,6 @@ world {
     key "Vault Pike's Grate Scale" {
         from how="fish" id="The Drop Vault"
         chance 1000
-    }
-
-    item "Keeper's Catch-Pole" {
-        rarity "common"
-        kind "weapon"
-        weapon-type "loop-pole"
-        attack 226
-        per-plus 4
-        max-plus 6
-        durability 490
-        buy-price 0
-        sell-price 0
-    }
-
-    item "Keeper's Snake Fork" {
-        rarity "common"
-        kind "weapon"
-        weapon-type "spear"
-        attack 226
-        per-plus 4
-        max-plus 6
-        durability 475
-        buy-price 0
-        sell-price 0
-    }
-
-    item "Copper Lamp-Pole" {
-        rarity "common"
-        kind "weapon"
-        weapon-type "staff"
-        attack 226
-        per-plus 4
-        max-plus 6
-        durability 480
-        buy-price 0
-        sell-price 0
-    }
-
-    item "Feed-House Cleaver" {
-        rarity "common"
-        kind "weapon"
-        weapon-type "knife"
-        attack 226
-        per-plus 4
-        max-plus 6
-        durability 462
-        buy-price 0
-        sell-price 0
-    }
-
-    item "Keeper's Hay-Fork" {
-        rarity "uncommon"
-        kind "weapon"
-        weapon-type "spear"
-        attack 230
-        per-plus 4
-        max-plus 9
-        durability 488
-        buy-price 0
-        sell-price 0
-    }
-
-    item "Wicker Cage Lid" {
-        rarity "common"
-        kind "armor"
-        armor-slot "shield"
-        defense 37
-        durability 442
-        buy-price 0
-        sell-price 0
-    }
-
-    item "Goat-Hide Gauntlets" {
-        rarity "common"
-        kind "armor"
-        armor-slot "arms"
-        defense 32
-        durability 472
-        buy-price 0
-        sell-price 0
-    }
-
-    item "Leather Apron over Felt" {
-        rarity "uncommon"
-        kind "armor"
-        armor-slot "torso"
-        defense 39
-        durability 520
-        buy-price 0
-        sell-price 0
     }
 
     item "Court Rabbit Loop" {

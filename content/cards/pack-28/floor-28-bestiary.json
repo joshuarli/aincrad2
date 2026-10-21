@@ -61,7 +61,7 @@
    "breakable": [
     {
      "part": "head",
-     "drop": null,
+     "drop": "cull-wolf-s-first-fang",
      "disables": []
     }
    ],
@@ -641,7 +641,7 @@
    "breakable": [
     {
      "part": "left-wing",
-     "drop": null,
+     "drop": "saker-s-flight-feather",
      "disables": []
     }
    ],
@@ -724,7 +724,7 @@
    "breakable": [
     {
      "part": "left-wing",
-     "drop": null,
+     "drop": "bustard-s-wing-quill",
      "disables": []
     }
    ],

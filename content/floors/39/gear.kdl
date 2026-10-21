@@ -143,7 +143,7 @@ world {
 }
 
 battle {
-    equipment "stinted-yew-bow" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Stinted Yew Bow" {
+    equipment "stinted-yew-bow" slot="main-hand" integrity=352 encumbrance=6 mirrors-item="Stinted Yew Bow" {
         weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
     }
 
@@ -152,7 +152,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "long-pollard-billhook" slot="main-hand" integrity=368 encumbrance=7 tags="able-to-parry" mirrors-item="Long Pollard Billhook" {
+    equipment "long-pollard-billhook" slot="main-hand" integrity=368 encumbrance=7 mirrors-item="Long Pollard Billhook" {
         weapon family="billhook" power=30 channel="slash" penetration=120 reach=0 hands=1 block=4
     }
 

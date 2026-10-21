@@ -4,6 +4,90 @@ pack "world"
 // The labyrinth of floor 61 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// A hall as tall as the tower, its walls pigeonholes to the roof, each stuffed with a petition rolled and tied in tape gone brown, and ladders on rails along the walls. In a wind the whole wall sings, and one bay sings alone, a note higher than the rest.
+location "The Petitions" {
+    kind "labyrinth"
+    safe #false
+    level-min 71
+    level-max 72
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Petitions"
+}
+
+// Ledgers stacked in towers to the roof, leaning and fallen, every spine lettered with its year, in lanes too narrow for two. The room is dark but for a slit in the north wall above the stair landing, which throws one bar of light along the floor to the stair door.
+location "The Ledgers" {
+    kind "labyrinth"
+    safe #false
+    level-min 71
+    level-max 72
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Ledgers"
+}
+
+// A stair that climbs through a row of round arches, one flight to an arch, like a viaduct stood on end, with a dry channel cut along the wall at hip height that was the tower's roof drain, white with dust. Red sealing wax has dripped on some of the steps and the rail.
+location "The Writs" {
+    kind "labyrinth"
+    safe #false
+    level-min 71
+    level-max 72
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Writs"
+}
+
+edge "floor-61-level-1-stair" {
+    from "The Petitions"
+    to "The Ledgers"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-61-level-2-stair" {
+    from "The Ledgers"
+    to "The Writs"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-61-level-3-stair" {
+    from "The Writs"
+    to "Sealing Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Petitions" {
+    group "Tower Peregrine" count=1 weight=45
+    group "Channel Bat" count=1 weight=20
+    group "Channel Bat" count=2 weight=10
+    group "Landing Lizard" count=1 weight=25
+}
+
+encounter-table "The Ledgers" {
+    group "Landing Lizard" count=1 weight=60
+    group "Channel Bat" count=1 weight=26
+    group "Channel Bat" count=2 weight=13
+}
+
+encounter-table "The Writs" {
+    group "Channel Bat" count=1 weight=27
+    group "Channel Bat" count=2 weight=18
+    group "Channel Bat" count=3 weight=9
+    group "Tower Peregrine" count=1 weight=25
+    group "Landing Lizard" count=1 weight=20
+}
+
 labyrinth "The Petitions" {
     entrance "floor-61-labyrinth-door"
     level "The Petitions" stair="floor-61-level-1-stair" difficulty=540 barred-by="The Chancery Lion" {

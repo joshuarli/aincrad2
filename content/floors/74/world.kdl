@@ -66,45 +66,6 @@ location "Hall Floor" {
     respawn-per-hour 0
 }
 
-// The retainers' seats, row on row of dark slab cut into the face of the bluff above the Moot Floor, with a narrow stair through the side of the rows and the bearers' stone doors shut behind every seat. At the head of the flight a beam of fir as thick as a man's thigh lies across the passage in two iron-shod sockets, with a pale keeper of stone standing beside it.
-location "Foot Flight" {
-    kind "labyrinth"
-    safe #false
-    level-min 86
-    level-max 87
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Foot Flight"
-}
-
-// The wardens' seats in the middle of the bluff, a long pitch of rows with a warden's place at the head of every pitch and the galleries hot and sooty behind. Every seat arm is cut with the noon shadow of its sitter, a hand's width longer for each row up, so that the flight reads as a ledger of bulk.
-location "Warders' Flight" {
-    kind "labyrinth"
-    safe #false
-    level-min 86
-    level-max 87
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Warders' Flight"
-}
-
-// The top seats, of dark slab, facing the great seat's hall across a high arch, with a slot cut clean through the face of the bluff above the arch on the line of the Noon Cut. The galleries behind the rows are choked with scorch and soot, and their false stairs are clean.
-location "Lords' Flight" {
-    kind "labyrinth"
-    safe #false
-    level-min 86
-    level-max 87
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Lords' Flight"
-}
-
 edge "floor-74-route-0" {
     from "The Lords' Seat"
     to "The Sun Clearings"
@@ -161,30 +122,6 @@ edge "floor-74-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-74-level-1-stair" {
-    from "Foot Flight"
-    to "Warders' Flight"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-74-level-2-stair" {
-    from "Lords' Flight"
-    to "Warders' Flight"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-74-level-3-stair" {
-    from "Hall Floor"
-    to "Lords' Flight"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Lords' Seat" {
     group "Fir Bear" count=1 weight=45
     group "Patch Skirmisher" count=1 weight=16
@@ -220,29 +157,5 @@ encounter-table "The Mast Grove" {
     group "Seat Eagle" count=1 weight=20
     group "Hearth Boar" count=1 weight=16
     group "Hearth Boar" count=2 weight=8
-}
-
-encounter-table "Foot Flight" {
-    group "Stone-Bearer" count=1 weight=20
-    group "Stone-Bearer" count=2 weight=10
-    group "Seat Warden" count=1 weight=35
-    group "Gate Warden" count=1 weight=15
-    group "Seat Eagle" count=1 weight=20
-}
-
-encounter-table "Warders' Flight" {
-    group "Seat Warden" count=1 weight=26
-    group "Seat Warden" count=2 weight=13
-    group "Stone-Bearer" count=1 weight=30
-    group "Seat Eagle" count=1 weight=20
-    group "Seat Eagle" count=2 weight=10
-}
-
-encounter-table "Lords' Flight" {
-    group "Stone-Bearer" count=1 weight=26
-    group "Stone-Bearer" count=2 weight=13
-    group "Seat Eagle" count=1 weight=25
-    group "Seat Warden" count=2 weight=20
-    group "Gate Warden" count=1 weight=15
 }
 

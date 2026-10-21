@@ -57,7 +57,13 @@
       "group_max": 1,
       "resists": [],
       "weak_to": [],
-      "breakable": [],
+      "breakable": [
+        {
+          "part": "left-flank",
+          "drop": "pane-bee-wing-case",
+          "disables": []
+        }
+      ],
       "drops": [
         {
           "item": "pane-bee-wing-case",
@@ -138,7 +144,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "aphid-shepherd-jaw",
           "disables": []
         }
       ],
@@ -221,7 +227,7 @@
       "breakable": [
         {
           "part": "left-forelimb",
-          "drop": null,
+          "drop": "orchid-mantis-petal-limb",
           "disables": []
         }
       ],
@@ -304,7 +310,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "putty-termite-paste",
           "disables": []
         }
       ],
@@ -331,84 +337,126 @@
       ]
     },
     {
-      "card": "monster",
+      "card": "boss",
       "id": "the-pot-bound-nepent",
-      "name": "The Pot-Bound Nepent",
-      "plural": "The Pot-Bound Nepents",
+      "title": "The Pot-Bound Nepent",
       "floor": 95,
-      "zones": [
-        "the-palm-court"
-      ],
-      "level": 97,
-      "role": "field-boss",
-      "body": "fungus",
-      "bulk": 4500,
-      "attributes": {
-        "might": 18,
-        "agility": 7,
-        "endurance": 20,
-        "perception": 14,
-        "will": 16,
-        "experience": 20
+      "room": "the-palm-court",
+      "creature": {
+        "id": "the-pot-bound-nepent",
+        "name": "The Pot-Bound Nepent",
+        "plural": "The Pot-Bound Nepents",
+        "floor": 95,
+        "zones": [
+          "the-palm-court"
+        ],
+        "level": 97,
+        "role": "field-boss",
+        "body": "fungus",
+        "bulk": 4500,
+        "attributes": {
+          "might": 18,
+          "agility": 7,
+          "endurance": 20,
+          "perception": 14,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "pot-bound-nepent-pitchers",
+            "name": "pitchers",
+            "type": "pitcher-leaves",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 100
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 2,
+          "fire": 0
+        },
+        "moves": [
+          "nepent-lowered-pitcher",
+          "nepent-floor-drain",
+          "nepent-full-vessel",
+          "nepent-vine-turn",
+          "nepent-roof-drop"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 700,
+          "retreat_below": 0,
+          "focus": "nearest",
+          "notes": "A swinging pitcher bows its vine under the weight before it drops. Its roots take the ankles when the floor drain phase begins."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "cap",
+            "drop": "nepent-lid",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 15600,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A pitcher plant has outgrown its tub in the Palm Court, and its roots have gone through the drain under every bed. Long pitchers hang from the lantern and swing low enough to cover one fighter.",
+        "tell": "A pitcher swinging heavy bows its vine before it falls; breaking one brings away its lid whole.",
+        "verbs": [
+          "lowered a pitcher",
+          "coiled its roots",
+          "tipped its load"
+        ]
       },
-      "natural_weapons": [
+      "phases": [
         {
-          "id": "pot-bound-nepent-pitchers",
-          "name": "pitchers",
-          "type": "pitcher-leaves",
-          "power": 8,
-          "channel": "blunt",
-          "accuracy": 0,
-          "penetration": 100
+          "below": 1000,
+          "pattern": "The Lowered Pitcher",
+          "moves": [
+            "nepent-lowered-pitcher",
+            "nepent-vine-turn"
+          ],
+          "adds": [],
+          "status": null,
+          "ground": null,
+          "behavior": "Lowers one heavy pitcher over a fighter and draws him toward the rim while its hanging vines cut across a rank."
+        },
+        {
+          "below": 450,
+          "pattern": "The Floor Drain",
+          "moves": [
+            "nepent-floor-drain",
+            "nepent-roof-drop"
+          ],
+          "adds": [],
+          "status": null,
+          "ground": null,
+          "behavior": "Roots take the floor and bind ankles over the drain as hanging pitchers fall across the Palm Court."
         }
       ],
-      "wears": [],
-      "hide": {
-        "slash": 4,
-        "pierce": 3,
-        "blunt": 2,
-        "fire": 0
+      "rumor": {
+        "phase": 1,
+        "believed": "The Watering",
+        "moves": [
+          "nepent-full-vessel"
+        ]
       },
-      "moves": [
-        "nepent-lowered-pitcher",
-        "nepent-floor-drain",
-        "nepent-full-vessel",
-        "nepent-vine-turn",
-        "nepent-roof-drop"
-      ],
-      "behavior": {
-        "doctrine": "warden",
-        "boldness": 700,
-        "retreat_below": 0,
-        "focus": "nearest",
-        "notes": "A swinging pitcher bows its vine under the weight before it drops. Its roots take the ankles when the floor drain phase begins."
-      },
-      "group_min": 1,
-      "group_max": 1,
-      "resists": [],
-      "weak_to": [],
-      "breakable": [
-        {
-          "part": "cap",
-          "drop": "nepent-lid",
-          "disables": []
-        }
-      ],
-      "drops": [],
-      "col_min": 1160000,
-      "col_max": 1208779,
-      "world": {
-        "hp": 15600,
-        "attack": 0,
-        "defense": 0
-      },
-      "lore": "A pitcher plant has outgrown its tub in the Palm Court, and its roots have gone through the drain under every bed. Long pitchers hang from the lantern and swing low enough to cover one fighter.",
-      "tell": "A pitcher swinging heavy bows its vine before it falls; breaking one brings away its lid whole.",
-      "verbs": [
-        "lowered a pitcher",
-        "coiled its roots",
-        "tipped its load"
-      ]
+      "reward": "nepent-lid",
+      "recommended_party": 8,
+      "recommended_level": 98
     },
     {
       "card": "boss",
@@ -1053,7 +1101,7 @@
       "tells": [
         {
           "at": 10,
-          "cue": "nepent-pitcher-swings-heavy",
+          "cue": "nepent-vine-bows",
           "looks_like": "a pitcher bowing its vine as it swings",
           "specificity": 2
         },
@@ -1064,7 +1112,7 @@
           "specificity": 3
         }
       ],
-      "lookalike_of": null,
+      "lookalike_of": "nepent-lowered-pitcher",
       "verbs": [
         "tipped",
         "poured",

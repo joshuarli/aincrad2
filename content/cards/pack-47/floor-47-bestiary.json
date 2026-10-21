@@ -492,7 +492,7 @@
       "breakable": [
         {
           "part": "right-forelimb",
-          "drop": null,
+          "drop": "sword-mantis-s-guard-limb",
           "disables": []
         }
       ],
@@ -583,7 +583,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "violet-bee-s-struck-wing",
           "disables": []
         }
       ],
@@ -847,7 +847,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "ring-lizard-s-plate",
           "disables": []
         }
       ],

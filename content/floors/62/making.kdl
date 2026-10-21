@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 62 gained are made, and the
+// How the shelf tools and plain gear that floor 62 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "lead-plaster-dressing" {
@@ -13,7 +13,6 @@ recipe "lead-plaster-dressing" {
     minutes 45
     fuel "metal" 3
     fuel "fibre" 6
-    in-book "Quilt and Lead"
 }
 
 recipe "sinter-lime-water" {
@@ -25,7 +24,6 @@ recipe "sinter-lime-water" {
     minutes 60
     fuel "bone" 3
     part "pot" 1
-    in-book "Lime-Water and Tea"
 }
 
 recipe "pellitory-tea" {
@@ -37,7 +35,6 @@ recipe "pellitory-tea" {
     minutes 80
     ingredient-of "greens" 2
     fuel "bone" 2
-    in-book "Lime-Water and Tea"
 }
 
 recipe "arcade-walk-tonic" {
@@ -50,7 +47,6 @@ recipe "arcade-walk-tonic" {
     ingredient-of "spice" 1
     ingredient-of "grain" 1
     fuel "bone" 1
-    in-book "Lime-Water and Tea"
 }
 
 recipe "lentisk-smoke-jar" {
@@ -63,7 +59,6 @@ recipe "lentisk-smoke-jar" {
     fuel "wood" 3
     fuel "fibre" 3
     part "pot" 1
-    in-book "Lime-Water and Tea"
 }
 
 recipe "basin-sieve-net" {
@@ -74,136 +69,5 @@ recipe "basin-sieve-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
-    in-book "Quilt and Lead"
-}
-
-recipe "make-sounding-hammer" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Sounding Hammer" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "fibre" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Lentisk Joinery"
-}
-
-recipe "make-masons-pick" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Mason's Pick" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "fibre" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Lentisk Joinery"
-}
-
-recipe "make-plumb-flail" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Plumb Flail" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 560
-    fuel "bone" 160
-    part "grip" 1
-    in-book "Lentisk Joinery"
-}
-
-recipe "make-shod-levelling-staff" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Shod Levelling Staff" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "fibre" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Lentisk Joinery"
-}
-
-recipe "make-salvage-sword" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Salvage Sword" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 560
-    fuel "bone" 160
-    part "grip" 1
-    in-book "Lentisk Joinery"
-}
-
-recipe "make-pipe-cutters-knife" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Pipe-Cutter's Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 560
-    fuel "bone" 160
-    part "grip" 1
-    in-book "Lentisk Joinery"
-}
-
-recipe "make-dyed-wool-sleeves" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Dyed Wool Sleeves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Quilt and Lead"
-}
-
-recipe "make-quilted-wool-leggings" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Quilted Wool Leggings" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Quilt and Lead"
-}
-
-pages "Lentisk Joinery" {
-    teaches "make-sounding-hammer"
-    teaches "make-masons-pick"
-    teaches "make-plumb-flail"
-    teaches "make-shod-levelling-staff"
-    teaches "make-salvage-sword"
-    teaches "make-pipe-cutters-knife"
-}
-
-pages "Lime-Water and Tea" {
-    teaches "sinter-lime-water"
-    teaches "pellitory-tea"
-    teaches "arcade-walk-tonic"
-    teaches "lentisk-smoke-jar"
-}
-
-pages "Quilt and Lead" {
-    teaches "lead-plaster-dressing"
-    teaches "basin-sieve-net"
-    teaches "make-dyed-wool-sleeves"
-    teaches "make-quilted-wool-leggings"
 }
 

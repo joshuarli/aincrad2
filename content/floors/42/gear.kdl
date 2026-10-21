@@ -153,7 +153,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "clay-hook-pole" slot="main-hand" integrity=358 encumbrance=7 tags="able-to-parry" mirrors-item="Clay Hook Pole" {
+    equipment "clay-hook-pole" slot="main-hand" integrity=358 encumbrance=7 mirrors-item="Clay Hook Pole" {
         weapon family="loop-pole" power=32 channel="blunt" penetration=70 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }

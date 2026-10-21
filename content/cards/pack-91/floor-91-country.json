@@ -12,8 +12,28 @@
       "level_min": 95,
       "level_max": 95,
       "description": "The orchard grass slopes from the floor's lip to the moat wall. At the Moat Bridge, the middle arch is the Sluice and the Feeding Gap opens above the crocodile's reach; a party that keeps moving over the span is left alone.",
-      "connects": [{"to":"byre-end","minutes":10},{"to":"home-ground","minutes":20},{"to":"windlass-room","minutes":15}],
-      "encounters": [{"monster":"sluice-crocodile","count_min":1,"count_max":1,"weight":100}],
+      "connects": [
+        {
+          "to": "byre-end",
+          "minutes": 10
+        },
+        {
+          "to": "home-ground",
+          "minutes": 20
+        },
+        {
+          "to": "windlass-room",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "sluice-crocodile",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 100
+        }
+      ],
       "encounters_per_hour": 1,
       "inn_price": null
     },
@@ -28,8 +48,52 @@
       "level_min": 95,
       "level_max": 95,
       "description": "Five fields lie in ridge and furrow among lanes closed over by hedge-trees. The Plough Team keeps its headland, the Goad Drover points beasts through the Byre Yard, the Bell Hounds range from the kitchen step, the Granary Keeper holds the Seed Granary, and the Hurdle Kobold keeps the Fold and Barn.",
-      "connects": [{"to":"outer-bank","minutes":20},{"to":"stack-plinth","minutes":30},{"to":"root-clamp","minutes":20}],
-      "encounters": [{"monster":"plough-team","count_min":1,"count_max":1,"weight":25},{"monster":"bell-hound","count_min":3,"count_max":3,"weight":20},{"monster":"goad-drover","count_min":1,"count_max":1,"weight":20},{"monster":"granary-keeper","count_min":1,"count_max":1,"weight":15},{"monster":"hurdle-kobold","count_min":1,"count_max":2,"weight":20}],
+      "connects": [
+        {
+          "to": "outer-bank",
+          "minutes": 20
+        },
+        {
+          "to": "stack-plinth",
+          "minutes": 30
+        },
+        {
+          "to": "root-clamp",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "plough-team",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "bell-hound",
+          "count_min": 3,
+          "count_max": 3,
+          "weight": 20
+        },
+        {
+          "monster": "goad-drover",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "granary-keeper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        },
+        {
+          "monster": "hurdle-kobold",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
       "encounters_per_hour": 2,
       "inn_price": null
     },
@@ -44,9 +108,18 @@
       "level_min": 95,
       "level_max": 96,
       "description": "The brick-faced stackyard rises above the Home Ground on a steep clay ramp. Its top is the Granary Yard, where the Dovecote door opens from the Pen and the Corn Stair climbs behind the Stack Granary.",
-      "connects": [{"to":"home-ground","minutes":30},{"to":"dovecote","minutes":10},{"to":"granary-yard","minutes":10}],
+      "connects": [
+        {
+          "to": "home-ground",
+          "minutes": 30
+        },
+        {
+          "to": "dovecote",
+          "minutes": 10
+        }
+      ],
       "encounters": [],
-      "encounters_per_hour": 1,
+      "encounters_per_hour": 0,
       "inn_price": null
     },
     {
@@ -60,7 +133,12 @@
       "level_min": 95,
       "level_max": 95,
       "description": "A long turf mound lies in the Barn's lee over a pit of turnips. In winter the hounds sleep on its warmth, and the pit below the turf is sound.",
-      "connects": [{"to":"home-ground","minutes":20}],
+      "connects": [
+        {
+          "to": "home-ground",
+          "minutes": 20
+        }
+      ],
       "encounters": [],
       "encounters_per_hour": 0,
       "inn_price": null
@@ -76,8 +154,20 @@
       "level_min": 95,
       "level_max": 95,
       "description": "A vaulted cell opens from the Race side of the Sluice pier, a stride below the Feeding Gap. The iron door is in the crocodile's reach, and the gate wheel inside is chained.",
-      "connects": [{"to":"outer-bank","minutes":15}],
-      "encounters": [{"monster":"sluice-crocodile","count_min":1,"count_max":1,"weight":100}],
+      "connects": [
+        {
+          "to": "outer-bank",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "sluice-crocodile",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 100
+        }
+      ],
       "encounters_per_hour": 1,
       "inn_price": null
     },
@@ -113,7 +203,12 @@
       "upgrade_cap": 5,
       "buy_price": 600000,
       "sell_price": 200000,
-      "sources": [{"how":"shop","from":"byre-end-smith"}],
+      "sources": [
+        {
+          "how": "shop",
+          "from": "byre-end-smith"
+        }
+      ],
       "flavor": "A hay-fork with a straight ash haft and three narrow tines, balanced for use as a spear once the iron points are set in bog iron sockets."
     },
     {
@@ -132,7 +227,12 @@
       "upgrade_cap": 5,
       "buy_price": 625000,
       "sell_price": 208333,
-      "sources": [{"how":"shop","from":"byre-end-smith"}],
+      "sources": [
+        {
+          "how": "shop",
+          "from": "byre-end-smith"
+        }
+      ],
       "flavor": "A short threshing staff joined to its ash handle by an iron swivel, with the weight of the head turning through a broad arc."
     },
     {
@@ -151,7 +251,12 @@
       "upgrade_cap": 5,
       "buy_price": 590000,
       "sell_price": 196666,
-      "sources": [{"how":"shop","from":"byre-end-smith"}],
+      "sources": [
+        {
+          "how": "shop",
+          "from": "byre-end-smith"
+        }
+      ],
       "flavor": "A long ash staff with an iron shoe and a blunt crook at the point, made to guide a team along a furrow."
     },
     {
@@ -170,7 +275,12 @@
       "upgrade_cap": 5,
       "buy_price": 536418,
       "sell_price": 178806,
-      "sources": [{"how":"shop","from":"byre-end-smith"}],
+      "sources": [
+        {
+          "how": "shop",
+          "from": "byre-end-smith"
+        }
+      ],
       "flavor": "A one-handed iron sickle with a hooked edge for cutting thorn shoots from the hedge without taking the branch."
     },
     {
@@ -189,7 +299,12 @@
       "upgrade_cap": 5,
       "buy_price": 670522,
       "sell_price": 223507,
-      "sources": [{"how":"shop","from":"byre-end-smith"}],
+      "sources": [
+        {
+          "how": "shop",
+          "from": "byre-end-smith"
+        }
+      ],
       "flavor": "A scythe blade set straight across a long ash shaft, with the curve turned into a chopping edge that has room to fall."
     },
     {
@@ -200,13 +315,23 @@
       "rarity": "common",
       "slot": "torso",
       "class": "hide",
-      "protection": {"slash":4,"pierce":3,"blunt":3,"fire":0},
+      "protection": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
       "coverage": 820,
       "encumbrance": 5,
       "durability": 370,
       "buy_price": 2050000,
       "sell_price": 683333,
-      "sources": [{"how":"shop","from":"byre-end-armorer"}],
+      "sources": [
+        {
+          "how": "shop",
+          "from": "byre-end-armorer"
+        }
+      ],
       "flavor": "Ox and hound hide stitched over a flax lining, cut as a plain jerkin for the work yards."
     },
     {
@@ -217,13 +342,23 @@
       "rarity": "common",
       "slot": "shield",
       "class": "plate",
-      "protection": {"slash":5,"pierce":4,"blunt":3,"fire":0},
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 3,
+        "fire": 0
+      },
       "coverage": 650,
       "encumbrance": 5,
       "durability": 390,
       "buy_price": 2400000,
       "sell_price": 800000,
-      "sources": [{"how":"shop","from":"byre-end-armorer"}],
+      "sources": [
+        {
+          "how": "shop",
+          "from": "byre-end-armorer"
+        }
+      ],
       "flavor": "An ash board bound at the rim and across the face with bog iron, broad enough to turn a horn or a hooked blade."
     }
   ]

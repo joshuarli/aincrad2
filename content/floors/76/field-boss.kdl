@@ -176,8 +176,11 @@ battle {
     }
 
     boss mirrors-boss="The Great Cairn" species="the-great-cairn" sentinel="cairn-thing" {
-        phase below=1000 doctrine="the-great-cairn-phase-1"
-        phase below=500 doctrine="the-great-cairn-phase-2" adds=2
+        phase below=1000 doctrine="the-great-cairn-phase-1" {
+        }
+        phase below=500 doctrine="the-great-cairn-phase-2" {
+            reinforcement species="cairn-thing" count=2
+        }
         pattern "Standing (The Great Cairn)" tag="standing-the-great-cairn"
         pattern "Walking and Scattered" tag="walking-and-scattered"
         pattern "The Lee of the Cairn" tag="the-lee-of-the-cairn"

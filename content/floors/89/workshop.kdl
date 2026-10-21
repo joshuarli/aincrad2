@@ -1,14 +1,6 @@
 pack "world"
 
 world {
-    material "Grub-Cast Grit" {
-        stock "stone"
-        worth 390
-    }
-    material "Wind-Faceted Whetstone" {
-        stock "stone"
-        worth 570
-    }
     material "Stone Coney Pelt" {
         stock "hide"
         worth 338
@@ -53,21 +45,25 @@ world {
     key "Sandstone Grub's Mouth Plate" {
         from how="drop" id="Sandstone Grub"
         harvest part="head" state="broken"
+        chance 300
     }
 
     key "Valley Skua's Pinion" {
         from how="drop" id="Valley Skua"
         harvest part="left-wing" state="broken"
+        chance 300
     }
 
     key "Valley Skua Matron's Wing Bone" {
         from how="boss-part" id="The Valley Skua Matron"
         harvest part="left-wing" state="broken"
+        chance 1000
     }
 
     key "The Grinder's Rasping Plate" {
         from how="boss-part" id="The Grinder"
         harvest part="head" state="broken"
+        chance 1000
     }
 }
 

@@ -4,6 +4,88 @@ pack "world"
 // The labyrinth of floor 72 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// The foot of the Bloom Stack, a round brick hall fifteen paces across with a stepped, lined pit in the middle where the glowing bloom was quenched. A grey crust of lime stands on the pit wall at the highest the water has been, eight low doors open into the old hearth bays, and the flume of clay that runs down the wall carries a thread of water that swells and thins twice in a day.
+location "Quench Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 84
+    level-max 85
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Quench Hall"
+}
+
+// A ring round the Stack's bore from which three ramps climb, where the baskets of sand and charcoal were carried to the top. Grey mud lies in a skin on the landings and the shells of crabs wide as a hand lie in the corners, and the ramps' feet are lost in the dark of the ring.
+location "Charging Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 84
+    level-max 85
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Charging Gallery"
+}
+
+// The top of the Stack, a round chamber with the hearth at its middle, a pair of hide bellows to either side, the anvil by the wall and the tapping hole opposite the door. Slag channels run across its floor to the hole, and three posts of a red-brown wood furred with a grey crust stand in the stairwell of the flight below.
+location "Tapping Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 84
+    level-max 85
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Tapping Gallery"
+}
+
+edge "floor-72-level-1-stair" {
+    from "Quench Hall"
+    to "Charging Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-72-level-2-stair" {
+    from "Charging Gallery"
+    to "Tapping Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-72-level-3-stair" {
+    from "Tapping Gallery"
+    to "Tapping Hole"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Quench Hall" {
+    group "Pit Crab" count=1 weight=26
+    group "Pit Crab" count=2 weight=13
+    group "Pit Monitor" count=1 weight=30
+    group "Bloom Hammerer" count=1 weight=30
+}
+
+encounter-table "Charging Gallery" {
+    group "Bloom Hammerer" count=1 weight=40
+    group "Pit Monitor" count=1 weight=30
+    group "Pit Crab" count=1 weight=30
+}
+
+encounter-table "Tapping Gallery" {
+    group "Bloom Hammerer" count=1 weight=40
+    group "Pit Monitor" count=1 weight=30
+    group "Pit Crab" count=2 weight=30
+}
+
 labyrinth "Quench Hall" {
     entrance "floor-72-labyrinth-door"
     level "Quench Hall" stair="floor-72-level-1-stair" difficulty=540 barred-by="Cinder Tusker" {

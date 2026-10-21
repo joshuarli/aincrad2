@@ -1,0 +1,132 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 94 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// Six aisles run between tall presses of drawers, and five end at walls of drawers. The true aisle is worn into a shallow trough where feet and folio carts turned for the stair.
+location "The Press Room" {
+    kind "labyrinth"
+    safe #false
+    level-min 97
+    level-max 98
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// Shelves of old jars line the long room, each reduced to a ring of brown residue. Five doors break the far wall; the warm damp from the pipe beads on the shelf beside the true stair door.
+location "The Spirit Room" {
+    kind "labyrinth"
+    safe #false
+    level-min 97
+    level-max 98
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Spirit Room"
+}
+
+// Cord lines cross the loft beneath the slates where herbarium sheets once dried. Three stairs rise at the far end; green light shows through a pane set into the wall beside the true one.
+location "The Pressing Loft" {
+    kind "labyrinth"
+    safe #false
+    level-min 97
+    level-max 98
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-94-level-1-stair" {
+    from "The Press Room"
+    to "The Spirit Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-94-level-2-stair" {
+    from "The Spirit Room"
+    to "The Pressing Loft"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-94-level-3-stair" {
+    from "The Pressing Loft"
+    to "The Herbarium Yard"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Spirit Room" {
+    group "Pane Bee" count=1 weight=100
+}
+
+labyrinth "The Press Room" {
+    entrance "floor-94-labyrinth-door"
+    level "The Press Room" stair="floor-94-level-1-stair" difficulty=590 barred-by="The Treetop Ape" {
+        describe "Six aisles run between tall presses of drawers, and five end at walls of drawers. The true aisle is worn into a shallow trough where feet and folio carts turned for the stair."
+        holds "Only the aisle worn into a shallow trough runs on to the next room; the other five end at the drawers."
+    }
+    level "The Spirit Room" stair="floor-94-level-2-stair" difficulty=620 {
+        describe "Shelves of old jars line the long room, each reduced to a ring of brown residue. Five doors break the far wall; the warm damp from the pipe beads on the shelf beside the true stair door."
+        holds "The next stair lies behind the one door whose shelf and glass are wet with condensation; the other four shelves are dry."
+    }
+    level "The Pressing Loft" stair="floor-94-level-3-stair" difficulty=650 {
+        describe "Cord lines cross the loft beneath the slates where herbarium sheets once dried. Three stairs rise at the far end; green light shows through a pane set into the wall beside the true one."
+        holds "The stair beside the pane of green light opens onto the gallery around the yard; the other two are blank brick."
+    }
+}
+
+ground "The Walk of Nine Woods" {
+    is "wooded"
+    is "narrow"
+    note "The brick path runs beneath touching crowns and crosses the brook on slick planks. The lawns between woods are open, but encounters follow the walk."
+}
+
+ground "The Burr Ground" {
+    is "open"
+    is "heights"
+    note "The rim belt is rough grass at the edge of the drop, with open ground under the crowns of the Lookout Tree."
+}
+
+ground "The Frame Lawn" {
+    is "open"
+    is "wooded"
+    note "Glazed boxes stand across the mown lawn, with leaf mould banked around their frames and trees along its edge."
+}
+
+ground "The Spare Row" {
+    is "wooded"
+    is "narrow"
+    note "Clay pots and tight sapling rows fill the narrow strip behind the Cedar Glade; the Frame-keepers leave every rooted pot where it stands."
+}
+
+ground "The Brook Tunnel" {
+    is "dark"
+    is "narrow"
+    is "deep-water"
+    note "The low brick tunnel runs beneath the Cypress Pool causeway beside a ledge worn smooth by the brook; the Stake-menders clear leaves from its entrance after the turning."
+}
+
+ground "The Press Room" {
+    is "dark"
+    is "narrow"
+}
+
+ground "The Spirit Room" {
+    is "dark"
+    is "narrow"
+}
+
+ground "The Pressing Loft" {
+    is "dark"
+    is "overlooked"
+}

@@ -40,45 +40,6 @@ location "The Loft" {
     respawn-per-hour 0
 }
 
-// The lowest storey of the Net House, a hall of four aisles with every aisle hung from the rafters with the dead nets of the hamlet, some sixty of them, so that it is a hall of curtains. The oldest are grey and stiff as boards, the hall smells of cord and salt, and the dry cord ticks as the draught moves it.
-location "The Net Floor" {
-    kind "labyrinth"
-    safe #false
-    level-min 92
-    level-max 93
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Net Floor"
-}
-
-// The second storey, a stair built into the thickness of the walls that climbs the four sides in turn. Every flight is furred white with salt from the fog that has come in at the west arches, and the stone is cold to the hand.
-location "The Pink Stair" {
-    kind "labyrinth"
-    safe #false
-    level-min 92
-    level-max 93
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Pink Stair"
-}
-
-// The third storey, a gallery along the west wall open to the fog in a row of arches, its floor drifted sand to the ankle with coral needles in it by the thousand, stuck point-up where the draught from above has blown them in.
-location "The Sand Gallery" {
-    kind "labyrinth"
-    safe #false
-    level-min 92
-    level-max 93
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Sand Gallery"
-}
-
 edge "floor-84-route-0" {
     from "Netline"
     to "The Dunes"
@@ -103,30 +64,6 @@ edge "floor-84-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-84-level-1-stair" {
-    from "The Net Floor"
-    to "The Pink Stair"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-84-level-2-stair" {
-    from "The Pink Stair"
-    to "The Sand Gallery"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-84-level-3-stair" {
-    from "The Sand Gallery"
-    to "The Loft"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Dunes" {
     group "Sidewinder" count=1 weight=36
     group "Sidewinder" count=2 weight=18
@@ -137,21 +74,5 @@ encounter-table "The Fields" {
     group "Sidewinder" count=1 weight=36
     group "Sidewinder" count=2 weight=18
     group "Dune Scorpion" count=1 weight=45
-}
-
-encounter-table "The Net Floor" {
-    group "Sidewinder" count=1 weight=38
-    group "Sidewinder" count=2 weight=19
-    group "Dune Scorpion" count=1 weight=42
-}
-
-encounter-table "The Pink Stair" {
-    group "Dune Scorpion" count=1 weight=70
-    group "Dune Scorpion" count=2 weight=30
-}
-
-encounter-table "The Sand Gallery" {
-    group "Sidewinder" count=1 weight=50
-    group "Sidewinder" count=2 weight=50
 }
 

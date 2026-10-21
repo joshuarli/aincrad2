@@ -59,7 +59,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "pikeman-s-pike-head",
           "disables": []
         }
       ],
@@ -151,7 +151,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "banner-harness-s-ferrule",
           "disables": []
         }
       ],
@@ -239,7 +239,7 @@
       "breakable": [
         {
           "part": "left-arm",
-          "drop": null,
+          "drop": "drop-hole-harness-s-pulley",
           "disables": []
         }
       ],
@@ -322,7 +322,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "cupbearer-s-ewer",
           "disables": []
         }
       ],
@@ -405,7 +405,7 @@
       "breakable": [
         {
           "part": "left-hand",
-          "drop": null,
+          "drop": "carver-s-fork",
           "disables": []
         }
       ],
@@ -493,7 +493,7 @@
       "breakable": [
         {
           "part": "left-hand",
-          "drop": null,
+          "drop": "gallery-minstrel-s-drum",
           "disables": []
         }
       ],
@@ -585,7 +585,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "wall-raven-s-pinion",
           "disables": []
         }
       ],
@@ -673,7 +673,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "banner-bat-s-wing",
           "disables": []
         }
       ],

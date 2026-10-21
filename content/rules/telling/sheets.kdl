@@ -101,6 +101,7 @@ template "works-stands-kept" { text "kept on both sides" }
 template "works-stands-closed" { text "closed with {count} duty broken"; many "closed with {count} duties broken" }
 template "works-stands-open" { text "still open {when}, {met} of {count} duty done"; many "still open {when}, {met} of {count} duties done" }
 template "works-origin-taken" { text "taken from {from}" }
+template "works-origin-boss-reward" { text "awarded by {boss}" }
 template "works-origin-foraged" { text "foraged at {place}" }
 template "works-origin-found" { text "found at {place}" }
 template "works-origin-fish" { text "left by the great fish of {water}" }
@@ -783,8 +784,7 @@ template "work-row-living-there" { text "Living there {when}" }
 template "work-row-works-proposal" { text "works-proposal-{name}" }
 
 template "sheet-row-fell-day" { text "fell day {day}" }
-template "sheet-row-of-its-guard" { text "; {adds} of its guard {arrive}" }
-template "sheet-row-of-its-guard-for-every" { text "; {adds} of its guard {arrive} for every {adds_per} who came against it" }
+template "sheet-row-of-its-guards" { text "; calls in {reinforcements}" }
 template "sheet-row-died-day" { text "fell day {day}" }
 template "sheet-row-per-upgrade" { text "+{per_plus} per upgrade" }
 

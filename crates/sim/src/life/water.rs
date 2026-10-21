@@ -7,7 +7,7 @@ use std::sync::Arc;
 use a2_base::ids::*;
 use a2_base::{Permille, SimTime};
 use a2_base::fixed::mul_div;
-use a2_content::{CatchDef, Content, ItemRarity, Origin, PastimeNeed, ToolDef, ToolKind};
+use a2_content::{CatchDef, Content, ItemKind, ItemRarity, Origin, PastimeNeed, ToolDef, ToolKind};
 use a2_content::runtime::{FactName, SkillName, VerbName};
 use a2_content::stats::Stat;
 use a2_protocol::{Failure, WaterHere};
@@ -185,7 +185,9 @@ impl World {
         let grade=u8::try_from(earned+lucky).expect("a grade fits");
         self.note_first(id,a2_model::whimsy::First::Fish(line.fish));
         // A fish there is no room for goes back, and the water keeps it.
-        let kept=self.add_graded(id,line.fish,grade,1, Some(crate::ledger::Source::Found)).is_ok();if !kept {self.ledger.item_source(line.fish,crate::ledger::Source::Found,1);self.ledger.item_loss(line.fish,crate::ledger::Loss::Discarded,1);}
+        let edible=content.items[line.fish.index()].kind==ItemKind::Ingredient;
+        let kept=if edible {self.add_graded(id,line.fish,grade,1,Some(crate::ledger::Source::Found)).is_ok()} else {true};
+        if edible&&!kept {self.ledger.item_source(line.fish,crate::ledger::Source::Found,1);self.ledger.item_loss(line.fish,crate::ledger::Loss::Discarded,1);}
         if kept {
             let state=&mut self.waters[water.index()];
             state.stock=state.stock.saturating_sub(1);state.tally.caught[rarity_of(&content,line.fish) as usize][usize::from(grade)-1]+=1;
@@ -197,7 +199,7 @@ impl World {
         if named {
             let tally=&mut self.waters[water.index()].tally;tally.landed=tally.landed.checked_add(1).expect("landings fit");
             let landed=self.record(Receipt::NamedFishLanded {angler:id,fish:line.fish},location);
-            if kept {self.follow_catch(id,line.fish,grade,landed);}
+            if edible&&kept {self.follow_catch(id,line.fish,grade,landed);}
             // What the great fish of a water leaves with whoever lands it.
             for key in content.keys.iter().filter(|key|key.from==Origin::Fish(water)) {
                 if !rng.roll(self,DrawKind::FishKey,id,key.chance) {continue;}
@@ -525,6 +527,27 @@ mod tests {
         let ((weak,weak_hooked),(strong,strong_hooked))=(landed(300),landed(900));
         assert!(strong*weak_hooked>weak*strong_hooked*3,"{strong} of {strong_hooked} against {weak} of {weak_hooked}");
         assert!(weak<weak_hooked&&strong<strong_hooked,"hooking him is never landing him");
+    }
+
+    #[test]
+    fn a_key_fish_is_carried_as_a_key_and_not_kept_as_food() {
+        let mut content=pack();
+        let key_fish=kind("king");
+        content.items[key_fish.index()].kind=ItemKind::Key;
+        content.items[key_fish.index()].buy_price=0;
+        content.items[key_fish.index()].sell_price=0;
+        content.keys=vec![KeyDef {item:key_fish,from:Origin::Fish(BANK),harvest:None,chance:Permille::ONE}];
+        content.angling.contest_floor=1000;
+        content.angling.contest_cap=1000;
+        content.waters[BANK.index()].catches=vec![CatchDef {fish:key_fish,weight:1000,min_proficiency:500,hours:None,weather:None,bait:None}];
+        let mut world=world_of(&content);
+        skilled(&mut world,ME,900);
+        for _ in 0..4 {fish(&mut world,ME,BANK,6).unwrap();}
+        let landed=world.waters[BANK.index()].tally.landed;
+        assert!(landed>0);
+        assert_eq!(held(&world,ME,"king"),0);
+        assert_eq!(world.players[ME.index()].inventory.get(&key_fish).copied(),Some(landed));
+        assert!(!world.players[ME.index()].larder.pantry.iter().any(|held|held.kind==key_fish));
     }
 
     #[test]

@@ -280,9 +280,13 @@ battle {
     }
 
     boss mirrors-boss="Fever Leopard" species="fever-leopard" sentinel="whistle-wasp" {
-        phase below=1000 doctrine="fever-leopard-phase-1"
-        phase below=650 doctrine="fever-leopard-phase-2" adds=1
-        phase below=300 doctrine="fever-leopard-phase-3"
+        phase below=1000 doctrine="fever-leopard-phase-1" {
+        }
+        phase below=650 doctrine="fever-leopard-phase-2" {
+            reinforcement species="whistle-wasp" count=1
+        }
+        phase below=300 doctrine="fever-leopard-phase-3" {
+        }
         pattern "The Fork" tag="the-fork"
         pattern "The Hollow Passage" tag="the-hollow-passage"
         pattern "The Bare Crown" tag="the-bare-crown"

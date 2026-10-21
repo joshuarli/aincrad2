@@ -92,45 +92,6 @@ location "Low Hall" {
     respawn-per-hour 0
 }
 
-// Eleven rooms with plank floors laid over the black water at the feet of the drum, every door like the next, each hung with grey moss and cold from a draught that comes through the heart of the stair; the sills are wet and the water slaps under the boards with the throats' run.
-location "Pile Rooms" {
-    kind "labyrinth"
-    safe #false
-    level-min 43
-    level-max 44
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Pile Rooms"
-}
-
-// Galleries that circle the drum lined with cypress boards the yards put up against the wet, a pace wide and still, the draught from the heart of the stair coming and going along them, and a knuckle on the boards ringing in one place and going dull in the next.
-location "Draught Galleries" {
-    kind "labyrinth"
-    safe #false
-    level-min 43
-    level-max 44
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Draught Galleries"
-}
-
-// Stacked landings at the top of the drum with mud in their wet corners and the floor strewn with cast tines and the grey twigs of a lopped tree, the mud between them printed with the slots of deer; from the last of them the Long Ramp goes down inside the drum, plank-floored, wet and cold, to the Low Hall.
-location "Antler Landings" {
-    kind "labyrinth"
-    safe #false
-    level-min 43
-    level-max 44
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Antler Landings"
-}
-
 edge "floor-38-route-0" {
     from "Bottomless"
     to "The Slipwater"
@@ -195,30 +156,6 @@ edge "floor-38-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-38-level-1-stair" {
-    from "Draught Galleries"
-    to "Pile Rooms"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-38-level-2-stair" {
-    from "Antler Landings"
-    to "Draught Galleries"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-38-level-3-stair" {
-    from "Antler Landings"
-    to "Low Hall"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Slipwater" {
     group "Hull Gator" count=1 weight=20
     group "Hull Gator" count=2 weight=10
@@ -272,29 +209,5 @@ encounter-table "The Domes" {
     group "Whitemouth" count=1 weight=25
     group "Stump Turtle" count=1 weight=25
     group "Quake Mat" count=1 weight=25
-}
-
-encounter-table "Pile Rooms" {
-    group "Black Bullfrog" count=1 weight=30
-    group "Black Bullfrog" count=2 weight=15
-    group "Hull Leech" count=1 weight=20
-    group "Hull Leech" count=2 weight=10
-    group "Stump Turtle" count=1 weight=25
-}
-
-encounter-table "Draught Galleries" {
-    group "Hull Leech" count=1 weight=23
-    group "Hull Leech" count=2 weight=11
-    group "Black Bullfrog" count=1 weight=20
-    group "Black Bullfrog" count=2 weight=10
-    group "Whitemouth" count=1 weight=35
-}
-
-encounter-table "Antler Landings" {
-    group "Mud Roe" count=1 weight=26
-    group "Mud Roe" count=2 weight=13
-    group "Sapling Pollard" count=1 weight=35
-    group "Hull Leech" count=1 weight=16
-    group "Hull Leech" count=2 weight=8
 }
 

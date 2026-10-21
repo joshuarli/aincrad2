@@ -4,6 +4,96 @@ pack "world"
 // The labyrinth of floor 47 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// A round chamber at the bottom of the stalk ringed with galleries, drifted to the knee in pale sawdust from the bees' boring, with a stone cistern against the wall where a trickle from above ends. The sawdust is trodden into the mouths of all the galleries but one, which has been scoured down to the stone.
+location "Stem Foot" {
+    kind "labyrinth"
+    safe #false
+    level-min 54
+    level-max 55
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Stem Foot"
+}
+
+// A honeycomb of tunnels eaten through the stalk's pith by the violet bees, a hand's breadth of dry wall between one and the next, with a trickle running down a groove in the stone of the stair from somewhere above and a smell of sap and wet dust. The castle's own stair runs through it as the one clear way.
+location "The Pith" {
+    kind "labyrinth"
+    safe #false
+    level-min 54
+    level-max 55
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Pith"
+}
+
+// The ring of broken stalk at the head of the Stem, open to the roof, where the galleries end in drifts of black soil and rotted petal and the light from the floor's open side reaches in. A draught sweeps the floor of it, always the same way.
+location "Stem Crown" {
+    kind "labyrinth"
+    safe #false
+    level-min 54
+    level-max 55
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Stem Crown"
+}
+
+edge "floor-47-level-1-stair" {
+    from "Stem Foot"
+    to "The Pith"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-47-level-2-stair" {
+    from "The Pith"
+    to "Stem Crown"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-47-level-3-stair" {
+    from "Stem Crown"
+    to "The Petal Bowl"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Stem Foot" {
+    group "Stair Crayfish" count=1 weight=26
+    group "Stair Crayfish" count=2 weight=13
+    group "Violet Bee" count=1 weight=23
+    group "Violet Bee" count=2 weight=11
+    group "Spider Wasp" count=1 weight=16
+    group "Spider Wasp" count=2 weight=8
+}
+
+encounter-table "The Pith" {
+    group "Seep Vole" count=2 weight=20
+    group "Seep Vole" count=3 weight=13
+    group "Seep Vole" count=4 weight=6
+    group "Stair Crayfish" count=1 weight=20
+    group "Stair Crayfish" count=2 weight=10
+    group "Violet Bee" count=1 weight=30
+}
+
+encounter-table "Stem Crown" {
+    group "Pitcher Bloom" count=1 weight=26
+    group "Pitcher Bloom" count=2 weight=13
+    group "Bloom Bat" count=2 weight=20
+    group "Bloom Bat" count=3 weight=10
+    group "Violet Bee" count=1 weight=20
+    group "Violet Bee" count=2 weight=10
+}
+
 labyrinth "Stem Foot" {
     entrance "floor-47-labyrinth-door"
     level "Stem Foot" stair="floor-47-level-1-stair" difficulty=540 barred-by="Pool Pitcher" {

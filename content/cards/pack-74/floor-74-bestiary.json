@@ -61,7 +61,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "stone-bearer-s-sling",
           "disables": []
         }
       ],
@@ -151,7 +151,7 @@
       "breakable": [
         {
           "part": "left-arm",
-          "drop": null,
+          "drop": "seat-warden-s-shield-rim",
           "disables": []
         }
       ],
@@ -241,7 +241,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "patch-skirmisher-s-spear-head",
           "disables": []
         }
       ],
@@ -331,7 +331,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "seat-hound-s-collar",
           "disables": []
         }
       ],
@@ -419,7 +419,7 @@
       "breakable": [
         {
           "part": "left-foreleg",
-          "drop": null,
+          "drop": "fir-bear-s-torn-cone",
           "disables": []
         }
       ],
@@ -508,7 +508,7 @@
       "breakable": [
         {
           "part": "left-tusk",
-          "drop": null,
+          "drop": "hearth-boar-s-tusk",
           "disables": []
         }
       ],
@@ -597,7 +597,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "seat-eagle-s-hood",
           "disables": []
         }
       ],
@@ -685,7 +685,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "gate-warden-s-sword-hilt",
           "disables": []
         }
       ],

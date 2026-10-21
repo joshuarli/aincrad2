@@ -285,9 +285,13 @@ battle {
     }
 
     boss mirrors-boss="Barking Elder" species="barking-elder" sentinel="burrow-biter" {
-        phase below=1000 doctrine="barking-elder-phase-1" adds=2
-        phase below=650 doctrine="barking-elder-phase-2"
-        phase below=300 doctrine="barking-elder-phase-3"
+        phase below=1000 doctrine="barking-elder-phase-1" {
+            reinforcement species="burrow-biter" count=2
+        }
+        phase below=650 doctrine="barking-elder-phase-2" {
+        }
+        phase below=300 doctrine="barking-elder-phase-3" {
+        }
         pattern "The Sitting" tag="the-sitting"
         pattern "Down the Hole" tag="down-the-hole"
         pattern "The Last Bark" tag="the-last-bark"

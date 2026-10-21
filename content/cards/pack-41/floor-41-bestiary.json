@@ -60,7 +60,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "sod-sentry-s-barking-tooth",
           "disables": []
         }
       ],
@@ -677,7 +677,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "kettle-vulture-s-flight-feather",
           "disables": []
         }
       ],

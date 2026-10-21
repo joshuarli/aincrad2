@@ -171,8 +171,11 @@ battle {
     }
 
     boss mirrors-boss="The Buried Adder" species="the-buried-adder" sentinel="dune-scorpion" {
-        phase below=1000 doctrine="the-buried-adder-phase-1"
-        phase below=450 doctrine="the-buried-adder-phase-2" adds=1
+        phase below=1000 doctrine="the-buried-adder-phase-1" {
+        }
+        phase below=450 doctrine="the-buried-adder-phase-2" {
+            reinforcement species="dune-scorpion" count=1
+        }
         pattern "Under the Face" tag="under-the-face"
         pattern "In the Open" tag="in-the-open"
         pattern "The Eyes Above" tag="the-eyes-above"

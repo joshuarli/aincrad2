@@ -5,9 +5,4 @@ world {
         stock "wood"
         worth 150
     }
-
-    material "Leaf Mould" {
-        stock "soil"
-        worth 110
-    }
 }

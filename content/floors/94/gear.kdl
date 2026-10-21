@@ -1,0 +1,190 @@
+// Imported from content cards.
+// The weapons and armor of floor 94: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A staff with a curved blade, used to prune a bough without bringing down the whole limb.
+    item "Pole Pruner" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 620976
+        sell-price 206992
+    }
+
+    // A hooked iron blade on an ash haft, carried by the stake-menders to keep the Thicket back from the Walk.
+    item "Billhook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 645000
+        sell-price 215000
+    }
+
+    // A narrow knife with a bright edge for cutting a scion and the bark beneath it.
+    item "Grafting Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 640000
+        sell-price 213333
+    }
+
+    // A short ash-handled mallet for driving the Walk’s numbered stakes into the leaf mould.
+    item "Stake-Mallet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 610000
+        sell-price 203333
+    }
+
+    // A heavy mattock for turning the leaf mould in the frames and cutting roots from the beds.
+    item "Mattock" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 690000
+        sell-price 230000
+    }
+
+    // A tarred canvas gardener's apron, patched at the knees and stiff with grafting wax.
+    item "Woodward's Apron" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 12
+        durability 400
+        buy-price 2100000
+        sell-price 700000
+    }
+
+    // Tarred canvas gaiters worn against briars and damp leaf mould.
+    item "Woodward's Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 9
+        durability 400
+        buy-price 2045039
+        sell-price 681679
+    }
+
+    // A gardener’s deep-brimmed hat with a gauze veil against spores and threads.
+    item "Woodward's Hat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 3
+        durability 300
+        buy-price 900000
+        sell-price 300000
+    }
+
+    // A hoop of cedar stretched with wire mesh, made to sift seed and held as a shield.
+    item "Seed-Sieve Shield" {
+        rarity "common"
+        kind "armor"
+        armor-slot "shield"
+        defense 15
+        durability 320
+        buy-price 1100000
+        sell-price 366666
+    }
+
+}
+
+battle {
+    equipment "pole-pruner" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Pole Pruner" {
+        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "woodward-billhook" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Billhook" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "grafting-knife" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Grafting Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=160 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "woodward-stake-mallet" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Stake-Mallet" {
+        weapon family="mace" power=31 channel="blunt" penetration=145 reach=0 hands=1 block=4
+    }
+
+    equipment "mattock" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Mattock" {
+        weapon family="war-pick" power=33 channel="blunt" penetration=175 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "woodward-apron" slot="torso" integrity=400 encumbrance=5 mirrors-item="Woodward's Apron" {
+        armor layer=1 {
+            covers "torso" 900
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    equipment "woodward-gaiters" slot="legs" integrity=400 encumbrance=3 mirrors-item="Woodward's Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    equipment "woodward-hat" slot="head" integrity=300 encumbrance=1 mirrors-item="Woodward's Hat" {
+        armor layer=1 {
+            covers "head" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    equipment "seed-sieve-shield" slot="off-hand" integrity=320 encumbrance=3 mirrors-item="Seed-Sieve Shield" {
+        armor layer=1 {
+            covers "arm" 250
+            covers "torso" 200
+            protection "slash" 4
+            protection "pierce" 5
+            protection "blunt" 3
+        }
+    }
+}
+
+text {
+    term "equipment" "pole-pruner" "Pole Pruner"
+    term "equipment" "woodward-billhook" "Billhook"
+    term "equipment" "grafting-knife" "Grafting Knife"
+    term "equipment" "woodward-stake-mallet" "Stake-Mallet"
+    term "equipment" "mattock" "Mattock"
+    term "equipment" "woodward-apron" "Woodward's Apron"
+    term "equipment" "woodward-gaiters" "Woodward's Gaiters"
+    term "equipment" "woodward-hat" "Woodward's Hat"
+    term "equipment" "seed-sieve-shield" "Seed-Sieve Shield"
+}

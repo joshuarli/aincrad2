@@ -1,0 +1,85 @@
+pack "world"
+
+recipe "make-feather-quilted-hide-coat" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Feather-Quilted Hide Coat" qty=1
+    difficulty 600
+    minutes 120
+    fuel "hide" 3
+    fuel "fibre" 5
+    in-book "Feather and Cord"
+}
+
+recipe "make-falconers-hood" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Falconer's Hood" qty=1
+    difficulty 570
+    minutes 55
+    fuel "hide" 2
+    fuel "fibre" 3
+    in-book "Feather and Cord"
+}
+
+recipe "make-deer-hide-gauntlets" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Deer-Hide Gauntlets" qty=1
+    difficulty 580
+    minutes 70
+    fuel "hide" 2
+    fuel "fibre" 2
+    in-book "Feather and Cord"
+}
+
+recipe "make-swing-cord" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Swing-Cord" qty=1
+    difficulty 560
+    minutes 50
+    fuel "fibre" 4
+    fuel "hide" 1
+    in-book "Feather and Cord"
+}
+
+recipe "make-cadge-pole" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Cadge-Pole Tool" qty=1
+    difficulty 590
+    minutes 75
+    fuel "wood" 4
+    fuel "metal" 2
+    in-book "Lead and Ash"
+}
+
+recipe "make-gutter-rake" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Gutter-Rake" qty=1
+    difficulty 570
+    minutes 65
+    fuel "wood" 4
+    fuel "metal" 2
+    in-book "Lead and Ash"
+}
+
+recipe "make-ash-hoop-shield" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Ash Hoop Shield" qty=1
+    difficulty 610
+    minutes 80
+    fuel "wood" 4
+    fuel "hide" 2
+    in-book "Lead and Ash"
+}

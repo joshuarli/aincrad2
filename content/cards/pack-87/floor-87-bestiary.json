@@ -743,7 +743,7 @@
         "breakable": [
           {
             "part": "head",
-            "drop": "bell-frogs-bell",
+          "drop": "bell-frog-s-bell",
             "disables": []
           }
         ],
@@ -1031,7 +1031,7 @@
         "breakable": [
           {
             "part": "hindlegs",
-            "drop": "roof-centipedes-hook",
+          "drop": "roof-centipede-s-hook",
             "disables": []
           }
         ],

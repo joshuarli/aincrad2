@@ -274,9 +274,13 @@ battle {
     }
 
     boss mirrors-boss="Chain-Master" species="chain-master" sentinel="chainhand" {
-        phase below=1000 doctrine="chain-master-phase-1"
-        phase below=650 doctrine="chain-master-phase-2" adds=2
-        phase below=300 doctrine="chain-master-phase-3"
+        phase below=1000 doctrine="chain-master-phase-1" {
+        }
+        phase below=650 doctrine="chain-master-phase-2" {
+            reinforcement species="chainhand" count=2
+        }
+        phase below=300 doctrine="chain-master-phase-3" {
+        }
         pattern "Toll" tag="toll"
         pattern "Boom" tag="boom"
         pattern "Anchor" tag="anchor"

@@ -233,7 +233,7 @@
    "breakable": [
     {
      "part": "horns",
-     "drop": null,
+     "drop": "whole-elk-rack",
      "disables": []
     }
    ],
@@ -750,7 +750,7 @@
    "breakable": [
     {
      "part": "left-wing",
-     "drop": null,
+     "drop": "goshawk-s-gap-feather",
      "disables": []
     },
     {

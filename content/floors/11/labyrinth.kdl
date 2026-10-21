@@ -4,6 +4,94 @@ pack "world"
 // The labyrinth of floor 11 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// The mouth of the long barrow lies between two horns of chalk and a pair of portal stones, and opens on a passage of dressed blocks tallied in charcoal on both walls in threes, every third mark longer than the two before it.
+location "Gorley Barrow" {
+    kind "labyrinth"
+    safe #false
+    level-min 11
+    level-max 12
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Gorley Barrow"
+}
+
+// A hall of niches racked with hazel tallies, every one split down its length, the Gorleys' half kept and the tenant's half gone with the tenant.
+location "The Tally Rooms" {
+    kind "labyrinth"
+    safe #false
+    level-min 11
+    level-max 12
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Tally Rooms"
+}
+
+// The dressed stair itself, split by roots that have come down through the chalk of the roof, with bramble thick on every step and a stone bench at the head of it worn smooth at one end by one man's sitting.
+location "The Reeve's Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 11
+    level-max 12
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Reeve's Stair"
+}
+
+edge "floor-11-level-1-stair" {
+    from "Gorley Barrow"
+    to "The Tally Rooms"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-11-level-2-stair" {
+    from "The Tally Rooms"
+    to "The Reeve's Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-11-level-3-stair" {
+    from "The Reeve's Stair"
+    to "Gorley's Counting Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Gorley Barrow" {
+    group "Barrow Tallyman" count=1 weight=26
+    group "Barrow Tallyman" count=2 weight=13
+    group "Barrow Wasp" count=3 weight=20
+    group "Barrow Wasp" count=4 weight=10
+    group "Barrow Shepherd" count=1 weight=20
+    group "Barrow Shepherd" count=2 weight=10
+}
+
+encounter-table "The Tally Rooms" {
+    group "Barrow Tallyman" count=1 weight=23
+    group "Barrow Tallyman" count=2 weight=11
+    group "Barrow Shearer" count=1 weight=35
+    group "Bramble Stoat" count=1 weight=20
+    group "Bramble Stoat" count=2 weight=10
+}
+
+encounter-table "The Reeve's Stair" {
+    group "Bramble Stoat" count=1 weight=23
+    group "Bramble Stoat" count=2 weight=11
+    group "Thorn Shrike" count=1 weight=35
+    group "Barrow Shepherd" count=1 weight=20
+    group "Barrow Shepherd" count=2 weight=10
+}
+
 labyrinth "Gorley Barrow" {
     entrance "floor-11-labyrinth-door"
     level "Gorley Barrow" stair="floor-11-level-1-stair" difficulty=500 barred-by="The Old Tup" {

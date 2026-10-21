@@ -79,45 +79,6 @@ location "The Ways" {
     respawn-per-hour 0
 }
 
-// Rows of stone salting vats cut in the floor by the first salters, every rim thick with white salt and the aisles between them as narrow as a plank. The salt on the rims is unbroken in every aisle but one, where it has been trodden to bright stone by the feet of those who come, and the crabs rattle in the vats on both sides.
-location "Vat Cellars" {
-    kind "labyrinth"
-    safe #false
-    level-min 67
-    level-max 68
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Vat Cellars"
-}
-
-// A long hall hung with hundreds of dry sealskin floats on cords, split and rattling, left from nets that have rotted off them, with the lanterns of the fish-men stood along the floor. The floats swing and knock at every step, and the hall is a maze of aisles of which most end against a wall.
-location "Float Loft" {
-    kind "labyrinth"
-    safe #false
-    level-min 67
-    level-max 68
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Float Loft"
-}
-
-// A row of arches cut in the wall of the Arm, looking out on the thread of water that falls through the crack in its roof, with grass growing in the cracks of the sills and the only grey light in the stair. The spray wets the nearest arch to bare rock and the others stay dry and dusty.
-location "Spray Gallery" {
-    kind "labyrinth"
-    safe #false
-    level-min 67
-    level-max 68
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Spray Gallery"
-}
-
 edge "floor-58-route-0" {
     from "Rack Shore"
     to "Stockfish"
@@ -174,30 +135,6 @@ edge "floor-58-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-58-level-1-stair" {
-    from "Float Loft"
-    to "Vat Cellars"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-58-level-2-stair" {
-    from "Float Loft"
-    to "Spray Gallery"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-58-level-3-stair" {
-    from "Spray Gallery"
-    to "The Ways"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "Rack Shore" {
     group "Rack Crab" count=3 weight=20
     group "Rack Crab" count=4 weight=10
@@ -244,33 +181,5 @@ encounter-table "The Dark Arm" {
     group "Haul-Out Bull" count=1 weight=25
     group "Redshell Crab" count=1 weight=13
     group "Redshell Crab" count=2 weight=6
-}
-
-encounter-table "Vat Cellars" {
-    group "Rack Crab" count=3 weight=26
-    group "Rack Crab" count=4 weight=13
-    group "Redshell Crab" count=1 weight=20
-    group "Redshell Crab" count=2 weight=10
-    group "Gut Knife" count=1 weight=30
-}
-
-encounter-table "Float Loft" {
-    group "Lamp Fishman" count=1 weight=26
-    group "Lamp Fishman" count=2 weight=13
-    group "Rack Climber" count=1 weight=23
-    group "Rack Climber" count=2 weight=11
-    group "Rack Crab" count=3 weight=16
-    group "Rack Crab" count=4 weight=8
-}
-
-encounter-table "Spray Gallery" {
-    group "Black-Back Gull" count=1 weight=20
-    group "Black-Back Gull" count=2 weight=10
-    group "Sound Gull" count=2 weight=20
-    group "Sound Gull" count=3 weight=10
-    group "Spider Crab" count=1 weight=13
-    group "Spider Crab" count=2 weight=6
-    group "Gut Knife" count=1 weight=13
-    group "Gut Knife" count=2 weight=6
 }
 

@@ -178,8 +178,11 @@ battle {
     }
 
     boss mirrors-boss="The Pleached Gate" species="pleached-gate" sentinel="garden-shearman" {
-        phase below=1000 doctrine="pleached-gate-phase-1" adds=1
-        phase below=450 doctrine="pleached-gate-phase-2"
+        phase below=1000 doctrine="pleached-gate-phase-1" {
+            reinforcement species="garden-shearman" count=1
+        }
+        phase below=450 doctrine="pleached-gate-phase-2" {
+        }
         pattern "The Closing Arch" tag="the-closing-arch"
         pattern "The Walking Arch" tag="the-walking-arch"
         pattern "The Trained Bough" tag="the-trained-bough"

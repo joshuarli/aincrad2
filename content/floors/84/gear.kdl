@@ -88,7 +88,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "dimple-plate-maul" slot="main-hand" integrity=376 encumbrance=9 tags="able-to-parry" mirrors-item="Dimple-Plate Maul" {
+    equipment "dimple-plate-maul" slot="main-hand" integrity=376 encumbrance=9 mirrors-item="Dimple-Plate Maul" {
         weapon family="maul" power=35 channel="blunt" penetration=170 reach=0 hands=2 block=4
     }
 

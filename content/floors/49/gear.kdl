@@ -153,7 +153,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "lindarth-pruning-hook" slot="main-hand" integrity=362 encumbrance=5 tags="able-to-parry" mirrors-item="Lindarth Pruning Hook" {
+    equipment "lindarth-pruning-hook" slot="main-hand" integrity=362 encumbrance=5 mirrors-item="Lindarth Pruning Hook" {
         weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
     }
@@ -172,11 +172,11 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "ashgreen-beater" slot="main-hand" integrity=352 encumbrance=4 tags="able-to-parry" mirrors-item="Ashgreen Beater" {
+    equipment "ashgreen-beater" slot="main-hand" integrity=352 encumbrance=4 mirrors-item="Ashgreen Beater" {
         weapon family="beater" power=30 channel="blunt" penetration=40 reach=0 hands=1 block=4
     }
 
-    equipment "cobra-hood-pruning-hook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Cobra-Hood Pruning Hook" {
+    equipment "cobra-hood-pruning-hook" slot="main-hand" integrity=372 encumbrance=5 mirrors-item="Cobra-Hood Pruning Hook" {
         weapon family="billhook" power=32 channel="slash" penetration=260 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=2
     }

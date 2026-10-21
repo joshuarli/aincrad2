@@ -9,27 +9,6 @@ floor-life "92" {
     scarce "wood"
 }
 
-location "The Still-Room" {
-    kind "town"
-    safe #true
-    level-min 96
-    level-max 97
-    inn-price 900000
-    encounters-per-hour 0
-    spawn-pool 0
-    respawn-per-hour 0
-    tavern-session 450 540
-    tavern-session 1050 1230
-}
-
-edge "floor-92-stair" {
-    from "The Granary Yard"
-    to "The Still-Room"
-    minutes 45
-    hidden #false
-    encounter-rate 0
-}
-
 town "The Still-Room" {
     tavern "The Servery"
     describe "The Court stands behind the Wall Door, its herringbone brick dark on the shaded side. The stair from the farm comes up inside the Barrow House, and the Long Rill crosses the yard to the Copper House."
@@ -79,19 +58,11 @@ vendor "still-room-grocer" {
 vendor "still-room-smith" {
     location "The Still-Room"
     smith #true
-    stock "Pruning Pole" price=690000
-    stock "Dibber" price=610000
-    stock "Garden Knife" price=640000
-    stock "Long Hoe" price=700000
-    stock "Sickle" price=575000
 }
 
 vendor "still-room-armorer" {
     location "The Still-Room"
     smith #false
-    stock "Quilted Setting Coat" price=2100000
-    stock "Waxed Still-Room Apron" price=1950000
-    stock "Basket-Lid Round" price=2300000
 }
 
 vendor "still-room-apothecary" {

@@ -173,8 +173,11 @@ battle {
     }
 
     boss mirrors-boss="Hornet Marshal" species="hornet-marshal" sentinel="hive-hornet" {
-        phase below=1000 doctrine="hornet-marshal-phase-1"
-        phase below=450 doctrine="hornet-marshal-phase-2" adds=2
+        phase below=1000 doctrine="hornet-marshal-phase-1" {
+        }
+        phase below=450 doctrine="hornet-marshal-phase-2" {
+            reinforcement species="hive-hornet" count=2
+        }
         pattern "The Scout" tag="the-scout"
         pattern "The Raid" tag="the-raid"
         pattern "The Lone Scout" tag="the-lone-scout"

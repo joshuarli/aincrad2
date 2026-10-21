@@ -4,6 +4,100 @@ pack "world"
 // The labyrinth of floor 56 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// The hall at the foot of the core where the lava tube opens and begins to climb, wide as a barn and floored with grit. The glaze of the walls is ground bright, the floor is cut with wide fresh scars where something has eaten as it lay, and past the middle the tube divides.
+location "The Maw" {
+    kind "labyrinth"
+    safe #false
+    level-min 65
+    level-max 66
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Maw"
+}
+
+// A gallery with a ledge along each wall, the marks of the levels the lava stood at as it drained, running back into the dark of the tube. Some of the ledges are solid and some are crust laid over a void, and the roof above them drips.
+location "The Benches" {
+    kind "labyrinth"
+    safe #false
+    level-min 65
+    level-max 66
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Benches"
+}
+
+// The top of the tube, where the roof comes down in wet glaze hung with the roots of the birch grove of the skylight above it. Bats roost in every side chamber and foul the floor with their dung, and the water that runs in comes thick with wisps of hay.
+location "The Weeping Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 65
+    level-max 66
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Weeping Hall"
+}
+
+edge "floor-56-level-1-stair" {
+    from "The Maw"
+    to "The Benches"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-56-level-2-stair" {
+    from "The Benches"
+    to "The Weeping Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-56-level-3-stair" {
+    from "The Weeping Hall"
+    to "The Spring Chamber"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Maw" {
+    group "Glass Slug" count=1 weight=23
+    group "Glass Slug" count=2 weight=11
+    group "Tube Runner" count=1 weight=23
+    group "Tube Runner" count=2 weight=11
+    group "Roof Grub" count=1 weight=20
+    group "Roof Grub" count=2 weight=10
+}
+
+encounter-table "The Benches" {
+    group "Roof Grub" count=1 weight=15
+    group "Roof Grub" count=2 weight=10
+    group "Roof Grub" count=3 weight=5
+    group "Root Weaver" count=1 weight=16
+    group "Root Weaver" count=2 weight=8
+    group "Tube Runner" count=1 weight=16
+    group "Tube Runner" count=2 weight=8
+    group "Lava Bat" count=3 weight=13
+    group "Lava Bat" count=4 weight=6
+}
+
+encounter-table "The Weeping Hall" {
+    group "Lava Bat" count=3 weight=23
+    group "Lava Bat" count=4 weight=11
+    group "Root Weaver" count=1 weight=20
+    group "Root Weaver" count=2 weight=10
+    group "Roof Grub" count=2 weight=13
+    group "Roof Grub" count=3 weight=6
+    group "Glass Slug" count=1 weight=15
+}
+
 labyrinth "The Maw" {
     entrance "floor-56-labyrinth-door"
     level "The Maw" stair="floor-56-level-1-stair" difficulty=540 barred-by="Tube Maker" {

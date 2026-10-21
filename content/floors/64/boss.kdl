@@ -261,9 +261,13 @@ battle {
     }
 
     boss mirrors-boss="The Green Peacock" species="green-peacock" sentinel="parterre-peacock" {
-        phase below=1000 doctrine="green-peacock-phase-1"
-        phase below=650 doctrine="green-peacock-phase-2"
-        phase below=300 doctrine="green-peacock-phase-3" adds=2
+        phase below=1000 doctrine="green-peacock-phase-1" {
+        }
+        phase below=650 doctrine="green-peacock-phase-2" {
+        }
+        phase below=300 doctrine="green-peacock-phase-3" {
+            reinforcement species="parterre-peacock" count=2
+        }
         pattern "The Shut Fan" tag="the-shut-fan"
         pattern "The Half-Open Fan" tag="the-half-open-fan"
         pattern "The Full Fan" tag="the-full-fan"

@@ -30,7 +30,7 @@ moment "The dry ticking in the face" {
     title "The dry ticking in the face"
     describe "A hand on the sandstone feels a small dry ticking under the skin of the rock, steady as a clock heard through a wall. The green band shows through the face above it, and ends in pale stone where the trench has been eaten clean."
     location "The Net Valley"
-    occasion "look"
+    occasion "walk"
     flavour "wonder"
     condition "inspired-wonder"
     hours 18 23

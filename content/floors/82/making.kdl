@@ -1,8 +1,5 @@
 pack "world"
 
-// Imported from content cards.
-// How the remedies, field tools and plain gear that floor 82 gained are made, and the
-// pages that put each recipe in the floor's book of its craft.
 
 recipe "mud-brine-wash" {
     craft "mixing"

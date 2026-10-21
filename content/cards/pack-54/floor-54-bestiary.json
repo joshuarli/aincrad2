@@ -402,7 +402,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "helm-dropper-s-long-quill",
           "disables": []
         }
       ],
@@ -666,7 +666,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "fixed-rope-s-anchor-end",
           "disables": []
         }
       ],
@@ -929,7 +929,7 @@
       "breakable": [
         {
           "part": "shell",
-          "drop": null,
+          "drop": "rest-stone-s-shell",
           "disables": []
         }
       ],

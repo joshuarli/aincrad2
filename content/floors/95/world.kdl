@@ -1,0 +1,261 @@
+pack "world"
+
+// Imported from content cards.
+
+// A stone stokehold over the Litter Pit, with a cast-iron drum above the flue and a brick bench warm along the floor. The stair from the Herbarium yard comes up through the Stair Light beside the sweating Overflow pipe.
+location "The Stove-House" {
+    kind "town"
+    safe #true
+    level-min 97
+    level-max 98
+    inn-price 400000
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// Crushed-brick paths pass between box hedges clipped to a hip's height, then open onto lawns cut to a thumbnail. Nothing flowers here; the Straw Walk and the Long Range hold all the blossoms behind glass.
+location "The Box Walks" {
+    kind "field"
+    safe #false
+    level-min 97
+    level-max 97
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The glasshouse runs from the Glass End to the Palm Court. Thirty-three panes line the Bole Wall, with the Water House and Vinery in the middle and the Palm Court at the core.
+location "The Long Range" {
+    kind "field"
+    safe #false
+    level-min 97
+    level-max 98
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Long Range"
+}
+
+// The first pane and its mended gable stand over the Straw Walk. The Burr Vine and Wing Tree grow inside the sash, and their ripe seed rides the open vent over the rim.
+location "The Glass End" {
+    kind "field"
+    safe #false
+    level-min 97
+    level-max 97
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Glass End"
+}
+
+// Short turf and scattered straw lie between the Glass End and the clipped box hedges. Nothing blooms beyond the glass, and the stokers sweep the fallen packing toward the gable store.
+location "The Straw Walk" {
+    kind "field"
+    safe #false
+    level-min 97
+    level-max 97
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The Lily Tank fills the square glass house with wet air. Tank Lilies spread flat leaves over the warm water, where the Tank Rudd shoal at the surface and Lily Tench root in the mud.
+location "The Water House" {
+    kind "field"
+    safe #false
+    level-min 97
+    level-max 98
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The tallest glass house holds palms in tubs around an iron floor grate and a drain-fed pitcher tub. A roof lantern lets the cold reach the Pot-Bound Nepent when its vent is open.
+location "The Palm Court" {
+    kind "field"
+    safe #false
+    level-min 97
+    level-max 98
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Palm Court"
+}
+
+// A lead-lined brick tank behind the Palm Court that has never held water. Sash Mice winter in it among the dry seams.
+location "The Dead Cistern" {
+    kind "field"
+    safe #false
+    level-min 97
+    level-max 97
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A brick cellar beneath the Water House, entered by a hatch behind the Melt Cistern. Flues warm the dark where pale rhubarb is forced, and a candle is the only light.
+location "The Forcing Dark" {
+    kind "field"
+    safe #false
+    level-min 97
+    level-max 97
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A glazed lantern round the head of the Stack, where the oldest skep stands under a louvre at the glass roof's peak. The iron stair ends before the hive, and the roof's draught draws through the gallery.
+location "The Glass Gallery" {
+    kind "boss"
+    safe #false
+    level-min 98
+    level-max 98
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-95-route-0" {
+    from "The Box Walks"
+    to "The Stove-House"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-95-route-1" {
+    from "The Long Range"
+    to "The Stove-House"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-95-route-2" {
+    from "The Glass End"
+    to "The Stove-House"
+    minutes 18
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-95-route-3" {
+    from "The Box Walks"
+    to "The Long Range"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-95-route-4" {
+    from "The Box Walks"
+    to "The Glass End"
+    minutes 12
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-95-route-5" {
+    from "The Box Walks"
+    to "The Straw Walk"
+    minutes 8
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-95-route-6" {
+    from "The Glass End"
+    to "The Long Range"
+    minutes 12
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-95-route-7" {
+    from "The Long Range"
+    to "The Water House"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-95-route-8" {
+    from "The Long Range"
+    to "The Palm Court"
+    minutes 18
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-95-labyrinth-door" {
+    from "The Long Range"
+    to "The Dampers"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-95-route-9" {
+    from "The Glass End"
+    to "The Straw Walk"
+    minutes 6
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-95-route-10" {
+    from "The Palm Court"
+    to "The Water House"
+    minutes 8
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-95-route-11" {
+    from "The Forcing Dark"
+    to "The Water House"
+    minutes 5
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-95-route-12" {
+    from "The Dead Cistern"
+    to "The Palm Court"
+    minutes 6
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Long Range" {
+    group "Pane Bee" count=1 weight=50
+    group "Aphid Shepherd" count=1 weight=20
+    group "Orchid Mantis" count=1 weight=15
+    group "Putty Termite" count=2 weight=7
+    group "Putty Termite" count=3 weight=5
+    group "Putty Termite" count=4 weight=2
+}
+
+encounter-table "The Glass End" {
+    group "Pane Bee" count=1 weight=75
+    group "Aphid Shepherd" count=1 weight=25
+}
+
+encounter-table "The Palm Court" {
+    group "Pane Bee" count=1 weight=100
+}

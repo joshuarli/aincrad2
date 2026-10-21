@@ -1,6 +1,4 @@
 // Imported from content cards.
-// The shelf of floor 85: its remedies and its field tools, each one thing in the
-// world and one thing in a fight.
 
 world {
     item "Lime-Water Row Bandage" {
@@ -72,7 +70,6 @@ world {
     }
 
 }
-
 battle {
     item "lime-water-row-bandage" ability="bind-wound" mirrors-item="Lime-Water Row Bandage"
     item "warm-plum-cup" ability="drink-slow-draught" mirrors-item="Warm Plum Cup"

@@ -174,8 +174,11 @@ battle {
     }
 
     boss mirrors-boss="The Old Porcupine" species="the-old-porcupine" sentinel="wall-hornet" {
-        phase below=1000 doctrine="the-old-porcupine-phase-1"
-        phase below=450 doctrine="the-old-porcupine-phase-2" adds=2
+        phase below=1000 doctrine="the-old-porcupine-phase-1" {
+        }
+        phase below=450 doctrine="the-old-porcupine-phase-2" {
+            reinforcement species="wall-hornet" count=2
+        }
         pattern "Back First" tag="back-first"
         pattern "The Quill Spray" tag="the-quill-spray"
         pattern "The Soft Face" tag="the-soft-face"

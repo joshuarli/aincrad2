@@ -483,7 +483,7 @@ impl crate::Content {
 // A person's holdings, the stations of a place and the weather of the day are told to
 // controllers, so these are defined where the controller contract can name them.
 pub use a2_base::lists::{Lodging, Part, Station, Stock, Weather};
-spelled!(FoodGroup { Fish => "fish", RedMeat => "red-meat", Fowl => "fowl", Greens => "greens", Mushroom => "mushroom", Grain => "grain", Dairy => "dairy", Sweet => "sweet", Fruit => "fruit", Spice => "spice", Bait => "bait", Game => "game" });
+spelled!(FoodGroup { Fish => "fish", RedMeat => "red-meat", Fowl => "fowl", Greens => "greens", Mushroom => "mushroom", Grain => "grain", Dairy => "dairy", Sweet => "sweet", Fruit => "fruit", Spice => "spice", Bait => "bait", Game => "game", Nut => "nut" });
 impl FoodGroup {
     /// Whether a dish may take its savour from this group: the six that do something to
     /// whoever eats them.
@@ -499,7 +499,7 @@ spelled!(DwellingRung { LetRoom => "let-room", Lease => "lease", Deed => "deed" 
 spelled!(DrinkKind { Soft => "soft", Stimulant => "stimulant", Ale => "ale", Cider => "cider", Wine => "wine", Mead => "mead", Spirit => "spirit", Draught => "draught" });
 spelled!(ToolKind { Rod => "rod", Light=>"light", Game => "game" });
 spelled!(Company { Alone => "alone", Together => "together", Either => "either" });
-spelled!(OriginHow { Drop => "drop", Forage => "forage", Shop => "shop", Fish => "fish", Find => "find", BossPart => "boss-part", Quest => "quest", Chest => "chest", Game => "game", Garden => "garden" });
+spelled!(OriginHow { Drop => "drop", Forage => "forage", Shop => "shop", Fish => "fish", Find => "find", BossPart => "boss-part", Quest => "quest", Chest => "chest", Game => "game", Garden => "garden", BossReward => "boss-reward" });
 
 /// What a pastime cannot be had without: a feature of the home it is had in, or one of
 /// four things found outside one.
@@ -519,9 +519,9 @@ pub enum PastimeGift { Skill(SkillId), Habit(HabitId) }
 /// The one way a thing comes into the world, with what it comes from. Only a shop may
 /// name nothing: a staple is on every grocer's shelf.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum Origin { Drop(MonsterId), Forage(LocationId), Shop(Option<VendorId>), Fish(WaterId), Find(LocationId), BossPart(BossId), Quest(ErrandId), Chest(ChestId), Game(GameId), Garden }
+pub enum Origin { Drop(MonsterId), Forage(LocationId), Shop(Option<VendorId>), Fish(WaterId), Find(LocationId), BossPart(BossId), Quest(ErrandId), Chest(ChestId), Game(GameId), Garden, BossReward(BossId) }
 impl Origin {
-    pub const fn how(&self)->OriginHow { match self {Origin::Drop(_)=>OriginHow::Drop,Origin::Forage(_)=>OriginHow::Forage,Origin::Shop(_)=>OriginHow::Shop,Origin::Fish(_)=>OriginHow::Fish,Origin::Find(_)=>OriginHow::Find,Origin::BossPart(_)=>OriginHow::BossPart,Origin::Quest(_)=>OriginHow::Quest,Origin::Chest(_)=>OriginHow::Chest,Origin::Game(_)=>OriginHow::Game,Origin::Garden=>OriginHow::Garden} }
+    pub const fn how(&self)->OriginHow { match self {Origin::Drop(_)=>OriginHow::Drop,Origin::Forage(_)=>OriginHow::Forage,Origin::Shop(_)=>OriginHow::Shop,Origin::Fish(_)=>OriginHow::Fish,Origin::Find(_)=>OriginHow::Find,Origin::BossPart(_)=>OriginHow::BossPart,Origin::Quest(_)=>OriginHow::Quest,Origin::Chest(_)=>OriginHow::Chest,Origin::Game(_)=>OriginHow::Game,Origin::Garden=>OriginHow::Garden,Origin::BossReward(_)=>OriginHow::BossReward} }
 }
 /// What a recipe is for: a thing to hold, a part another recipe asks for, or one more
 /// plus on a weapon that is worked on. Tempering is the one work that can fail:
@@ -549,9 +549,8 @@ definition!(
     /// Whether something is food that is gathered, caught or bought raw, and what it is a food of.
     IngredientDef { item:ItemKindId, group:FoodGroup, from:Origin });
 spelled!(
-    /// A step of preparing food that takes a hazard out of it which plain cooking does not:
-    /// left in water, boiled in changes of it, or gutted and dressed.
-    Preparation { Soak => "soak", Boil => "boil", Dress => "dress" });
+    /// A step that a recipe must perform to take an authored hazard out of food.
+    Preparation { Soak => "soak", Boil => "boil", Dress => "dress", CookThrough => "cook-through" });
 definition!(
     /// What eating an ingredient or a fish raw may bring on: the `condition`, with the chance
     /// of it for each serving in permille (the pack's shared raw-risk chance where absent).
@@ -654,7 +653,8 @@ definition!(
     /// The only record of which recipes a book teaches: a recipe does not say its book.
     /// `craft` is absent on a book of facts, `copies` on one of which any number exist.
     BookDef { item:ItemKindId, craft:Option<SkillId>, teaches:Vec<RecipeId>, facts:Vec<String>, min_proficiency:u16, from:Origin, copies:Option<u8>, price:Option<u32> });
-definition!(ChestDef { id:ChestId, name:String, location:LocationId, describe:String, searching_min:u16, book:Option<ItemKindId>, key:Option<ItemKindId>, gear:Option<ItemKindId>, col:u32 });
+definition!(ChestItem { item:ItemKindId, quantity:u16 });
+definition!(ChestDef { id:ChestId, name:String, location:LocationId, describe:String, searching_min:u16, book:Option<ItemKindId>, key:Option<ItemKindId>, gear:Option<ItemKindId>, items:Vec<ChestItem>, col:u32 });
 definition!(DwellingDef { id:DwellingId, name:String, location:LocationId, rung:DwellingRung, rent_weekly:Option<u32>, price:Option<u32>, beds:u8, comfort:u8, features:Vec<DwellingFeature>, furnish_slots:u8, describe:String, drawback:String });
 impl DwellingDef {
     /// Every occupied bed must fit the native receipt's joining tenant and housemates.
@@ -1035,6 +1035,15 @@ impl From<WeaponTypeId> for RetiredId { fn from(id:WeaponTypeId)->Self { Self::W
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn nut_is_a_food_group() {
+        assert_eq!(FoodGroup::parse("nut"), Some(FoodGroup::Nut));
+        assert_eq!(FoodGroup::Nut.name(), "nut");
+        assert!(!FoodGroup::Nut.is_savour());
+        assert_eq!(postcard::to_allocvec(&FoodGroup::Game).unwrap(), [11]);
+        assert_eq!(postcard::to_allocvec(&FoodGroup::Nut).unwrap(), [12]);
+    }
 
     fn progression_tuning()->TuningDef {
         TuningDef {xp_first_level:1000,xp_growth:1150,encounter_xp:200,..TuningDef::default()}

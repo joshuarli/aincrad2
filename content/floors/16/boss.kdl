@@ -277,9 +277,13 @@ battle {
     }
 
     boss mirrors-boss="Pargeter's Scarecrow" species="pargeters-scarecrow" sentinel="granary-rat" {
-        phase below=1000 doctrine="pargeters-scarecrow-phase-1"
-        phase below=650 doctrine="pargeters-scarecrow-phase-2"
-        phase below=300 doctrine="pargeters-scarecrow-phase-3" adds=1 per=4 status="hasted"
+        phase below=1000 doctrine="pargeters-scarecrow-phase-1" {
+        }
+        phase below=650 doctrine="pargeters-scarecrow-phase-2" {
+        }
+        phase below=300 doctrine="pargeters-scarecrow-phase-3" status="hasted" {
+            reinforcement species="granary-rat" count=1 per=4
+        }
         pattern "The Standing" tag="the-standing"
         pattern "The Walking" tag="the-walking"
         pattern "The Burning" tag="the-burning"

@@ -384,6 +384,8 @@ reach is dead weight. Each point below is what the engine does with the shipped 
   the import gives a natural heavy move with none 400 ticks and a natural area move 300, and
   says so. A defensive move of a boss is never listed, so it can fire only by the `utility`
   weights.
+- **A phase may change its ground.** Set `ground="soft"` to add soft footing or `ground="dim"`
+  to dim the arena. A later phase without a ground clears the preceding phase's ground.
 
 ## When a fight changed and you did not mean it
 

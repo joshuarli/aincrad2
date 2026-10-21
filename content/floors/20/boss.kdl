@@ -270,9 +270,13 @@ battle {
     }
 
     boss mirrors-boss="The Cork Mantis" species="the-cork-mantis" sentinel="twig-mantis" {
-        phase below=1000 doctrine="the-cork-mantis-phase-1"
-        phase below=650 doctrine="the-cork-mantis-phase-2" adds=1 per=8
-        phase below=300 doctrine="the-cork-mantis-phase-3"
+        phase below=1000 doctrine="the-cork-mantis-phase-1" {
+        }
+        phase below=650 doctrine="the-cork-mantis-phase-2" {
+            reinforcement species="twig-mantis" count=1 per=8
+        }
+        phase below=300 doctrine="the-cork-mantis-phase-3" {
+        }
         pattern "The Sway" tag="the-sway"
         pattern "The Drop" tag="the-drop"
         pattern "The Meal" tag="the-meal"

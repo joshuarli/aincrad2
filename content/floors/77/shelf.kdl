@@ -1,6 +1,4 @@
 // Imported from content cards.
-// The shelf of floor 77: its remedies and its field tools, each one thing in the
-// world and one thing in a fight.
 
 world {
     item "Baobab Pulp Posset" {
@@ -72,7 +70,6 @@ world {
     }
 
 }
-
 battle {
     item "baobab-pulp-posset" ability="drink-slow-draught" mirrors-item="Baobab Pulp Posset"
     item "tamarind-salt-tonic" ability="drink-tonic" mirrors-item="Tamarind Salt Tonic"

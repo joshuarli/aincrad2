@@ -1,0 +1,136 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 100 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The broad first flight rises from the Stair Hall to a half-landing, where two flights turn back along the wall. One climbs on; the other ends at a door that opens on solid stone. The guards face down the true flight and up the blind one, turning only when a foot reaches the step below.
+location "The Parting Flight" {
+    kind "labyrinth"
+    safe #false
+    level-min 100
+    level-max 101
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Parting Flight"
+}
+
+// Narrow flights in the thickness of the core walls turn on small landings and cross above and below one another. Five ways leave the top of the Parting Flight; one continues upward. The wind’s note grows louder along the way that opens into the room at the stair-head and fades along the blind ways.
+location "The Wall Stairs" {
+    kind "labyrinth"
+    safe #false
+    level-min 100
+    level-max 101
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Wall Stairs"
+}
+
+// Three flights rise side by side from the Wall Stairs, each lit through slits in the wall. Daylight falls straight down the true flight from the roofless room, and its red stone treads glow where the other two show only grey. It ends at the stair-head and the Usher’s open doors.
+location "The Lit Flight" {
+    kind "labyrinth"
+    safe #false
+    level-min 100
+    level-max 101
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Lit Flight"
+}
+
+edge "floor-100-level-1-stair" {
+    from "The Parting Flight"
+    to "The Wall Stairs"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-100-level-2-stair" {
+    from "The Wall Stairs"
+    to "The Lit Flight"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-100-level-3-stair" {
+    from "The Lit Flight"
+    to "The Room at the Head of the Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Parting Flight" {
+    group "Stair Guard" count=1 weight=40
+    group "Stair Guard" count=2 weight=30
+    group "Stair Guard" count=3 weight=20
+    group "Stair Guard" count=4 weight=10
+}
+
+encounter-table "The Wall Stairs" {
+    group "Stair Guard" count=1 weight=40
+    group "Stair Guard" count=2 weight=30
+    group "Stair Guard" count=3 weight=20
+    group "Stair Guard" count=4 weight=10
+}
+
+encounter-table "The Lit Flight" {
+    group "Stair Guard" count=1 weight=40
+    group "Stair Guard" count=2 weight=30
+    group "Stair Guard" count=3 weight=20
+    group "Stair Guard" count=4 weight=10
+}
+
+labyrinth "The Parting Flight" {
+    entrance "floor-100-labyrinth-door"
+    level "The Parting Flight" stair="floor-100-level-1-stair" difficulty=800 {
+        describe "The broad first flight rises from the Stair Hall to a half-landing, where two flights turn back along the wall. One climbs on; the other ends at a door that opens on solid stone. The guards face down the true flight and up the blind one, turning only when a foot reaches the step below."
+        holds "At the half-landing the true flight is the one the Stair Guard face down; the other guard turns toward the stone door only when a climber reaches the step below."
+    }
+    level "The Wall Stairs" stair="floor-100-level-2-stair" difficulty=850 {
+        describe "Narrow flights in the thickness of the core walls turn on small landings and cross above and below one another. Five ways leave the top of the Parting Flight; one continues upward. The wind’s note grows louder along the way that opens into the room at the stair-head and fades along the blind ways."
+        holds "Follow the flights where the low wind note grows louder at each turn; it fades in every blind way."
+    }
+    level "The Lit Flight" stair="floor-100-level-3-stair" difficulty=900 {
+        describe "Three flights rise side by side from the Wall Stairs, each lit through slits in the wall. Daylight falls straight down the true flight from the roofless room, and its red stone treads glow where the other two show only grey. It ends at the stair-head and the Usher’s open doors."
+        holds "Take the flight lit from above: the sky reaches it directly and turns its polished treads red."
+    }
+}
+
+ground "The Red Hall" {
+    is "narrow"
+    note "The pillars leave the middle aisle narrow between each pair of Hall Guard, while the clear wall aisles let a person cross the hall without entering their reach."
+}
+
+ground "The Terrace" {
+    is "open"
+    is "loose-footing"
+    note "The coping has no rail and the channels cut ankle-deep across the walking line; a shove toward the lip has nothing to catch it."
+}
+
+ground "The Stair Hall" {
+    is "open"
+    note "The polished red stone runs bare from the doors to the foot of the Ruby Stair, where its first step is worn hollow."
+}
+
+ground "The Parting Flight" {
+    is "narrow"
+    is "heights"
+}
+
+ground "The Wall Stairs" {
+    is "narrow"
+    is "heights"
+}
+
+ground "The Lit Flight" {
+    is "narrow"
+    is "heights"
+}

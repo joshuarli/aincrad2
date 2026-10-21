@@ -286,9 +286,13 @@ battle {
     }
 
     boss mirrors-boss="Thatchback The Mire Bear" species="thatchback-the-mire-bear" sentinel="mire-leech" {
-        phase below=1000 doctrine="thatchback-the-mire-bear-phase-1"
-        phase below=650 doctrine="thatchback-the-mire-bear-phase-2" adds=1 per=6
-        phase below=300 doctrine="thatchback-the-mire-bear-phase-3" status="hasted"
+        phase below=1000 doctrine="thatchback-the-mire-bear-phase-1" {
+        }
+        phase below=650 doctrine="thatchback-the-mire-bear-phase-2" {
+            reinforcement species="mire-leech" count=1 per=6
+        }
+        phase below=300 doctrine="thatchback-the-mire-bear-phase-3" status="hasted" {
+        }
         pattern "The Hummock" tag="the-hummock"
         pattern "The Pool Wave" tag="the-pool-wave"
         pattern "The Mire Run" tag="the-mire-run"

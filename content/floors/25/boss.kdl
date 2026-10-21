@@ -273,9 +273,13 @@ battle {
     }
 
     boss mirrors-boss="Dunrach The Tallest" species="dunrach-the-tallest" sentinel="basalt-goat" {
-        phase below=1000 doctrine="dunrach-the-tallest-phase-1"
-        phase below=650 doctrine="dunrach-the-tallest-phase-2" adds=1 per=6
-        phase below=300 doctrine="dunrach-the-tallest-phase-3"
+        phase below=1000 doctrine="dunrach-the-tallest-phase-1" {
+        }
+        phase below=650 doctrine="dunrach-the-tallest-phase-2" {
+            reinforcement species="basalt-goat" count=1 per=6
+        }
+        phase below=300 doctrine="dunrach-the-tallest-phase-3" {
+        }
         pattern "The Stoop" tag="the-stoop"
         pattern "Column Walk" tag="column-walk"
         pattern "Standing Tall" tag="standing-tall"

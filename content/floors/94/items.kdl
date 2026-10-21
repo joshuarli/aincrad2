@@ -7,7 +7,7 @@ item "Walk Windfall" {
     sell-price 150
 }
 
-item "Leaf Mould" {
+item "Walk Leaf Mould" {
     rarity "common"
     kind "material"
     buy-price 0

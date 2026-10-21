@@ -8,8 +8,7 @@
       "plural": "Mail Hounds",
       "floor": 96,
       "zones": [
-        "rack-hall",
-        "great-court"
+        "rack-walk"
       ],
       "level": 98,
       "role": "guardian",
@@ -59,13 +58,13 @@
       "breakable": [
         {
           "part": "body",
-          "drop": null,
+          "drop": "mail-hound-s-coat-ring",
           "disables": []
         }
       ],
       "drops": [
         {
-          "item": "mail-hound-coat-ring",
+          "item": "mail-hounds-coat-ring",
           "chance": 600,
           "quantity": 1
         }
@@ -143,13 +142,13 @@
       "breakable": [
         {
           "part": "arm",
-          "drop": null,
+          "drop": "rack-kobold-s-hook",
           "disables": []
         }
       ],
       "drops": [
         {
-          "item": "rack-kobold-hook",
+          "item": "rack-kobolds-hook",
           "chance": 600,
           "quantity": 1
         }
@@ -601,7 +600,7 @@
           "quench-wyvern-tempered-claw"
         ]
       },
-      "reward": "quench-wyvern-steel-blue-plume",
+      "reward": "quench-wyverns-steel-blue-plume",
       "recommended_party": 3,
       "recommended_level": 99
     },

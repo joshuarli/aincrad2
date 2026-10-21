@@ -168,8 +168,11 @@ battle {
     }
 
     boss mirrors-boss="Heap Mother" species="heap-mother" sentinel="clinker-kobold" {
-        phase below=1000 doctrine="heap-mother-phase-1" adds=2
-        phase below=450 doctrine="heap-mother-phase-2"
+        phase below=1000 doctrine="heap-mother-phase-1" {
+            reinforcement species="clinker-kobold" count=2
+        }
+        phase below=450 doctrine="heap-mother-phase-2" {
+        }
         pattern "Clamped" tag="clamped"
         pattern "Lifted" tag="lifted"
         pattern "The Lifted Lip" tag="the-lifted-lip"

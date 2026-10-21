@@ -271,9 +271,13 @@ battle {
     }
 
     boss mirrors-boss="Throat Serpent" species="throat-serpent" sentinel="steam-adder" {
-        phase below=1000 doctrine="throat-serpent-phase-1"
-        phase below=700 doctrine="throat-serpent-phase-2" adds=2
-        phase below=350 doctrine="throat-serpent-phase-3"
+        phase below=1000 doctrine="throat-serpent-phase-1" {
+        }
+        phase below=700 doctrine="throat-serpent-phase-2" {
+            reinforcement species="steam-adder" count=2
+        }
+        phase below=350 doctrine="throat-serpent-phase-3" {
+        }
         pattern "Below the Play" tag="below-the-play"
         pattern "At the Play" tag="at-the-play"
         pattern "After" tag="after"

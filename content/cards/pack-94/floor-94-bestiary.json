@@ -687,7 +687,10 @@
           "parent": null,
           "weight": 40,
           "integrity": 180,
-          "tags": ["vital", "torso"],
+          "tags": [
+            "vital",
+            "torso"
+          ],
           "vital_share": 1000,
           "severable": false
         },
@@ -696,7 +699,9 @@
           "parent": "stock",
           "weight": 10,
           "integrity": 100,
-          "tags": ["torso"],
+          "tags": [
+            "torso"
+          ],
           "vital_share": 0,
           "severable": false
         },
@@ -705,7 +710,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         },
@@ -714,7 +721,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         },
@@ -723,7 +732,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         },
@@ -732,7 +743,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         },
@@ -741,7 +754,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         },
@@ -750,7 +765,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         },
@@ -759,7 +776,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         },
@@ -768,7 +787,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         },
@@ -777,7 +798,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         }
@@ -1111,89 +1134,125 @@
       ]
     },
     {
-      "card": "monster",
+      "card": "boss",
       "id": "treetop-ape",
-      "name": "The Treetop Ape",
-      "plural": "Treetop Apes",
+      "title": "The Treetop Ape",
       "floor": 94,
-      "zones": [
-        "the-burr-ground"
-      ],
-      "level": 97,
-      "role": "field-boss",
-      "body": "giant",
-      "bulk": 18000,
-      "attributes": {
-        "might": 15,
-        "agility": 12,
-        "endurance": 16,
-        "perception": 13,
-        "will": 12,
-        "experience": 20
+      "room": "the-burr-ground",
+      "creature": {
+        "id": "treetop-ape",
+        "name": "The Treetop Ape",
+        "plural": "Treetop Apes",
+        "floor": 94,
+        "zones": [
+          "the-burr-ground"
+        ],
+        "level": 97,
+        "role": "field-boss",
+        "body": "giant",
+        "bulk": 18000,
+        "attributes": {
+          "might": 15,
+          "agility": 12,
+          "endurance": 16,
+          "perception": 13,
+          "will": 12,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "treetop-ape-natural-weapon",
+            "name": "thrown seeds",
+            "type": "thrown-limb",
+            "power": 10,
+            "channel": "pierce",
+            "accuracy": 3,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 3,
+          "pierce": 3,
+          "blunt": 3,
+          "fire": 1
+        },
+        "moves": [
+          "seed-ape-hook-burr",
+          "seed-ape-wing-seed",
+          "treetop-ape-store-volley",
+          "treetop-ape-canopy-drop"
+        ],
+        "behavior": {
+          "doctrine": "thrower",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Keeps the Lookout Tree's crown, throws from its store, and drops behind the raid after crossing the touching crowns."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-arm",
+            "drop": "treetop-ape-seed-store",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 24000,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest gibbon lives in the Lookout Tree's crown and has the run of the touching woods. Its store of hooked and winged seeds hangs in a high fork above the ladder.",
+        "tell": "The hooks caught in its fur mark the thrown seeds. When the next tree shakes, the ape is about to drop behind the raid.",
+        "verbs": [
+          "dropped on",
+          "threw at",
+          "struck"
+        ]
       },
-      "natural_weapons": [
+      "phases": [
         {
-          "id": "treetop-ape-natural-weapon",
-          "name": "thrown seeds",
-          "type": "thrown-limb",
-          "power": 10,
-          "channel": "pierce",
-          "accuracy": 3,
-          "penetration": 120
+          "below": 1000,
+          "pattern": "The Crown",
+          "moves": [
+            "seed-ape-hook-burr",
+            "seed-ape-wing-seed",
+            "treetop-ape-store-volley"
+          ],
+          "adds": [],
+          "status": null,
+          "ground": null,
+          "behavior": "Throws hooked burrs and winged seeds from the high fork above the path; breaking the seed store ends its volley."
+        },
+        {
+          "below": 500,
+          "pattern": "The Canopy",
+          "moves": [
+            "treetop-ape-canopy-drop"
+          ],
+          "adds": [],
+          "status": null,
+          "ground": null,
+          "behavior": "Crosses the touching crowns and drops behind the raid; the ladder is the only way up."
         }
       ],
-      "wears": [],
-      "hide": {
-        "slash": 3,
-        "pierce": 3,
-        "blunt": 3,
-        "fire": 1
+      "rumor": {
+        "phase": 1,
+        "believed": "The Tall Perch",
+        "moves": [
+          "treetop-ape-high-perch"
+        ]
       },
-      "moves": [
-        "seed-ape-hook-burr",
-        "seed-ape-wing-seed",
-        "treetop-ape-store-volley",
-        "treetop-ape-canopy-drop"
-      ],
-      "behavior": {
-        "doctrine": "thrower",
-        "boldness": 850,
-        "retreat_below": 0,
-        "focus": "threat",
-        "notes": "Keeps the Lookout Tree's crown, throws from its store, and drops behind the raid after crossing the touching crowns."
-      },
-      "group_min": 1,
-      "group_max": 1,
-      "resists": [],
-      "weak_to": [],
-      "breakable": [
-        {
-          "part": "right-arm",
-          "drop": "treetop-ape-seed-store",
-          "disables": []
-        }
-      ],
-      "drops": [
-        {
-          "item": "treetop-ape-seed-store",
-          "chance": 650,
-          "quantity": 1
-        }
-      ],
-      "col_min": 1095000,
-      "col_max": 1100000,
-      "world": {
-        "hp": 24000,
-        "attack": 0,
-        "defense": 0
-      },
-      "lore": "The oldest gibbon lives in the Lookout Tree's crown and has the run of the touching woods. Its store of hooked and winged seeds hangs in a high fork above the ladder.",
-      "tell": "The hooks caught in its fur mark the thrown seeds. When the next tree shakes, the ape is about to drop behind the raid.",
-      "verbs": [
-        "dropped on",
-        "threw at",
-        "struck"
-      ]
+      "reward": "treetop-ape-seed-store",
+      "recommended_party": 8,
+      "recommended_level": 98
     },
     {
       "card": "boss",

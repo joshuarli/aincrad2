@@ -32,6 +32,10 @@
         {
           "to": "the-frame-lawn",
           "minutes": 10
+        },
+        {
+          "to": "herbarium",
+          "minutes": 5
         }
       ],
       "encounters": [
@@ -203,9 +207,9 @@
     },
     {
       "card": "weapon",
-      "id": "billhook",
+      "id": "woodward-billhook",
       "name": "Billhook",
-      "type": "axe",
+      "type": "hand-axe",
       "floor": 94,
       "rarity": "common",
       "power": 11,
@@ -305,7 +309,7 @@
     },
     {
       "card": "weapon",
-      "id": "stake-mallet",
+      "id": "woodward-stake-mallet",
       "name": "Stake-Mallet",
       "type": "mace",
       "floor": 94,

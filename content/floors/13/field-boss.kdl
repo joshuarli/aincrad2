@@ -175,8 +175,11 @@ battle {
     }
 
     boss mirrors-boss="The Paper Queen" species="the-paper-queen" sentinel="fig-hornet" {
-        phase below=1000 doctrine="the-paper-queen-phase-1" adds=1 per=2
-        phase below=450 doctrine="the-paper-queen-phase-2"
+        phase below=1000 doctrine="the-paper-queen-phase-1" {
+            reinforcement species="fig-hornet" count=1 per=2
+        }
+        phase below=450 doctrine="the-paper-queen-phase-2" {
+        }
         pattern "The First Wave" tag="the-first-wave"
         pattern "The Queen's Turn" tag="the-queens-turn"
         pattern "The Smoke Cure" tag="the-smoke-cure"

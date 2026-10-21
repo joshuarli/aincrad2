@@ -59,7 +59,7 @@
       "breakable": [
         {
           "part": "body",
-          "drop": null,
+          "drop": "glass-slug-s-shed-shell",
           "disables": []
         }
       ],
@@ -147,7 +147,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "roof-grub-s-jaw",
           "disables": []
         }
       ],
@@ -584,7 +584,7 @@
       "breakable": [
         {
           "part": "body",
-          "drop": null,
+          "drop": "lash-worm-s-gut",
           "disables": []
         }
       ],
@@ -757,7 +757,7 @@
       "breakable": [
         {
           "part": "left-legs",
-          "drop": null,
+          "drop": "tube-runner-s-spring-leg",
           "disables": []
         }
       ],

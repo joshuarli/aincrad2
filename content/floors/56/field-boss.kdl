@@ -175,8 +175,11 @@ battle {
     }
 
     boss mirrors-boss="Tube Maker" species="tube-maker" sentinel="glass-slug" {
-        phase below=1000 doctrine="tube-maker-phase-1" adds=2
-        phase below=450 doctrine="tube-maker-phase-2"
+        phase below=1000 doctrine="tube-maker-phase-1" {
+            reinforcement species="glass-slug" count=2
+        }
+        phase below=450 doctrine="tube-maker-phase-2" {
+        }
         pattern "Gnawing" tag="gnawing"
         pattern "Shouldering" tag="shouldering"
         pattern "The Quiet Gnaw" tag="the-quiet-gnaw"

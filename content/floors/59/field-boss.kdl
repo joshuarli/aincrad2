@@ -178,8 +178,11 @@ battle {
     }
 
     boss mirrors-boss="Old Hawk" species="old-hawk" sentinel="hogget-flock" {
-        phase below=1000 doctrine="old-hawk-phase-1" adds=1
-        phase below=450 doctrine="old-hawk-phase-2"
+        phase below=1000 doctrine="old-hawk-phase-1" {
+            reinforcement species="hogget-flock" count=1
+        }
+        phase below=450 doctrine="old-hawk-phase-2" {
+        }
         pattern "Quartering" tag="quartering"
         pattern "Stoop (Old Hawk)" tag="stoop-old-hawk"
         pattern "The Close Pair" tag="the-close-pair"

@@ -1,0 +1,98 @@
+pack "world"
+
+item "Basin Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 22000
+    sell-price 22000
+}
+fish "Basin Carp" {
+}
+item "Basin Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 22500
+    sell-price 22500
+}
+fish "Basin Tench" {
+}
+item "Step Stickleback" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 20000
+    sell-price 20000
+}
+fish "Step Stickleback" {
+}
+item "Step Bleak" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 21000
+    sell-price 21000
+}
+fish "Step Bleak" {
+}
+item "Sump Shrimp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18000
+    sell-price 18000
+}
+fish "Sump Shrimp" {
+}
+item "Sump Cavefish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 24000
+    sell-price 24000
+}
+fish "Sump Cavefish" {
+}
+item "The Lead Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1800000
+    sell-price 1800000
+}
+fish "The Lead Carp" {
+    named #true
+    strength 950
+    lore "Said to lie under the central jet with a lead ring through its gill-cover. Nobody has landed it."
+}
+item "The Tomb Eel" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1800000
+    sell-price 1800000
+}
+fish "The Tomb Eel" {
+    named #true
+    strength 950
+    lore "Said to be as long as the drain, white and heard turning beneath the flagged channel. Nobody has landed it."
+}
+
+water "Round Basin" {
+    location "Round Basin"
+    describe "The Round Basin lies below the Fountain Steps, wide as a threshing floor. Its ring of jets plays only during a flood from the Mask; the Lodge fishes from the steps-side lip."
+    stock-per-day 90
+    named-fish "The Lead Carp"
+    catch "Basin Carp" weight=540 min-proficiency=0
+    catch "Basin Tench" weight=460 min-proficiency=350
+}
+
+water "Fountain Steps" {
+    location "Fountain Steps"
+    describe "A mask-cloth net held in a spilling lip catches the tiny fish carried down the Fountain Steps. Three low basins are sand-filled, and the water runs clear by the bottom."
+    stock-per-day 75
+    catch "Step Stickleback" weight=550 min-proficiency=0
+    catch "Step Bleak" weight=450 min-proficiency=300
+}
+
+water "Sump" {
+    location "Sump"
+    describe "From the Tomb Stair's first landing, a line passes down the drain's air shaft into the Sump. Bread on a bent pin draws the shrimp, then the pale cavefish that eats them."
+    stock-per-day 35
+    named-fish "The Tomb Eel"
+    catch "Sump Shrimp" weight=580 min-proficiency=0
+    catch "Sump Cavefish" weight=420 min-proficiency=600
+}

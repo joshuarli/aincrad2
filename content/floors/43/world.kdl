@@ -92,45 +92,6 @@ location "Crown Hollow" {
     respawn-per-hour 0
 }
 
-// A ring of the lowest galls round the hall of the roots, each the size of a room, with one door-hole in its wall and a dry papery floor that rustles underfoot. In some the wasps hiss behind the wall and the paper is warm to the palm; in others the room is empty and the wind sings in the hole.
-location "Gall Rooms" {
-    kind "labyrinth"
-    safe #false
-    level-min 49
-    level-max 50
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Gall Rooms"
-}
-
-// The castle's own flight of steps, glazed by the tree in amber gum like a stair under ice, clear and brown where the gum lies thick against the stone and cloudy white where it is thin. The risers ring when struck and the air smells of resin, and the old wall shows through the glaze in a dim gold.
-location "Gum Stair" {
-    kind "labyrinth"
-    safe #false
-    level-min 49
-    level-max 50
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Gum Stair"
-}
-
-// The upper flights, with windows cut through the old wall onto the scrub, where the corners hold scraps of pale comb and lumps of wax and the whole stair smells faintly of honey. A comb the size of a basket hangs from one sill with a handful of small brown bees fanning at its face, and the draught comes down the flight above.
-location "Wax Landings" {
-    kind "labyrinth"
-    safe #false
-    level-min 49
-    level-max 50
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Wax Landings"
-}
-
 edge "floor-43-route-0" {
     from "The Lawns"
     to "Yellowbark"
@@ -203,30 +164,6 @@ edge "floor-43-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-43-level-1-stair" {
-    from "Gall Rooms"
-    to "Gum Stair"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-43-level-2-stair" {
-    from "Gum Stair"
-    to "Wax Landings"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-43-level-3-stair" {
-    from "Crown Hollow"
-    to "Wax Landings"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Lawns" {
     group "Bush Serval" count=1 weight=23
     group "Bush Serval" count=2 weight=11
@@ -276,26 +213,5 @@ encounter-table "The Stripping Ground" {
     group "Whistle Wasp" count=1 weight=25
     group "Path Adder" count=1 weight=20
     group "Stride Hawk" count=1 weight=25
-}
-
-encounter-table "Gall Rooms" {
-    group "Whistle Wasp" count=1 weight=40
-    group "Bush Serval" count=1 weight=20
-    group "Bush Serval" count=2 weight=10
-    group "Path Adder" count=1 weight=30
-}
-
-encounter-table "Gum Stair" {
-    group "Tree Leopard" count=1 weight=30
-    group "Spit Cobra" count=1 weight=23
-    group "Spit Cobra" count=2 weight=11
-    group "Whistle Wasp" count=1 weight=35
-}
-
-encounter-table "Wax Landings" {
-    group "Window Bee" count=1 weight=30
-    group "Window Bee" count=2 weight=15
-    group "Comb Thief" count=1 weight=35
-    group "Whistle Wasp" count=1 weight=20
 }
 

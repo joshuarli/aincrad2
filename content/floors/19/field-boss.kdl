@@ -175,8 +175,11 @@ battle {
     }
 
     boss mirrors-boss="The Dusk Wolf" species="the-dusk-wolf" sentinel="beech-wolf" {
-        phase below=1000 doctrine="the-dusk-wolf-phase-1" adds=2
-        phase below=450 doctrine="the-dusk-wolf-phase-2"
+        phase below=1000 doctrine="the-dusk-wolf-phase-1" {
+            reinforcement species="beech-wolf" count=2
+        }
+        phase below=450 doctrine="the-dusk-wolf-phase-2" {
+        }
         pattern "The Tail of the File" tag="the-tail-of-the-file"
         pattern "The Turned Back" tag="the-turned-back"
         pattern "The Long Howl" tag="the-long-howl"

@@ -28,7 +28,12 @@ item "Feather and Cord" {
 book "Feather and Cord" {
     craft "tailoring"
     teaches "make-feather-quilted-hide-coat"
+    teaches "make-falconers-hood"
+    teaches "make-deer-hide-gauntlets"
     teaches "make-swing-cord"
+    fact "The household's day of the year is the moult, when the falcons come to the Mews at dusk and the roof goes white with feathers at first light."
+    fact "The Loft says walk to each person taking the lure outside, and the lure on its hook means nobody is on the roof."
+    fact "The wind's gusts cross the Nest Leads; the Roof Albatross rises only while the gust holds."
     min-proficiency 0
     from how="shop" id="mew-loft-general"
     price 330225
@@ -46,13 +51,9 @@ book "Lead and Ash" {
     teaches "make-cadge-pole"
     teaches "make-gutter-rake"
     teaches "make-ash-hoop-shield"
+    fact "The Bath and the two pools are joined by the Long Gutter, and the Pipe Pool drains toward the pipe through the roof of 98."
+    fact "The lead of the Shaded Bay can be taken up on a hand and carried to the mouth, and the Gutterman forbids kneeling there."
     min-proficiency 0
     from how="shop" id="mew-loft-general"
     price 330225
 }
-
-fact "The household's day of the year is the moult, when the falcons come to the Mews at dusk and the roof goes white with feathers at first light."
-fact "The Loft says walk to each person taking the lure outside, and the lure on its hook means nobody is on the roof."
-fact "The Bath and the two pools are joined by the Long Gutter, and the Pipe Pool drains toward the pipe through the roof of 98."
-fact "The wind's gusts cross the Nest Leads; the Roof Albatross rises only while the gust holds."
-fact "The lead of the Shaded Bay can be taken up on a hand and carried to the mouth, and the Gutterman forbids kneeling there."

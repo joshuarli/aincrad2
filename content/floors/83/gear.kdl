@@ -78,7 +78,7 @@ world {
 }
 
 battle {
-    equipment "barbed-sealing-harpoon" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Barbed Sealing Harpoon" {
+    equipment "barbed-sealing-harpoon" slot="main-hand" integrity=352 encumbrance=6 mirrors-item="Barbed Sealing Harpoon" {
         weapon family="harpoon" power=32 channel="pierce" penetration=190 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }
@@ -88,7 +88,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "bull-skull-maul" slot="main-hand" integrity=372 encumbrance=9 tags="able-to-parry" mirrors-item="Bull-Skull Maul" {
+    equipment "bull-skull-maul" slot="main-hand" integrity=372 encumbrance=9 mirrors-item="Bull-Skull Maul" {
         weapon family="maul" power=35 channel="blunt" penetration=160 reach=0 hands=2 block=4
     }
 

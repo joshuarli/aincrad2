@@ -153,12 +153,12 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "hurdle-billhook" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Hurdle Billhook" {
+    equipment "hurdle-billhook" slot="main-hand" integrity=358 encumbrance=5 mirrors-item="Hurdle Billhook" {
         weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "plaited-hill-sling" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Plaited Hill Sling" {
+    equipment "plaited-hill-sling" slot="main-hand" integrity=350 encumbrance=2 mirrors-item="Plaited Hill Sling" {
         weapon family="sling" power=30 channel="blunt" penetration=110 reach=1 hands=1 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }
@@ -176,7 +176,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "curl-horn-maul" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Curl-Horn Maul" {
+    equipment "curl-horn-maul" slot="main-hand" integrity=372 encumbrance=7 mirrors-item="Curl-Horn Maul" {
         weapon family="maul" power=35 channel="blunt" penetration=260 reach=0 hands=2 block=4
         modifier stat="accuracy" kind="flat" amount=2
     }

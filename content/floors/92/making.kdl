@@ -1,0 +1,48 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 92 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "still-balm-sting-salve" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Still Balm Sting Salve" qty=2
+    difficulty 450
+    minutes 55
+    ingredient "Still Balm" 2
+}
+
+recipe "plum-cordial-cough-draught" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Plum Cordial Cough Draught" qty=1
+    difficulty 470
+    minutes 70
+    ingredient-of "sweet" 1
+    fuel "wood" 8
+}
+
+recipe "mint-gut-tea" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Mint Gut Tea" qty=2
+    difficulty 450
+    minutes 50
+    ingredient "Rill Mint" 2
+    fuel "wood" 6
+}
+
+recipe "honey-burn-dressing" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Honey Burn Dressing" qty=1
+    difficulty 480
+    minutes 65
+    ingredient-of "sweet" 1
+    fuel "fibre" 8
+}

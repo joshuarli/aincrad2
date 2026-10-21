@@ -231,7 +231,6 @@ recipe "hare-braised-with-leeks-and-plums" {
     ingredient "Windfall Plum" 2
     ingredient "Flour" 2
     ingredient "Salt" 1
-    step "boil"
     servings 4
 }
 
@@ -460,7 +459,8 @@ recipe "plum-preserve-on-bread" {
     makes "Plum Preserve on Bread" qty=1
     difficulty 440
     minutes 35
-    ingredient "Plum Preserve" 1
+    ingredient "Windfall Plum" 1
+    ingredient "Sugar" 1
     ingredient "Flour" 1
     servings 2
 }

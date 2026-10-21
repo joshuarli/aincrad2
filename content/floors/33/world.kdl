@@ -92,45 +92,6 @@ location "The Bore" {
     respawn-per-hour 0
 }
 
-// A ring of alcoves between the roots of the Stump, each floored with an inch of amber water and hung with pale fern, and every one a dead end but the one the way goes on from; the roots overhead are as thick as a house and drip, and the cold of the rot breathes out of the dry vaults.
-location "Buttress Vaults" {
-    kind "labyrinth"
-    safe #false
-    level-min 37
-    level-max 38
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Buttress Vaults"
-}
-
-// The outer wood of the Stump, honeycombed with round tunnels that end in punk and soft beams that crumble under a thumb, with pale sawdust drifted along every floor; the rot is not the stump's own, and a Beam Conk grows on every third beam.
-location "Borer Galleries" {
-    kind "labyrinth"
-    safe #false
-    level-min 37
-    level-max 38
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Borer Galleries"
-}
-
-// A great hollow where the heart of the Stump rotted, shaped like a bell and as high, with a door on every side of it; along the walls of one stair grey-brown brackets a hand wide stand out in rows, and brown dust lies on its treads and hangs in the air above them.
-location "The Bell" {
-    kind "labyrinth"
-    safe #false
-    level-min 37
-    level-max 38
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Bell"
-}
-
 edge "floor-33-route-0" {
     from "The Fern Lip"
     to "The Groves"
@@ -203,30 +164,6 @@ edge "floor-33-route-7" {
     encounter-rate 0
 }
 
-edge "floor-33-level-1-stair" {
-    from "Borer Galleries"
-    to "Buttress Vaults"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-33-level-2-stair" {
-    from "Borer Galleries"
-    to "The Bell"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-33-level-3-stair" {
-    from "The Bell"
-    to "The Bore"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Fern Lip" {
     group "Catch Spider" count=1 weight=30
     group "Fern Fly" count=1 weight=16
@@ -280,31 +217,5 @@ encounter-table "Old Cuttings" {
     group "Splinter Centipede" count=2 weight=10
     group "Frond Scorpion" count=1 weight=20
     group "Gully Viper" count=1 weight=20
-}
-
-encounter-table "Buttress Vaults" {
-    group "Stream Leech" count=1 weight=20
-    group "Stream Leech" count=2 weight=10
-    group "Splinter Centipede" count=1 weight=23
-    group "Splinter Centipede" count=2 weight=11
-    group "Fern Fly" count=1 weight=23
-    group "Fern Fly" count=2 weight=11
-}
-
-encounter-table "Borer Galleries" {
-    group "Timber Beetle" count=1 weight=23
-    group "Timber Beetle" count=2 weight=11
-    group "Beam Borer" count=1 weight=30
-    group "Beam Conk" count=1 weight=20
-    group "Splinter Centipede" count=1 weight=10
-    group "Splinter Centipede" count=2 weight=5
-}
-
-encounter-table "The Bell" {
-    group "Beam Conk" count=1 weight=26
-    group "Beam Conk" count=2 weight=13
-    group "Beam Borer" count=1 weight=30
-    group "Timber Beetle" count=1 weight=20
-    group "Timber Beetle" count=2 weight=10
 }
 

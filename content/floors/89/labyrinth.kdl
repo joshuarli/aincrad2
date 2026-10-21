@@ -1,0 +1,126 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 89 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// Square passages cut along the sandstone's joints, all drifted with grit. The bores of stone-eaters pock every wall but one, whose black dolerite is too hard for their mouths; the stair climbs through that smooth passage.
+location "The Lattice" {
+    kind "labyrinth"
+    safe #false
+    level-min 94
+    level-max 94
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Lattice"
+}
+
+// A string of low rooms in the sandstone, each bare but one. White rime furred on that room's wall shows where the shaft's draught comes through; the stair rises behind the cold thread.
+location "The Rime Rooms" {
+    kind "labyrinth"
+    safe #false
+    level-min 94
+    level-max 95
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Rime Rooms"
+}
+
+// A gallery curving round the Heel, its inner wall cut by slits into the Paved Room. A tongue of pink-grey dust lies across the swept floor and points to the doorway that opens into the boss chamber.
+location "The Wind Slits" {
+    kind "labyrinth"
+    safe #false
+    level-min 94
+    level-max 95
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Wind Slits"
+}
+
+edge "floor-89-level-1-stair" {
+    from "The Lattice"
+    to "The Rime Rooms"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-89-level-2-stair" {
+    from "The Rime Rooms"
+    to "The Wind Slits"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-89-level-3-stair" {
+    from "The Wind Slits"
+    to "The Paved Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Lattice" {
+    group "Sandstone Grub" count=1 weight=100
+}
+
+encounter-table "The Rime Rooms" {
+    group "Valley Skua" count=1 weight=66
+    group "Valley Skua" count=2 weight=33
+}
+
+encounter-table "The Wind Slits" {
+    group "Sandstone Grub" count=1 weight=100
+}
+
+labyrinth "The Lattice" {
+    entrance "floor-89-labyrinth-door"
+    level "The Lattice" stair="floor-89-level-1-stair" difficulty=590 barred-by="The Valley Skua Matron" {
+        describe "Square passages cut along the sandstone's joints, all drifted with grit. The bores of stone-eaters pock every wall but one, whose black dolerite is too hard for their mouths; the stair climbs through that smooth passage."
+        holds "The way on is the one passage whose walls are black, smooth dolerite, without the round bores that mark every joint of the sandstone."
+    }
+    level "The Rime Rooms" stair="floor-89-level-2-stair" difficulty=630 {
+        describe "A string of low rooms in the sandstone, each bare but one. White rime furred on that room's wall shows where the shaft's draught comes through; the stair rises behind the cold thread."
+        holds "The stair is behind the one wall furred with white rime, where cold air comes through a crack in the sandstone."
+    }
+    level "The Wind Slits" stair="floor-89-level-3-stair" difficulty=670 {
+        describe "A gallery curving round the Heel, its inner wall cut by slits into the Paved Room. A tongue of pink-grey dust lies across the swept floor and points to the doorway that opens into the boss chamber."
+        holds "The way on is through the doorway toward which the long tongue of pink-grey dust lies, driven there by the Shaft's steady draught."
+    }
+}
+
+ground "The Last Valley" {
+    is "broken"
+    note "The pavement is split in polygons and the flags ring differently over a gallery than over rock; the dry Outbreath carries grit down the Last Valley."
+}
+
+ground "The Net Valley" {
+    is "broken"
+    note "Cracks divide the stone and pink grit fills them; at the Faces, green bands and pale ends of trenches show where a thin skin has been left over a grub."
+}
+
+ground "The Paved Room" {
+    is "broken"
+    note "The Grinder opens pits under the dark flags, leaving their thin skins over its galleries while the pale flags ring on solid rock."
+}
+
+ground "The Lattice" {
+    is "narrow"
+    is "broken"
+}
+
+ground "The Rime Rooms" {
+    is "narrow"
+}
+
+ground "The Wind Slits" {
+    is "narrow"
+    is "broken"
+}

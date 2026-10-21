@@ -92,45 +92,6 @@ location "The Chamber" {
     respawn-per-hour 0
 }
 
-// Rows of round chambers in tiers cut into the soft stone, with the brood laid out white in them and the nurses between, climbing on the castle's own cut stair with galleries of the ants opening off every side. One gallery has no brood in it, and its floor is black, soft underfoot and sweet with rot.
-location "The Nursery" {
-    kind "labyrinth"
-    safe #false
-    level-min 53
-    level-max 54
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Nursery"
-}
-
-// Halls hung with grey-white combs of fungus, with galleries opening off them on every side and the castle's own stair cutting across between them, black beams set in it where the rock failed. One hall is shut by a plug of fresh clay, and no ant goes near it.
-location "The Gardens" {
-    kind "labyrinth"
-    safe #false
-    level-min 53
-    level-max 54
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Gardens"
-}
-
-// The last flights between the Gardens and the Chamber, black beams set in the stair where the rock failed, the one wood in the Hill, with a draught coming down the shaft yellow with pollen and petals drifted in the angles of the treads. Pale flowers no bigger than a thumb grow out of the cracks of the wall wherever seep from above reaches it.
-location "The Petal Stair" {
-    kind "labyrinth"
-    safe #false
-    level-min 53
-    level-max 54
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Petal Stair"
-}
-
 edge "floor-46-route-0" {
     from "Redwalk"
     to "The Spouts"
@@ -219,30 +180,6 @@ edge "floor-46-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-46-level-1-stair" {
-    from "The Gardens"
-    to "The Nursery"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-46-level-2-stair" {
-    from "The Gardens"
-    to "The Petal Stair"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-46-level-3-stair" {
-    from "The Chamber"
-    to "The Petal Stair"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Spouts" {
     group "Leaf Bearer" count=3 weight=26
     group "Leaf Bearer" count=4 weight=13
@@ -304,36 +241,5 @@ encounter-table "The Tower Road" {
     group "Ant-Mimic Spider" count=1 weight=25
     group "Road Viper" count=1 weight=13
     group "Road Viper" count=2 weight=6
-}
-
-encounter-table "The Nursery" {
-    group "Leaf Bearer" count=3 weight=20
-    group "Leaf Bearer" count=4 weight=10
-    group "Undertaker" count=1 weight=20
-    group "Undertaker" count=2 weight=10
-    group "Ant Guest" count=1 weight=16
-    group "Ant Guest" count=2 weight=8
-    group "Trail Scout" count=1 weight=10
-    group "Trail Scout" count=2 weight=5
-}
-
-encounter-table "The Gardens" {
-    group "Garden Tender" count=1 weight=17
-    group "Garden Tender" count=2 weight=11
-    group "Garden Tender" count=3 weight=5
-    group "Cutter Major" count=1 weight=16
-    group "Cutter Major" count=2 weight=8
-    group "Undertaker" count=1 weight=16
-    group "Undertaker" count=2 weight=8
-    group "Ant-Mimic Spider" count=1 weight=15
-}
-
-encounter-table "The Petal Stair" {
-    group "Crack Lily" count=1 weight=26
-    group "Crack Lily" count=2 weight=13
-    group "Beam Bee" count=1 weight=26
-    group "Beam Bee" count=2 weight=13
-    group "Leaf Bearer" count=3 weight=13
-    group "Leaf Bearer" count=4 weight=6
 }
 

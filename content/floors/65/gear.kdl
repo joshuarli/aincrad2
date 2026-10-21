@@ -130,7 +130,7 @@ world {
 }
 
 battle {
-    equipment "wall-yew-bow" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Wall Yew Bow" {
+    equipment "wall-yew-bow" slot="main-hand" integrity=352 encumbrance=6 mirrors-item="Wall Yew Bow" {
         weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }
@@ -144,7 +144,7 @@ battle {
         weapon family="mace" power=31 channel="blunt" penetration=150 reach=0 hands=1 block=4
     }
 
-    equipment "gate-bar-maul" slot="main-hand" integrity=366 encumbrance=9 tags="able-to-parry" mirrors-item="Gate-Bar Maul" {
+    equipment "gate-bar-maul" slot="main-hand" integrity=366 encumbrance=9 mirrors-item="Gate-Bar Maul" {
         weapon family="maul" power=33 channel="blunt" penetration=120 reach=0 hands=2 block=4
         modifier stat="accuracy" kind="flat" amount=-2
     }

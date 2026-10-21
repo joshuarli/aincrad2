@@ -274,9 +274,13 @@ battle {
     }
 
     boss mirrors-boss="The Hill Mother" species="hill-mother" sentinel="leaf-bearer" {
-        phase below=1000 doctrine="hill-mother-phase-1"
-        phase below=650 doctrine="hill-mother-phase-2" adds=3
-        phase below=300 doctrine="hill-mother-phase-3" status="berserk"
+        phase below=1000 doctrine="hill-mother-phase-1" {
+        }
+        phase below=650 doctrine="hill-mother-phase-2" {
+            reinforcement species="leaf-bearer" count=3
+        }
+        phase below=300 doctrine="hill-mother-phase-3" status="berserk" {
+        }
         pattern "The Garden" tag="the-garden"
         pattern "The Brood" tag="the-brood"
         pattern "The Flight" tag="the-flight"

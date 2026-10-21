@@ -182,8 +182,11 @@ battle {
     }
 
     boss mirrors-boss="Pool Pitcher" species="pool-pitcher" sentinel="pitcher-bloom" {
-        phase below=1000 doctrine="pool-pitcher-phase-1"
-        phase below=450 doctrine="pool-pitcher-phase-2" adds=2
+        phase below=1000 doctrine="pool-pitcher-phase-1" {
+        }
+        phase below=450 doctrine="pool-pitcher-phase-2" {
+            reinforcement species="pitcher-bloom" count=2
+        }
         pattern "The Nectar Rim" tag="the-nectar-rim"
         pattern "The Drowned Floor" tag="the-drowned-floor"
         pattern "The Spent Cup" tag="the-spent-cup"

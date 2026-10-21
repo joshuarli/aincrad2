@@ -180,8 +180,11 @@ battle {
     }
 
     boss mirrors-boss="The Dune Worm" species="the-dune-worm" sentinel="slope-worm" {
-        phase below=1000 doctrine="the-dune-worm-phase-1"
-        phase below=450 doctrine="the-dune-worm-phase-2" adds=2
+        phase below=1000 doctrine="the-dune-worm-phase-1" {
+        }
+        phase below=450 doctrine="the-dune-worm-phase-2" {
+            reinforcement species="slope-worm" count=2
+        }
         pattern "The Turn (The Dune Worm)" tag="the-turn-the-dune-worm"
         pattern "The Foot" tag="the-foot"
         pattern "The Crest Holds" tag="the-crest-holds"

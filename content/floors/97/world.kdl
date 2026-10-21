@@ -1,0 +1,164 @@
+pack "world"
+
+// Imported from content cards.
+
+// White gravel runs behind the Court Balustrade. Three dozen hollow statues face the cloud with their open backs to the court, where plaster hair catches in the wind and the murmur changes with each gust.
+location "Statuary Walk" {
+    kind "field"
+    safe #false
+    level-min 98
+    level-max 98
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Statuary Walk"
+}
+
+// The Plinth Walk, Fountain Court and Sculptors' Yard lie within one bright ring. Polished flags flank the lawn; brown water settles through the Mask and steps into the Round Basin, while the saw-lined Yard stands under the dusty Stack.
+location "The Middle Court" {
+    kind "field"
+    safe #false
+    level-min 98
+    level-max 99
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Middle Court"
+}
+
+location "Mould Cellar" {
+    kind "field"
+    safe #false
+    level-min 98
+    level-max 98
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+location "The Waiting Room" {
+    kind "field"
+    safe #false
+    level-min 98
+    level-max 99
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+location "Round Basin" {
+    kind "field"
+    safe #false
+    level-min 98
+    level-max 98
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+location "Fountain Steps" {
+    kind "field"
+    safe #false
+    level-min 98
+    level-max 98
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+location "Sump" {
+    kind "field"
+    safe #false
+    level-min 98
+    level-max 99
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A round room under the Mausoleum lantern, ringed by small bronze niche-doors with names cut below them. The Warden stands in the Last Door with his back to the stair on.
+location "Warden's Chamber" {
+    kind "boss"
+    safe #false
+    level-min 99
+    level-max 99
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-97-route-0" {
+    from "The Middle Court"
+    to "Statuary Walk"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-97-labyrinth-door" {
+    from "The Mausoleum and Vault"
+    to "The Middle Court"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-97-mould-cellar" {
+    from "Statuary Walk"
+    to "Mould Cellar"
+    minutes 5
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-97-waiting-room" {
+    from "The Mausoleum and Vault"
+    to "The Waiting Room"
+    minutes 5
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-97-round-basin" {
+    from "The Middle Court"
+    to "Round Basin"
+    minutes 3
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-97-fountain-steps" {
+    from "The Middle Court"
+    to "Fountain Steps"
+    minutes 3
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-97-sump" {
+    from "The Mausoleum and Vault"
+    to "Sump"
+    minutes 5
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "Statuary Walk" {
+    group "Murmur Bat" count=1 weight=66
+    group "Murmur Bat" count=2 weight=33
+}
+
+encounter-table "The Middle Court" {
+    group "Roughed Keeper" count=1 weight=66
+    group "Roughed Keeper" count=2 weight=33
+}

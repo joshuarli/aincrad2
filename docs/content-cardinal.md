@@ -214,7 +214,8 @@ these kinds:
 - A **life pack** says how they are lived on: scales, conditions, habits, traits, pastimes, the
   larder, materials, gear, recipes, books, chests, towns, dwellings and the cast
   (`crates/cards/src/life.rs`). Parts: `shared-rules`, `shared-larder`, `shared-cast` and
-  `floor-01` to `floor-10`. A life card writes every field, `null` where it has nothing to say.
+  `floor-01` to `floor-10`. A life card writes every field, `null` where a nullable field has
+  nothing to say; chest `loot.items` may be omitted to mean no counted material rewards.
   Ingredient origins compile to `Origin`: `forage` names a compiled field location, `game`
   names an animal in the compiled game inventory, and `garden` has no id because a crop
   declares its yielded item. An arsenal card's forage source may also name a field-kind
@@ -224,7 +225,10 @@ these kinds:
   two directories, or in one if the arsenal parts are in it. A floor from the second to the tenth
   needs an arsenal part with its `floor` card in that pack, or the check refuses it by name. A floor
   above the tenth needs none: its frontier parts are a pack alone, over the files of its own that the
-  tree holds ([A new floor](#a-new-floor-above-the-tenth)).
+  tree holds ([A new floor](#a-new-floor-above-the-tenth)). The frontier-only `game-species` card
+  records a noncombat species by id, name and floor. It is catalog metadata: import reports it and
+  does not create a combat creature or a harvestable game record. A `utility-tool` card imports an
+  ordinary world tool item with its recipe and shop stock, without a battle item or a game action.
 
 | Command | Does |
 |---|---|
@@ -240,8 +244,8 @@ and how many creatures, zones, plain weapons and dwellings each part holds from 
 has narrowed ([CASTLE.md](CASTLE.md) law 5): 13 ordinary creatures a floor from the eleventh to
 the thirtieth, then 12 to the fiftieth, 11 to the sixtieth, 10 to the seventieth, 8 to the
 eightieth, 5 and one settlement to the ninetieth, 6 to the ninety-ninth, and on the hundredth the
-palace's one guard. Each has a labyrinth of three levels and two bosses, a field boss and a floor
-boss, but the palace has no field boss. Scales the card format caps (a weapon's tier at 12, a
+palace's three guards and no settlement. Each has a labyrinth of three levels and two bosses, a
+field boss and a floor boss, but the palace has no field boss. Scales the card format caps (a weapon's tier at 12, a
 protection at 12, a proficiency at 1000) stay where floor 10 left them; a potion's healing keeps
 rising by 70 a floor. Floors 1 to 10 are checked to the table their packs were written to, on a
 level scale the tree has since left, and keep their six levels; a floor outside 1 to 100 is
@@ -280,11 +284,12 @@ Every step builds against the tree as it stands, so the order is the order below
 1. **The request.** `a2-cards pack-prompt --world W --battle W --template docs/content/pack-prompt.template.md --examples docs/content/prompt-example --floors 11-20`
    prints the ladder's levels, money and counts for those floors and everything the tree defines
    now. Its card format is the arsenal's; the kinds a frontier part adds (`level`, `zone-ground`,
-   `creature-kinds`, `remedy`, `field-tool`, `dwelling`) are in `crates/cards/src/frontier.rs`, and
+   `creature-kinds`, `game-species`, `remedy`, `field-tool`, `utility-tool`, `dwelling`) are in `crates/cards/src/frontier.rs`, and
    `tests/cards/alone/` has a floor of each part.
 2. **Shared pieces, by the stratum, before any floor of it.**
    - Cards in a directory of the stratum's own (`content/cards/<stratum>/shared.json`): weapon
-     types with their moves and tells, creature weapons, statuses and body plans. Check it with
+     types with their moves and tells, creature weapons, statuses and body plans used across floors.
+     A body plan used only by one floor belongs in that floor's bestiary part. Check shared cards with
      `a2-cards check-cards content/cards/<stratum> --world W --battle W`. The import writes a
      weapon type into `arsenal/`, a status into `rules/statuses/<id>.kdl` and a body plan into
      `rules/battle/body-plans/<id>.kdl`, each in a file of its own, and leaves what the tree has.
@@ -305,7 +310,7 @@ Every step builds against the tree as it stands, so the order is the order below
      `tempering-key`; each town or village as a `location` and a `town` block; the stair
      `floor-<n>-stair` from the boss room of the floor below; its vendors, one a smith. The vendors'
      stock is not written here beyond what a town sells by hand: the import puts the cards' weapons,
-     armor, remedies and field tools on their counters.
+     armor, remedies, field tools and utility tools on their counters.
      - *A second settlement needs a road of its own.* Write an `edge` from the first town to it
        (floor 11's `floor-11-fold-road`). The cards' zones only exist after the import and join one
        town the tree holds, so without the hand road the build stops at `location graph is
@@ -342,15 +347,15 @@ Every step builds against the tree as it stands, so the order is the order below
      (`resists` and `weak_to` are `[]`): the battle pack has no place for it, so the import refuses
      the card; the difference is the creature's `hide`. A creature is met in groups of four at most
      (`group_max` 1 to 4), and a part's `disables` is `[]` (the battle pack takes a technique away only with
-     the equipment that grants it; see the card format's `breakable`).
+     the equipment that grants it; see the card format's `breakable`). Key blocks may name a broken-part harvest from an ordinary creature or a boss.
    - *country*: the open zones, the zone of the floor boss's room (`kind` `boss-room`, with no way
      written and not counted among the open zones: the stair from the last level reaches it), the
-     plain weapons its smith sells and two plain armors. A way to a town the tree holds names the
+     plain weapons its smith sells and plain armor. The ordinary request is two pieces for arms and legs; Floor 88 asks for four, including torso and shield. A way to a town the tree holds names the
      town's id; two zones of the pack write a way from both ends with the same minutes; one zone
      leads to the first level of the labyrinth.
    - *places*: the three levels of the labyrinth (the first takes the labyrinth's id and is barred by
-     the field boss), a `zone-ground` for each open zone, one `creature-kinds` card, four remedies
-     of four different kinds, two field tools and the let rooms and leases with their beds. A dwelling has no `garden`: its
+     the field boss), a `zone-ground` for each open non-labyrinth zone, one `creature-kinds` card, four remedies
+     of four different kinds, two field tools and the let rooms and leases with their beds. Floor 88 instead has two world-only utility tools for its veil and probe. A dwelling has no `garden`: its
      plot is a hand file that needs the dwelling, and the dwelling needs the plot, so take
      `lodgings.kdl` over by hand when a lane adds gardens.
    - Check: `a2-cards check-cards content/cards/<stratum> content/cards/pack-<n> --world W --battle W`.
@@ -381,7 +386,8 @@ Every step builds against the tree as it stands, so the order is the order below
    level that floors 4 to 10 have; `blood` three quarters of it, `shock` and `poise` half). A floor boss
    asks a raid of three and a field boss one person, as on floors 1 to 10.
    The import prints its notes and, of the files it left as they were, only their count (`--verbose` names
-   them). A note `comes out second under the doctrine` names a creature's own technique that a move of the
+   them). Reviewed cue wording that claims an unsupported two-grip action is corrected and reported in the notes.
+   A note `comes out second under the doctrine` names a creature's own technique that a move of the
    same kind from its weapon type outranks; a heavy, area or skill signature move comes out only while the
    family's is not ready (`docs/battle/AUTHORING.md`, 'Writing moves a doctrine can use').
    Importing again writes the same files. The check can be run again on the imported tree and says the
@@ -390,14 +396,21 @@ Every step builds against the tree as it stands, so the order is the order below
 6. **The rest by hand**, which names what the cards made, so after the import:
    - In `town.kdl`, the `tempering-key` lines of `floor-life`, and each `vista`, which names a place
      of the cards' zones (before the import the build stops at `unknown location <name>`); an
-     `errand` that asks only for materials of `items.kdl` builds before the import. In `workshop.kdl`, the `key`
-     blocks: each names a creature or a boss and a part (`from how="drop" id="<creature>"`, `from
+     `errand` needs can name any `kind "material"` item declared in `items.kdl`, even when that item has no bulk-stock `material` mapping; ingredient, fish and key needs are also accepted. In `workshop.kdl`, the `key`
+     blocks: each names a creature drop, a boss's direct reward, or a boss body-part harvest
+     (`from how="drop" id="<creature>"`, `from how="boss-reward" id="<boss>"`, `from
      how="boss-part" id="<boss>"`), which exist only after the import (`unknown boss <name>`). A
      `tempering-key` before its `key` block stops the build at `its tempering-key <name> is not a
      key`, so the two are written together.
    - Then `dungeon.kdl`, `codex.kdl`, `whimsy-codex.kdl`, `whimsy-larder.kdl`, `moments.kdl`,
      `larder.kdl`, `waters.kdl`, `game.kdl`, `gardens.kdl`, `library.kdl` and `quests.kdl`.
      `scripts/floor-check.sh <n>` lists what is missing and reports `codex-gaps`.
+
+   - A `chest` in `dungeon.kdl` may stand in a labyrinth, an open field or a hidden place. Its
+     `item "<name>" <quantity>` lines name distinct materials with positive counts. Use `book`,
+     `key` and `gear` for those dedicated reward kinds. `col` names its money reward.
+   - A catch's `bait=` value in `waters.kdl` may name an ingredient in the `bait` group or a
+     material item. Fishing consumes one held item for each baited attempt.
 
 Floors 1 to 10 keep their arsenal packs and the old rules. `docs/battle/AUTHORING.md` is the guide
 to writing the KDL a card cannot say.
@@ -448,6 +461,8 @@ The files are the examples: `content/rules/world/` holds one file per category,
   `game` names in `opens` the meat of the game nothing less than it takes. In the battle
   pack a `work-bout` of `kind="stalk"` lists the game it takes, and `check-bridge` refuses a
   world game in no stalking bout or in two, and a bout naming a game the world lacks.
+- Each named fish in a catch table has exactly one line bout. A named fish with no catch row
+  remains a world-side legend and does not need a fishing bout.
 - Every **method** and **consideration** has `says`, the words a reader meets it by: a method's
   follow "chose to" (`says "hunt and sell the loot"`), a consideration's are a noun phrase (`says
   "the state of their purse"`). Every **scale** says which end is `better`. The simulation reads
@@ -763,9 +778,11 @@ places (`cast #true`; the extended cast only from `cast-extended-from` people).
 - An active relationship rule with `memory #true` has an active same-name memory kind.
 - The start location is safe; the location graph is connected from it; the boss room is reachable;
   every labyrinth tier is reachable only through the previous one.
-- Dangerous locations have encounters and a finite spawn pool; encounter tables have positive
-  weights; weapons and armor have positive stats; a boss has phases with descending thresholds and
-  a reachable room. Population distributions have valid ranges and every trait has one.
+- Dangerous fields and labyrinth levels have encounters and a finite spawn pool, or explicitly
+  quiet locations have no encounter table and zero encounter, spawn and respawn values. Encounter
+  tables have positive weights; weapons and armor have positive stats; a boss has phases with
+  descending thresholds and a reachable room. Population distributions have valid ranges and every
+  trait has one.
 - A dwelling has at most 64 beds, the capacity of the native `household-formed` receipt (one
   joining tenant and 63 housemates); Cardinal and pack loading both reject larger ones.
 - Tuning divisors and episode limits are positive, and a positive hourly hunt-fatigue cost is no
@@ -784,7 +801,10 @@ places (`cast #true`; the extended cast only from `cast-extended-from` people).
   recipe that names a prepared ingredient carries the same `step`. A recipe `ingredient` names an
   ingredient, a fish, a key or a drink (a drink only in a recipe that makes a drink at once with no
   cask; such a drink made with the mixing craft at a kitchen is one a bar mixes to order,
-  `Content::mixed_to_order`). A pack with look-alike doubles has the `ingredient-harm` fact.
+  `Content::mixed_to_order`). A look-alike uses `cooked-as` for a poisonous dish counterpart or
+  `outcome="poisonous"` when it has no edible cooked form; a poisonous outcome cannot enter a food
+  or drink recipe by item or food group. A pack with look-alike doubles has the `ingredient-harm`
+  fact.
 - **Seasons of an ingredient.** An `ingredient`'s `season` lines name each season once and not
   all four (all year names none); they go to the side table `Content.in_season`.
 - A world storylet is an offer (`kind "offer"`): every role is reachable from the deciding person

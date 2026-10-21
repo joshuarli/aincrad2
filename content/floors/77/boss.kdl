@@ -265,9 +265,13 @@ battle {
     }
 
     boss mirrors-boss="The Hollow Hawk" species="the-hollow-hawk" sentinel="reaching-hawk" {
-        phase below=1000 doctrine="the-hollow-hawk-phase-1"
-        phase below=650 doctrine="the-hollow-hawk-phase-2" adds=2
-        phase below=300 doctrine="the-hollow-hawk-phase-3"
+        phase below=1000 doctrine="the-hollow-hawk-phase-1" {
+        }
+        phase below=650 doctrine="the-hollow-hawk-phase-2" {
+            reinforcement species="reaching-hawk" count=2
+        }
+        phase below=300 doctrine="the-hollow-hawk-phase-3" {
+        }
         pattern "On the Branches" tag="on-the-branches"
         pattern "In the Hollow" tag="in-the-hollow"
         pattern "Over the Crown" tag="over-the-crown"

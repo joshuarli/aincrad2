@@ -1,0 +1,72 @@
+// Imported from content cards.
+// Lamp Handler. A lizard-man in a leather apron carries a hooded copper lamp on an ash pole, keeping the warmth of noon wherever he goes. The light makes his step quick and the space beyond it leaves him slow.
+
+world {
+    monster "Lamp Handler" {
+        level 99
+        col-min 1280000
+        col-max 1348000
+        drop "Lamp Handler's Copper Wick" chance=600 quantity=1
+        drop "Lamp Handler's Hood" chance=300 quantity=1
+    }
+}
+
+battle {
+    cue "lamp-handler-hood-tilts"
+    cue "lamp-handler-pole-levels"
+
+    // The handler thrusts along the ash pole while the tilted hood keeps its patch of light on the target.
+    ability "lamp-handler-hooded-thrust" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=25
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=4 channel="pierce"
+        telegraph at=0 cue="lamp-handler-hood-tilts" specificity=2
+        telegraph at=8 cue="lamp-handler-pole-levels" specificity=3
+        interrupt by="stagger"
+        cooldown 54
+        aimable
+    }
+
+    equipment "lamp-handler-pole" slot="jaws" natural=#true {
+        weapon family="scarecrow-pole" power=4 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "lamp-handler-hooded-thrust"
+    }
+
+    equipment "lamp-handler-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+            protection "fire" 1
+        }
+    }
+
+    // The lamp's hood tilts toward the person he means to strike, and the patch of glow follows it. Break the lamp from its pole and the glow goes out.
+    species "lamp-handler" body="humanoid" doctrine="skilled" bulk=1050 tags="lizard humanoid skirmisher" mirrors-monster="Lamp Handler" {
+        attribute "might" 13
+        attribute "agility" 13
+        attribute "endurance" 15
+        attribute "perception" 15
+        attribute "experience" 19
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lamp-handler-pole"
+        natural "lamp-handler-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "lamp-handler-hood-tilts" "the lamp hood tilting toward one fighter"
+    term "cue" "lamp-handler-pole-levels" "the pole leveled in the lit patch"
+    term "ability" "lamp-handler-hooded-thrust" "thrust from the lamp's glow"
+    term "equipment" "lamp-handler-pole" "lamp pole"
+    term "species" "lamp-handler" "lamp handler" plural="lamp handlers"
+}

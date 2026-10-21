@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// What the shops of floor 38 sell of the weapons, armor, remedies and field tools the cards bring.
+// What the shops of floor 38 sell of the weapons, armor, remedies and tools the cards bring.
 
 shelf "bottomless-apothecary" {
     stock "Lime-Dressed Bandage" price=14300

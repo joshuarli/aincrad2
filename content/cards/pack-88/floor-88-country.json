@@ -3,9 +3,9 @@
   "cards": [
     {
       "card": "zone",
-      "id": "the-fields",
+      "id": "the-salt-fields",
       "floor": 88,
-      "name": "The Fields",
+      "name": "The Salt Fields",
       "kind": "field",
       "safe": false,
       "hidden": false,
@@ -52,7 +52,7 @@
       "description": "Pale pitted rock rises from the crust, ringed at its foot by the Fringe's salt grass and peat. The Wool Camp's pens stand on the north side; the vicuñas graze nearby, and the stair in the rock's fault climbs through the Hollows and the Rime Gallery to the Open Stair.",
       "connects": [
         {
-          "to": "the-fields",
+          "to": "the-salt-fields",
           "minutes": 60
         },
         {
@@ -100,7 +100,7 @@
     {
       "card": "weapon",
       "id": "salt-cutting-pick",
-      "name": "Salt Pick",
+      "name": "Salt Seam Pry-Pick",
       "type": "ice-axe",
       "floor": 88,
       "rarity": "common",
@@ -111,8 +111,8 @@
       "durability": 360,
       "encumbrance": 7,
       "upgrade_cap": 5,
-      "buy_price": 500000,
-      "sell_price": 166666,
+      "buy_price": 850000,
+      "sell_price": 283333,
       "sources": [
         {
           "how": "shop",
@@ -124,7 +124,7 @@
     {
       "card": "weapon",
       "id": "lipside-cutter-axe",
-      "name": "Cutter's Axe",
+      "name": "Plate-Splitting Axe",
       "type": "hand-axe",
       "floor": 88,
       "rarity": "common",
@@ -135,8 +135,8 @@
       "durability": 370,
       "encumbrance": 6,
       "upgrade_cap": 5,
-      "buy_price": 540000,
-      "sell_price": 180000,
+      "buy_price": 835000,
+      "sell_price": 278333,
       "sources": [
         {
           "how": "shop",
@@ -148,7 +148,7 @@
     {
       "card": "weapon",
       "id": "wool-camp-herder-staff",
-      "name": "Herder's Staff",
+      "name": "Camp Herding Staff",
       "type": "staff",
       "floor": 88,
       "rarity": "common",
@@ -159,8 +159,8 @@
       "durability": 350,
       "encumbrance": 5,
       "upgrade_cap": 5,
-      "buy_price": 480000,
-      "sell_price": 160000,
+      "buy_price": 810000,
+      "sell_price": 270000,
       "sources": [
         {
           "how": "shop",
@@ -168,6 +168,30 @@
         }
       ],
       "flavor": "A bristlecone staff shod with iron at the end, used to keep a llama string in line and a puma at reach."
+    },
+    {
+      "card": "weapon",
+      "id": "wool-sling",
+      "name": "Wool-Sling",
+      "type": "sling",
+      "floor": 88,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 100,
+      "durability": 350,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": 820000,
+      "sell_price": 273333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-smith"
+        }
+      ],
+      "flavor": "A pouch of dense wool on a twisted cord, made to cast a flat pan stone without catching the salt wind."
     },
     {
       "card": "armor",
@@ -222,6 +246,60 @@
         }
       ],
       "flavor": "Felt folded over a hide sole, sealed with brine so the teeth of the crust take longer to cut through."
+    },
+    {
+      "card": "armor",
+      "id": "llama-felt-coat",
+      "name": "Llama-Felt Coat",
+      "floor": 88,
+      "rarity": "common",
+      "slot": "torso",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 820,
+      "encumbrance": 7,
+      "durability": 400,
+      "buy_price": 1850000,
+      "sell_price": 616667,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-armorer"
+        }
+      ],
+      "flavor": "Pressed llama felt quilted over hide, fastened high at the throat against the Low Cold."
+    },
+    {
+      "card": "armor",
+      "id": "bone-hoop-felt-shield",
+      "name": "Bone-Hoop Felt Shield",
+      "floor": 88,
+      "rarity": "common",
+      "slot": "shield",
+      "class": "cloth",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 5,
+      "durability": 395,
+      "buy_price": 1750000,
+      "sell_price": 583333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-armorer"
+        }
+      ],
+      "flavor": "Pressed felt stretched tight across a hoop of llama shin-bone, made to take a pan stone at arm's length."
     }
   ]
 }

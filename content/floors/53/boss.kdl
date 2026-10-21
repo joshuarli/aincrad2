@@ -263,9 +263,13 @@ battle {
     }
 
     boss mirrors-boss="Lead Dog" species="lead-dog" sentinel="harness-hound" {
-        phase below=1000 doctrine="lead-dog-phase-1"
-        phase below=650 doctrine="lead-dog-phase-2" adds=4
-        phase below=300 doctrine="lead-dog-phase-3" status="hasted"
+        phase below=1000 doctrine="lead-dog-phase-1" {
+        }
+        phase below=650 doctrine="lead-dog-phase-2" {
+            reinforcement species="harness-hound" count=4
+        }
+        phase below=300 doctrine="lead-dog-phase-3" status="hasted" {
+        }
         pattern "In Harness" tag="in-harness"
         pattern "Traces Cut" tag="traces-cut"
         pattern "Lead Alone" tag="lead-alone"

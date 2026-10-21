@@ -179,8 +179,11 @@ battle {
     }
 
     boss mirrors-boss="The Great Snapper" species="the-great-snapper" sentinel="black-pool-newt" {
-        phase below=1000 doctrine="the-great-snapper-phase-1"
-        phase below=450 doctrine="the-great-snapper-phase-2" adds=2
+        phase below=1000 doctrine="the-great-snapper-phase-1" {
+        }
+        phase below=450 doctrine="the-great-snapper-phase-2" {
+            reinforcement species="black-pool-newt" count=2
+        }
         pattern "At the Lip" tag="at-the-lip"
         pattern "On the Planks" tag="on-the-planks"
         pattern "The Breathing Pool" tag="the-breathing-pool"

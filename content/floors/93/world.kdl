@@ -1,0 +1,150 @@
+pack "world"
+
+// Imported from content cards.
+// Parker's Ground: a snowbound deer park beneath the arboretum's deep soil roof
+// A post-and-rail pale encloses snow-covered lawns, pine belts and cleared rides. A warm brook steams across the park to Park Lodge; the herd is left unhunted, and the park's dangers are the cold, hollow banks and the two keepers barring the Hunting Tower.
+
+// The Lodge stands inside the Park Gate beside the Dog Yard. The Track Room keeps the Book of Tracks, the Dog Kitchen serves broth, the Beaters' Loft holds the inn beds, and the Tack Room faces the court.
+location "Park Lodge" {
+    kind "town"
+    safe #true
+    level-min 96
+    level-max 96
+    inn-price 160000
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// The oak rail circles the rim where the wind bares patches of turf and the snow crust hides the drop. At dusk the unhunted herd stands along the south-west stretch, facing the cloud beyond the lip.
+location "The Park Pale" {
+    kind "field"
+    safe #false
+    level-min 96
+    level-max 97
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// Pine belts shelter snow-deep lawns, the empty hay racks and the four cleared rides. Ride Giants stay on their assigned paths; Bay Hounds stand over blood without closing their jaws.
+location "The Middle" {
+    kind "field"
+    safe #false
+    level-min 96
+    level-max 97
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The Close Pale encloses the Hunting Tower and a square of stacked rails. The Brook crosses under thick steam; the Brook Otter keeps to the drifting mist, and the Head Parker stands by the stair.
+location "The Close" {
+    kind "field"
+    safe #false
+    level-min 96
+    level-max 97
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The basin in the Close's lee stays bare under warm steam. Hinds lie here on the worst nights; the household hears their low sighing and leaves the ground to them.
+location "Hart Hollow" {
+    kind "field"
+    safe #false
+    level-min 96
+    level-max 97
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The fifth ride runs north from the Hay Ground under the lowest pine boughs. No giant clears it; the Tracker follows it to a post at its end and records the drift in the Ground Book each year.
+location "The Buried Ride" {
+    kind "field"
+    safe #false
+    level-min 96
+    level-max 97
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A long timber hall against the tower's north flank, with a hearth wide enough for an ox, a hay-loft and a cart-ramp drifted shut. The Unhunted Stag stands where the herd followed the keepers indoors during the hardest winter.
+location "Winter Hall" {
+    kind "boss"
+    safe #false
+    level-min 97
+    level-max 97
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-93-route-0" {
+    from "Park Lodge"
+    to "The Park Pale"
+    minutes 5
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-93-route-1" {
+    from "The Park Pale"
+    to "The Middle"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-93-route-2" {
+    from "The Close"
+    to "The Middle"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-93-route-3" {
+    from "The Buried Ride"
+    to "The Middle"
+    minutes 35
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-93-route-4" {
+    from "Hart Hollow"
+    to "The Close"
+    minutes 20
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-93-labyrinth-door" {
+    from "The Close"
+    to "The Beaters' Hall"
+    minutes 8
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-93-stair" {
+    from "Store Hall"
+    to "Park Lodge"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}

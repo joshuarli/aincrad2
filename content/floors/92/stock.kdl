@@ -1,0 +1,25 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 92 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "still-room-apothecary" {
+    stock "Still Balm Sting Salve" price=220000
+    stock "Plum Cordial Cough Draught" price=340000
+    stock "Mint Gut Tea" price=260000
+    stock "Honey Burn Dressing" price=300000
+}
+
+shelf "still-room-armorer" {
+    stock "Quilted Setting Coat" price=2100000
+    stock "Waxed Still-Room Apron" price=1950000
+    stock "Basket-Lid Round" price=2300000
+}
+
+shelf "still-room-smith" {
+    stock "Pruning Pole" price=690000
+    stock "Dibber" price=610000
+    stock "Garden Knife" price=640000
+    stock "Long Hoe" price=700000
+    stock "Sickle" price=575000
+}

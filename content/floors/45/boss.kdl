@@ -258,9 +258,13 @@ battle {
     }
 
     boss mirrors-boss="Moon Moth" species="moon-moth" sentinel="week-moth" {
-        phase below=1000 doctrine="moon-moth-phase-1"
-        phase below=650 doctrine="moon-moth-phase-2" adds=2
-        phase below=300 doctrine="moon-moth-phase-3"
+        phase below=1000 doctrine="moon-moth-phase-1" {
+        }
+        phase below=650 doctrine="moon-moth-phase-2" {
+            reinforcement species="week-moth" count=2
+        }
+        phase below=300 doctrine="moon-moth-phase-3" {
+        }
         pattern "Full Wing" tag="full-wing"
         pattern "Frayed" tag="frayed"
         pattern "Last Light" tag="last-light"

@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 77 gained are made, and the
+// How the shelf tools and plain gear that floor 77 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "baobab-pulp-posset" {
@@ -14,7 +14,6 @@ recipe "baobab-pulp-posset" {
     ingredient-of "fruit" 2
     ingredient-of "greens" 1
     fuel "bone" 1
-    in-book "Pulp and Beer"
 }
 
 recipe "tamarind-salt-tonic" {
@@ -27,7 +26,6 @@ recipe "tamarind-salt-tonic" {
     ingredient-of "fruit" 2
     ingredient-of "spice" 1
     fuel "bone" 1
-    in-book "Pulp and Beer"
 }
 
 recipe "tanned-boa-wrap" {
@@ -40,7 +38,6 @@ recipe "tanned-boa-wrap" {
     ingredient-of "fruit" 1
     fuel "hide" 4
     fuel "fibre" 3
-    in-book "Sacking and Skin"
 }
 
 recipe "pitcher-water-antidote" {
@@ -53,7 +50,6 @@ recipe "pitcher-water-antidote" {
     ingredient-of "spice" 2
     ingredient-of "greens" 1
     fuel "bone" 1
-    in-book "Pulp and Beer"
 }
 
 recipe "cut-thorn-smoke-pot" {
@@ -65,7 +61,6 @@ recipe "cut-thorn-smoke-pot" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
-    in-book "Pulp and Beer"
 }
 
 recipe "baobab-cord-throw-net" {
@@ -76,121 +71,5 @@ recipe "baobab-cord-throw-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
-    in-book "Sacking and Skin"
-}
-
-recipe "make-corded-long-spear" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Corded Long Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Pillar and Pole"
-}
-
-recipe "make-baobab-cord-sling" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Baobab-Cord Sling" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "grip" 1
-    in-book "Pillar and Pole"
-}
-
-recipe "make-hedge-hook" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Hedge-Hook" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "grip" 1
-    in-book "Pillar and Pole"
-}
-
-recipe "make-bucket-pole" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Bucket-Pole" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Pillar and Pole"
-}
-
-recipe "make-tanners-skinning-knife" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Tanner's Skinning Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "grip" 1
-    in-book "Pillar and Pole"
-}
-
-recipe "make-boa-faced-slatted-sleeves" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Boa-Faced Slatted Sleeves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Sacking and Skin"
-}
-
-recipe "make-lizard-hide-gaiters" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Lizard-Hide Gaiters" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Sacking and Skin"
-}
-
-pages "Pillar and Pole" {
-    teaches "make-corded-long-spear"
-    teaches "make-baobab-cord-sling"
-    teaches "make-hedge-hook"
-    teaches "make-bucket-pole"
-    teaches "make-tanners-skinning-knife"
-}
-
-pages "Pulp and Beer" {
-    teaches "baobab-pulp-posset"
-    teaches "tamarind-salt-tonic"
-    teaches "pitcher-water-antidote"
-    teaches "cut-thorn-smoke-pot"
-}
-
-pages "Sacking and Skin" {
-    teaches "tanned-boa-wrap"
-    teaches "baobab-cord-throw-net"
-    teaches "make-boa-faced-slatted-sleeves"
-    teaches "make-lizard-hide-gaiters"
 }
 

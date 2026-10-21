@@ -114,7 +114,7 @@ battle {
         cooldown 300
     }
 
-    equipment "the-ochre-warden-hooked-pole" slot="main-hand" integrity=100 tags="able-to-parry" {
+    equipment "the-ochre-warden-hooked-pole" slot="main-hand" integrity=100 {
         weapon family="loop-pole" power=6 channel="blunt" penetration=120 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-48
         grants "the-ochre-warden-wet-hook-pull"
@@ -180,8 +180,11 @@ battle {
     }
 
     boss mirrors-boss="The Ochre Warden" species="the-ochre-warden" sentinel="pot-thrower" {
-        phase below=1000 doctrine="the-ochre-warden-phase-1" adds=1 status="hasted"
-        phase below=450 doctrine="the-ochre-warden-phase-2" status="braced"
+        phase below=1000 doctrine="the-ochre-warden-phase-1" status="hasted" {
+            reinforcement species="pot-thrower" count=1
+        }
+        phase below=450 doctrine="the-ochre-warden-phase-2" status="braced" {
+        }
         pattern "Wet Coat" tag="wet-coat"
         pattern "Baked Coat" tag="baked-coat"
         pattern "The Stiff Dawn" tag="the-stiff-dawn"

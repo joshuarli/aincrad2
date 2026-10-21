@@ -16,6 +16,10 @@
         {
           "to": "the-red-hall",
           "minutes": 10
+        },
+        {
+      "to": "ruby-stair",
+          "minutes": 10
         }
       ],
       "encounters": [],

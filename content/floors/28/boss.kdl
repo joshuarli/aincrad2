@@ -281,9 +281,13 @@ battle {
     }
 
     boss mirrors-boss="Greymantle The Wind Wolf" species="greymantle-the-wind-wolf" sentinel="cull-wolf" {
-        phase below=1000 doctrine="greymantle-the-wind-wolf-phase-1" adds=1 per=2
-        phase below=650 doctrine="greymantle-the-wind-wolf-phase-2"
-        phase below=300 doctrine="greymantle-the-wind-wolf-phase-3" status="hasted"
+        phase below=1000 doctrine="greymantle-the-wind-wolf-phase-1" {
+            reinforcement species="cull-wolf" count=1 per=2
+        }
+        phase below=650 doctrine="greymantle-the-wind-wolf-phase-2" {
+        }
+        phase below=300 doctrine="greymantle-the-wind-wolf-phase-3" status="hasted" {
+        }
         pattern "Downwind" tag="downwind"
         pattern "Cull" tag="cull"
         pattern "Greymantle" tag="greymantle"

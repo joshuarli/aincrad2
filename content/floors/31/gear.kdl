@@ -143,12 +143,12 @@ world {
 }
 
 battle {
-    equipment "iron-shod-ferry-pole" slot="main-hand" integrity=366 encumbrance=7 tags="able-to-parry" mirrors-item="Iron-Shod Ferry Pole" {
+    equipment "iron-shod-ferry-pole" slot="main-hand" integrity=366 encumbrance=7 mirrors-item="Iron-Shod Ferry Pole" {
         weapon family="loop-pole" power=32 channel="blunt" penetration=140 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "barbed-pike-harpoon" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Barbed Pike Harpoon" {
+    equipment "barbed-pike-harpoon" slot="main-hand" integrity=358 encumbrance=6 mirrors-item="Barbed Pike Harpoon" {
         weapon family="harpoon" power=32 channel="pierce" penetration=150 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }
@@ -163,7 +163,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "horn-tipped-willow-bow" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Horn-Tipped Willow Bow" {
+    equipment "horn-tipped-willow-bow" slot="main-hand" integrity=352 encumbrance=6 mirrors-item="Horn-Tipped Willow Bow" {
         weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
     }
 

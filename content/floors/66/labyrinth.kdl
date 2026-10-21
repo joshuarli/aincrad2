@@ -4,6 +4,93 @@ pack "world"
 // The labyrinth of floor 66 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// A passage dim and long and climbing inside the Cross Wall, the arched wall as thick as a room that runs in across the courts from the Cross Tower to the foot of the Standard Tower. Slits in the walls look out on both courts, and doors open off it into cells and into branches that end blind.
+location "Mural Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 77
+    level-max 78
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Mural Stair"
+}
+
+// The round hall at the foot of the Standard Tower where the household's harness was drawn up, with pike racks on every wall and eight doors to eight stairs.
+location "Muster Floor" {
+    kind "labyrinth"
+    safe #false
+    level-min 77
+    level-max 78
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Muster Floor"
+}
+
+// A stair winding up in the thickness of the tower wall from the Muster Floor to the Banner Room, in flights that turn on landings lit from slits, with moss on the north faces and ferns standing in the lead gutters of the walls.
+location "Colour Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 77
+    level-max 78
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Colour Stair"
+}
+
+edge "floor-66-level-1-stair" {
+    from "Mural Stair"
+    to "Muster Floor"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-66-level-2-stair" {
+    from "Muster Floor"
+    to "Colour Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-66-level-3-stair" {
+    from "Colour Stair"
+    to "The Banner Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Mural Stair" {
+    group "Stair Macaque" count=1 weight=36
+    group "Stair Macaque" count=2 weight=18
+    group "Wall Raven" count=1 weight=30
+    group "Wall Raven" count=2 weight=15
+}
+
+encounter-table "Muster Floor" {
+    group "Stair Macaque" count=1 weight=25
+    group "Stair Macaque" count=2 weight=16
+    group "Stair Macaque" count=3 weight=8
+    group "Banner Harness" count=1 weight=33
+    group "Banner Harness" count=2 weight=16
+}
+
+encounter-table "Colour Stair" {
+    group "Root Snake" count=1 weight=40
+    group "Stair Macaque" count=1 weight=17
+    group "Stair Macaque" count=2 weight=11
+    group "Stair Macaque" count=3 weight=5
+    group "Wall Raven" count=1 weight=16
+    group "Wall Raven" count=2 weight=8
+}
+
 labyrinth "Mural Stair" {
     entrance "floor-66-labyrinth-door"
     level "Mural Stair" stair="floor-66-level-1-stair" difficulty=540 barred-by="The Wall Rider" {

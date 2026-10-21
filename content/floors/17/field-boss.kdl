@@ -178,8 +178,11 @@ battle {
     }
 
     boss mirrors-boss="The Great Olm" species="the-great-olm" sentinel="pale-olm" {
-        phase below=1000 doctrine="the-great-olm-phase-1" adds=1 per=4
-        phase below=450 doctrine="the-great-olm-phase-2"
+        phase below=1000 doctrine="the-great-olm-phase-1" {
+            reinforcement species="pale-olm" count=1 per=4
+        }
+        phase below=450 doctrine="the-great-olm-phase-2" {
+        }
         pattern "The Edge" tag="the-edge"
         pattern "The Shore" tag="the-shore"
         pattern "The Frill Dive" tag="the-frill-dive"

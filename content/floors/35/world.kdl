@@ -92,45 +92,6 @@ location "Hanging Hall" {
     respawn-per-hour 0
 }
 
-// A long room with a floor of granite flags, an arcade of four arches at its far end and a stair in the corner, roofed on whole cedar trunks laid side by side from wall to wall. In the pier of each arch an iron staple stands at the height of a hand, put in for the first guides' cords, and a pale strip hangs from a thread below the cord that runs along the wall.
-location "Tie Hall" {
-    kind "labyrinth"
-    safe #false
-    level-min 40
-    level-max 41
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Tie Hall"
-}
-
-// A hall like the first, its roof trunks weeping a drip that has come down through the moss of the floor above, with a cup cut in the flag under each arch to catch it and the cedar of the walls slick and dark. A fallen cedar log lies along the middle of the flags with a row of seedlings along its back, and nobody in Mishe remembers hauling it in.
-location "Drip Hall" {
-    kind "labyrinth"
-    safe #false
-    level-min 40
-    level-max 41
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Drip Hall"
-}
-
-// The flights between the Drip Hall and the top hall, choked with rhododendron leaves drawn down by the draught from the stair above and banked to the stairwell's roof, so that a low tunnel runs through them with a single way through. A sheet has been strung across the turns of it, and a green adder lies flat on the leaf along the walls.
-location "Leaf Stair" {
-    kind "labyrinth"
-    safe #false
-    level-min 40
-    level-max 41
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Leaf Stair"
-}
-
 edge "floor-35-route-0" {
     from "Hall Roof"
     to "Mishe"
@@ -195,30 +156,6 @@ edge "floor-35-route-6" {
     encounter-rate 0
 }
 
-edge "floor-35-level-1-stair" {
-    from "Drip Hall"
-    to "Tie Hall"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-35-level-2-stair" {
-    from "Drip Hall"
-    to "Leaf Stair"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-35-level-3-stair" {
-    from "Hanging Hall"
-    to "Leaf Stair"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "Hall Roof" {
     group "Cedar Ape" count=2 weight=17
     group "Cedar Ape" count=3 weight=11
@@ -268,24 +205,5 @@ encounter-table "The Last Glade" {
     group "Crier" count=1 weight=25
     group "Glade Wolf" count=2 weight=16
     group "Glade Wolf" count=3 weight=8
-}
-
-encounter-table "Tie Hall" {
-    group "Tie Worm" count=1 weight=26
-    group "Tie Worm" count=2 weight=13
-    group "Crier" count=1 weight=35
-    group "Tail Wolf" count=1 weight=25
-}
-
-encounter-table "Drip Hall" {
-    group "Glade Weaver" count=1 weight=35
-    group "Nurse Log" count=1 weight=35
-    group "Crier" count=1 weight=30
-}
-
-encounter-table "Leaf Stair" {
-    group "Lane Spider" count=1 weight=40
-    group "Leaf Adder" count=1 weight=40
-    group "Tie Worm" count=1 weight=20
 }
 

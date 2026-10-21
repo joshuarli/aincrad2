@@ -269,9 +269,13 @@ battle {
     }
 
     boss mirrors-boss="Sarvan The Timber Centipede" species="sarvan-the-timber-centipede" sentinel="splinter-centipede" {
-        phase below=1000 doctrine="sarvan-the-timber-centipede-phase-1"
-        phase below=650 doctrine="sarvan-the-timber-centipede-phase-2"
-        phase below=300 doctrine="sarvan-the-timber-centipede-phase-3" adds=1
+        phase below=1000 doctrine="sarvan-the-timber-centipede-phase-1" {
+        }
+        phase below=650 doctrine="sarvan-the-timber-centipede-phase-2" {
+        }
+        phase below=300 doctrine="sarvan-the-timber-centipede-phase-3" {
+            reinforcement species="splinter-centipede" count=1
+        }
         pattern "Mouth" tag="mouth"
         pattern "Coil" tag="coil"
         pattern "Two Lengths" tag="two-lengths"

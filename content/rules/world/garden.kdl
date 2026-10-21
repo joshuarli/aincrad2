@@ -48,6 +48,11 @@ soil "loam" {
     grade 1
     holds 1
 }
+soil "peat" {
+    yield 1100
+    grade 1
+    holds 2
+}
 soil "clay" {
     yield 1000
     grade 0
@@ -67,7 +72,7 @@ soil "stony" {
 verb "garden" {
     kind "action"
     resolver "garden"
-    describe "Work a garden plot where you stand: sow it with a seed you hold, tend what stands in it, or bring in what is ripe. A town allotment's rent for one crop is paid when it is sown."
+    describe "Work a garden plot where you stand: sow it with a seed you hold, tend what stands in it, or bring in what is ripe. A town allotment's rent for one crop is paid when it is sown; common ground costs no rent."
     min-minutes 30
     max-minutes 120
     fatigue-per-hour 30

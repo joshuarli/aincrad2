@@ -1,0 +1,136 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 93 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// Five low doors stand in the stone hall beneath the beaters' clappers and horns. Four thresholds bear deer slots and open on cupboards or a dead stair; the fifth has a clean flag and a steep stair with a rope rail.
+location "The Beaters' Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 96
+    level-max 97
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// Three flights leave each landing around the frozen bronze bell. Two ropes are stiff with rime; a grey gibbon with a pouch hangs from the third rope, soft and dark with handling.
+location "The Bell Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 97
+    level-max 98
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Bell Stair"
+}
+
+// Snow drifts to the sills of eight arches under the lead roof. Two rising stairs are bare and frosted; the third has one each of red, yellow and brown leaves blown down from above.
+location "The Watching Floor" {
+    kind "labyrinth"
+    safe #false
+    level-min 97
+    level-max 98
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-93-level-1-stair" {
+    from "The Beaters' Hall"
+    to "The Bell Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-93-level-2-stair" {
+    from "The Bell Stair"
+    to "The Watching Floor"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-93-level-3-stair" {
+    from "The Watching Floor"
+    to "Winter Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Bell Stair" {
+    group "Seed Ape" count=1 weight=100
+}
+
+labyrinth "The Beaters' Hall" {
+    entrance "floor-93-labyrinth-door"
+    level "The Beaters' Hall" stair="floor-93-level-1-stair" difficulty=520 barred-by="Head Parker" {
+        describe "Five low doors stand in the stone hall beneath the beaters' clappers and horns. Four thresholds bear deer slots and open on cupboards or a dead stair; the fifth has a clean flag and a steep stair with a rope rail."
+        holds "The fifth door has no deer slot and a clean flag at its sill; its steep stair has the rope rail."
+    }
+    level "The Bell Stair" stair="floor-93-level-2-stair" difficulty=560 {
+        describe "Three flights leave each landing around the frozen bronze bell. Two ropes are stiff with rime; a grey gibbon with a pouch hangs from the third rope, soft and dark with handling."
+        holds "The flight with the soft, dark rope is the way up."
+    }
+    level "The Watching Floor" stair="floor-93-level-3-stair" difficulty=600 {
+        describe "Snow drifts to the sills of eight arches under the lead roof. Two rising stairs are bare and frosted; the third has one each of red, yellow and brown leaves blown down from above."
+        holds "The stair strewn with leaves is the way on to Winter Hall."
+    }
+}
+
+ground "Park Lodge" {
+    is "open"
+    note "The Lodge stands just inside the Gate on a paved court beside the Dog Yard."
+}
+
+ground "The Park Pale" {
+    is "open"
+    is "heights"
+    note "A hip-high rail marks the snow-covered lip; the cornice continues beyond it over the drop."
+}
+
+ground "The Middle" {
+    is "open"
+    is "loose-footing"
+    note "The rides are packed and squeak underfoot; the lawns crust over waist-deep snow and the belt lee takes a person to the waist."
+}
+
+ground "The Close" {
+    is "open"
+    is "deep-water"
+    note "Brook steam hides the channel where undercut banks leave only a narrow bridge of snow between a boot and the warm water."
+}
+
+ground "Hart Hollow" {
+    is "narrow"
+    is "wooded"
+    note "A basin under the Close's lee remains bare beneath thick, warm steam."
+}
+
+ground "The Buried Ride" {
+    is "narrow"
+    is "wooded"
+    note "The unworked ride is drifted to the lowest pine boughs and ends at the old post."
+}
+
+ground "The Beaters' Hall" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Bell Stair" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Watching Floor" {
+    is "narrow"
+    is "overlooked"
+}

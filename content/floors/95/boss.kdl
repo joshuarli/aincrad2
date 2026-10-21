@@ -1,0 +1,299 @@
+// Imported from content cards.
+// The Marked Queen, lord of floor 95. The marked queen sits in the Eldest Skep at the head of the Glass Gallery, with a dot of white on her back and the hive packed around her. When she falls, the first of eight queen cells opens and another queen walks out.
+
+world {
+    pattern "The Nurses" {
+    }
+
+    pattern "The Cells" {
+    }
+
+    pattern "The Comb" {
+    }
+
+    pattern "The Queen's Death" {
+    }
+
+    boss "The Marked Queen" {
+        location "The Glass Gallery"
+        sentinel "Pane Bee"
+        reward "Queen Cell"
+        recommended-power 5880
+        xp 223278800
+        col 7286830
+        raid-min-level 98
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Nurses" hp=7996
+        phase 2 below-hp=660 pattern="The Cells" hp=7761
+        phase 3 below-hp=330 pattern="The Comb" hp=7761
+    }
+}
+
+battle {
+    cue "queen-louvre-hums"
+    cue "queen-nurses-fan"
+    cue "queen-cell-rings"
+    cue "queen-cell-opens"
+    cue "queen-wings-fold"
+    cue "queen-sting-rises"
+    cue "queen-hive-stirs"
+    cue "queen-louvre-surge"
+    cue "queen-cell-warms"
+    cue "queen-cell-step"
+    cue "queen-comb-shudders"
+    cue "queen-wax-sweep"
+    cue "queen-white-dot-shows"
+    cue "queen-dot-turn"
+    cue "queen-buzz-thins"
+    cue "queen-dying-buzz"
+    cue "queen-hive-goes-still"
+    cue "queen-rumor-death"
+
+    // Nurse bees fan at the louvre and sweep toward the warmest fighter.
+    ability "queen-nurse-fan" tags="melee area pointed natural the-nurses" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=30
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=56
+            }
+        }
+        telegraph at=10 cue="queen-louvre-hums" specificity=1
+        telegraph at=18 cue="queen-nurses-fan" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The queen calls from behind the next capped cell.
+    ability "queen-cell-call" tags="melee skill pointed natural the-cells" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=26
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="pierce"
+        telegraph at=7 cue="queen-cell-rings" specificity=1
+        telegraph at=13 cue="queen-cell-opens" specificity=3
+        interrupt by="stagger"
+        cooldown 210
+    }
+
+    // The queen drives her sting into one fighter from the comb.
+    ability "queen-comb-sting" tags="melee heavy pointed natural the-comb" {
+        intent "damage" "single"
+        phases startup=27 resolve=2 recovery=40
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "beset" ticks=48
+            }
+        }
+        telegraph at=12 cue="queen-wings-fold" specificity=2
+        telegraph at=24 cue="queen-sting-rises" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+        aimable
+    }
+
+    // The nurses leave the skep together and stream through the louvre.
+    ability "queen-louvre-surge" tags="melee area pointed natural the-nurses" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=32
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="pierce"
+        telegraph at=10 cue="queen-hive-stirs" specificity=1
+        telegraph at=19 cue="queen-louvre-surge" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A new queen steps from an unopened cell and moves onto the wax.
+    ability "queen-cell-step" tags="melee skill pointed natural the-cells" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=27
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=1 channel="pierce"
+        telegraph at=8 cue="queen-cell-warms" specificity=1
+        telegraph at=14 cue="queen-cell-step" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The queen sweeps the comb in front of the skep.
+    ability "queen-wax-sweep" tags="melee area pointed natural the-comb" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=35
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="pierce"
+        telegraph at=11 cue="queen-comb-shudders" specificity=1
+        telegraph at=21 cue="queen-wax-sweep" specificity=3
+        interrupt by="stagger"
+        cooldown 330
+    }
+
+    // The queen turns her marked back and strikes from the opposite side of the comb.
+    ability "queen-dot-turn" tags="melee skill pointed natural the-cells the-comb" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=27
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="pierce"
+        telegraph at=8 cue="queen-white-dot-shows" specificity=1
+        telegraph at=14 cue="queen-dot-turn" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The queen drops from the comb as the hive's hum thins.
+    ability "queen-dying-buzz" tags="melee heavy pointed area natural the-nurses the-queens-death" {
+        intent "damage" "area"
+        phases startup=26 resolve=2 recovery=38
+        cost stamina=17
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2400 channel="pierce"
+        telegraph at=12 cue="queen-buzz-thins" specificity=2
+        telegraph at=23 cue="queen-dying-buzz" specificity=3
+        interrupt by="stagger"
+        cooldown 350
+    }
+
+    // The queen falls while the hive scatters from the skep.
+    ability "queen-rumor-death" tags="melee heavy pointed area natural the-queens-death" {
+        intent "damage" "area"
+        phases startup=27 resolve=2 recovery=39
+        cost stamina=17
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2400 channel="pierce"
+        telegraph at=12 cue="queen-hive-goes-still" specificity=1
+        telegraph at=24 cue="queen-rumor-death" specificity=3
+        interrupt by="stagger"
+        cooldown 350
+    }
+
+    equipment "marked-queen-sting" slot="natural" natural=#true {
+        weapon family="crowd-bites" power=6 channel="pierce" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "queen-nurse-fan"
+        grants "queen-cell-call"
+        grants "queen-comb-sting"
+        grants "queen-louvre-surge"
+        grants "queen-cell-step"
+        grants "queen-wax-sweep"
+        grants "queen-dot-turn"
+        grants "queen-dying-buzz"
+        grants "queen-rumor-death"
+    }
+
+    equipment "the-marked-queen-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // The louvre above the skep hums while the nurses fan; when it stops, the hive comes out. A new queen carries the same white dot.
+    species "the-marked-queen" body="swarm" doctrine="mob" bulk=300 tags="insect swarm boss elite" {
+        attribute "might" 17
+        attribute "agility" 17
+        attribute "endurance" 18
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 19
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 5000
+        scale "blood" 3750
+        scale "shock" 2500
+        scale "poise" 2500
+        natural "marked-queen-sting"
+        natural "the-marked-queen-hide"
+        ability "advance"
+    }
+
+    // The nurses fan at the louvre and swarm toward the warmest fighter while the queen sits on the comb.
+    doctrine "the-marked-queen-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="queen-dying-buzz"
+        rule do="queen-nurse-fan"
+        rule do="queen-louvre-surge"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // A new queen comes out of the next unbroken cell as the raid reaches it.
+    doctrine "the-marked-queen-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="queen-cell-step" target="highest(threat)"
+        rule do="queen-cell-call" target="highest(threat)"
+        rule do="queen-dot-turn" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // The last queen stands alone on the wax and attacks from the comb.
+    doctrine "the-marked-queen-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="queen-comb-sting" target="highest(threat)"
+        rule do="queen-wax-sweep"
+        rule do="queen-dot-turn" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Marked Queen" species="the-marked-queen" sentinel="pane-bee" {
+        phase below=1000 doctrine="the-marked-queen-phase-1" {
+            reinforcement species="pane-bee" count=2
+        }
+        phase below=660 doctrine="the-marked-queen-phase-2" {
+        }
+        phase below=330 doctrine="the-marked-queen-phase-3" {
+        }
+        pattern "The Nurses" tag="the-nurses"
+        pattern "The Cells" tag="the-cells"
+        pattern "The Comb" tag="the-comb"
+        pattern "The Queen's Death" tag="the-queens-death"
+        drop part="left-flank" item="Queen Cell"
+    }
+}
+
+text {
+    term "cue" "queen-louvre-hums" "the louvre above the skep humming"
+    term "cue" "queen-nurses-fan" "nurses beating their wings toward the warmest fighter"
+    term "cue" "queen-cell-rings" "the capped cells ringing against the skep wall"
+    term "cue" "queen-cell-opens" "wax splitting around a pale queen"
+    term "cue" "queen-wings-fold" "the queen folding her wings against the comb"
+    term "cue" "queen-sting-rises" "the queen raising her abdomen toward one fighter"
+    term "cue" "queen-hive-stirs" "the skep wall shivering with wings"
+    term "cue" "queen-louvre-surge" "the nurses pouring out beneath the louvre"
+    term "cue" "queen-cell-warms" "one capped cell warming against the skep"
+    term "cue" "queen-cell-step" "a queen stepping onto the wax"
+    term "cue" "queen-comb-shudders" "the comb flexing under the queen's feet"
+    term "cue" "queen-wax-sweep" "the queen sweeping across the wax shelf"
+    term "cue" "queen-white-dot-shows" "the pale dot turning into view"
+    term "cue" "queen-dot-turn" "the marked back turning toward one fighter"
+    term "cue" "queen-buzz-thins" "the hive's hum thinning beneath the louvre"
+    term "cue" "queen-dying-buzz" "the queen dropping from the comb in a cloud"
+    term "cue" "queen-hive-goes-still" "the hive falling quiet around the skep"
+    term "cue" "queen-rumor-death" "the queen dropping as the swarm scatters"
+    term "ability" "queen-nurse-fan" "nurses fan"
+    term "ability" "queen-cell-call" "call from the cell"
+    term "ability" "queen-comb-sting" "comb sting"
+    term "ability" "queen-louvre-surge" "surge through the louvre"
+    term "ability" "queen-cell-step" "step from the cell"
+    term "ability" "queen-wax-sweep" "sweep the wax"
+    term "ability" "queen-dot-turn" "turn the marked back"
+    term "ability" "queen-dying-buzz" "dying buzz"
+    term "ability" "queen-rumor-death" "queen falls and hive disperses"
+    term "equipment" "marked-queen-sting" "crowd"
+    term "species" "the-marked-queen" "the marked queen" plural="the marked queens"
+}

@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 42 gained are made, and the
+// How the shelf tools and plain gear that floor 42 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "paperbark-bandage" {
@@ -14,7 +14,6 @@ recipe "paperbark-bandage" {
     ingredient-of "greens" 1
     fuel "fibre" 6
     fuel "hide" 2
-    in-book "Red Hide and Quill"
 }
 
 recipe "purslane-broth" {
@@ -27,7 +26,6 @@ recipe "purslane-broth" {
     ingredient-of "greens" 2
     ingredient-of "red-meat" 1
     fuel "bone" 2
-    in-book "Reed and Ochre"
 }
 
 recipe "ochre-plum-antidote" {
@@ -40,7 +38,6 @@ recipe "ochre-plum-antidote" {
     ingredient-of "fruit" 1
     ingredient-of "spice" 1
     fuel "bone" 1
-    in-book "Reed and Ochre"
 }
 
 recipe "mound-millet-tonic" {
@@ -53,7 +50,6 @@ recipe "mound-millet-tonic" {
     ingredient-of "grain" 1
     ingredient-of "sweet" 1
     fuel "bone" 1
-    in-book "Reed and Ochre"
 }
 
 recipe "reed-smoke-pot" {
@@ -65,7 +61,6 @@ recipe "reed-smoke-pot" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
-    in-book "Reed and Ochre"
 }
 
 recipe "swale-reed-net" {
@@ -76,152 +71,5 @@ recipe "swale-reed-net" {
     difficulty 400
     minutes 60
     fuel "fibre" 10
-    in-book "Red Hide and Quill"
-}
-
-recipe "make-iron-socketed-spear" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Iron-Socketed Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Bitterbark and Adze"
-}
-
-recipe "make-bitterbark-staff" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Bitterbark Staff" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Bitterbark and Adze"
-}
-
-recipe "make-clay-hook-pole" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Clay Hook Pole" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Bitterbark and Adze"
-}
-
-recipe "make-brick-cutters-adze" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Brick-Cutter's Adze" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Bitterbark and Adze"
-}
-
-recipe "make-wedge-pick" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Wedge Pick" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Bitterbark and Adze"
-}
-
-recipe "make-clay-paring-knife" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Clay Paring Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Bitterbark and Adze"
-}
-
-recipe "make-brick-mallet" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Brick Mallet" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Bitterbark and Adze"
-}
-
-recipe "make-ridge-red-bracers" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Ridge-Red Bracers" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Red Hide and Quill"
-}
-
-recipe "make-kiln-hide-leggings" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Kiln-Hide Leggings" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Red Hide and Quill"
-}
-
-pages "Bitterbark and Adze" {
-    teaches "make-iron-socketed-spear"
-    teaches "make-bitterbark-staff"
-    teaches "make-clay-hook-pole"
-    teaches "make-brick-cutters-adze"
-    teaches "make-wedge-pick"
-    teaches "make-clay-paring-knife"
-    teaches "make-brick-mallet"
-}
-
-pages "Red Hide and Quill" {
-    teaches "paperbark-bandage"
-    teaches "swale-reed-net"
-    teaches "make-ridge-red-bracers"
-    teaches "make-kiln-hide-leggings"
-}
-
-pages "Reed and Ochre" {
-    teaches "purslane-broth"
-    teaches "ochre-plum-antidote"
-    teaches "mound-millet-tonic"
-    teaches "reed-smoke-pot"
 }
 

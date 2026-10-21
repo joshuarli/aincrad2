@@ -256,9 +256,13 @@ battle {
     }
 
     boss mirrors-boss="The Great Sundew" species="the-great-sundew" sentinel="sundew-mat" {
-        phase below=1000 doctrine="the-great-sundew-phase-1"
-        phase below=650 doctrine="the-great-sundew-phase-2" adds=1 per=6
-        phase below=300 doctrine="the-great-sundew-phase-3"
+        phase below=1000 doctrine="the-great-sundew-phase-1" {
+        }
+        phase below=650 doctrine="the-great-sundew-phase-2" {
+            reinforcement species="sundew-mat" count=1 per=6
+        }
+        phase below=300 doctrine="the-great-sundew-phase-3" {
+        }
         pattern "The Dew" tag="the-dew"
         pattern "The Closing" tag="the-closing"
         pattern "The Draw" tag="the-draw"

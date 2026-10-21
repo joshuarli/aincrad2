@@ -213,8 +213,8 @@
     },
     {
       "card": "remedy",
-      "id": "resin-seal-dressing",
-      "name": "Resin Seal Dressing",
+      "id": "louvre-hinge-resin-dressing",
+      "name": "Louvre-Hinge Resin Dressing",
       "floor": 95,
       "rarity": "common",
       "kind": "bandage",
@@ -241,7 +241,7 @@
     },
     {
       "card": "remedy",
-      "id": "sick-room-nest-broth",
+      "id": "warm-honey-broth",
       "name": "Warm Honey Broth",
       "floor": 95,
       "rarity": "common",
@@ -269,8 +269,8 @@
     },
     {
       "card": "remedy",
-      "id": "propolis-sting-salve",
-      "name": "Propolis Sting Salve",
+      "id": "louvre-hinge-propolis-salve",
+      "name": "Louvre-Hinge Propolis Salve",
       "floor": 95,
       "rarity": "common",
       "kind": "antidote",

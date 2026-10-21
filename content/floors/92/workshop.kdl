@@ -45,38 +45,8 @@ world {
     }
 
     key "Store Hall Key" {
-        from how="drop" id="The Larder Hob"
+        from how="boss-reward" id="The Larder Hob"
         chance 1000
-    }
-
-    item "Quilted Setting Coat" {
-        rarity "common"
-        kind "armor"
-        armor-slot "torso"
-        defense 23
-        durability 400
-        buy-price 0
-        sell-price 0
-    }
-
-    item "Waxed Still-Room Apron" {
-        rarity "common"
-        kind "armor"
-        armor-slot "torso"
-        defense 19
-        durability 400
-        buy-price 0
-        sell-price 0
-    }
-
-    item "Basket-Lid Round" {
-        rarity "common"
-        kind "armor"
-        armor-slot "shield"
-        defense 24
-        durability 400
-        buy-price 0
-        sell-price 0
     }
 
     recipe "make-quilted-setting-coat" {
@@ -114,39 +84,4 @@ world {
         fuel "fibre" 170
         part "fittings" 1
     }
-}
-
-battle {
-    equipment "quilted-setting-coat" slot="torso" integrity=400 encumbrance=7 mirrors-item="Quilted Setting Coat" {
-        armor layer=1 {
-            covers "torso" 800
-            covers "arm" 300
-            protection "slash" 5
-            protection "pierce" 4
-            protection "blunt" 4
-        }
-    }
-    equipment "waxed-still-room-apron" slot="torso" integrity=400 encumbrance=4 mirrors-item="Waxed Still-Room Apron" {
-        armor layer=1 {
-            covers "torso" 450
-            protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 3
-        }
-    }
-    equipment "basket-lid-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Basket-Lid Round" {
-        armor layer=2 {
-            covers "arm" 400
-            covers "torso" 300
-            protection "slash" 6
-            protection "pierce" 5
-            protection "blunt" 6
-        }
-    }
-}
-
-text {
-    term "equipment" "quilted-setting-coat" "Quilted Setting Coat"
-    term "equipment" "waxed-still-room-apron" "Waxed Still-Room Apron"
-    term "equipment" "basket-lid-round" "Basket-Lid Round"
 }

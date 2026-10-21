@@ -121,7 +121,7 @@ By the roof door a lure hangs on its cord from a hook: a pad of leather the size
 of the last moult tied to it and a dozen peelings stitched on, and a fathom and a half of hair rope. The Lureman meets arrivals here
 and says one word to everyone who goes out, which is *walk*. **The Imping Table** is the tavern, the long oak table of the moult
 in a stone room off the Lure Room, with a feather-box at one end and a copper at the other. It serves pheasant pie with a lid of
-flour paste, tench baked in a Claypit pot, stonecrop dressed with oil, stockfish soaked and boiled with mustard greens, and
+flour paste, tench baked in a Claypit pot, stonecrop dressed with cooking oil, stockfish soaked and boiled with mustard greens, and
 bread; the drink is plum cordial from 92 over a chip of ice from 96, and a hot mustard broth in the morning. **The Hearing Loft**
 is the inn, one long room over the Mews's first bays with beds in two rows along the slotted floor, warm and loud with bells. The
 shop is **the Furniture Room**, a lean-to on the Loft's north wall, named for what a falconer calls the jesses, hoods, bells and
@@ -299,7 +299,8 @@ Design reasons the content does not state:
   house there. Block salt comes up eleven from Lipside on 88, for the stockfish and the pie. Stockfish comes up forty-one from
   Stockfish Sound on 58. Steel comes up twenty-seven from Dukhmalt on 72, for imping needles, nails, mallet-heads and the hooks of the
   cadge-poles. Lead sheet comes up thirty-seven from the Stamper's Yard on 62, to mend the roof it lives on. Hair rope for the
-  swing-cords and lamp oil come up eighteen from Ropehead on 81. Coal comes up forty-four from Granzam on 55, for the Loft's stove.
+  Cooking Oil comes up four from Ronbaru's Oil Store on 27. Hair rope for the swing-cords and lamp oil come up eighteen from
+  Ropehead on 81. Coal comes up forty-four from Granzam on 55, for the Loft's stove.
   Deer hide for gloves, jesses and hoods comes up six from Park Lodge on 93, and specimen timber of ash and yew for poles, bow staves
   and cadge-frames five from the Potting Shed on 94. Wax and honey come up four from the Stove-House on 95, ice three from the
   Burnishing Shed on 96 for the cordial and the fish, plum cordial seven from the Still-Room of 92, and pots nine from Claypit on 90.
@@ -315,7 +316,7 @@ Design reasons the content does not state:
   a hoop of ash faced in hide. The shop's weapons are the roof's: the cadge-pole, a long staff; the gutter-rake, a rake on a long
   haft; the roofer's lead mallet; the fowling bow; and the knife. Fuel is coal, and the heat of the Mews.
 - The cooks have pheasant pie, rabbit stewed with mustard greens, tench baked in a pot, roach fried in oil, perch soaked and boiled,
-  stonecrop dressed with oil and salt, stockfish and bread. The drink is plum cordial over ice. The medicine is bruised stonecrop on a
+  stonecrop dressed with cooking oil and salt, stockfish and bread. The drink is plum cordial over ice. The medicine is bruised stonecrop on a
   burn, honey on a graze and a mustard plaster for the chest.
 - The keys that finish good gear come from fights read rightly: a Lure Falcon's leg-bell, a Perch Gull's primary, a Roof Tortoise's
   scute, the Roof Runner's spur, the Roof Albatross's wing quill, and the two fish of legend.

@@ -75,7 +75,7 @@ impl World {
     /// tenants' and, where a guild holds the dwelling as its hall, its members'.
     pub(crate) fn plot_usable(&self,id:PlayerId,plot:&PlotDef)->bool {
         match plot.holder {
-            PlotHolder::Town {..}=>true,
+            PlotHolder::Town {..}|PlotHolder::Commons=>true,
             PlotHolder::Dwelling(dwelling)=>{
                 let person=&self.players[id.index()];
                 person.home.dwelling==Some(dwelling)||person.group.is_some_and(|member|self.groups[member.group.index()].guild.halls.contains(&dwelling))
@@ -83,7 +83,7 @@ impl World {
         }
     }
     /// What an allotment costs for one crop's growing; a garden of one's own costs nothing.
-    fn plot_rent(plot:&PlotDef)->u32 {match plot.holder {PlotHolder::Town {rent}=>u32::from(rent),PlotHolder::Dwelling(_)=>0}}
+    fn plot_rent(plot:&PlotDef)->u32 {match plot.holder {PlotHolder::Town {rent}=>u32::from(rent),PlotHolder::Dwelling(_)|PlotHolder::Commons=>0}}
     /// Checks that a piece of garden work can be done now and says how long it takes.
     pub(crate) fn start_garden(&self,id:PlayerId,plot:PlotId,work:GardenWork)->Result<u32,Failure> {
         self.check_garden(id,plot,work)?;
@@ -265,9 +265,9 @@ impl World {
     pub(crate) fn observe_plots(&self,player:&Player)->Vec<PlotStatus> {
         self.content.garden.plots.iter().filter(|plot|{
             let state=&self.garden.plots[plot.id.index()];
-            state.crop.is_some_and(|crop|crop.owner==player.id)||match plot.holder {PlotHolder::Town {..}=>plot.location==player.body.location,PlotHolder::Dwelling(_)=>self.plot_usable(player.id,plot)}
+            state.crop.is_some_and(|crop|crop.owner==player.id)||match plot.holder {PlotHolder::Town {..}|PlotHolder::Commons=>plot.location==player.body.location,PlotHolder::Dwelling(_)=>self.plot_usable(player.id,plot)}
         }).map(|plot|{
-            let rent=match plot.holder {PlotHolder::Town {rent}=>rent,PlotHolder::Dwelling(_)=>0};
+            let rent=match plot.holder {PlotHolder::Town {rent}=>rent,PlotHolder::Dwelling(_)|PlotHolder::Commons=>0};
             let crop=self.garden.plots[plot.id.index()].crop.map(|crop|CropStatus {crop:crop.crop,owner:crop.owner,sown:crop.sown,ready:crop.ready,tended:crop.tended,care:a2_base::Permille::new(i32::from(crop.care))});
             PlotStatus {plot:plot.id,at:plot.location,area:plot.area,soil:plot.soil,rent,crop}
         }).collect()

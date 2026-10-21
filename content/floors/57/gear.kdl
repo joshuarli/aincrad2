@@ -162,7 +162,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "brash-hook" slot="main-hand" integrity=352 encumbrance=4 tags="able-to-parry" mirrors-item="Brash Hook" {
+    equipment "brash-hook" slot="main-hand" integrity=352 encumbrance=4 mirrors-item="Brash Hook" {
         weapon family="billhook" power=30 channel="slash" penetration=120 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
     }

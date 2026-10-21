@@ -57,10 +57,9 @@
       "describe": "Pear-wood drawers and seed jars line the cold wall. Snow lies in the corners around a deer's print on the landing, and the stair continues to the Store Hall.",
       "ground": ["narrow", "dark"],
       "encounters": [
-        {"monster": "larder-mouse", "count_min": 1, "count_max": 1, "weight": 40},
-        {"monster": "plum-hornet", "count_min": 1, "count_max": 1, "weight": 30},
-        {"monster": "bay-hound", "count_min": 1, "count_max": 1, "weight": 20},
-        {"monster": "bean-frame", "count_min": 1, "count_max": 1, "weight": 10}
+        {"monster": "larder-mouse", "count_min": 1, "count_max": 1, "weight": 50},
+        {"monster": "plum-hornet", "count_min": 1, "count_max": 1, "weight": 37},
+        {"monster": "bean-frame", "count_min": 1, "count_max": 1, "weight": 13}
       ],
       "encounters_per_hour": 2,
       "chests": [],
@@ -101,6 +100,18 @@
       "zone": "the-fruit-store",
       "ground": ["narrow", "dark"],
       "note": "The slatted stair winds between racks on three levels, with narrow turns at each landing."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-sunk-bed",
+      "ground": ["dark", "deep-water"],
+      "note": "A brick-lined pit a man's depth holds black water under duckweed, and Prize Marrow leaves cover its mouth."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-wall-cupboard",
+      "ground": ["narrow", "dark"],
+      "note": "A door behind a fan of Plum Wall branches opens into a narrow recess in the wall's thickness."
     },
     {
       "card": "creature-kinds",
@@ -180,7 +191,7 @@
       "lasts_ticks": null,
       "price": 300000,
       "sold_by": ["still-room-apothecary"],
-      "making": {"craft": "mixing", "station": "kitchen", "difficulty": 480, "minutes": 65, "makes_qty": 1, "ingredients": [{"id": "honey", "group": null, "qty": 1}], "fuel": [{"stock": "fibre", "amount": 8}], "parts": []}
+      "making": {"craft": "mixing", "station": "kitchen", "difficulty": 480, "minutes": 65, "makes_qty": 1, "ingredients": [{"id": null, "group": "sweet", "qty": 1}], "fuel": [{"stock": "fibre", "amount": 8}], "parts": []}
     }
   ]
 }

@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 14 gained are made, and the
+// How the shelf tools and plain gear that floor 14 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "moss-dressing" {
@@ -13,7 +13,6 @@ recipe "moss-dressing" {
     minutes 50
     ingredient-of "greens" 2
     fuel "fibre" 4
-    in-book "Wool and Eel Oil"
 }
 
 recipe "smoked-eel-broth" {
@@ -26,7 +25,6 @@ recipe "smoked-eel-broth" {
     ingredient-of "fish" 1
     ingredient-of "greens" 2
     fuel "wood" 1
-    in-book "Moss and Bogbean"
 }
 
 recipe "moss-berry-antidote" {
@@ -39,7 +37,6 @@ recipe "moss-berry-antidote" {
     ingredient "Vinegar" 1
     ingredient-of "fruit" 1
     fuel "wood" 1
-    in-book "Moss and Bogbean"
 }
 
 recipe "bogbean-steep" {
@@ -51,7 +48,6 @@ recipe "bogbean-steep" {
     minutes 70
     ingredient-of "greens" 2
     fuel "wood" 1
-    in-book "Moss and Bogbean"
 }
 
 recipe "green-turf-smoke-pot" {
@@ -64,7 +60,6 @@ recipe "green-turf-smoke-pot" {
     ingredient-of "greens" 1
     fuel "fibre" 4
     part "pot" 1
-    in-book "Moss and Bogbean"
 }
 
 recipe "weir-net" {
@@ -75,167 +70,5 @@ recipe "weir-net" {
     difficulty 400
     minutes 60
     fuel "fibre" 8
-    in-book "Wool and Eel Oil"
-}
-
-recipe "make-wading-pole" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Wading Pole" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Bar and Bog Oak"
-}
-
-recipe "make-bog-oak-beater" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Bog-Oak Beater" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Bar and Bog Oak"
-}
-
-recipe "make-reed-knife" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Reed Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "grip" 1
-    in-book "Bar and Bog Oak"
-}
-
-recipe "make-eel-gleave" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Eel Gleave" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Bar and Bog Oak"
-}
-
-recipe "make-alder-hatchet" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Alder Hatchet" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Bar and Bog Oak"
-}
-
-recipe "make-peat-spade" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Peat Spade" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Bar and Bog Oak"
-}
-
-recipe "make-alderroot-club" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Alderroot Club" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Bar and Bog Oak"
-}
-
-recipe "make-slane" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Slane" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "grip" 1
-    in-book "Bar and Bog Oak"
-}
-
-recipe "make-eel-oil-sleeves" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Eel-Oil Sleeves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Wool and Eel Oil"
-}
-
-recipe "make-mossboard-gaiters" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Mossboard Gaiters" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Wool and Eel Oil"
-}
-
-pages "Bar and Bog Oak" {
-    teaches "make-wading-pole"
-    teaches "make-bog-oak-beater"
-    teaches "make-reed-knife"
-    teaches "make-eel-gleave"
-    teaches "make-alder-hatchet"
-    teaches "make-peat-spade"
-    teaches "make-alderroot-club"
-    teaches "make-slane"
-}
-
-pages "Moss and Bogbean" {
-    teaches "smoked-eel-broth"
-    teaches "moss-berry-antidote"
-    teaches "bogbean-steep"
-    teaches "green-turf-smoke-pot"
-}
-
-pages "Wool and Eel Oil" {
-    teaches "moss-dressing"
-    teaches "weir-net"
-    teaches "make-eel-oil-sleeves"
-    teaches "make-mossboard-gaiters"
 }
 

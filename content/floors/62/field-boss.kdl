@@ -182,8 +182,11 @@ battle {
     }
 
     boss mirrors-boss="Keystone Roller" species="keystone-roller" sentinel="pier-beetle" {
-        phase below=1000 doctrine="keystone-roller-phase-1" adds=2
-        phase below=450 doctrine="keystone-roller-phase-2"
+        phase below=1000 doctrine="keystone-roller-phase-1" {
+            reinforcement species="pier-beetle" count=2
+        }
+        phase below=450 doctrine="keystone-roller-phase-2" {
+        }
         pattern "The Stone Run" tag="the-stone-run"
         pattern "The Swing" tag="the-swing"
         pattern "The Ball in Front" tag="the-ball-in-front"

@@ -152,12 +152,12 @@ battle {
         weapon family="mace" power=31 channel="blunt" penetration=140 reach=0 hands=1 block=4
     }
 
-    equipment "hurdle-hook-knife" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Hurdle Hook-Knife" {
+    equipment "hurdle-hook-knife" slot="main-hand" integrity=372 encumbrance=5 mirrors-item="Hurdle Hook-Knife" {
         weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "scrub-hunting-bow" slot="main-hand" integrity=352 encumbrance=4 tags="able-to-parry" mirrors-item="Scrub Hunting Bow" {
+    equipment "scrub-hunting-bow" slot="main-hand" integrity=352 encumbrance=4 mirrors-item="Scrub Hunting Bow" {
         weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }

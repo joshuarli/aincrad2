@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 55 gained are made, and the
+// How the shelf tools and plain gear that floor 55 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "coal-tar-dressing" {
@@ -13,7 +13,6 @@ recipe "coal-tar-dressing" {
     minutes 45
     fuel "fibre" 6
     fuel "hide" 2
-    in-book "Hide, Scale and Mitt"
 }
 
 recipe "hot-rowan-jelly" {
@@ -24,7 +23,6 @@ recipe "hot-rowan-jelly" {
     difficulty 430
     minutes 60
     ingredient-of "fruit" 3
-    in-book "Cress and Rowan"
 }
 
 recipe "coal-ash-antidote" {
@@ -36,7 +34,6 @@ recipe "coal-ash-antidote" {
     minutes 40
     ingredient "Salt" 1
     fuel "bone" 4
-    in-book "Cress and Rowan"
 }
 
 recipe "snow-glare-wash" {
@@ -48,7 +45,6 @@ recipe "snow-glare-wash" {
     minutes 35
     ingredient-of "greens" 1
     part "pot" 1
-    in-book "Cress and Rowan"
 }
 
 recipe "cart-rope-net" {
@@ -59,7 +55,6 @@ recipe "cart-rope-net" {
     difficulty 430
     minutes 50
     fuel "fibre" 6
-    in-book "Hide, Scale and Mitt"
 }
 
 recipe "coke-smoke-pot" {
@@ -71,155 +66,5 @@ recipe "coke-smoke-pot" {
     minutes 40
     fuel "bone" 5
     part "pot" 1
-    in-book "Cress and Rowan"
-}
-
-recipe "make-adit-steel-pick" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Adit Steel Pick" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Rowan Helve and Wedge"
-}
-
-recipe "make-rowan-shafted-spear" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Rowan-Shafted Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Rowan Helve and Wedge"
-}
-
-recipe "make-great-sledge" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Great Sledge" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Ore Steel and Coal"
-}
-
-recipe "make-pit-long-knife" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Pit Long Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Ore Steel and Coal"
-}
-
-recipe "make-gallery-axe" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Gallery Axe" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Rowan Helve and Wedge"
-}
-
-recipe "make-banded-pole-staff" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Banded Pole Staff" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Rowan Helve and Wedge"
-}
-
-recipe "make-incline-brake-mace" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Incline Brake Mace" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Rowan Helve and Wedge"
-}
-
-recipe "make-scale-sewn-hide-bracers" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Scale-Sewn Hide Bracers" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Hide, Scale and Mitt"
-}
-
-recipe "make-scale-sewn-hide-greaves" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Scale-Sewn Hide Greaves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Hide, Scale and Mitt"
-}
-
-pages "Cress and Rowan" {
-    teaches "hot-rowan-jelly"
-    teaches "coal-ash-antidote"
-    teaches "snow-glare-wash"
-    teaches "coke-smoke-pot"
-}
-
-pages "Hide, Scale and Mitt" {
-    teaches "coal-tar-dressing"
-    teaches "cart-rope-net"
-    teaches "make-scale-sewn-hide-bracers"
-    teaches "make-scale-sewn-hide-greaves"
-}
-
-pages "Ore Steel and Coal" {
-    teaches "make-great-sledge"
-    teaches "make-pit-long-knife"
-}
-
-pages "Rowan Helve and Wedge" {
-    teaches "make-adit-steel-pick"
-    teaches "make-rowan-shafted-spear"
-    teaches "make-gallery-axe"
-    teaches "make-banded-pole-staff"
-    teaches "make-incline-brake-mace"
 }
 

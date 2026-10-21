@@ -4,6 +4,92 @@ pack "world"
 // The labyrinth of floor 67 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// The first stair of the Muniment Tower, where the Great Fig's roots have taken the steps and are the steps: ridged, bark-grey, as thick as a cart-horse, laid one over another up the shaft in the dark. Most are alive with a weight lying along them; the one root that is bare, its bark worn off and the wood polished the colour of a saddle, is the way up.
+location "The Root Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 78
+    level-max 79
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Root Stair"
+}
+
+// A passage of five doors, each a single slab of sandstone on a stone pivot and cut with a sign of one of the offices. Four open on rooms of stone chests, lid by lid, dry and grey with dust; the fifth stands a hand's breadth open on nothing but a stair.
+location "The Muniment Rooms" {
+    kind "labyrinth"
+    safe #false
+    level-min 78
+    level-max 79
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Muniment Rooms"
+}
+
+// A shaft where the offices sat to be called, its two walls cut in banked seats from the floor to the roof with the sign of an office on the front of each, and flights of stairs leaving it at several levels. A slot in the east wall lets in a bar of the axis light at morning, and the seats under it keep the warmth into the evening.
+location "The Waiting Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 78
+    level-max 79
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Waiting Stair"
+}
+
+edge "floor-67-level-1-stair" {
+    from "The Root Stair"
+    to "The Muniment Rooms"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-67-level-2-stair" {
+    from "The Muniment Rooms"
+    to "The Waiting Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-67-level-3-stair" {
+    from "The Waiting Stair"
+    to "The Hall of Offices"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Root Stair" {
+    group "Root Python" count=1 weight=30
+    group "Root Python" count=2 weight=15
+    group "Root Curtain" count=1 weight=23
+    group "Root Curtain" count=2 weight=11
+    group "Hall Cobra" count=1 weight=20
+}
+
+encounter-table "The Muniment Rooms" {
+    group "Hall Cobra" count=1 weight=30
+    group "Hall Cobra" count=2 weight=15
+    group "Root Python" count=1 weight=30
+    group "Root Curtain" count=1 weight=16
+    group "Root Curtain" count=2 weight=8
+}
+
+encounter-table "The Waiting Stair" {
+    group "Seat Viper" count=1 weight=26
+    group "Seat Viper" count=2 weight=13
+    group "Seat Eaglet" count=1 weight=35
+    group "Hall Cobra" count=1 weight=25
+}
+
 labyrinth "The Root Stair" {
     entrance "floor-67-labyrinth-door"
     level "The Root Stair" stair="floor-67-level-1-stair" difficulty=520 barred-by="Troop King" {

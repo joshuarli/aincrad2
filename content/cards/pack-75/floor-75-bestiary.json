@@ -59,7 +59,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "arena-lion-s-scarred-ruff",
           "disables": []
         }
       ],
@@ -151,7 +151,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "pit-hound-s-collar-spike",
           "disables": []
         }
       ],
@@ -239,7 +239,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "sand-raker-s-rake-head",
           "disables": []
         }
       ],
@@ -328,7 +328,7 @@
       "breakable": [
         {
           "part": "left-arm",
-          "drop": null,
+          "drop": "water-bearer-s-jar-handle",
           "disables": []
         }
       ],
@@ -416,7 +416,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "niche-champion-s-stone-sword",
           "disables": []
         }
       ],
@@ -501,7 +501,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "sand-scorpion-s-pale-sting",
           "disables": []
         }
       ],
@@ -590,7 +590,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "husk-centipede-s-head-plate",
           "disables": []
         }
       ],
@@ -678,7 +678,7 @@
       "breakable": [
         {
           "part": "bulb",
-          "drop": null,
+          "drop": "crack-pitcher-s-waxed-lip",
           "disables": []
         }
       ],

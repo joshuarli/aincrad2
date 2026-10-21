@@ -144,12 +144,12 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "hooked-ferry-pole" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Hooked Ferry Pole" {
+    equipment "hooked-ferry-pole" slot="main-hand" integrity=352 encumbrance=6 mirrors-item="Hooked Ferry Pole" {
         weapon family="loop-pole" power=32 channel="blunt" penetration=90 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "three-pronged-char-spear" slot="main-hand" integrity=350 encumbrance=6 tags="able-to-parry" mirrors-item="Three-Pronged Char Spear" {
+    equipment "three-pronged-char-spear" slot="main-hand" integrity=350 encumbrance=6 mirrors-item="Three-Pronged Char Spear" {
         weapon family="harpoon" power=32 channel="pierce" penetration=190 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }

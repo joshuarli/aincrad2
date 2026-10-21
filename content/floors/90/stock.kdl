@@ -1,0 +1,25 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 90 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "claypit-apothecary" {
+    stock "Wet Clay Burn Poultice" price=182000
+    stock "Vinegar Eye Rinse" price=231000
+}
+
+shelf "claypit-armorer" {
+    stock "Felt and Reed Coat" price=468000
+    stock "Felt-Loop Shield" price=512000
+}
+
+shelf "claypit-general" {
+    stock "Weep Net Veil" price=174000
+}
+
+shelf "claypit-smith" {
+    stock "Claypit Cutter's Spade" price=536000
+    stock "Weep Wire Saw" price=489000
+    stock "Reed-Bound Paddle Staff" price=446000
+    stock "Ridge-Clay Sling" price=392000
+}

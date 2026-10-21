@@ -92,45 +92,6 @@ location "Top Hall" {
     respawn-per-hour 0
 }
 
-// A round chamber at the foot of the hollow redpeel, hung from the roof to the floor with roots so that every arch looks like every other. The lowest steps are slick with the wet clay the roots have pushed through the wall, and a leech sits on every third.
-location "Root Curtain" {
-    kind "labyrinth"
-    safe #false
-    level-min 36
-    level-max 37
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Root Curtain"
-}
-
-// A spiral ledge cut round the wall of the shaft, thick with rain cups that the Cup Frogs sing from and with moss that is the same all the way round, while cloud pours down the shaft past the lip of the ledge.
-location "Cup Gallery" {
-    kind "labyrinth"
-    safe #false
-    level-min 36
-    level-max 37
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Cup Gallery"
-}
-
-// A landing that three stairs leave, each breathing cloud: two end in a wall after a dozen steps, and the third has its treads speckled with droppings and smells of ammonia.
-location "Three Mouths" {
-    kind "labyrinth"
-    safe #false
-    level-min 36
-    level-max 37
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Three Mouths"
-}
-
 edge "floor-32-route-0" {
     from "Ridgeless"
     to "Skyless"
@@ -195,30 +156,6 @@ edge "floor-32-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-32-level-1-stair" {
-    from "Cup Gallery"
-    to "Root Curtain"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-32-level-2-stair" {
-    from "Cup Gallery"
-    to "Three Mouths"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-32-level-3-stair" {
-    from "Three Mouths"
-    to "Top Hall"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "Ridgeless" {
     group "Glass Frog" count=1 weight=20
     group "Glass Frog" count=2 weight=10
@@ -277,36 +214,5 @@ encounter-table "The Three Limbs" {
     group "Dew Spider" count=2 weight=6
     group "Cloud Bat" count=3 weight=13
     group "Cloud Bat" count=4 weight=6
-}
-
-encounter-table "Root Curtain" {
-    group "Step Leech" count=1 weight=26
-    group "Step Leech" count=2 weight=13
-    group "Dew Spider" count=1 weight=20
-    group "Dew Spider" count=2 weight=10
-    group "Moss Frog" count=1 weight=20
-    group "Moss Frog" count=2 weight=10
-}
-
-encounter-table "Cup Gallery" {
-    group "Cup Frog" count=1 weight=23
-    group "Cup Frog" count=2 weight=11
-    group "Clay Centipede" count=1 weight=20
-    group "Clay Centipede" count=2 weight=10
-    group "Cloud Bat" count=3 weight=13
-    group "Cloud Bat" count=4 weight=6
-    group "Glass Frog" count=1 weight=10
-    group "Glass Frog" count=2 weight=5
-}
-
-encounter-table "Three Mouths" {
-    group "Cloud Bat" count=3 weight=20
-    group "Cloud Bat" count=4 weight=10
-    group "Clay Centipede" count=1 weight=20
-    group "Clay Centipede" count=2 weight=10
-    group "Step Leech" count=1 weight=13
-    group "Step Leech" count=2 weight=6
-    group "Veil Moth" count=3 weight=13
-    group "Veil Moth" count=4 weight=6
 }
 

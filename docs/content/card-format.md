@@ -33,6 +33,38 @@ An arsenal card, one per floor. Frontier parts do not accept `floor` cards; they
 - `boss` (string): boss id.
 - `field_bosses` (list of strings): monster ids.
 
+## Frontier `game-species` card
+
+A catalog identity for a noncombat species. It creates neither a monster nor a harvest record when imported.
+
+- `id` (string)
+- `name` (string)
+- `floor` (u8)
+
+## Frontier `utility-tool` card
+
+A world-only utility tool. Import creates an ordinary tool item, recipe and shop stock without a battle item or a game action.
+
+- `id` (string)
+- `name` (string)
+- `floor` (u8)
+- `rarity` (one of `common`, `uncommon`)
+- `describe` (string)
+- `price` (u32)
+- `sold_by` (list of vendor ids)
+- `making` (Making, below)
+
+### Making
+
+- `craft` (one of `mixing`, `tailoring`, `smithing`, `carpentry`)
+- `station` (one of `still`, `kitchen`, `loom`, `forge`, `bench`; the craft determines which station is valid)
+- `difficulty` (u32)
+- `minutes` (u32)
+- `makes_qty` (u32)
+- `ingredients` (list of Mix: one ingredient `id` or food `group`, and `qty`)
+- `fuel` (list of Fuel: `stock` and `amount`)
+- `parts` (list of Need: `id` and `qty`)
+
 ## `zone` card
 
 - `id` (string)
@@ -45,9 +77,29 @@ An arsenal card, one per floor. Frontier parts do not accept `floor` cards; they
 - `level_max` (u8)
 - `description` (string)
 - `connects` (list of Connection)
-- `encounters` (list of Encounter)
+- `encounters` (list of Encounter): one to four groups in a place with combat; an explicitly quiet place has an empty list and rate 0.
 - `encounters_per_hour` (u8): how many encounters an hour of hunting here meets; 0 where nothing is met.
 - `inn_price` (u32 or null): Col for a night at the inn; null where there is none.
+- `tavern_sessions` (optional list of TavernSession): custom tavern hours; omit it for the three usual sessions.
+
+## `level` card
+
+One level of a floor's labyrinth. The first takes the labyrinth zone's id.
+
+- `id` (string)
+- `name` (string)
+- `floor` (u8)
+- `labyrinth` (string): id of the first level.
+- `order` (u8): level number, starting at 1.
+- `level_min` and `level_max` (u8)
+- `stair_difficulty` (u16): difficulty of finding the way up.
+- `barred_by` (string or null): field-boss id, on the one level it bars.
+- `describe` (string)
+- `ground` (list of one to three distinct WorldGround values)
+- `encounters` (list of Encounter): one to four groups where combat occurs; an explicitly quiet level has an empty list and rate 0.
+- `encounters_per_hour` (u8): how many encounters an hour of hunting here meets; 0 where nothing is met.
+- `chests` (list of chest ids)
+- `holds` (string): the tell that shows the way up.
 
 ## `weapon-type` card
 
@@ -100,6 +152,9 @@ A kind of weapon: what it is to fight with one, and the techniques it gives.
 - `sources` (list of Source)
 - `flavor` (string)
 
+Frontier floors request plain shop armor for arms and legs. Floor 88 requests one
+piece for each of arms, legs, torso and shield to match its floor book.
+
 ## `move` card
 
 A technique, of a weapon type or of a creature's own body.
@@ -141,6 +196,7 @@ A technique, of a weapon type or of a creature's own body.
 
 ## `body-plan` card
 
+- A shared body plan belongs in `shared`; a plan used only by one floor may appear in that floor's `bestiary` part.
 - `id` (string)
 - `name` (string)
 - `parts` (list of BodyPart): each part comes after the one it hangs from.
@@ -255,6 +311,11 @@ Each is an object with exactly these fields.
 - `count_max` (u8)
 - `weight` (u16): relative likelihood among the zone's encounters.
 
+### TavernSession
+
+- `opens_at` (u16): minute after midnight when the session opens.
+- `closes_at` (u16): minute after midnight when the session closes.
+
 ### Source
 
 Where a thing comes from.
@@ -264,7 +325,17 @@ Where a thing comes from.
 
 ### BattleGround
 
-- `soft`: the battle phase adds soft ground where the boss stands. This is a battle ground, separate from a world's zone ground.
+- `soft`: the battle phase adds soft ground where the boss stands.
+- `dim`: the battle phase dims its arena. Battle grounds are separate from a world's zone ground.
+
+### WorldGround
+
+The `ground` fields of frontier level and `zone-ground` cards take one to three distinct values from `open`, `wooded`, `narrow`, `overlooked`, `loose-footing`, `dark`, `deep-water`, `heights`, `broken` and `slick`.
+
+Each labyrinth level card carries the ground of that level. A `zone-ground` card is required for each open country zone except zones of kind `labyrinth`; the boss room is not an open country zone.
+
+- `broken`: the place's surface is split, undermined or otherwise unreliable underfoot.
+- `slick`: the surface is slippery underfoot.
 
 ### Protection
 
@@ -373,10 +444,10 @@ The six attributes, each 1 to 20. A new adventurer has 6 or 7 in each.
 
 ### Breakable
 
-A boss's part that can be broken off, and what that costs it. The battle pack knows two consequences and the card can name only the first.
+A creature's part that can be broken off, and what that costs it. The battle pack knows two consequences and the card can name only the first.
 
 - `part` (string): a part of its body plan.
-- `drop` (string or null): a key item carried home by whoever is in the fight when the part is severed. Only a boss's part has one.
+- `drop` (string or null): a key item carried home by whoever is in the fight when the part is severed. The key's harvest names this creature and part and has a state other than `intact`.
 - `disables` (list of strings): move ids it loses with the part. Floors 1 to 10 only, and there it is a note: the import writes nothing of it, because the battle pack has no such link. A piece of equipment stops being usable once the part it is mounted on is crippled, and every technique it grants goes with it. The import grants all of a creature's own techniques through its first natural weapon, so crippling the part that weapon is mounted on removes every one of them and crippling any other part removes none of them; the moves of a weapon type go with a weapon of that type wherever it is mounted. A floor above the tenth leaves `disables` empty, and the check refuses a card that fills it; the book and the codex say only what those mounts do.
 
 ### Drop

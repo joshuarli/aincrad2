@@ -40,45 +40,6 @@ location "The Wellhead" {
     respawn-per-hour 0
 }
 
-// The lowest level of the Blowhole, a round hall hollowed by the lens with six arches off it, each opening on a dry chamber of white reef rock scoured by the heaves. The pillar breathes in the dark overhead, and the floor is wet and gritty with salt.
-location "The Blowhole Foot" {
-    kind "labyrinth"
-    safe #false
-    level-min 92
-    level-max 93
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Blowhole Foot"
-}
-
-// The second level, a flight up the stack's side between windows eaten through the coral, with a ledge at every window and the wind driving the spray in over them. The walls of the ledges are rimed white with the salt of it.
-location "The Spray Ledges" {
-    kind "labyrinth"
-    safe #false
-    level-min 92
-    level-max 93
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Spray Ledges"
-}
-
-// The top of the pillar, where the coral gives over to the pale stone of the roof, dry, and every flue off it is furred with a white dust that nothing has walked. The Blowhole's thud dies in the stone here and the steps of a party come back loud.
-location "The Dust Stair" {
-    kind "labyrinth"
-    safe #false
-    level-min 92
-    level-max 93
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Dust Stair"
-}
-
 edge "floor-85-route-0" {
     from "Limeburn"
     to "The Blades"
@@ -103,30 +64,6 @@ edge "floor-85-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-85-level-1-stair" {
-    from "The Blowhole Foot"
-    to "The Spray Ledges"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-85-level-2-stair" {
-    from "The Spray Ledges"
-    to "The Dust Stair"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-85-level-3-stair" {
-    from "The Dust Stair"
-    to "The Wellhead"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Blades" {
     group "Reef Tropicbird" count=2 weight=55
     group "Coconut Crab" count=1 weight=45
@@ -134,18 +71,5 @@ encounter-table "The Blades" {
 
 encounter-table "The Neck" {
     group "Coconut Crab" count=1 weight=100
-}
-
-encounter-table "The Blowhole Foot" {
-    group "Coconut Crab" count=1 weight=100
-}
-
-encounter-table "The Spray Ledges" {
-    group "Reef Tropicbird" count=2 weight=100
-}
-
-encounter-table "The Dust Stair" {
-    group "Coconut Crab" count=1 weight=57
-    group "Reef Tropicbird" count=2 weight=43
 }
 

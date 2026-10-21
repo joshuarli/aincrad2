@@ -278,9 +278,13 @@ battle {
     }
 
     boss mirrors-boss="Old Hundred" species="old-hundred" sentinel="ironstone-scorpion" {
-        phase below=1000 doctrine="old-hundred-phase-1"
-        phase below=650 doctrine="old-hundred-phase-2" adds=2
-        phase below=300 doctrine="old-hundred-phase-3"
+        phase below=1000 doctrine="old-hundred-phase-1" {
+        }
+        phase below=650 doctrine="old-hundred-phase-2" {
+            reinforcement species="ironstone-scorpion" count=2
+        }
+        phase below=300 doctrine="old-hundred-phase-3" {
+        }
         pattern "Coiled in the Pit" tag="coiled-in-the-pit"
         pattern "Stamps Falling" tag="stamps-falling"
         pattern "Unwound" tag="unwound"

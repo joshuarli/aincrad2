@@ -272,9 +272,13 @@ battle {
     }
 
     boss mirrors-boss="Sillgate The Weir Lord" species="sillgate-the-weir-lord" sentinel="gaff-hand" {
-        phase below=1000 doctrine="sillgate-the-weir-lord-phase-1"
-        phase below=650 doctrine="sillgate-the-weir-lord-phase-2" status="braced"
-        phase below=300 doctrine="sillgate-the-weir-lord-phase-3" adds=1 per=8
+        phase below=1000 doctrine="sillgate-the-weir-lord-phase-1" {
+        }
+        phase below=650 doctrine="sillgate-the-weir-lord-phase-2" status="braced" {
+        }
+        phase below=300 doctrine="sillgate-the-weir-lord-phase-3" {
+            reinforcement species="gaff-hand" count=1 per=8
+        }
         pattern "Gate Shut" tag="gate-shut"
         pattern "Gate Lifted" tag="gate-lifted"
         pattern "Lord in the Race" tag="lord-in-the-race"

@@ -1,0 +1,98 @@
+pack "world"
+
+// Imported from content cards.
+
+// Eleven limestone rooms stand on the dry Shelf behind the Mouth. Each front window faces the Nest Hall and burns seal oil through the night; the river crosses the Doorstep below.
+location "Lampmouth" {
+    kind "town"
+    safe #true
+    level-min 93
+    level-max 93
+    inn-price 741299
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+// A cave river runs along the south wall below a gravel Road, while swiftlet nests climb the glazed northern wall beyond the reach of a lamp. Far inland the Hall opens into the Doline, a forest under the Skylight.
+location "The Nest Hall" {
+    kind "field"
+    safe #false
+    level-min 93
+    level-max 94
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Nest Hall"
+}
+
+// Behind the First Basin, a side gallery bears hundreds of pale flowstone blisters shaped like swiftlet nests. There are no living birds here; gatherers cross without looking up.
+location "The Stone Nests" {
+    kind "field"
+    safe #false
+    level-min 93
+    level-max 94
+    hidden #true
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Stone Nests"
+}
+
+// A round chamber at the top of the Chimney, with a shelf along its wall, the Skylight open in the middle and three last ladders on the far side beneath the centipede’s roof.
+location "The Chimney Head" {
+    kind "boss"
+    safe #false
+    level-min 94
+    level-max 94
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-87-route-0" {
+    from "Lampmouth"
+    to "The Nest Hall"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-87-route-1" {
+    from "Lampmouth"
+    to "The Stone Nests"
+    minutes 90
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-87-route-2" {
+    from "The Nest Hall"
+    to "The Stone Nests"
+    minutes 45
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-87-labyrinth-door" {
+    from "The Pegged Wall"
+    to "The Nest Hall"
+    minutes 70
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Nest Hall" {
+    group "Ledge Spider" count=1 weight=50
+    group "Hall Frog" count=1 weight=50
+}
+
+encounter-table "The Stone Nests" {
+    group "Ledge Spider" count=1 weight=100
+}

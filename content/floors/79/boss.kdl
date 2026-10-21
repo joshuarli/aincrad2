@@ -263,9 +263,13 @@ battle {
     }
 
     boss mirrors-boss="The Lamp Mother" species="the-lamp-mother" sentinel="glow-spider" {
-        phase below=1000 doctrine="the-lamp-mother-phase-1"
-        phase below=640 doctrine="the-lamp-mother-phase-2" adds=2
-        phase below=300 doctrine="the-lamp-mother-phase-3"
+        phase below=1000 doctrine="the-lamp-mother-phase-1" {
+        }
+        phase below=640 doctrine="the-lamp-mother-phase-2" {
+            reinforcement species="glow-spider" count=2
+        }
+        phase below=300 doctrine="the-lamp-mother-phase-3" {
+        }
         pattern "Stars" tag="stars"
         pattern "Falling Lights" tag="falling-lights"
         pattern "Dark" tag="dark"

@@ -14,7 +14,7 @@ const GARDEN:&[Field]=&[req("sow-minutes",W),req("tend-minutes",W),req("harvest-
     many("season",T).with(&[("from",Is::Whole,true)])];
 const SOIL:&[Field]=&[req("yield",W),req("grade",W),req("holds",W)];
 const CROP:&[Field]=&[req("seed",T),req("days",W),req("yield",W),many("season",T).with(&[("yield",Is::Whole,true)]),opt("hardy",F),req("thirst",W),req("blight",W),opt("stray",T).with(&[("chance",Is::Whole,true)])];
-const PLOT:&[Field]=&[opt("dwelling",T),opt("location",T),opt("rent",W),req("area",W),req("soil",T)];
+const PLOT:&[Field]=&[opt("dwelling",T),opt("location",T),opt("rent",W),opt("commons",F),req("area",W),req("soil",T)];
 
 pub(super) fn owns(category:&str)->bool {NAMED.contains(&category)||category=="garden"}
 pub(super) fn shape(category:&str)->Option<&'static [Field]> {Some(match category {"garden"=>GARDEN,"soil"=>SOIL,"crop"=>CROP,"plot"=>PLOT,_=>return None})}
@@ -40,12 +40,15 @@ pub(super) fn compile(d:&Decl,name:&str,pack:&mut Content)->Result<()> {
             pack.garden.crops.push(CropDef {id:CropId(d.own()?),item:d.item(name)?,seed:d.item(&d.text("seed"))?,days:d.whole("days")?,per_bed:d.whole("yield")?,seasons,hardy:d.flag("hardy"),thirst:d.whole("thirst")?,blight:d.whole("blight")?,stray});
         }
         "plot"=>{
-            let holder=match (d.opt_text("dwelling"),d.opt_text("location"),d.opt_whole::<u16>("rent")?) {
-                (Some(dwelling),None,None)=>PlotHolder::Dwelling(DwellingId(d.id("dwelling",&dwelling)?)),
-                (None,Some(_),Some(rent))=>PlotHolder::Town {rent},
-                _=>return Err(source.error("a plot is a dwelling's garden (dwelling) or a town allotment (location and rent)")),
+            let (dwelling,location,rent)=(d.opt_text("dwelling"),d.opt_text("location"),d.opt_whole::<u16>("rent")?);
+            let commons=d.flag("commons");
+            let holder=match (dwelling,location.as_ref(),rent,commons) {
+                (Some(dwelling),None,None,false)=>PlotHolder::Dwelling(DwellingId(d.id("dwelling",&dwelling)?)),
+                (None,Some(_),Some(rent),false)=>PlotHolder::Town {rent},
+                (None,Some(_),None,true)=>PlotHolder::Commons,
+                _=>return Err(source.error("a plot is a dwelling garden, a town allotment with rent, or common ground at a location")),
             };
-            let location=match holder {PlotHolder::Dwelling(_)=>None,PlotHolder::Town {..}=>Some(d.location("location")?)};
+            let location=match holder {PlotHolder::Dwelling(_)=>None,PlotHolder::Town {..}|PlotHolder::Commons=>Some(d.location("location")?)};
             pack.garden.plots.push(PlotDef {id:PlotId(d.own()?),name:name.into(),location:location.unwrap_or(LocationId(u16::MAX)),holder,area:d.whole("area")?,soil:SoilId(d.id("soil",&d.text("soil"))?)});
         }
         _=>unreachable!("garden owns only its own categories"),

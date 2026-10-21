@@ -263,9 +263,13 @@ battle {
     }
 
     boss mirrors-boss="The Cinder Cobra" species="the-cinder-cobra" sentinel="hill-pit-viper" {
-        phase below=1000 doctrine="the-cinder-cobra-phase-1" adds=2
-        phase below=650 doctrine="the-cinder-cobra-phase-2"
-        phase below=300 doctrine="the-cinder-cobra-phase-3"
+        phase below=1000 doctrine="the-cinder-cobra-phase-1" {
+            reinforcement species="hill-pit-viper" count=2
+        }
+        phase below=650 doctrine="the-cinder-cobra-phase-2" {
+        }
+        phase below=300 doctrine="the-cinder-cobra-phase-3" {
+        }
         pattern "Warm Pans" tag="warm-pans"
         pattern "Hood" tag="hood"
         pattern "Cold Pans" tag="cold-pans"

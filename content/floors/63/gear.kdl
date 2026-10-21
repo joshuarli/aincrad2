@@ -130,12 +130,12 @@ world {
 }
 
 battle {
-    equipment "reach-boathook" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Reach Boathook" {
+    equipment "reach-boathook" slot="main-hand" integrity=360 encumbrance=5 mirrors-item="Reach Boathook" {
         weapon family="billhook" power=30 channel="slash" penetration=140 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "drain-leister" slot="main-hand" integrity=356 encumbrance=5 tags="able-to-parry" mirrors-item="Drain Leister" {
+    equipment "drain-leister" slot="main-hand" integrity=356 encumbrance=5 mirrors-item="Drain Leister" {
         weapon family="harpoon" power=32 channel="pierce" penetration=150 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }
@@ -149,7 +149,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "reed-cutters-flail" slot="main-hand" integrity=364 encumbrance=7 tags="able-to-parry" mirrors-item="Reed-Cutter's Flail" {
+    equipment "reed-cutters-flail" slot="main-hand" integrity=364 encumbrance=7 mirrors-item="Reed-Cutter's Flail" {
         weapon family="flail" power=33 channel="blunt" penetration=120 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-1
     }

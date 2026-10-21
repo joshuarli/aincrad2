@@ -79,45 +79,6 @@ location "Court of the Stamps" {
     respawn-per-hour 0
 }
 
-// The ore hoppers of the lowest terrace of the Stamp Works, stone chutes funnelling into the drum of the stair, with red dust drifted at the foot of every chute. The drifts all lean one way, drawn by the draught that comes down from the stair.
-location "The Bins" {
-    kind "labyrinth"
-    safe #false
-    level-min 60
-    level-max 61
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Bins"
-}
-
-// The middle terrace, a hall of stamp boxes in rows with an iron plate cast with dots on the face of each, from one to twenty. Five stamps to a box and twenty boxes make the hundred the Row talks about, and the dust on the plates lies undisturbed except at one place.
-location "The Battery" {
-    kind "labyrinth"
-    safe #false
-    level-min 60
-    level-max 61
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Battery"
-}
-
-// The top terrace under the overhang of the Cold Floor, with the drive shafts and cams still in their dry bearings and rust on everything. The stone of the upper landing is wet where all the rest is dry as bone, and a thin milky seep runs down the last flight.
-location "The Cam Loft" {
-    kind "labyrinth"
-    safe #false
-    level-min 60
-    level-max 61
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Cam Loft"
-}
-
 edge "floor-52-route-0" {
     from "Ochre Row"
     to "The Headpool"
@@ -182,30 +143,6 @@ edge "floor-52-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-52-level-1-stair" {
-    from "The Battery"
-    to "The Bins"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-52-level-2-stair" {
-    from "The Battery"
-    to "The Cam Loft"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-52-level-3-stair" {
-    from "Court of the Stamps"
-    to "The Cam Loft"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Headpool" {
     group "Banded Chiton" count=1 weight=16
     group "Banded Chiton" count=2 weight=8
@@ -255,40 +192,5 @@ encounter-table "The Ford" {
     group "Ochre Smearer" count=2 weight=6
     group "Pit Eagle" count=1 weight=20
     group "Sun Falcon" count=1 weight=25
-}
-
-encounter-table "The Bins" {
-    group "Ochre Beetle" count=1 weight=15
-    group "Ochre Beetle" count=2 weight=10
-    group "Ochre Beetle" count=3 weight=5
-    group "Ironstone Scorpion" count=1 weight=16
-    group "Ironstone Scorpion" count=2 weight=8
-    group "Iron Centipede" count=1 weight=16
-    group "Iron Centipede" count=2 weight=8
-    group "Pit Borer" count=1 weight=13
-    group "Pit Borer" count=2 weight=6
-}
-
-encounter-table "The Battery" {
-    group "Iron Centipede" count=1 weight=20
-    group "Iron Centipede" count=2 weight=10
-    group "Hummock Skink" count=1 weight=13
-    group "Hummock Skink" count=2 weight=6
-    group "Ironstone Scorpion" count=1 weight=16
-    group "Ironstone Scorpion" count=2 weight=8
-    group "Ochre Beetle" count=1 weight=12
-    group "Ochre Beetle" count=2 weight=8
-    group "Ochre Beetle" count=3 weight=4
-}
-
-encounter-table "The Cam Loft" {
-    group "Iron Centipede" count=1 weight=20
-    group "Iron Centipede" count=2 weight=10
-    group "Ironstone Scorpion" count=1 weight=16
-    group "Ironstone Scorpion" count=2 weight=8
-    group "Hummock Skink" count=1 weight=13
-    group "Hummock Skink" count=2 weight=6
-    group "Pit Borer" count=1 weight=16
-    group "Pit Borer" count=2 weight=8
 }
 

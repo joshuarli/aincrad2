@@ -4,6 +4,93 @@ pack "world"
 // The labyrinth of floor 55 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// The lowest drift of the old mine, where the springs of the floor above break out through the roof and the old pumpmen laid iron gratings over knee-deep warm water. The steam off it is the colour of milk, the Rust Lice work at the iron of the gratings, and many of the drifts are blind.
+location "Pump Level" {
+    kind "labyrinth"
+    safe #false
+    level-min 64
+    level-max 65
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Pump Level"
+}
+
+// The worked-out chambers above the drift, a stair of ladders and landings through rooms that were once ore, with the hermits and anglers in the vugs of the walls and the Vug Bear after them. At every junction the old shift-masters cut a mark in the rock.
+location "Old Stopes" {
+    kind "labyrinth"
+    safe #false
+    level-min 64
+    level-max 65
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Old Stopes"
+}
+
+// The last level of the mine, the Lode worked up toward the summit, with crystal standing in the walls in clusters and a draught coming down from the Vein Mouth. On the stair at the top the treads are slabs of dark basalt with a green felt of moss in the joints, and the air is warm and wet.
+location "Upper Vein" {
+    kind "labyrinth"
+    safe #false
+    level-min 64
+    level-max 65
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Upper Vein"
+}
+
+edge "floor-55-level-1-stair" {
+    from "Pump Level"
+    to "Old Stopes"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-55-level-2-stair" {
+    from "Old Stopes"
+    to "Upper Vein"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-55-level-3-stair" {
+    from "Upper Vein"
+    to "Vein Mouth"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Pump Level" {
+    group "Rust Louse" count=1 weight=26
+    group "Rust Louse" count=2 weight=13
+    group "Geode Hermit" count=1 weight=30
+    group "Seam Chewer" count=1 weight=20
+    group "Seam Chewer" count=2 weight=10
+}
+
+encounter-table "Old Stopes" {
+    group "Geode Hermit" count=1 weight=23
+    group "Geode Hermit" count=2 weight=11
+    group "Spar Angler" count=1 weight=30
+    group "Vug Bear" count=1 weight=35
+}
+
+encounter-table "Upper Vein" {
+    group "Spar Wyvern" count=1 weight=26
+    group "Spar Wyvern" count=2 weight=13
+    group "Geode Hermit" count=1 weight=25
+    group "Rust Louse" count=1 weight=13
+    group "Rust Louse" count=2 weight=6
+    group "Vug Bear" count=1 weight=15
+}
+
 labyrinth "Pump Level" {
     entrance "floor-55-labyrinth-door"
     level "Pump Level" stair="floor-55-level-1-stair" difficulty=540 barred-by="The Old Vug" {

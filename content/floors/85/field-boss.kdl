@@ -182,8 +182,10 @@ battle {
     }
 
     boss mirrors-boss="The Old Grazer" species="the-old-grazer" sentinel="coconut-crab" {
-        phase below=1000 doctrine="the-old-grazer-phase-1"
-        phase below=450 doctrine="the-old-grazer-phase-2"
+        phase below=1000 doctrine="the-old-grazer-phase-1" {
+        }
+        phase below=450 doctrine="the-old-grazer-phase-2" {
+        }
         pattern "Stamping" tag="stamping"
         pattern "Pushing" tag="pushing"
         pattern "The Upturned" tag="the-upturned"

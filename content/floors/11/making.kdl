@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 11 gained are made, and the
+// How the shelf tools and plain gear that floor 11 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "wool-grease-dressing" {
@@ -13,7 +13,6 @@ recipe "wool-grease-dressing" {
     minutes 50
     ingredient-of "spice" 1
     fuel "fibre" 6
-    in-book "A Hand for Wool"
 }
 
 recipe "comfrey-mutton-broth" {
@@ -26,7 +25,6 @@ recipe "comfrey-mutton-broth" {
     ingredient-of "red-meat" 1
     ingredient-of "greens" 2
     fuel "wood" 1
-    in-book "Thyme and Comfrey"
 }
 
 recipe "sage-vinegar-antidote" {
@@ -39,7 +37,6 @@ recipe "sage-vinegar-antidote" {
     ingredient "Vinegar" 1
     ingredient-of "spice" 1
     fuel "wood" 1
-    in-book "Thyme and Comfrey"
 }
 
 recipe "mullein-breath-tea" {
@@ -52,7 +49,6 @@ recipe "mullein-breath-tea" {
     ingredient-of "greens" 2
     ingredient-of "spice" 1
     fuel "wood" 1
-    in-book "Thyme and Comfrey"
 }
 
 recipe "dung-smoke-pot" {
@@ -65,7 +61,6 @@ recipe "dung-smoke-pot" {
     ingredient-of "greens" 1
     fuel "fibre" 4
     part "pot" 1
-    in-book "Thyme and Comfrey"
 }
 
 recipe "fat-fire-flask" {
@@ -78,167 +73,5 @@ recipe "fat-fire-flask" {
     ingredient "Cooking Oil" 1
     fuel "fibre" 3
     part "pot" 1
-    in-book "Thyme and Comfrey"
-}
-
-recipe "make-hazel-crook" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Hazel Crook" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "A Smith without Iron"
-}
-
-recipe "make-hurdle-maul" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Hurdle Maul" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "A Smith without Iron"
-}
-
-recipe "make-shear-ground-knife" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Shear-Ground Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "grip" 1
-    in-book "A Smith without Iron"
-}
-
-recipe "make-flint-tipped-spear" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Flint-Tipped Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "A Smith without Iron"
-}
-
-recipe "make-holt-hatchet" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Holt Hatchet" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "A Smith without Iron"
-}
-
-recipe "make-flint-miner-s-pick" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Flint Miner's Pick" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "A Smith without Iron"
-}
-
-recipe "make-blackthorn-club" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Blackthorn Club" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "A Smith without Iron"
-}
-
-recipe "make-stair-sword" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Stair Sword" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "grip" 1
-    in-book "A Smith without Iron"
-}
-
-recipe "make-whited-sleeves" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Whited Sleeves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "A Hand for Wool"
-}
-
-recipe "make-hurdle-cutter-s-gaiters" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Hurdle-Cutter's Gaiters" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "A Hand for Wool"
-}
-
-pages "A Hand for Wool" {
-    teaches "wool-grease-dressing"
-    teaches "make-whited-sleeves"
-    teaches "make-hurdle-cutter-s-gaiters"
-}
-
-pages "A Smith without Iron" {
-    teaches "make-hazel-crook"
-    teaches "make-hurdle-maul"
-    teaches "make-shear-ground-knife"
-    teaches "make-flint-tipped-spear"
-    teaches "make-holt-hatchet"
-    teaches "make-flint-miner-s-pick"
-    teaches "make-blackthorn-club"
-    teaches "make-stair-sword"
-}
-
-pages "Thyme and Comfrey" {
-    teaches "comfrey-mutton-broth"
-    teaches "sage-vinegar-antidote"
-    teaches "mullein-breath-tea"
-    teaches "dung-smoke-pot"
-    teaches "fat-fire-flask"
 }
 

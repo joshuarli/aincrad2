@@ -297,7 +297,7 @@
    "breakable": [
     {
      "part": "head",
-     "drop": null,
+     "drop": "boulder-marmot-s-tooth",
      "disables": []
     }
    ],
@@ -382,7 +382,7 @@
    "breakable": [
     {
      "part": "horns",
-     "drop": null,
+     "drop": "ibex-buck-s-horn",
      "disables": []
     }
    ],
@@ -549,7 +549,7 @@
    "breakable": [
     {
      "part": "horns",
-     "drop": null,
+     "drop": "bell-cow-s-bell",
      "disables": []
     }
    ],

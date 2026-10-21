@@ -179,8 +179,11 @@ battle {
     }
 
     boss mirrors-boss="The Gorse Weaver" species="the-gorse-weaver" sentinel="funnel-spider" {
-        phase below=1000 doctrine="the-gorse-weaver-phase-1"
-        phase below=450 doctrine="the-gorse-weaver-phase-2" adds=2 status="hasted"
+        phase below=1000 doctrine="the-gorse-weaver-phase-1" {
+        }
+        phase below=450 doctrine="the-gorse-weaver-phase-2" status="hasted" {
+            reinforcement species="funnel-spider" count=2
+        }
         pattern "The Live Lines" tag="the-live-lines"
         pattern "The Dropped Web" tag="the-dropped-web"
         pattern "The Dew Line" tag="the-dew-line"

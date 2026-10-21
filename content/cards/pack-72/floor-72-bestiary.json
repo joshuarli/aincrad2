@@ -60,7 +60,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "offering-macaque-s-tail-tuft",
           "disables": []
         }
       ],
@@ -146,7 +146,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "sand-viper-s-fang",
           "disables": []
         }
       ],
@@ -237,7 +237,7 @@
       "breakable": [
         {
           "part": "body",
-          "drop": null,
+          "drop": "ash-boar-s-plate",
           "disables": []
         }
       ],
@@ -325,7 +325,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "terrace-spearman-s-spear-head",
           "disables": []
         }
       ],
@@ -415,7 +415,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "vent-skink-s-tail",
           "disables": []
         }
       ],
@@ -499,7 +499,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "bloom-hammerer-s-hammer-head",
           "disables": []
         }
       ],
@@ -587,7 +587,7 @@
       "breakable": [
         {
           "part": "forelegs",
-          "drop": null,
+          "drop": "pit-crab-s-claw",
           "disables": []
         }
       ],
@@ -675,7 +675,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "pit-monitor-s-tooth",
           "disables": []
         }
       ],

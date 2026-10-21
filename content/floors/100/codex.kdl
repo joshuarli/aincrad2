@@ -12,21 +12,19 @@ item "The Usher's Iron Staff-Shoe" "The iron shoe of the Usher's white staff, ta
 creature "Door Guard" {
     says "At either pair of palace doors stands a tall cedar figure bound with iron and sealed under red lacquer, both hands on a halberd. It strikes the first body across its sill, turns to keep the line from the other side, and leaves alone anyone who does not cross."
     sign "The halberd blade points to the nearer side of the sill."
+    eats-nothing
 }
 
 creature "Stair Guard" {
     says "Above the climber on each Ruby Stair step stands a shield-bearer, lacquered red over cedar and iron. The first tread is empty and worn down to a shallow dip; every one above it has a guard. A shove drives the climber back down, and the spear comes over the shield."
     sign "The cedar shield rises over the next step before the shove."
+    eats-nothing
 }
 
 creature "Hall Guard" {
     says "Between each pair of pillars in the Red Hall, two pike-keepers face across the flags with their shafts grounded. They close the aisle on anyone walking between them and strike together; the paths by the walls stay open."
     sign "The two pike shafts turn inward across the aisle."
-}
-
-creature "The Usher" {
-    says "A taller figure waits in the open doors at the top of the Ruby Stair, white staff in one hand and sword at his hip. He first holds the stair-head, then walks the Red Hall with the sword, then strikes the floor three times to call the guards up behind the raid. He keeps no account of visitors or what they carried."
-    sign "The staff rises from the floor after its third stroke."
+    eats-nothing
 }
 
 place "The Parting Flight" "The broad first flight of the Ruby Stair ends at a half-landing where two returns turn along the wall. One continues upward; one ends at a door opening on stone. The guards on the true stair face down toward climbers, and the guard at the blind door turns only when a foot reaches the step below."

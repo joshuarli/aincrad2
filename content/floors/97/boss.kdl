@@ -1,0 +1,276 @@
+// Imported from content cards.
+// The Tomb-Warden, lord of floor 97. The royal household's last servant stands in a coat of keys at the head of the Lantern Stair. He keeps the Last Door with a staff and a hooded lamp.
+
+world {
+    pattern "The Door (The Tomb-Warden)" {
+    }
+
+    pattern "The Roll (The Tomb-Warden)" {
+    }
+
+    pattern "The Lamp" {
+    }
+
+    pattern "The Open Door" {
+    }
+
+    boss "The Tomb-Warden" {
+        location "Warden's Chamber"
+        sentinel "Heir Dead"
+        reward "Tomb-Warden Key"
+        recommended-power 5940
+        xp 256770600
+        col 8033760
+        raid-min-level 99
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Door (The Tomb-Warden)" hp=7484
+        phase 2 below-hp=650 pattern="The Roll (The Tomb-Warden)" hp=7484
+        phase 3 below-hp=300 pattern="The Lamp" hp=6415
+    }
+}
+
+battle {
+    cue "the-tomb-warden-staff-levels-in-the-door"
+    cue "the-tomb-warden-staff-crosses-the-threshold"
+    cue "the-tomb-warden-keys-turn-at-the-hip"
+    cue "the-tomb-warden-staff-lifts-at-a-name"
+    cue "the-tomb-warden-heir-steps-from-bronze"
+    cue "the-tomb-warden-lamp-sets-on-the-stone"
+    cue "the-tomb-warden-staff-shows-at-the-lamp-edge"
+    cue "the-tomb-warden-door-opens-behind-him"
+    cue "the-tomb-warden-staff-rises-at-the-end-of-a-name"
+
+    // The Warden strikes down the narrow doorway from the Last Door.
+    ability "the-tomb-warden-doorway-staff" tags="melee skill blunt natural the-door-the-tomb-warden" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=25
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1550 channel="blunt"
+        telegraph at=0 cue="the-tomb-warden-staff-levels-in-the-door" specificity=2
+        interrupt by="stagger"
+        cooldown 155
+        aimable
+    }
+
+    // The staff sweeps across the threshold and catches the front of the file.
+    ability "the-tomb-warden-door-sweep" tags="melee heavy blunt natural the-door-the-tomb-warden" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=39
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2750 channel="blunt"
+        telegraph at=0 cue="the-tomb-warden-staff-crosses-the-threshold" specificity=2
+        interrupt by="stagger"
+        cooldown 250
+    }
+
+    // The coat of keys turns as the Warden pivots and strikes at the fighter beside the door.
+    ability "the-tomb-warden-key-turn" tags="melee skill blunt natural the-door-the-tomb-warden" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt"
+        telegraph at=0 cue="the-tomb-warden-keys-turn-at-the-hip" specificity=2
+        interrupt by="stagger"
+        cooldown 145
+        aimable
+    }
+
+    // A hard knock runs along the marble as the staff's ferrule lands. The fighters flinch at the sudden report.
+    ability "the-tomb-warden-call-the-roll" tags="melee area blunt natural the-roll-the-tomb-warden" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=25
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=45
+            }
+        }
+        telegraph at=0 cue="the-tomb-warden-staff-lifts-at-a-name" specificity=2
+        interrupt by="stagger"
+        cooldown 190
+    }
+
+    // An heir leaves the open niche and cuts across the space before it.
+    ability "the-tomb-warden-niche-cut" tags="melee heavy edged natural the-roll-the-tomb-warden" {
+        intent "damage" "single"
+        phases startup=27 resolve=2 recovery=37
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2700 channel="slash"
+        telegraph at=0 cue="the-tomb-warden-heir-steps-from-bronze" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+        aimable
+    }
+
+    // The Warden sets the hooded lamp down; its narrow light leaves the chamber dim.
+    ability "the-tomb-warden-lamp-down" tags="melee area blunt natural the-lamp" {
+        intent "damage" "area"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=22
+            }
+        }
+        telegraph at=0 cue="the-tomb-warden-lamp-sets-on-the-stone" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // He strikes from the dark beyond the lamp’s small pool.
+    ability "the-tomb-warden-dark-staff" tags="melee skill blunt natural the-lamp" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=25
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1550 channel="blunt"
+        telegraph at=0 cue="the-tomb-warden-staff-shows-at-the-lamp-edge" specificity=2
+        interrupt by="stagger"
+        cooldown 150
+        aimable
+    }
+
+    // The Warden holds the doorway while the Last Door opens behind his back.
+    ability "the-tomb-warden-open-door" tags="melee heavy blunt natural the-lamp the-open-door" {
+        intent "damage" "single"
+        phases startup=29 resolve=2 recovery=39
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2850 channel="blunt"
+        telegraph at=0 cue="the-tomb-warden-door-opens-behind-him" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // At the end of a name the staff lifts and comes down toward the fighter closest to the niche.
+    ability "the-tomb-warden-staff-lift" tags="melee skill blunt natural the-roll-the-tomb-warden" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1450 channel="blunt"
+        telegraph at=0 cue="the-tomb-warden-staff-rises-at-the-end-of-a-name" specificity=2
+        interrupt by="stagger"
+        cooldown 170
+        aimable
+    }
+
+    equipment "the-tomb-warden-staff" slot="jaws" natural=#true {
+        weapon family="elder-staff" power=6 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "the-tomb-warden-doorway-staff"
+        grants "the-tomb-warden-door-sweep"
+        grants "the-tomb-warden-key-turn"
+        grants "the-tomb-warden-call-the-roll"
+        grants "the-tomb-warden-niche-cut"
+        grants "the-tomb-warden-lamp-down"
+        grants "the-tomb-warden-dark-staff"
+        grants "the-tomb-warden-open-door"
+        grants "the-tomb-warden-staff-lift"
+    }
+
+    equipment "the-tomb-warden-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // When the staff lifts at the end of a name, a niche opens and an heir stands. The keys are the part that calls the roll.
+    species "the-tomb-warden" body="skeletal-humanoid" doctrine="warden" bulk=1800 tags="undead skeletal-humanoid boss guardian" {
+        attribute "might" 18
+        attribute "agility" 9
+        attribute "endurance" 19
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-tomb-warden-staff"
+        natural "the-tomb-warden-hide"
+        ability "advance"
+    }
+
+    // He stands in the Last Door and strikes along the narrow doorway.
+    doctrine "the-tomb-warden-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-tomb-warden-door-sweep" target="highest(threat)"
+        rule do="the-tomb-warden-doorway-staff" target="highest(threat)"
+        rule do="the-tomb-warden-key-turn" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // He calls the names from the head of his staff. Each name opens a niche and an heir stands.
+    doctrine "the-tomb-warden-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-tomb-warden-niche-cut" target="highest(threat)"
+        rule do="the-tomb-warden-staff-lift" target="highest(threat)"
+        rule do="the-tomb-warden-call-the-roll"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // He sets down the hooded lamp. The chamber dims around its small pool of light.
+    doctrine "the-tomb-warden-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-tomb-warden-open-door" target="highest(threat)"
+        rule do="the-tomb-warden-dark-staff" target="highest(threat)"
+        rule do="the-tomb-warden-lamp-down"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Tomb-Warden" species="the-tomb-warden" sentinel="heir-dead" {
+        phase below=1000 doctrine="the-tomb-warden-phase-1" {
+        }
+        phase below=650 doctrine="the-tomb-warden-phase-2" {
+            reinforcement species="heir-dead" count=2
+        }
+        phase below=300 doctrine="the-tomb-warden-phase-3" ground="dim" {
+        }
+        pattern "The Door (The Tomb-Warden)" tag="the-door-the-tomb-warden"
+        pattern "The Roll (The Tomb-Warden)" tag="the-roll-the-tomb-warden"
+        pattern "The Lamp" tag="the-lamp"
+        pattern "The Open Door" tag="the-open-door"
+        drop part="right-hand" item="Tomb-Warden Key"
+    }
+}
+
+text {
+    term "cue" "the-tomb-warden-staff-levels-in-the-door" "the staff level in the door"
+    term "cue" "the-tomb-warden-staff-crosses-the-threshold" "the staff crossing the threshold"
+    term "cue" "the-tomb-warden-keys-turn-at-the-hip" "keys turning at the Warden’s hip"
+    term "cue" "the-tomb-warden-staff-lifts-at-a-name" "the staff lifting at a name"
+    term "cue" "the-tomb-warden-heir-steps-from-bronze" "an heir stepping from a bronze niche"
+    term "cue" "the-tomb-warden-lamp-sets-on-the-stone" "the lamp settling on stone"
+    term "cue" "the-tomb-warden-staff-shows-at-the-lamp-edge" "the staff appearing at the edge of light"
+    term "cue" "the-tomb-warden-door-opens-behind-him" "the Last Door opening behind him"
+    term "cue" "the-tomb-warden-staff-rises-at-the-end-of-a-name" "the staff rising after a name"
+    term "ability" "the-tomb-warden-doorway-staff" "doorway staff"
+    term "ability" "the-tomb-warden-door-sweep" "door sweep"
+    term "ability" "the-tomb-warden-key-turn" "key turn"
+    term "ability" "the-tomb-warden-call-the-roll" "call the roll"
+    term "ability" "the-tomb-warden-niche-cut" "niche cut"
+    term "ability" "the-tomb-warden-lamp-down" "lamp down"
+    term "ability" "the-tomb-warden-dark-staff" "dark staff"
+    term "ability" "the-tomb-warden-open-door" "open door"
+    term "ability" "the-tomb-warden-staff-lift" "staff lift"
+    term "equipment" "the-tomb-warden-staff" "staff"
+    term "species" "the-tomb-warden" "the tomb-warden" plural="tomb-wardens"
+}

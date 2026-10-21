@@ -268,9 +268,13 @@ battle {
     }
 
     boss mirrors-boss="The Taproot" species="the-taproot" sentinel="grike-root" {
-        phase below=1000 doctrine="the-taproot-phase-1"
-        phase below=640 doctrine="the-taproot-phase-2"
-        phase below=300 doctrine="the-taproot-phase-3" adds=2
+        phase below=1000 doctrine="the-taproot-phase-1" {
+        }
+        phase below=640 doctrine="the-taproot-phase-2" {
+        }
+        phase below=300 doctrine="the-taproot-phase-3" {
+            reinforcement species="grike-root" count=2
+        }
         pattern "Grip" tag="grip"
         pattern "Close" tag="close"
         pattern "The Sap Beat" tag="the-sap-beat"

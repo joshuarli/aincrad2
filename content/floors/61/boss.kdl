@@ -260,9 +260,13 @@ battle {
     }
 
     boss mirrors-boss="The Chancellor" species="the-chancellor" sentinel="channel-bat" {
-        phase below=1000 doctrine="the-chancellor-phase-1"
-        phase below=650 doctrine="the-chancellor-phase-2" adds=2
-        phase below=300 doctrine="the-chancellor-phase-3"
+        phase below=1000 doctrine="the-chancellor-phase-1" {
+        }
+        phase below=650 doctrine="the-chancellor-phase-2" {
+            reinforcement species="channel-bat" count=2
+        }
+        phase below=300 doctrine="the-chancellor-phase-3" {
+        }
         pattern "Petition" tag="petition"
         pattern "Writ" tag="writ"
         pattern "Seal" tag="seal"

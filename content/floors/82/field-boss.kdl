@@ -180,8 +180,10 @@ battle {
     }
 
     boss mirrors-boss="The Waterhole Monitor" species="waterhole-monitor" sentinel="brown-monitor" {
-        phase below=1000 doctrine="waterhole-monitor-phase-1" ground="soft"
-        phase below=450 doctrine="waterhole-monitor-phase-2"
+        phase below=1000 doctrine="waterhole-monitor-phase-1" ground="soft" {
+        }
+        phase below=450 doctrine="waterhole-monitor-phase-2" {
+        }
         pattern "At the Rock" tag="at-the-rock"
         pattern "On the Plain" tag="on-the-plain"
         pattern "The Boundary Post" tag="the-boundary-post"

@@ -82,7 +82,7 @@ battle {
         weapon family="halberd" power=32 channel="slash" penetration=150 reach=1 hands=2 block=5
     }
 
-    equipment "bristlecone-pit-hook" slot="main-hand" integrity=352 encumbrance=4 tags="able-to-parry" mirrors-item="Bristlecone Pit-Hook" {
+    equipment "bristlecone-pit-hook" slot="main-hand" integrity=352 encumbrance=4 mirrors-item="Bristlecone Pit-Hook" {
         weapon family="billhook" power=30 channel="slash" penetration=140 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=2
     }

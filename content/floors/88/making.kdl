@@ -1,0 +1,66 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 88 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "cushion-resin-dressing" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cushion Resin Dressing" qty=2
+    difficulty 500
+    minutes 50
+    fuel "fibre" 4
+}
+
+recipe "llama-fat-rub" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Llama Fat Rub" qty=2
+    difficulty 520
+    minutes 60
+    ingredient "Llama Fat" 2
+}
+
+recipe "wet-felt-eye-wrap" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Wet Felt Eye Wrap" qty=1
+    difficulty 520
+    minutes 45
+    fuel "fibre" 3
+}
+
+recipe "hot-brine-chilblain-soak" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Hot Brine Chilblain Soak" qty=2
+    difficulty 540
+    minutes 75
+    fuel "wood" 3
+    part "pot" 1
+}
+
+recipe "llama-wool-eye-veil" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Llama-Wool Eye Veil" qty=1
+    difficulty 480
+    minutes 45
+    fuel "fibre" 5
+}
+
+recipe "eye-ring-probe" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Eye-Ring Probe" qty=1
+    difficulty 500
+    minutes 35
+    fuel "bone" 2
+}

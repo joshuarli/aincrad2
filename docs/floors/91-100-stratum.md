@@ -20,9 +20,10 @@ for the knife, the park the hound for the blood, the armoury the hound for the m
 what stayed is the use. A creature on these floors does exactly the one thing it was kept for, for a household that
 is not there, and it does it better than its cousin below, because nothing has ever asked it for anything else.
 
-Nothing here is new in kind. Every lineage on these floors has a cousin below, and every body plan, status,
-zone state and doctrine the creatures need is one a sketch of floors 11 to 90 has already asked for. The Crown adds
-a finish and not a species, and the finish is always one made thing the household put into the animal: a bell on a
+Nothing here is new in lineage. Every lineage on these floors has a cousin below, and every combat body plan,
+status, zone state and doctrine the creatures need is one a sketch of floors 11 to 90 has already asked for.
+Floor 94 uses one dedicated `scion-tree` body plan for its single grafted tree. The Crown adds a finish and not
+a species, and the finish is always one made thing the household put into the animal: a bell on a
 post, a goad, a yoke, a hurdle, a cord belt, a pruning knife, a label, a lamp on a pole, a mail coat, an unfinished
 block. A veteran carries the cousin's body up the stair and has it right. The habit is what is partly wrong, and the
 place it is wrong is the made thing.
@@ -82,8 +83,8 @@ apples on 90 from the farm. Floor 100 receives nothing: the sky is the only thin
 
 **Quiet, feared, rich.** What each is, in the creatures:
 
-- **Floor 93 is quiet** because the park was kept for deer and nothing was bred to hunt them. Of its three
-  creatures none begins a fight: the otter holds a steam, the giant a ride and the hound only bays at a bleeding
+- **Floor 93 is quiet** because the park was kept for deer and nothing was bred to hunt them. Its three
+  named residents never begin fights and have no ordinary monster cards: the otter holds a steam, the giant a ride and the hound only bays at a bleeding
   fighter and stands off, and the giant comes to the bay. A party that keeps to the ride and does not bleed
   crosses the park without a blow; the head keeper bars the Hunting Tower's stair and the stag waits above it.
 - **Floor 97 is feared**, and the fear is of the ground and the dark before it is of anything that lives there:
@@ -220,7 +221,7 @@ are rim, middle and core, as law 2 of CASTLE.md.
 Rim: the Moat Bridge and the orchard. Middle: the home fields and the byre yard. Core: the granary yard and the
 Dovecote. Tower: the Dovecote, a round brick dovecote whose stair is a revolving ladder, the potence, that swings
 round the nesting boxes. Six ordinary creatures, the only floor of the Crown to hold so many, because it keeps two
-peoples and the rest of the Lowlands with them.
+peoples and the rest of the Lowlands with them; its tower also holds the Pruner Hob stray from 92.
 
 | Creature | Lineage; where | What it is here | How it fights | Its cousin, and what carries over |
 |---|---|---|---|---|
@@ -283,9 +284,9 @@ hates only what he did not hang: he burns the raid's ropes on the stair brazier 
 ### Floor 93: Parker's Ground (levels 96 to 97)
 
 Rim: the Park Pale. Middle: the rides and the lawns. Core: the steaming brook and Park Lodge. Tower: the Hunting
-Tower, a stone viewing tower with a stair round a bell. Three ordinary creatures, none that begins a fight, which is
-what makes it the quiet floor. The deer are game, as the island sheep of 81 are; the bear, the cat and the wolf are
-not written (section 9).
+Tower, a stone viewing tower with a stair round a bell. Three named noncombat residents, none that begins a fight,
+which is what makes it the quiet floor; its ordinary monster-card count is zero. The deer are game, as the island
+sheep of 81 are; the bear, the cat and the wolf are not written (section 9).
 
 | Creature | Lineage; where | What it is here | How it fights | Its cousin, and what carries over |
 |---|---|---|---|---|
@@ -433,8 +434,8 @@ because he is standing in it.
 ### Floor 98: Beastmaster's Court (levels 99 to 100)
 
 Rim: the Keeper's Gallery. Middle: the beasts' courts, each ringed by its moat. Core: the Feed Tower yard. Tower: the Feed
-Tower, a round tower in which meat and grain were hoisted to the galleries by a hand winch. Three ordinary creatures. The
-crocodile and the great bird are left to the floors that wrote them (section 9).
+Tower, a round tower in which meat and grain were hoisted to the galleries by a hand winch. Three ordinary creatures, with
+the Lure Falcon stray from 99 on its stair. The crocodile and the great bird are left to the floors that wrote them (section 9).
 
 | Creature | Lineage; where | What it is here | How it fights | Its cousin, and what carries over |
 |---|---|---|---|---|
@@ -572,9 +573,10 @@ chords I, IV, I, V under a melody of 3, 4, 3, 2 that ends on the fifth and is no
 
 ## 7. Shared pieces the stratum needs
 
-**New: two body plans, written.** The Crown is finished, not new: it adds no weapon type, natural weapon, status, zone state or
-doctrine, and every other piece it needs exists in `content/` or in a sketch of floors 11 to 90. The cards are in
-`content/cards/crown/shared.json` and imported, and the check of that part alone passes. A floor's cards check with
+**Shared additions: two body plans.** The Crown is finished, not new: it adds no weapon type, natural weapon, status, zone state or
+doctrine, and every other shared piece it needs exists in `content/` or in a sketch of floors 11 to 90. The `roughed-statue`
+and `yoked-pair` cards are in `content/cards/crown/shared.json` and imported; Floor 94 separately adds the `scion-tree`
+plan for its grafted tree. The check of the shared part alone passes. A floor's cards check with
 `a2-cards check-cards content/cards/marches content/cards/lakes content/cards/deep-woods content/cards/old-works
 content/cards/iron-and-ice content/cards/bloom content/cards/crown content/cards/pack-<n> --world content --battle content`.
 The Crown's shared part names nothing from the other strata, but its floors do: the plain weapon families below come from
@@ -600,7 +602,7 @@ fixed (`lurk`, `tongue`, `amphibian`):
   state is new here.
 - Body plans: ox, quadruped, tusker, giant, bird, runner, serpent, turtle, lizard (the Lamp Handler is a humanoid
   carrying a lizard's rule), humanoid, skeletal-humanoid, plant, insect, spider, bat, fungus, mantis, crawler, swarm, dragon,
-  statue, and the sketches' tailed-quadruped. No body plan is new.
+  statue, the sketches' tailed-quadruped, and Floor 94's `scion-tree`.
 - Doctrines: bold, cautious, opportunist, wolf-pack, kobold-guard, captain, support, duelist, mob, honorable, skilled,
   and the sketches' `herd`, `warden`, `harry`, `lurk`, `stalk` and `unafraid`.
 
@@ -838,7 +840,7 @@ For the floor-book lanes.
   A deer park has a pale and no garden wall; read it as the brook arriving through the roof of 92 at the water-gate in
   the garden wall, which is the spine's row for 92. The book of 93 says the brook leaves its park, and the book of 92 says
   where it comes in.
-- **The count.** Thirty-five ordinary creatures, matching the volume table's count on each floor. The
+- **The count.** The Crown's ten floor rows name 35 local species, including Floor 93's three noncombat game species. Floors 91 and 98 also carry one combatable tower stray each, bringing the card request to 37 species cards: 34 monsters and three game species. The
   nine sketches below were open beside this one, and several lineages the wider stratum sketches ask for are already written.
   Left out, with the cousin each would repeat:
   - 91: boars as an ordinary creature (floor 10's Razorback Boar is the field boss's cousin).

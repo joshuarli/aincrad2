@@ -1,0 +1,81 @@
+// Imported from content cards.
+// Roughed Keeper. A gate keeper roughed from white marble, with the point marks still across its head and limbs. It stands on the lower block where the cutters left it and turns its face toward a blow.
+
+world {
+    monster "Roughed Keeper" {
+        level 98
+        col-min 1207504
+        col-max 1332683
+        drop "Yard Marble Chip" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "roughed-keeper-point-at-the-joint"
+    cue "roughed-keeper-stone-shoulder-lifts"
+
+    // It turns the point toward a seam in the figure and drives through the cut edge.
+    ability "roughed-keeper-point-finish" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=27
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1450 channel="pierce"
+        telegraph at=0 cue="roughed-keeper-point-at-the-joint" specificity=2
+        interrupt by="stagger"
+        cooldown 145
+        aimable
+    }
+
+    // The keeper turns its unfinished shoulder and brings the block across the space in front of it.
+    ability "roughed-keeper-block-shoulder" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=38
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2850 channel="blunt"
+        telegraph at=0 cue="roughed-keeper-stone-shoulder-lifts" specificity=2
+        interrupt by="stagger"
+        cooldown 250
+    }
+
+    equipment "roughed-keeper-slab" slot="jaws" natural=#true {
+        weapon family="wall-slab" power=6 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "roughed-keeper-point-finish"
+        grants "roughed-keeper-block-shoulder"
+    }
+
+    equipment "roughed-keeper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // The head is still a blocked lump; watch the point marks and the stone shoulder before stepping into reach.
+    species "roughed-keeper" body="roughed-statue" doctrine="warden" bulk=1800 tags="construct roughed-statue guardian" mirrors-monster="Roughed Keeper" {
+        attribute "might" 17
+        attribute "agility" 5
+        attribute "endurance" 18
+        attribute "perception" 7
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "roughed-keeper-slab"
+        natural "roughed-keeper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "roughed-keeper-point-at-the-joint" "the keeper lowering its point to a joint"
+    term "cue" "roughed-keeper-stone-shoulder-lifts" "the keeper lifting one shoulder of stone"
+    term "ability" "roughed-keeper-point-finish" "point finish"
+    term "ability" "roughed-keeper-block-shoulder" "block shoulder"
+    term "equipment" "roughed-keeper-slab" "stone slab"
+    term "species" "roughed-keeper" "roughed keeper" plural="roughed keepers"
+}

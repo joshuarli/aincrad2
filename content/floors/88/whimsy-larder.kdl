@@ -61,16 +61,11 @@ item "Fringe Quinoa" {
 
 ingredient "Fringe Quinoa" {
     group "grain"
-    from how="garden" id="Wool Camp Beds"
+    from how="garden"
     prepare "soak"
     raw-risk "food-poisoned"
 }
 
-find "Fringe Quinoa" {
-    location "The Isle"
-    hours 6 16
-    rule "settles-stomach"
-}
 
 item "Frost Potato" {
     rarity "common"
@@ -81,7 +76,7 @@ item "Frost Potato" {
 
 ingredient "Frost Potato" {
     group "grain"
-    from how="garden" id="Wool Camp Beds"
+    from how="garden"
     prepare "boil"
     raw-risk "food-poisoned"
 }
@@ -89,7 +84,7 @@ ingredient "Frost Potato" {
 find "Frost Potato" {
     location "The Isle"
     hours 6 16
-    rule "settles-stomach"
+    look-alike "Fringe Aconite" cooked-as="Aconite Stew" difficulty=760 chance=120 harm="poisoning" trained="The Frost Potato is a small brown tuber with a blunt crown. Fringe Aconite grows at the peat's wet edge under a blue hooded flower, and its finger-long tuber is narrow and sharply pointed."
 }
 
 item "Fringe Aconite" {
@@ -101,14 +96,8 @@ item "Fringe Aconite" {
 
 ingredient "Fringe Aconite" {
     group "grain"
-    from how="garden" id="Wool Camp Beds"
+    from how="garden"
     raw-risk "poisoning"
-}
-
-find "Fringe Aconite" {
-    location "The Isle"
-    hours 6 16
-    look-alike "Frost Potato" cooked-as="Aconite Stew" difficulty=760 chance=120 harm="poisoning" trained="The Frost Potato is a small brown tuber with a blunt crown. Fringe Aconite grows at the peat's wet edge under a blue hooded flower, and its finger-long tuber is narrow and sharply pointed."
 }
 
 item "Pan Bloom" {
@@ -120,11 +109,11 @@ item "Pan Bloom" {
 
 ingredient "Pan Bloom" {
     group "greens"
-    from how="forage" id="The Fields"
+    from how="forage" id="The Salt Fields"
 }
 
 find "Pan Bloom" {
-    location "The Fields"
+    location "The Salt Fields"
     hours 8 13
     rule "settles-stomach"
 }
@@ -138,11 +127,11 @@ item "Eye Shrimp" {
 
 ingredient "Eye Shrimp" {
     group "fish"
-    from how="forage" id="The Fields"
+    from how="forage" id="The Salt Fields"
 }
 
 find "Eye Shrimp" {
-    location "The Fields"
+    location "The Salt Fields"
     hours 8 13
     rule "settles-stomach"
 }
@@ -184,20 +173,12 @@ ingredient "Cold Flower" {
     from how="forage" id="The Isle"
 }
 
-find "Cold Flower" {
-    location "The Isle"
-    hours 7 10
-}
 
 ingredient "Isle Cushion Resin" {
     group "spice"
     from how="forage" id="The Isle"
 }
 
-find "Isle Cushion Resin" {
-    location "The Isle"
-    hours 8 16
-}
 
 fare-rule "Salt-Baked Viscacha" {
     rule "warms" amount=180 condition="warmed-through"
@@ -224,7 +205,7 @@ item "Quinoa Broth" {
 }
 
 dish "Quinoa Broth" {
-    savour "grains"
+    savour "grain"
     price 180000
 }
 
@@ -307,7 +288,7 @@ item "Salt-Baked Flamingo" {
 }
 
 dish "Salt-Baked Flamingo" {
-    savour "white-meat"
+    savour "red-meat"
     price 300000
 }
 
@@ -336,7 +317,7 @@ item "Eye Pupfish Fried Whole" {
 }
 
 dish "Eye Pupfish Fried Whole" {
-    savour "white-meat"
+    savour "fish"
     price 120000
 }
 
@@ -364,7 +345,7 @@ item "Salt Flatbread" {
 }
 
 dish "Salt Flatbread" {
-    savour "grains"
+    savour "grain"
     price 80000
     keeps #true
 }
@@ -391,11 +372,6 @@ creature-taste "Salt Cat" {
     note "A cat that has crossed the crust for its quarry pauses over the smell of viscacha meat, while pepper sends it back to the ridge."
 }
 
-creature-taste "Salt Puma" {
-    loves "Dried Llama" does="stops-to-eat"
-    hates "Isle Cushion Resin" does="driven-off"
-    note "The puma follows the smell of a llama laid across the Main Lane, while the resin smoke of the Isle drives it off the ridge."
-}
 
 gift-rule "Three at the Door" {
     welcome "curiosity" 0

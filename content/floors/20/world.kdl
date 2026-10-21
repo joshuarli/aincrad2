@@ -94,45 +94,6 @@ location "Dunstan's Crown" {
     respawn-per-hour 0
 }
 
-// The foot of a cork oak nobody ever stripped, so wide that a cart could turn in it and hollow from root to crown, opens on a room of arched roots with husks and old cork on its floor; every arch is barked and mossed but one, which is rubbed bare at the height of a pig's shoulder and a man's hip.
-location "Dunstan Oak" {
-    kind "labyrinth"
-    safe #false
-    level-min 22
-    level-max 23
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Dunstan Oak"
-}
-
-// A spiral of hatchet notches in the rotted wall of the hollow, a cork tread laid in each, with a corker's white figure painted beside the notches from one to nine, climbing; the white roots hang through the wall at the height of a hand and are gnawed at their ends.
-location "The Heartwood Stair" {
-    kind "labyrinth"
-    safe #false
-    level-min 22
-    level-max 23
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Heartwood Stair"
-}
-
-// A room of braided limbs under the roof of the oak with the light coming through the leaves, frost lying on the limbs in the shade of the crack, and the timbers of the stair out gnawed through in clean rings.
-location "The Crown Room" {
-    kind "labyrinth"
-    safe #false
-    level-min 22
-    level-max 23
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Crown Room"
-}
-
 edge "floor-20-route-0" {
     from "Escott's Stand"
     to "Lorimer's Corkyard"
@@ -205,30 +166,6 @@ edge "floor-20-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-20-level-1-stair" {
-    from "Dunstan Oak"
-    to "The Heartwood Stair"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-20-level-2-stair" {
-    from "The Crown Room"
-    to "The Heartwood Stair"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-20-level-3-stair" {
-    from "Dunstan's Crown"
-    to "The Crown Room"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "Escott's Stand" {
     group "Bark Mantis" count=1 weight=30
     group "Oak Hornet" count=1 weight=16
@@ -286,33 +223,5 @@ encounter-table "Quilter's Pound" {
     group "Leaf Mantis" count=1 weight=16
     group "Leaf Mantis" count=2 weight=8
     group "Twig Mantis" count=1 weight=20
-}
-
-encounter-table "Dunstan Oak" {
-    group "Oak Hornet" count=1 weight=23
-    group "Oak Hornet" count=2 weight=11
-    group "Gall Wasp" count=1 weight=20
-    group "Gall Wasp" count=2 weight=10
-    group "Acorn Jay" count=1 weight=23
-    group "Acorn Jay" count=2 weight=11
-}
-
-encounter-table "The Heartwood Stair" {
-    group "Timber Beaver" count=1 weight=26
-    group "Timber Beaver" count=2 weight=13
-    group "Gall Wasp" count=1 weight=16
-    group "Gall Wasp" count=2 weight=8
-    group "Leaf Mantis" count=1 weight=23
-    group "Leaf Mantis" count=2 weight=11
-}
-
-encounter-table "The Crown Room" {
-    group "Frost Cur" count=1 weight=23
-    group "Frost Cur" count=2 weight=11
-    group "Timber Beaver" count=1 weight=16
-    group "Timber Beaver" count=2 weight=8
-    group "Twig Mantis" count=1 weight=20
-    group "Leaf Mantis" count=1 weight=13
-    group "Leaf Mantis" count=2 weight=6
 }
 

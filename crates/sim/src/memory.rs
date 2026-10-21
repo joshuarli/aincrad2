@@ -709,8 +709,8 @@ fn book_def_backing(value: &a2_content::BookDef) -> u64 {
 }
 
 fn chest_def_backing(value: &a2_content::ChestDef) -> u64 {
-    let a2_content::ChestDef {id: _, name, location: _, describe, searching_min: _, book: _, key: _, gear: _, col: _} = value;
-    string_backing(name) + string_backing(describe)
+    let a2_content::ChestDef {id: _, name, location: _, describe, searching_min: _, book: _, key: _, gear: _, items, col: _} = value;
+    string_backing(name) + string_backing(describe) + vec_backing(items)
 }
 
 fn dwelling_def_backing(value: &a2_content::DwellingDef) -> u64 {

@@ -244,9 +244,13 @@ battle {
     }
 
     boss mirrors-boss="Gorley's Reeve" species="gorleys-reeve" sentinel="barrow-tallyman" {
-        phase below=1000 doctrine="gorleys-reeve-phase-1"
-        phase below=650 doctrine="gorleys-reeve-phase-2" adds=1 per=6
-        phase below=300 doctrine="gorleys-reeve-phase-3" status="berserk"
+        phase below=1000 doctrine="gorleys-reeve-phase-1" {
+        }
+        phase below=650 doctrine="gorleys-reeve-phase-2" {
+            reinforcement species="barrow-tallyman" count=1 per=6
+        }
+        phase below=300 doctrine="gorleys-reeve-phase-3" status="berserk" {
+        }
         pattern "The Short Count" tag="the-short-count"
         pattern "The Long Count" tag="the-long-count"
         pattern "The Full Reckoning" tag="the-full-reckoning"

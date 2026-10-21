@@ -60,7 +60,7 @@
       "breakable": [
         {
           "part": "left-eye",
-          "drop": null,
+          "drop": "sidewinder-s-horn-scale",
           "disables": []
         }
       ],
@@ -244,7 +244,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "dune-scorpion-s-sting",
           "disables": []
         }
       ],

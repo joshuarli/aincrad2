@@ -262,9 +262,13 @@ battle {
     }
 
     boss mirrors-boss="The Skipper" species="the-skipper" sentinel="gut-knife" {
-        phase below=1000 doctrine="the-skipper-phase-1" adds=2
-        phase below=650 doctrine="the-skipper-phase-2"
-        phase below=300 doctrine="the-skipper-phase-3"
+        phase below=1000 doctrine="the-skipper-phase-1" {
+            reinforcement species="gut-knife" count=2
+        }
+        phase below=650 doctrine="the-skipper-phase-2" {
+        }
+        phase below=300 doctrine="the-skipper-phase-3" {
+        }
         pattern "Anchor Swung" tag="anchor-swung"
         pattern "Anchor Dropped" tag="anchor-dropped"
         pattern "Anchor Weighed" tag="anchor-weighed"

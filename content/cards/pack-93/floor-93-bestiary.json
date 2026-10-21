@@ -501,6 +501,24 @@
         "rushed forward"
       ],
       "description": "The false account of a tame animal met with open hands; its lowering antlers resemble the straight rush."
+    },
+    {
+      "card": "game-species",
+      "id": "ride-giant",
+      "name": "Ride Giant",
+      "floor": 93
+    },
+    {
+      "card": "game-species",
+      "id": "bay-hound",
+      "name": "Bay Hound",
+      "floor": 93
+    },
+    {
+      "card": "game-species",
+      "id": "brook-otter",
+      "name": "Brook Otter",
+      "floor": 93
     }
   ]
 }

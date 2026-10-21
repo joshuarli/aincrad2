@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 33 gained are made, and the
+// How the shelf tools and plain gear that floor 33 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "smoke-dust-quill" {
@@ -12,7 +12,6 @@ recipe "smoke-dust-quill" {
     difficulty 380
     minutes 40
     fuel "fibre" 3
-    in-book "Pith and Pepper"
 }
 
 recipe "currant-gruel" {
@@ -25,7 +24,6 @@ recipe "currant-gruel" {
     ingredient-of "fruit" 1
     ingredient-of "grain" 1
     fuel "bone" 2
-    in-book "Pith and Pepper"
 }
 
 recipe "cedar-bark-antidote" {
@@ -38,7 +36,6 @@ recipe "cedar-bark-antidote" {
     ingredient-of "spice" 1
     ingredient-of "greens" 1
     fuel "bone" 1
-    in-book "Pith and Pepper"
 }
 
 recipe "pepper-resin-salve" {
@@ -51,7 +48,6 @@ recipe "pepper-resin-salve" {
     ingredient-of "spice" 1
     ingredient-of "greens" 1
     fuel "fibre" 1
-    in-book "Pith and Pepper"
 }
 
 recipe "cedar-chip-smudge" {
@@ -63,7 +59,6 @@ recipe "cedar-chip-smudge" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
-    in-book "Pith and Pepper"
 }
 
 recipe "bark-cord-throw-net" {
@@ -74,151 +69,5 @@ recipe "bark-cord-throw-net" {
     difficulty 400
     minutes 60
     fuel "fibre" 10
-    in-book "Bark Cloth and Moss Felt"
-}
-
-recipe "make-stream-pine-maul" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Stream-Pine Maul" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Pine and Cedar Work"
-}
-
-recipe "make-splitters-greataxe" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Splitter's Greataxe" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Pine and Cedar Work"
-}
-
-recipe "make-yard-hand-axe" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Yard Hand-Axe" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Pine and Cedar Work"
-}
-
-recipe "make-hooked-point-brush-hook" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Hooked-Point Brush Hook" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Pine and Cedar Work"
-}
-
-recipe "make-curved-cane-knife" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Curved Cane Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Pine and Cedar Work"
-}
-
-recipe "make-steel-shod-spear" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Steel-Shod Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Pine and Cedar Work"
-}
-
-recipe "make-dressers-froe" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Dresser's Froe" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Pine and Cedar Work"
-}
-
-recipe "make-moss-quilted-bark-sleeves" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Moss-Quilted Bark Sleeves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Bark Cloth and Moss Felt"
-}
-
-recipe "make-pigskin-gaiters" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Pigskin Gaiters" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Bark Cloth and Moss Felt"
-}
-
-pages "Bark Cloth and Moss Felt" {
-    teaches "bark-cord-throw-net"
-    teaches "make-moss-quilted-bark-sleeves"
-    teaches "make-pigskin-gaiters"
-}
-
-pages "Pine and Cedar Work" {
-    teaches "make-stream-pine-maul"
-    teaches "make-splitters-greataxe"
-    teaches "make-yard-hand-axe"
-    teaches "make-hooked-point-brush-hook"
-    teaches "make-curved-cane-knife"
-    teaches "make-steel-shod-spear"
-    teaches "make-dressers-froe"
-}
-
-pages "Pith and Pepper" {
-    teaches "smoke-dust-quill"
-    teaches "currant-gruel"
-    teaches "cedar-bark-antidote"
-    teaches "pepper-resin-salve"
-    teaches "cedar-chip-smudge"
 }
 

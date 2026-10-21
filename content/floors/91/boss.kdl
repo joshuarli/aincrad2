@@ -1,0 +1,244 @@
+// Imported from content cards.
+// The Head Drover, lord of floor 91. The drover over every drover of the farm, grey at the muzzle, with its keys on his belt and a goad as long as a boat-hook. Its iron shoe is ringed with notches.
+
+world {
+    pattern "The Yard" {
+    }
+
+    pattern "The Headland" {
+    }
+
+    pattern "The Gate" {
+    }
+
+    pattern "The Dropped Goad" {
+    }
+
+    boss "The Head Drover" {
+        location "The Granary Yard"
+        sentinel "Plough Team"
+        reward "The Head Drover's Keys"
+        recommended-power 38400
+        xp 168830850
+        col 5994890
+        raid-min-level 96
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Yard" hp=7257
+        phase 2 below-hp=650 pattern="The Headland" hp=7257
+        phase 3 below-hp=300 pattern="The Gate" hp=6220
+    }
+}
+
+battle {
+    cue "head-drover-goad-points"
+    cue "head-drover-grips-yoke-bar"
+    cue "head-drover-bar-levels"
+    cue "head-drover-goad-falls"
+
+    // He points at a fighter; the beast he chooses goes for that one.
+    ability "head-drover-pointing-call" tags="melee utility blunt natural the-yard" {
+        intent "defense"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=3
+        telegraph at=0 cue="head-drover-goad-points" specificity=1
+        cooldown 90
+    }
+
+    // The Head Drover keeps the team moving at the fighter he points out.
+    ability "head-drover-yard-herd-call" tags="melee utility blunt natural the-yard" {
+        intent "defense"
+        phases startup=10 resolve=1 recovery=16
+        cost stamina=4
+        telegraph at=0 cue="head-drover-goad-points" specificity=2
+        cooldown 120
+    }
+
+    // The hounds go for the fighter named by the goad.
+    ability "head-drover-hound-direct" tags="melee utility blunt natural the-yard" {
+        intent "defense"
+        phases startup=10 resolve=1 recovery=16
+        cost stamina=4
+        telegraph at=0 cue="head-drover-goad-points" specificity=2
+        cooldown 120
+    }
+
+    // He takes the broken yoke-bar in both hands.
+    ability "head-drover-yoke-grip" tags="melee utility blunt natural the-headland" {
+        intent "defense"
+        phases startup=10 resolve=1 recovery=16
+        cost stamina=5
+        telegraph at=0 cue="head-drover-grips-yoke-bar" specificity=2
+        cooldown 120
+    }
+
+    // He drives the yoke-bar down the rut the oxen walked, sweeping the length of the yard.
+    ability "head-drover-yoke-bar-drive" tags="melee heavy blunt area natural the-headland" {
+        intent "damage" "area"
+        phases startup=24 resolve=2 recovery=32
+        cost stamina=18
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=65
+            }
+        }
+        telegraph at=0 cue="head-drover-grips-yoke-bar" specificity=1
+        telegraph at=16 cue="head-drover-bar-levels" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The yoke-bar cuts a line across the Granary Yard as he drives it along the rut.
+    ability "head-drover-rut-sweep" tags="melee area blunt natural the-headland" {
+        intent "damage" "area"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="head-drover-bar-levels" specificity=2
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // He lets the goad fall to the clay, the evening call that brings in whatever the yard still holds.
+    ability "head-drover-dropped-goad" tags="melee utility blunt natural the-gate" {
+        intent "defense"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=3
+        telegraph at=0 cue="head-drover-goad-falls" specificity=1
+        cooldown 90
+    }
+
+    // The stalls and pens along the walls stand open as the yard fills.
+    ability "head-drover-open-stalls" tags="melee utility blunt natural the-gate" {
+        intent "defense"
+        phases startup=10 resolve=1 recovery=16
+        cost stamina=4
+        telegraph at=0 cue="head-drover-goad-falls" specificity=2
+        cooldown 120
+    }
+
+    // The raid thinks a dropped goad means the herd is lost, but the evening call brings the yard in.
+    ability "head-drover-goad-drop-ruse" tags="melee utility blunt natural the-dropped-goad" {
+        intent "defense"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=3
+        telegraph at=0 cue="head-drover-goad-points" specificity=1
+        cooldown 90
+    }
+
+    equipment "the-head-drover-goad" slot="jaws" natural=#true {
+        weapon family="elder-staff" power=7 channel="blunt" penetration=170 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "head-drover-pointing-call"
+        grants "head-drover-yard-herd-call"
+        grants "head-drover-hound-direct"
+        grants "head-drover-yoke-grip"
+        grants "head-drover-yoke-bar-drive"
+        grants "head-drover-rut-sweep"
+        grants "head-drover-dropped-goad"
+        grants "head-drover-open-stalls"
+        grants "head-drover-goad-drop-ruse"
+    }
+
+    equipment "the-head-drover-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    // The point of the goad marks the beast he sends. When he grips the broken yoke-bar, he is about to drive it along the rut; the keys ring when he walks.
+    species "the-head-drover" body="humanoid" doctrine="captain" bulk=12000 tags="humanoid boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 12
+        attribute "endurance" 20
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-head-drover-goad"
+        natural "the-head-drover-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // He holds still and points. The Plough Team, Bell Hounds and Hurdle Kobold go for the fighter he names.
+    doctrine "the-head-drover-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="head-drover-pointing-call" target="highest(threat)"
+        rule do="head-drover-yard-herd-call" target="highest(threat)"
+        rule do="head-drover-hound-direct" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // With the team down, he grips the broken yoke-bar in both hands and drives it along the furrow the oxen walked.
+    doctrine "the-head-drover-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="head-drover-yoke-bar-drive"
+        rule do="head-drover-rut-sweep"
+        rule do="head-drover-yoke-grip" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // He lets the goad fall. It is the evening call, and everything the yard still holds comes in at once.
+    doctrine "the-head-drover-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="head-drover-dropped-goad" target="highest(threat)"
+        rule do="head-drover-open-stalls" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Head Drover" species="the-head-drover" sentinel="plough-team" {
+        phase below=1000 doctrine="the-head-drover-phase-1" {
+            reinforcement species="plough-team" count=1
+            reinforcement species="bell-hound" count=1
+            reinforcement species="hurdle-kobold" count=1
+        }
+        phase below=650 doctrine="the-head-drover-phase-2" {
+        }
+        phase below=300 doctrine="the-head-drover-phase-3" {
+        }
+        pattern "The Yard" tag="the-yard"
+        pattern "The Headland" tag="the-headland"
+        pattern "The Gate" tag="the-gate"
+        pattern "The Dropped Goad" tag="the-dropped-goad"
+    }
+}
+
+text {
+    term "cue" "head-drover-goad-points" "the point of the goad settling on a fighter"
+    term "cue" "head-drover-grips-yoke-bar" "hands closing on the broken yoke bar"
+    term "cue" "head-drover-bar-levels" "the bar leveling along the rut"
+    term "cue" "head-drover-goad-falls" "the goad falling to the clay"
+    term "ability" "head-drover-pointing-call" "pointing call"
+    term "ability" "head-drover-yard-herd-call" "yard herd call"
+    term "ability" "head-drover-hound-direct" "hound direction"
+    term "ability" "head-drover-yoke-grip" "grip the yoke bar"
+    term "ability" "head-drover-yoke-bar-drive" "yoke bar drive"
+    term "ability" "head-drover-rut-sweep" "sweep along the rut"
+    term "ability" "head-drover-dropped-goad" "dropped goad"
+    term "ability" "head-drover-open-stalls" "open stalls"
+    term "ability" "head-drover-goad-drop-ruse" "goad drop"
+    term "equipment" "the-head-drover-goad" "boat-hook goad"
+    term "species" "the-head-drover" "the head drover" plural="head drovers"
+}

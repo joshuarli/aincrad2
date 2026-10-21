@@ -278,9 +278,13 @@ battle {
     }
 
     boss mirrors-boss="The Bloom Master" species="bloom-master" sentinel="bloom-hammerer" {
-        phase below=1000 doctrine="bloom-master-phase-1"
-        phase below=650 doctrine="bloom-master-phase-2"
-        phase below=300 doctrine="bloom-master-phase-3" adds=1
+        phase below=1000 doctrine="bloom-master-phase-1" {
+        }
+        phase below=650 doctrine="bloom-master-phase-2" {
+        }
+        phase below=300 doctrine="bloom-master-phase-3" {
+            reinforcement species="bloom-hammerer" count=1
+        }
         pattern "Banked" tag="banked"
         pattern "Blast" tag="blast"
         pattern "Tapping" tag="tapping"

@@ -1,0 +1,148 @@
+// Imported from content cards.
+// Head Parker, the field boss of floor 93, whose fall opens the way into its labyrinth. The park's head keeper is a giant bent by years of mending its rails. He stands by the Close Pale and turns a fence rail into a sweeping blow or a thrown spear.
+
+world {
+    pattern "The Mending" {
+    }
+
+    pattern "The Throw" {
+    }
+
+    pattern "The Back Turned" {
+    }
+
+    monster "Head Parker" {
+        level 96
+        col-min 0
+        col-max 0
+    }
+
+    boss "Head Parker" {
+        location "The Close"
+        sentinel "Head Parker"
+        reward "Head Parker Notch-End"
+        recommended-power 11640
+        xp 194155450
+        col 2643750
+        raid-min-level 96
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Mending" hp=2772
+        phase 2 below-hp=450 pattern="The Throw" hp=2268
+    }
+}
+
+battle {
+    cue "head-parker-rail-level"
+
+    // The rail he is setting swings through the Close with its end at the party.
+    ability "head-parker-mending-sweep" tags="melee area blunt natural the-mending" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=32
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1800 accuracy=2 channel="blunt"
+        telegraph at=0 cue="head-parker-rail-level" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // He sights along the rail's notch and throws it the length of the Close.
+    ability "head-parker-notched-throw" tags="melee heavy pointed natural the-throw" {
+        intent "damage" "single"
+        phases startup=30 resolve=1 recovery=38
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=3 channel="pierce"
+        telegraph at=0 cue="head-parker-rail-level" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+        aimable
+    }
+
+    // The false account of a keeper turning his back while he measures the rail; the tell resembles the mending stroke.
+    ability "head-parker-back-turned" tags="melee skill blunt natural the-back-turned" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1000 channel="blunt"
+        telegraph at=0 cue="head-parker-rail-level" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "head-parker-fence-rail" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="staff" power=6 channel="blunt" penetration=180 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "head-parker-mending-sweep"
+        grants "head-parker-notched-throw"
+        grants "head-parker-back-turned"
+    }
+
+    equipment "head-parker-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // He sights along a rail's notch, holding it level at the shoulder before the throw.
+    species "head-parker" body="giant" doctrine="warden" bulk=4200 tags="giant boss fieldboss" mirrors-monster="Head Parker" {
+        attribute "might" 19
+        attribute "agility" 12
+        attribute "endurance" 19
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "head-parker-hide"
+        carries "head-parker-fence-rail"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Sets one rail and strikes another home with a measured swing across the Close Pale.
+    doctrine "head-parker-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="head-parker-mending-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Takes rails from the stack and throws them along the Gate Ride.
+    doctrine "head-parker-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="head-parker-notched-throw" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Head Parker" species="head-parker" sentinel="head-parker" {
+        phase below=1000 doctrine="head-parker-phase-1" {
+        }
+        phase below=450 doctrine="head-parker-phase-2" {
+        }
+        pattern "The Mending" tag="the-mending"
+        pattern "The Throw" tag="the-throw"
+        pattern "The Back Turned" tag="the-back-turned"
+        drop part="right-arm" item="Head Parker Notch-End"
+    }
+}
+
+text {
+    term "cue" "head-parker-rail-level" "the rail held level as he sets it"
+    term "ability" "head-parker-mending-sweep" "the mending sweep"
+    term "ability" "head-parker-notched-throw" "the notched rail throw"
+    term "ability" "head-parker-back-turned" "the back-turned story"
+    term "equipment" "head-parker-fence-rail" "fence rail"
+    term "species" "head-parker" "head parker" plural="head parkers"
+}

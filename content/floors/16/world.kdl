@@ -93,45 +93,6 @@ location "Pargeter's Bay" {
     respawn-per-hour 0
 }
 
-// Long halls of slatted bins stand in rows on the first lofts of the Great Granary, empty and crusted with chaff, with a hatch in the boards between every two rows and every hatch looking the same as the next.
-location "The Bin Lofts" {
-    kind "labyrinth"
-    safe #false
-    level-min 17
-    level-max 18
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Bin Lofts"
-}
-
-// Sacks stand in stacks to the rafters on bare boards, their hemp gone grey and split along the seams, with the dust that lies between the stacks as soft as flour and a draught that moves it.
-location "The Sack Lofts" {
-    kind "labyrinth"
-    safe #false
-    level-min 17
-    level-max 18
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Sack Lofts"
-}
-
-// The roof boards are crusted white and hung with lime rods the length of a finger, water falls from them a drop at a time into crusted pans, and the air is cold and does not move; bats hang in the rafters over the stair.
-location "The Drip Lofts" {
-    kind "labyrinth"
-    safe #false
-    level-min 17
-    level-max 18
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Drip Lofts"
-}
-
 edge "floor-16-route-0" {
     from "Kemble"
     to "Tasker's Mills"
@@ -204,30 +165,6 @@ edge "floor-16-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-16-level-1-stair" {
-    from "The Bin Lofts"
-    to "The Sack Lofts"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-16-level-2-stair" {
-    from "The Drip Lofts"
-    to "The Sack Lofts"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-16-level-3-stair" {
-    from "Pargeter's Bay"
-    to "The Drip Lofts"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "Tasker's Mills" {
     group "Locust" count=1 weight=30
     group "Wheat Scarecrow" count=1 weight=25
@@ -272,27 +209,5 @@ encounter-table "The Ground Floor" {
     group "Granary Rat" count=4 weight=18
     group "Stubble Goat" count=1 weight=30
     group "Stubble Goat" count=2 weight=15
-}
-
-encounter-table "The Bin Lofts" {
-    group "Granary Rat" count=3 weight=33
-    group "Granary Rat" count=4 weight=16
-    group "Thresher Hob" count=1 weight=50
-}
-
-encounter-table "The Sack Lofts" {
-    group "Locust" count=1 weight=40
-    group "Barn Owl" count=1 weight=23
-    group "Barn Owl" count=2 weight=11
-    group "Granary Rat" count=3 weight=16
-    group "Granary Rat" count=4 weight=8
-}
-
-encounter-table "The Drip Lofts" {
-    group "Rafter Bat" count=2 weight=26
-    group "Rafter Bat" count=3 weight=13
-    group "Crust Beetle" count=1 weight=23
-    group "Crust Beetle" count=2 weight=11
-    group "Barn Owl" count=1 weight=25
 }
 

@@ -60,7 +60,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "creek-crocodile-s-scute",
           "disables": []
         }
       ],
@@ -151,7 +151,7 @@
       "breakable": [
         {
           "part": "left-foreleg",
-          "drop": null,
+          "drop": "creek-tiger-s-claw",
           "disables": []
         }
       ],
@@ -241,7 +241,7 @@
       "breakable": [
         {
           "part": "left-hand",
-          "drop": null,
+          "drop": "net-fisher-s-weight-bead",
           "disables": []
         }
       ],
@@ -330,7 +330,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "creek-spearman-s-barb",
           "disables": []
         }
       ],
@@ -421,7 +421,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "tide-snake-s-skin",
           "disables": []
         }
       ],
@@ -511,7 +511,7 @@
       "breakable": [
         {
           "part": "forelegs",
-          "drop": null,
+          "drop": "mangrove-crab-s-claw",
           "disables": []
         }
       ],
@@ -687,7 +687,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "upland-hound-s-tooth",
           "disables": []
         }
       ],

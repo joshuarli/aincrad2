@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 86 gained are made, and the
+// How the shelf tools and plain gear that floor 86 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "resin-seal-dressing" {
@@ -13,7 +13,6 @@ recipe "resin-seal-dressing" {
     minutes 45
     fuel "fibre" 6
     fuel "wood" 2
-    in-book "Steep and Strain"
 }
 
 recipe "sick-room-nest-broth" {
@@ -25,7 +24,6 @@ recipe "sick-room-nest-broth" {
     minutes 80
     ingredient-of "sweet" 1
     fuel "bone" 2
-    in-book "Steep and Strain"
 }
 
 recipe "resin-needle-steep" {
@@ -37,7 +35,6 @@ recipe "resin-needle-steep" {
     minutes 60
     ingredient-of "greens" 1
     fuel "wood" 1
-    in-book "Steep and Strain"
 }
 
 recipe "needle-tip-tonic" {
@@ -49,7 +46,6 @@ recipe "needle-tip-tonic" {
     minutes 70
     ingredient-of "greens" 2
     fuel "bone" 1
-    in-book "Steep and Strain"
 }
 
 recipe "resin-smoke-pot" {
@@ -61,7 +57,6 @@ recipe "resin-smoke-pot" {
     minutes 40
     fuel "wood" 5
     part "pot" 1
-    in-book "Steep and Strain"
 }
 
 recipe "hair-cord-hoop-net" {
@@ -72,79 +67,5 @@ recipe "hair-cord-hoop-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
-    in-book "Felt and Plate"
-}
-
-recipe "make-bristlecone-shaft-spear" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Bristlecone Shaft Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Ring and Plank"
-}
-
-recipe "make-cutters-yard-adze" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Cutters' Yard Adze" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Ring and Plank"
-}
-
-recipe "make-resin-gloved-deer-hide-sleeves" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Resin-Gloved Deer-Hide Sleeves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Felt and Plate"
-}
-
-recipe "make-felt-lined-hide-gaiters" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Felt-Lined Hide Gaiters" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Felt and Plate"
-}
-
-pages "Felt and Plate" {
-    teaches "hair-cord-hoop-net"
-    teaches "make-resin-gloved-deer-hide-sleeves"
-    teaches "make-felt-lined-hide-gaiters"
-}
-
-pages "Ring and Plank" {
-    teaches "make-bristlecone-shaft-spear"
-    teaches "make-cutters-yard-adze"
-}
-
-pages "Steep and Strain" {
-    teaches "resin-seal-dressing"
-    teaches "sick-room-nest-broth"
-    teaches "resin-needle-steep"
-    teaches "needle-tip-tonic"
-    teaches "resin-smoke-pot"
 }
 

@@ -278,9 +278,13 @@ battle {
     }
 
     boss mirrors-boss="Sootwick The Lamp Lord" species="sootwick-the-lamp-lord" sentinel="door-kobold" {
-        phase below=1000 doctrine="sootwick-the-lamp-lord-phase-1" adds=1 per=6
-        phase below=650 doctrine="sootwick-the-lamp-lord-phase-2"
-        phase below=300 doctrine="sootwick-the-lamp-lord-phase-3"
+        phase below=1000 doctrine="sootwick-the-lamp-lord-phase-1" {
+            reinforcement species="door-kobold" count=1 per=6
+        }
+        phase below=650 doctrine="sootwick-the-lamp-lord-phase-2" {
+        }
+        phase below=300 doctrine="sootwick-the-lamp-lord-phase-3" {
+        }
         pattern "Full Lamps" tag="full-lamps"
         pattern "Snuffing" tag="snuffing"
         pattern "Dark Gallery" tag="dark-gallery"

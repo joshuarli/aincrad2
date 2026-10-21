@@ -4,6 +4,99 @@ pack "world"
 // The labyrinth of floor 18 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// Vaulted rooms of fired-clay tanks sunk in the floors, every wall furred white to the vault where salt creeps up the damp, and pale bats hanging in rows from the ribs of the roof.
+location "The Brine Cellars" {
+    kind "labyrinth"
+    safe #false
+    level-min 19
+    level-max 20
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Brine Cellars"
+}
+
+// Three halls of empty hooks stand in rows with every window stuffed with reed but one, where a thin whistle comes through, and the shadows of the hooks fall on the wall in rows; on the landings between the halls the wind has packed beech leaves in banks that never dry.
+location "The Long Racks" {
+    kind "labyrinth"
+    safe #false
+    level-min 19
+    level-max 20
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Long Racks"
+}
+
+// Drying frames stand in rows under louvres that lay bars of glare across the boards, and two polished grooves run from the hoist to every frame where the barrows went, the whole loft bright and dry after the cellars below.
+location "The Sun Lofts" {
+    kind "labyrinth"
+    safe #false
+    level-min 19
+    level-max 20
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Sun Lofts"
+}
+
+edge "floor-18-level-1-stair" {
+    from "The Brine Cellars"
+    to "The Long Racks"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-18-level-2-stair" {
+    from "The Long Racks"
+    to "The Sun Lofts"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-18-level-3-stair" {
+    from "The Sun Lofts"
+    to "The Drying Floor"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Brine Cellars" {
+    group "Pallid Bat" count=1 weight=20
+    group "Pallid Bat" count=2 weight=13
+    group "Pallid Bat" count=3 weight=6
+    group "Litter Spider" count=1 weight=20
+    group "Litter Spider" count=2 weight=10
+    group "Pan Beetle" count=1 weight=20
+    group "Pan Beetle" count=2 weight=10
+}
+
+encounter-table "The Long Racks" {
+    group "Pallid Bat" count=1 weight=15
+    group "Pallid Bat" count=2 weight=10
+    group "Pallid Bat" count=3 weight=5
+    group "Litter Spider" count=1 weight=23
+    group "Litter Spider" count=2 weight=11
+    group "Salt Gull" count=1 weight=13
+    group "Salt Gull" count=2 weight=6
+    group "Lake Raven" count=1 weight=15
+}
+
+encounter-table "The Sun Lofts" {
+    group "Glare Lizard" count=1 weight=26
+    group "Glare Lizard" count=2 weight=13
+    group "Litter Spider" count=1 weight=20
+    group "Litter Spider" count=2 weight=10
+    group "Pallid Bat" count=1 weight=20
+    group "Pallid Bat" count=2 weight=10
+}
+
 labyrinth "The Brine Cellars" {
     entrance "floor-18-labyrinth-door"
     level "The Brine Cellars" stair="floor-18-level-1-stair" difficulty=500 barred-by="Pan Scorpion" {

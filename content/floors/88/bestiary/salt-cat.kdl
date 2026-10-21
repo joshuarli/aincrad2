@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Salt Cat. A fox-sized cat the color of the crust, with grey ear tips, living among the ridges around the Isle. It crosses bare salt at noon, when its shadow is too small to show, and takes the nearest warm thing before slipping back to the ridge.
+
+world {
+    monster "Salt Cat" {
+        level 94
+        col-min 778368
+        col-max 859060
+        drop "Salt Cat's Pelt" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "salt-cat-seams-stop"
+    cue "salt-cat-no-shadow-at-noon"
+    cue "salt-cat-paw-turns"
+
+    // The Salt Cat crosses open crust at noon, when the sun leaves its shadow no wider than a foot, and lands on the nearest fighter.
+    ability "salt-cat-shadowless-leap" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=36
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="salt-cat-seams-stop" specificity=1
+        telegraph at=18 cue="salt-cat-no-shadow-at-noon" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // A short rake with the pale claws, struck while the cat is beside a ridge.
+    ability "salt-cat-ridge-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1550 accuracy=2 channel="slash"
+        telegraph at=0 cue="salt-cat-paw-turns" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+        aimable
+    }
+
+    equipment "salt-cat-claws" slot="jaws" natural=#true {
+        weapon family="cat-claws" power=4 channel="slash" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "salt-cat-shadowless-leap"
+        grants "salt-cat-ridge-rake"
+    }
+
+    equipment "salt-cat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // At noon, look for the ridge-foot seams that stop where a shadow should be; the cat comes from that blank patch, leaps once, then leaves when hurt.
+    species "salt-cat" body="quadruped" doctrine="stalk" bulk=360 tags="cat quadruped ambusher" mirrors-monster="Salt Cat" {
+        attribute "might" 12
+        attribute "agility" 19
+        attribute "endurance" 12
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "salt-cat-claws"
+        natural "salt-cat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "salt-cat-seams-stop" "the hairline seams stopping beside a ridge"
+    term "cue" "salt-cat-no-shadow-at-noon" "a pale shape crossing the crust without a shadow"
+    term "cue" "salt-cat-paw-turns" "a pale paw turning at the ridge-foot"
+    term "ability" "salt-cat-shadowless-leap" "the shadowless leap"
+    term "ability" "salt-cat-ridge-rake" "the ridge rake"
+    term "equipment" "salt-cat-claws" "short pale claws"
+    term "species" "salt-cat" "salt cat" plural="salt cats"
+}

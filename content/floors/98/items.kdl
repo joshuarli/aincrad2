@@ -53,13 +53,13 @@ world {
         group "red-meat"
         from how="shop" id="feeding-house-grocer"
     }
-    item "Salt Boar" {
+    item "Ham-Loft Salt Boar" {
         rarity "common"
         kind "ingredient"
         buy-price 164000
         sell-price 41000
     }
-    ingredient "Salt Boar" {
+    ingredient "Ham-Loft Salt Boar" {
         group "red-meat"
         from how="shop" id="feeding-house-grocer"
     }
@@ -103,5 +103,15 @@ world {
         kind "material"
         buy-price 0
         sell-price 70000
+    }
+
+    item "Leather Apron over Felt" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "torso"
+        defense 39
+        durability 520
+        buy-price 0
+        sell-price 0
     }
 }

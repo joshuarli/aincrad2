@@ -263,9 +263,13 @@ battle {
     }
 
     boss mirrors-boss="Ghorran The Pillar Ram" species="ghorran-the-pillar-ram" sentinel="ledge-ram" {
-        phase below=1000 doctrine="ghorran-the-pillar-ram-phase-1"
-        phase below=650 doctrine="ghorran-the-pillar-ram-phase-2"
-        phase below=300 doctrine="ghorran-the-pillar-ram-phase-3" adds=2
+        phase below=1000 doctrine="ghorran-the-pillar-ram-phase-1" {
+        }
+        phase below=650 doctrine="ghorran-the-pillar-ram-phase-2" {
+        }
+        phase below=300 doctrine="ghorran-the-pillar-ram-phase-3" {
+            reinforcement species="ledge-ram" count=2
+        }
         pattern "The Held Ground" tag="the-held-ground"
         pattern "The Run (Ghorran The Pillar Ram)" tag="the-run-ghorran-the-pillar-ram"
         pattern "The Leap" tag="the-leap"

@@ -4,9 +4,9 @@ A numbered walk through nine woods of the castle, planted close beside a warm br
 shed of climbers at the foot of a house of pressed leaves. A plain floor of the Crown: nothing here follows a party, and the
 danger is a name on a stake that has stopped being true of what stands beside it.
 
-This book comes before the floor's content: there is no directory for floor 94 in the tree and `content/pack.kdl` does not list
-it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md); the words, cards
-and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's words, cards and KDL live in `content/floors/94/` and `content/cards/pack-94/`. Runtime `content/pack.kdl` leaves
+floor 94 unlisted. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md);
+this page keeps the design reasons they do not state.
 
 ## The country
 

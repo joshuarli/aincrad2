@@ -6,9 +6,9 @@ bosses, and each fights from the part of the house it was kept for, so what the 
 acid, falling glass and cold. The open ground outside the house is clipped box and turf with nothing in flower on it,
 and nothing fights there. What the floor shows of the one above is cold iron and straw.
 
-This book comes before the floor's content: there is no directory for floor 95 in the tree and `content/pack.kdl` does
-not list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md);
-the words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's words, cards and KDL live in `content/floors/95/` and `content/cards/pack-95/`. Runtime `content/pack.kdl` leaves
+floor 95 unlisted. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md);
+this page keeps the design reasons they do not state.
 
 ## The country
 

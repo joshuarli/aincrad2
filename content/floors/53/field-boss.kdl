@@ -171,8 +171,11 @@ battle {
     }
 
     boss mirrors-boss="Crest Cat" species="crest-cat" sentinel="carcass-hawk" {
-        phase below=1000 doctrine="crest-cat-phase-1"
-        phase below=450 doctrine="crest-cat-phase-2" adds=1
+        phase below=1000 doctrine="crest-cat-phase-1" {
+        }
+        phase below=450 doctrine="crest-cat-phase-2" {
+            reinforcement species="carcass-hawk" count=1
+        }
         pattern "On the Crest" tag="on-the-crest"
         pattern "Down the Slope" tag="down-the-slope"
         pattern "The First Rank Leap" tag="the-first-rank-leap"

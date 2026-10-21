@@ -263,9 +263,13 @@ battle {
     }
 
     boss mirrors-boss="Noon Monitor" species="noon-monitor" sentinel="salt-gull" {
-        phase below=1000 doctrine="noon-monitor-phase-1"
-        phase below=650 doctrine="noon-monitor-phase-2" adds=1 per=5 status="hasted"
-        phase below=300 doctrine="noon-monitor-phase-3"
+        phase below=1000 doctrine="noon-monitor-phase-1" {
+        }
+        phase below=650 doctrine="noon-monitor-phase-2" status="hasted" {
+            reinforcement species="salt-gull" count=1 per=5
+        }
+        phase below=300 doctrine="noon-monitor-phase-3" {
+        }
         pattern "The Cold Tiles" tag="the-cold-tiles"
         pattern "The Lit Slab" tag="the-lit-slab"
         pattern "The Long Turn" tag="the-long-turn"

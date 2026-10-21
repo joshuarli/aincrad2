@@ -178,8 +178,11 @@ battle {
     }
 
     boss mirrors-boss="The Long Lid" species="the-long-lid" sentinel="lip-caller" {
-        phase below=1000 doctrine="the-long-lid-phase-1"
-        phase below=450 doctrine="the-long-lid-phase-2" adds=2
+        phase below=1000 doctrine="the-long-lid-phase-1" {
+        }
+        phase below=450 doctrine="the-long-lid-phase-2" {
+            reinforcement species="lip-caller" count=2
+        }
         pattern "Firm" tag="firm"
         pattern "Tilting" tag="tilting"
         pattern "The Solid Crossing" tag="the-solid-crossing"

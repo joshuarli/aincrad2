@@ -150,7 +150,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "dairy-bull-s-nose-ring",
           "disables": []
         }
       ],
@@ -240,7 +240,7 @@
       "breakable": [
         {
           "part": "horns",
-          "drop": null,
+          "drop": "high-goat-s-boss-horn",
           "disables": []
         }
       ],
@@ -505,7 +505,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "cave-marten-s-black-pelt",
           "disables": []
         }
       ],
@@ -773,7 +773,7 @@
       "breakable": [
         {
           "part": "shell",
-          "drop": null,
+          "drop": "rind-mite-s-rind-plate",
           "disables": []
         }
       ],

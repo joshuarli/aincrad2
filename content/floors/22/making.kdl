@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 22 gained are made, and the
+// How the shelf tools and plain gear that floor 22 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "smokehouse-broth" {
@@ -14,7 +14,6 @@ recipe "smokehouse-broth" {
     ingredient-of "fish" 1
     ingredient-of "greens" 1
     fuel "wood" 1
-    in-book "Spruce and Cranberry"
 }
 
 recipe "dill-antidote" {
@@ -27,7 +26,6 @@ recipe "dill-antidote" {
     ingredient "Vinegar" 1
     ingredient-of "greens" 2
     fuel "wood" 1
-    in-book "Spruce and Cranberry"
 }
 
 recipe "cranberry-tonic" {
@@ -40,7 +38,6 @@ recipe "cranberry-tonic" {
     ingredient-of "fruit" 1
     ingredient-of "spice" 2
     fuel "wood" 1
-    in-book "Spruce and Cranberry"
 }
 
 recipe "kept-lamp-cordial" {
@@ -53,7 +50,6 @@ recipe "kept-lamp-cordial" {
     ingredient-of "fruit" 2
     ingredient "Sugar" 1
     fuel "wood" 1
-    in-book "Spruce and Cranberry"
 }
 
 recipe "lostnet-cast-net" {
@@ -64,7 +60,6 @@ recipe "lostnet-cast-net" {
     difficulty 400
     minutes 60
     fuel "fibre" 10
-    in-book "Smoked Leather"
 }
 
 recipe "smokehouse-smudge-pot" {
@@ -76,167 +71,5 @@ recipe "smokehouse-smudge-pot" {
     minutes 40
     fuel "wood" 5
     part "pot" 1
-    in-book "Spruce and Cranberry"
-}
-
-recipe "make-jetty-fish-spear" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Jetty Fish Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "A Needle from the Bloom"
-}
-
-recipe "make-carters-boat-hook" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Carter's Boat-Hook" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "A Needle from the Bloom"
-}
-
-recipe "make-haulers-hand-axe" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Hauler's Hand-Axe" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "A Needle from the Bloom"
-}
-
-recipe "make-smokehouse-bark-knife" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Smokehouse Bark Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "grip" 1
-    in-book "A Needle from the Bloom"
-}
-
-recipe "make-rope-team-maul" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Rope-Team Maul" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "A Needle from the Bloom"
-}
-
-recipe "make-juniper-quarterstaff" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Juniper Quarterstaff" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "A Needle from the Bloom"
-}
-
-recipe "make-lostnet-twine-needle" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Lostnet Twine-Needle" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "grip" 1
-    in-book "A Needle from the Bloom"
-}
-
-recipe "make-raft-pole-cudgel" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Raft-Pole Cudgel" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "A Needle from the Bloom"
-}
-
-recipe "make-felt-lined-bracers" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Felt-Lined Bracers" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Smoked Leather"
-}
-
-recipe "make-birch-bark-gaiters" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Birch-Bark Gaiters" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Smoked Leather"
-}
-
-pages "A Needle from the Bloom" {
-    teaches "make-jetty-fish-spear"
-    teaches "make-carters-boat-hook"
-    teaches "make-haulers-hand-axe"
-    teaches "make-smokehouse-bark-knife"
-    teaches "make-rope-team-maul"
-    teaches "make-juniper-quarterstaff"
-    teaches "make-lostnet-twine-needle"
-    teaches "make-raft-pole-cudgel"
-}
-
-pages "Smoked Leather" {
-    teaches "lostnet-cast-net"
-    teaches "make-felt-lined-bracers"
-    teaches "make-birch-bark-gaiters"
-}
-
-pages "Spruce and Cranberry" {
-    teaches "smokehouse-broth"
-    teaches "dill-antidote"
-    teaches "cranberry-tonic"
-    teaches "kept-lamp-cordial"
-    teaches "smokehouse-smudge-pot"
 }
 

@@ -193,8 +193,11 @@ battle {
     }
 
     boss mirrors-boss="Black Pool Leech" species="black-pool-leech" sentinel="mire-leech" {
-        phase below=1000 doctrine="black-pool-leech-phase-1"
-        phase below=450 doctrine="black-pool-leech-phase-2" adds=2 status="braced"
+        phase below=1000 doctrine="black-pool-leech-phase-1" {
+        }
+        phase below=450 doctrine="black-pool-leech-phase-2" status="braced" {
+            reinforcement species="mire-leech" count=2
+        }
         pattern "The Still Pool" tag="the-still-pool"
         pattern "The Clamp" tag="the-clamp"
         pattern "The Salt Pinch" tag="the-salt-pinch"

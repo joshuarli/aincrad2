@@ -258,9 +258,13 @@ battle {
     }
 
     boss mirrors-boss="The Seneschal" species="the-seneschal" sentinel="bier-bearers" {
-        phase below=1000 doctrine="the-seneschal-phase-1"
-        phase below=650 doctrine="the-seneschal-phase-2" adds=1
-        phase below=300 doctrine="the-seneschal-phase-3"
+        phase below=1000 doctrine="the-seneschal-phase-1" {
+        }
+        phase below=650 doctrine="the-seneschal-phase-2" {
+            reinforcement species="bier-bearers" count=1
+        }
+        phase below=300 doctrine="the-seneschal-phase-3" {
+        }
         pattern "Keys" tag="keys"
         pattern "Rod" tag="rod"
         pattern "Door" tag="door"

@@ -4,6 +4,91 @@ pack "world"
 // The labyrinth of floor 73 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// The open timber hall on the Drum House's stilts, awash at every rise, with the Low Drum hung from the middle beam and cells on all sides where spare skins and mallets are kept. Every wall wears the same grey line of silt at the height of a man's knee.
+location "Ebb Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 85
+    level-max 86
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Ebb Hall"
+}
+
+// A dry hall with the Middle Drum hung in a frame and small drums set in niches round the walls. The wet has slackened every skin on the level but one, and the slack skins give a thud under a knuckle.
+location "Rise Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 85
+    level-max 86
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Rise Hall"
+}
+
+// The narrow stone flights of the core between the Rise Hall and the top of the House, worn deep in the middle of every tread by feet that wear boots, with a small square-framed drum set in the wall at each landing and a door beside it. The silt of the creeks does not climb this far.
+location "Boot Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 85
+    level-max 86
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Boot Stair"
+}
+
+edge "floor-73-level-1-stair" {
+    from "Ebb Hall"
+    to "Rise Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-73-level-2-stair" {
+    from "Rise Hall"
+    to "Boot Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-73-level-3-stair" {
+    from "Boot Stair"
+    to "Chair Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Ebb Hall" {
+    group "Upland Hound" count=1 weight=35
+    group "Mangrove Crab" count=1 weight=30
+    group "Tide Snake" count=1 weight=23
+    group "Tide Snake" count=2 weight=11
+}
+
+encounter-table "Rise Hall" {
+    group "Lord's Drummer" count=1 weight=40
+    group "Upland Hound" count=1 weight=20
+    group "Upland Hound" count=2 weight=10
+    group "Mangrove Crab" count=1 weight=30
+}
+
+encounter-table "Boot Stair" {
+    group "Lord's Drummer" count=1 weight=30
+    group "Lord's Drummer" count=2 weight=15
+    group "Upland Hound" count=1 weight=23
+    group "Upland Hound" count=2 weight=11
+    group "Creek Tiger" count=1 weight=20
+}
+
 labyrinth "Ebb Hall" {
     entrance "floor-73-labyrinth-door"
     level "Ebb Hall" stair="floor-73-level-1-stair" difficulty=540 barred-by="Old Saltback" {

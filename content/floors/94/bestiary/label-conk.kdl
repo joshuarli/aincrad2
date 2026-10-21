@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Label Conk. A pale bracket fungus grows flat on a dead stake and makes lines like writing. It spits a choking cone of spores at anyone who stops to read it.
+
+world {
+    monster "Label Conk" {
+        level 97
+        col-min 1090000
+        col-max 1094200
+        drop "Label Conk Pore Plate" chance=350 quantity=1
+    }
+}
+
+battle {
+    cue "label-conk-pore-jet-early"
+    cue "label-conk-pore-jet-late"
+    cue "label-conk-rot-spit-early"
+    cue "label-conk-rot-spit-late"
+
+    // The Conk sends a cone of spore into the nearest fighter. Its spores choke the breath.
+    ability "label-conk-pore-jet" tags="melee heavy blunt area natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=1 recovery=32
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=56
+            }
+        }
+        telegraph at=0 cue="label-conk-pore-jet-early" specificity=1
+        telegraph at=7 cue="label-conk-pore-jet-late" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // A hard spore strikes like a splinter and leaves rot in the wound.
+    ability "label-conk-rot-spit" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=24
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=850 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=40
+            }
+        }
+        telegraph at=0 cue="label-conk-rot-spit-early" specificity=1
+        telegraph at=7 cue="label-conk-rot-spit-late" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "label-conk-natural-weapon" slot="jaws" natural=#true {
+        weapon family="fungus-puff" power=5 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "label-conk-pore-jet"
+        grants "label-conk-rot-spit"
+    }
+
+    equipment "label-conk-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // The lines never end where a word would. A real zinc label has four screws, while the soft bracket has none.
+    species "label-conk" body="fungus" doctrine="thrower" bulk=1400 tags="fungus guardian" mirrors-monster="Label Conk" {
+        attribute "might" 15
+        attribute "agility" 12
+        attribute "endurance" 16
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "label-conk-natural-weapon"
+        natural "label-conk-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "label-conk-pore-jet-early" "The label-shaped cap draws tight before it vents a cone of pale dust."
+    term "cue" "label-conk-pore-jet-late" "The label-shaped cap draws tight before it vents a cone of pale dust."
+    term "cue" "label-conk-rot-spit-early" "A dark bead gathers at the end of a pore before the cap spits."
+    term "cue" "label-conk-rot-spit-late" "A dark bead gathers at the end of a pore before the cap spits."
+    term "ability" "label-conk-pore-jet" "pore jet"
+    term "ability" "label-conk-rot-spit" "rot spatter"
+    term "equipment" "label-conk-natural-weapon" "pores"
+    term "species" "label-conk" "label conk" plural="label conks"
+}

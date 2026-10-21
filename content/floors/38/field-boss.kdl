@@ -179,8 +179,11 @@ battle {
     }
 
     boss mirrors-boss="Old Stump" species="old-stump" sentinel="hull-leech" {
-        phase below=1000 doctrine="old-stump-phase-1" adds=2
-        phase below=450 doctrine="old-stump-phase-2"
+        phase below=1000 doctrine="old-stump-phase-1" {
+            reinforcement species="hull-leech" count=2
+        }
+        phase below=450 doctrine="old-stump-phase-2" {
+        }
         pattern "At the Tie" tag="at-the-tie"
         pattern "Under the Boats" tag="under-the-boats"
         pattern "The Tied Boat" tag="the-tied-boat"

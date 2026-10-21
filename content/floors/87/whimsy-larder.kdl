@@ -16,7 +16,8 @@ ingredient "Guano Cap" {
 find "Guano Cap" {
     location "The Nest Hall"
     hours 7 17
-    rule "warms" amount=100 condition="warmed-through"
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Slope Cap" outcome="poisonous" difficulty=650 chance=300 harm="poisoning" trained="The Slope Cap stands beside the Guano Cap but remains uneaten by crickets; its poison survives cooking."
 }
 
 item "Slope Cap" {
@@ -29,14 +30,6 @@ item "Slope Cap" {
 ingredient "Slope Cap" {
     group "mushroom"
     from how="forage" id="The Nest Hall"
-    raw-risk "poisoning"
-}
-
-find "Slope Cap" {
-    location "The Nest Hall"
-    hours 7 17
-    rule "warms" amount=100 condition="warmed-through"
-    look-alike "Guano Cap" cooked-as="Guano Cap" difficulty=650 chance=300 harm="poisoning" trained="The Slope Cap stands beside the Guano Cap but remains uneaten by crickets; its poison survives cooking."
 }
 
 item "Hall Cricket Meat" {
@@ -47,7 +40,7 @@ item "Hall Cricket Meat" {
 }
 
 ingredient "Hall Cricket Meat" {
-    group "fish"
+    group "bait"
     from how="forage" id="The Nest Hall"
     raw-risk "food-poisoned"
 }
@@ -55,7 +48,7 @@ ingredient "Hall Cricket Meat" {
 find "Hall Cricket Meat" {
     location "The Nest Hall"
     hours 18 23
-    rule "wakes" amount=100 condition="alert"
+    rule "wakes" amount=180 condition="alert"
 }
 
 item "Tile Salt" {
@@ -73,5 +66,5 @@ ingredient "Tile Salt" {
 find "Tile Salt" {
     location "Lampmouth"
     hours 12 18
-    rule "keeps-walking" amount=100 condition="long-stride"
+    rule "keeps-walking" amount=240 condition="long-stride"
 }

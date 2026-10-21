@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 72 gained are made, and the
+// How the shelf tools and plain gear that floor 72 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "fall-mud-binding" {
@@ -13,7 +13,6 @@ recipe "fall-mud-binding" {
     minutes 45
     fuel "fibre" 6
     fuel "bone" 2
-    in-book "Quilt and Hide"
 }
 
 recipe "ash-ginger-decoction" {
@@ -25,7 +24,6 @@ recipe "ash-ginger-decoction" {
     minutes 60
     fuel "bone" 3
     part "pot" 1
-    in-book "Ginger and Mud"
 }
 
 recipe "sick-bed-rice-gruel" {
@@ -37,7 +35,6 @@ recipe "sick-bed-rice-gruel" {
     minutes 80
     ingredient-of "grain" 2
     fuel "bone" 2
-    in-book "Ginger and Mud"
 }
 
 recipe "chill-ginger-tonic" {
@@ -49,7 +46,6 @@ recipe "chill-ginger-tonic" {
     minutes 70
     ingredient-of "spice" 1
     fuel "bone" 1
-    in-book "Ginger and Mud"
 }
 
 recipe "casuarina-chip-pot" {
@@ -62,7 +58,6 @@ recipe "casuarina-chip-pot" {
     fuel "wood" 3
     fuel "fibre" 3
     part "pot" 1
-    in-book "Ginger and Mud"
 }
 
 recipe "wash-hand-net" {
@@ -73,121 +68,5 @@ recipe "wash-hand-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
-    in-book "Quilt and Hide"
-}
-
-recipe "make-terrace-spear" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Terrace Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "fibre" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Casuarina and Cord"
-}
-
-recipe "make-bloom-hammer" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Bloom Hammer" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "fibre" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Casuarina and Cord"
-}
-
-recipe "make-glass-toothed-sword" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Glass-Toothed Sword" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 560
-    fuel "bone" 160
-    part "grip" 1
-    in-book "Casuarina and Cord"
-}
-
-recipe "make-taro-spade" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Taro Spade" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 560
-    fuel "bone" 160
-    part "grip" 1
-    in-book "Casuarina and Cord"
-}
-
-recipe "make-glass-flake-dirk" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Glass-Flake Dirk" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 560
-    fuel "bone" 160
-    part "grip" 1
-    in-book "Casuarina and Cord"
-}
-
-recipe "make-tanned-hide-quilt-sleeves" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Tanned-Hide Quilt Sleeves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Quilt and Hide"
-}
-
-recipe "make-wash-walkers-leggings" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Wash-Walkers' Leggings" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Quilt and Hide"
-}
-
-pages "Casuarina and Cord" {
-    teaches "make-terrace-spear"
-    teaches "make-bloom-hammer"
-    teaches "make-glass-toothed-sword"
-    teaches "make-taro-spade"
-    teaches "make-glass-flake-dirk"
-}
-
-pages "Ginger and Mud" {
-    teaches "ash-ginger-decoction"
-    teaches "sick-bed-rice-gruel"
-    teaches "chill-ginger-tonic"
-    teaches "casuarina-chip-pot"
-}
-
-pages "Quilt and Hide" {
-    teaches "fall-mud-binding"
-    teaches "wash-hand-net"
-    teaches "make-tanned-hide-quilt-sleeves"
-    teaches "make-wash-walkers-leggings"
 }
 

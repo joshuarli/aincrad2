@@ -3,19 +3,19 @@
   "cards": [
     {
       "card": "level",
-      "id": "the-parting-flight",
+      "id": "ruby-stair",
       "name": "The Parting Flight",
       "floor": 100,
       "labyrinth": "ruby-stair",
       "order": 1,
       "level_min": 100,
       "level_max": 101,
-      "stair_difficulty": 800,
+      "stair_difficulty": 620,
       "barred_by": null,
       "describe": "The broad first flight rises from the Stair Hall to a half-landing, where two flights turn back along the wall. One climbs on; the other ends at a door that opens on solid stone. The guards face down the true flight and up the blind one, turning only when a foot reaches the step below.",
       "ground": [
         "narrow",
-        "high"
+        "heights"
       ],
       "encounters": [
         {
@@ -38,12 +38,12 @@
       "order": 2,
       "level_min": 100,
       "level_max": 101,
-      "stair_difficulty": 850,
+      "stair_difficulty": 670,
       "barred_by": null,
       "describe": "Narrow flights in the thickness of the core walls turn on small landings and cross above and below one another. Five ways leave the top of the Parting Flight; one continues upward. The wind’s note grows louder along the way that opens into the room at the stair-head and fades along the blind ways.",
       "ground": [
         "narrow",
-        "high"
+        "heights"
       ],
       "encounters": [
         {
@@ -66,12 +66,12 @@
       "order": 3,
       "level_min": 100,
       "level_max": 101,
-      "stair_difficulty": 900,
+      "stair_difficulty": 720,
       "barred_by": null,
       "describe": "Three flights rise side by side from the Wall Stairs, each lit through slits in the wall. Daylight falls straight down the true flight from the roofless room, and its red stone treads glow where the other two show only grey. It ends at the stair-head and the Usher’s open doors.",
       "ground": [
         "narrow",
-        "high"
+        "heights"
       ],
       "encounters": [
         {
@@ -101,6 +101,14 @@
         "loose-footing"
       ],
       "note": "The coping has no rail and the channels cut ankle-deep across the walking line; a shove toward the lip has nothing to catch it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "stair-hall",
+      "ground": [
+        "open"
+      ],
+      "note": "The polished red stone runs bare from the doors to the foot of the Ruby Stair, where its first step is worn hollow."
     },
     {
       "card": "creature-kinds",

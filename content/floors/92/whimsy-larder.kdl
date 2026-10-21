@@ -1,1 +1,7 @@
 pack "world"
+
+find "Pole Bean" {
+    location "The Still-Room"
+    hours 6 18
+    look-alike "Spotted Bean" outcome="poisonous" difficulty=580 chance=100 harm="poisoning" trained="Pole Bean hangs a smooth pod from a vine on a cane; Spotted Bean grows alone at the corners of the Bean Quarter with a prickly pod and mottled seeds."
+}

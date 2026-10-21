@@ -3,7 +3,7 @@ pack "world"
 moment "Blue Lines Across the Pan" {
     title "Blue Lines Across the Pan"
     describe "Morning light enters low over the Salt Lip, and every ridge lays a long blue line across the white crust. The lines meet at the Isle and move apart as the sun climbs."
-    location "The Fields"
+    location "The Salt Fields"
     occasion "vista"
     flavour "wonder"
     condition "inspired-wonder"
@@ -16,7 +16,7 @@ moment "Blue Lines Across the Pan" {
 moment "Threes in the Salt" {
     title "Threes in the Salt"
     describe "Three dark facets interrupt the clean white of the bank: a pebble cut on every side by wind from the valley above. A child carries it to the Gauge-keeper, who adds it to the basket kept for new doorways."
-    location "The Fields"
+    location "The Salt Fields"
     occasion "forage"
     flavour "wonder"
     condition "inspired-wonder"
@@ -72,7 +72,7 @@ moment "The Salt Wall in Morning Shade" {
 moment "The Staff Before the Cut" {
     title "The Staff Before the Cut"
     describe "Cutters gather at the grey staff with lamps in hand, and the collar of grown salt shines around its foot. Behind them the lanes stretch out in white stakes toward the Fields."
-    location "The Fields"
+    location "The Salt Fields"
     occasion "walk"
     flavour "resolve"
     condition "inspired-resolve"
@@ -84,7 +84,7 @@ moment "The Staff Before the Cut" {
 moment "The First Plate Rings" {
     title "The First Plate Rings"
     describe "At the first light a bar finds a seam and the loose crust answers with a clear ring. The sound carries over the quiet Fields, and the line of cutters starts after it."
-    location "The Fields"
+    location "The Salt Fields"
     occasion "forage"
     flavour "craft"
     condition "inspired-craft"
@@ -104,7 +104,7 @@ item "Salt-Lifting Sixth" {
 moment "Six Pieces to a Plate" {
     title "Six Pieces to a Plate"
     describe "A bar-man lays the plate on the crust and splits its middle with three measured strokes. Sixths are set two to a side on a llama, and the next cutter has room at the seam."
-    location "The Fields"
+    location "The Salt Fields"
     occasion "forage"
     flavour "craft"
     condition "inspired-craft"
@@ -116,7 +116,7 @@ moment "Six Pieces to a Plate" {
 moment "Noon Without Shadows" {
     title "Noon Without Shadows"
     describe "The sun reaches the roof's middle and the ridges lose their shadows. The cutters stand on the open Fields beside their loads, each person marked on the crust by only the dark patch under a foot."
-    location "The Fields"
+    location "The Salt Fields"
     occasion "walk"
     flavour "wonder"
     condition "inspired-wonder"
@@ -129,7 +129,7 @@ moment "Noon Without Shadows" {
 moment "A Llama Ring at Rest" {
     title "A Llama Ring at Rest"
     describe "The carriers stop in rings among the open Fields, their loads still tied along both sides. A keeper passes flatbread from the saddle bags, and the animals lower their heads to the crust's edge."
-    location "The Fields"
+    location "The Salt Fields"
     occasion "evening"
     flavour "delight"
     condition "inspired-delight"
@@ -141,7 +141,7 @@ moment "A Llama Ring at Rest" {
 moment "A Stake Lifts in Frost" {
     title "A Stake Lifts in Frost"
     describe "Rime stands on the windward side of a lane stake, and the cold has raised its foot from the crust. A walker sets it firm again with a bone mallet before the Market opens."
-    location "The Fields"
+    location "The Salt Fields"
     occasion "walk"
     flavour "resolve"
     condition "inspired-resolve"
@@ -154,7 +154,7 @@ moment "A Stake Lifts in Frost" {
 moment "The Heave Whines" {
     title "The Heave Whines"
     describe "Wind crosses a row of ridges edge-on and draws a thin note from each one. The pitches collect into a single line of sound that grows louder without changing its place."
-    location "The Fields"
+    location "The Salt Fields"
     occasion "walk"
     flavour "wonder"
     condition "inspired-wonder"
@@ -167,7 +167,7 @@ moment "The Heave Whines" {
 moment "The Crystal Room" {
     title "The Crystal Room"
     describe "Behind the crack beneath a Heave ridge, clear crystals climb from the floor to the plate roof. Their points catch a lantern from every side, and none of the walkers speaks while inside."
-    location "The Fields"
+    location "The Salt Fields"
     occasion "vista"
     flavour "wonder"
     condition "inspired-wonder"
@@ -207,7 +207,7 @@ item "Rime Thread" {
 moment "The Cat's Missing Shadow" {
     title "The Cat's Missing Shadow"
     describe "At noon the Salt Cat's shape is lost among the white ridges. One patch of the crust beside the Isle has no shadow at all, though the line of hair-fine seams stops there."
-    location "The Fields"
+    location "The Salt Fields"
     occasion "walk"
     flavour "stillness"
     condition "inspired-stillness"
@@ -280,7 +280,7 @@ moment "The First Fresh Water" {
 moment "Cloud Held in the Rain-Lake" {
     title "Cloud Held in the Rain-Lake"
     describe "The western pan lies under shallow water, and the cloud at the rim stands whole in its surface. A walker sees the white roof below as clearly as the one above and keeps to the stakes."
-    location "The Fields"
+    location "The Salt Fields"
     occasion "vista"
     flavour "wonder"
     condition "inspired-wonder"
@@ -305,7 +305,7 @@ moment "Ice Lifted Before Dawn" {
 moment "Light at the Cord" {
     title "Light at the Cord"
     describe "A walker reaches the hide line at the edge of the Salt Lip and faces the white horizon through felt. Beyond the stakes, cloud and crust meet without a boundary."
-    location "The Fields"
+    location "The Salt Fields"
     occasion "vista"
     flavour "wonder"
     condition "inspired-wonder"
@@ -342,7 +342,7 @@ moment "Pebbles on the Open Stair" {
 moment "Water at the Drain" {
     title "Water at the Drain"
     describe "The Rain-Lake narrows into the Corner, and a brown thread of water circles the open mouth in the crust. The last of it vanishes through the Drain without a splash."
-    location "The Fields"
+    location "The Salt Fields"
     occasion "walk"
     flavour "stillness"
     condition "inspired-stillness"

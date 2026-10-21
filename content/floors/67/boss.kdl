@@ -263,9 +263,13 @@ battle {
     }
 
     boss mirrors-boss="Fig Steward" species="fig-steward" sentinel="root-curtain" {
-        phase below=1000 doctrine="fig-steward-phase-1" adds=2
-        phase below=650 doctrine="fig-steward-phase-2"
-        phase below=300 doctrine="fig-steward-phase-3"
+        phase below=1000 doctrine="fig-steward-phase-1" {
+            reinforcement species="root-curtain" count=2
+        }
+        phase below=650 doctrine="fig-steward-phase-2" {
+        }
+        phase below=300 doctrine="fig-steward-phase-3" {
+        }
         pattern "Roots" tag="roots"
         pattern "Boughs" tag="boughs"
         pattern "Fall" tag="fall"

@@ -279,9 +279,13 @@ battle {
     }
 
     boss mirrors-boss="Ulmeth The Veil Moth" species="ulmeth-the-veil-moth" sentinel="veil-moth" {
-        phase below=1000 doctrine="ulmeth-the-veil-moth-phase-1"
-        phase below=650 doctrine="ulmeth-the-veil-moth-phase-2" adds=2
-        phase below=300 doctrine="ulmeth-the-veil-moth-phase-3"
+        phase below=1000 doctrine="ulmeth-the-veil-moth-phase-1" {
+        }
+        phase below=650 doctrine="ulmeth-the-veil-moth-phase-2" {
+            reinforcement species="veil-moth" count=2
+        }
+        phase below=300 doctrine="ulmeth-the-veil-moth-phase-3" {
+        }
         pattern "The Beat" tag="the-beat"
         pattern "The Shed" tag="the-shed"
         pattern "The Veil" tag="the-veil"

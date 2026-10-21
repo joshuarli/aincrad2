@@ -1544,7 +1544,7 @@
       "breakable": [
         {
           "part": "abdomen",
-          "drop": null,
+          "drop": "thorn-spider-s-back-plate",
           "disables": []
         }
       ],
@@ -1634,7 +1634,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "well-scorpion-s-sting",
           "disables": []
         }
       ],
@@ -1725,7 +1725,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "dry-coil-s-head-plate",
           "disables": []
         }
       ],
@@ -1815,7 +1815,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "thorn-boa-s-keeled-scale",
           "disables": []
         }
       ],
@@ -1905,7 +1905,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "spiny-chameleon-s-tongue-club",
           "disables": []
         }
       ],
@@ -1994,7 +1994,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "midden-lizard-s-jaw-plate",
           "disables": []
         }
       ],
@@ -2083,7 +2083,7 @@
       "breakable": [
         {
           "part": "legs",
-          "drop": null,
+          "drop": "reaching-hawk-s-knee",
           "disables": []
         }
       ],
@@ -2171,7 +2171,7 @@
       "breakable": [
         {
           "part": "horns",
-          "drop": null,
+          "drop": "stair-billy-s-left-horn",
           "disables": []
         }
       ],

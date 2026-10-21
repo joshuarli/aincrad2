@@ -92,45 +92,6 @@ location "Garnet Hall" {
     respawn-per-hour 0
 }
 
-// The lowest chamber of the pillar, dead chambers floored with crumbled wax and dried bear dung, the cells of the walls empty and grey and the old combs eaten through by worms. Four passages lead off the foot of the rope ladder; three of them end in a wall of wax the colour of ash, and the fourth has its wax worn bright and greasy at shoulder height on both sides.
-location "Cold Comb" {
-    kind "labyrinth"
-    safe #false
-    level-min 50
-    level-max 51
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Cold Comb"
-}
-
-// The living old comb, its walls cells of honey set to glass so that daylight comes through them orange, and every gap plugged with propolis as hard as pitch. The air hums low in the stone and the floor is warm, and on the rungs of the ladder shaft that rises out of the far end hang white cocoons the size of a thumb.
-location "Amber Hall" {
-    kind "labyrinth"
-    safe #false
-    level-min 50
-    level-max 51
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Amber Hall"
-}
-
-// The upper gallery, where the red honey of the Garnet Hall has crept along the walls and set to a dark red crust that cracks underfoot like frozen mud. Cocoons hang in the angles and the mulberry leaf the stair has carried down lies dry on the floor, and the warm air that smells of sour fruit comes from one end.
-location "Crust Gallery" {
-    kind "labyrinth"
-    safe #false
-    level-min 50
-    level-max 51
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Crust Gallery"
-}
-
 edge "floor-44-route-0" {
     from "Redbell Thicket"
     to "The Reach"
@@ -203,30 +164,6 @@ edge "floor-44-route-7" {
     encounter-rate 0
 }
 
-edge "floor-44-level-1-stair" {
-    from "Amber Hall"
-    to "Cold Comb"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-44-level-2-stair" {
-    from "Amber Hall"
-    to "Crust Gallery"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-44-level-3-stair" {
-    from "Crust Gallery"
-    to "Garnet Hall"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Reach" {
     group "Comb Guard" count=1 weight=20
     group "Comb Guard" count=2 weight=10
@@ -281,35 +218,5 @@ encounter-table "Bare Courses" {
     group "Bone Vulture" count=2 weight=8
     group "Honey Buzzard" count=1 weight=25
     group "Cliff Bee" count=1 weight=20
-}
-
-encounter-table "Cold Comb" {
-    group "Honey Bear" count=1 weight=35
-    group "Beewolf" count=1 weight=20
-    group "Beewolf" count=2 weight=10
-    group "Stair Moth" count=2 weight=23
-    group "Stair Moth" count=3 weight=11
-}
-
-encounter-table "Amber Hall" {
-    group "Comb Guard" count=1 weight=23
-    group "Comb Guard" count=2 weight=11
-    group "Nurse Bee" count=1 weight=20
-    group "Nurse Bee" count=2 weight=10
-    group "Cliff Bee" count=1 weight=20
-    group "Landing Worm" count=2 weight=10
-    group "Landing Worm" count=3 weight=5
-}
-
-encounter-table "Crust Gallery" {
-    group "Cliff Bee" count=1 weight=25
-    group "Nurse Bee" count=1 weight=13
-    group "Nurse Bee" count=2 weight=6
-    group "Landing Worm" count=2 weight=15
-    group "Landing Worm" count=3 weight=10
-    group "Landing Worm" count=4 weight=5
-    group "Stair Moth" count=2 weight=12
-    group "Stair Moth" count=3 weight=8
-    group "Stair Moth" count=4 weight=4
 }
 

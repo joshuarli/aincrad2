@@ -58,7 +58,7 @@ item "Partridge Sealed in a Pot" {
     sell-price 69000
 }
 dish "Partridge Sealed in a Pot" {
-    savour "game"
+    savour "red-meat"
     price 276000
 }
 
@@ -69,7 +69,7 @@ item "Jerboa on a Sherd" {
     sell-price 47000
 }
 dish "Jerboa on a Sherd" {
-    savour "game"
+    savour "red-meat"
     price 188000
 }
 
@@ -194,8 +194,7 @@ recipe "vinegar-water" {
     makes "Vinegar Water" qty=1
     difficulty 440
     minutes 20
-    ingredient "Vinegar" 1
-    ingredient "Water" 2
+    ingredient "Red Apples" 1
 }
 
 recipe "barley-water" {
@@ -206,5 +205,4 @@ recipe "barley-water" {
     difficulty 440
     minutes 25
     ingredient "Wash Barley" 1
-    ingredient "Water" 2
 }

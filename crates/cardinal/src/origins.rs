@@ -1,9 +1,3 @@
-//! Where a cooked dish may come from. A cooked meal is made by a cook, for a sitting; the
-//! world does not hand one out. A shop does not stock one, a creature or a boss does not
-//! drop one, a quest or an errand does not pay one, and nothing found lying about is one.
-//! The single exception is the genuine dish of someone's home, which is the favourite of
-//! some people and turns up only by luck in a chest.
-
 use a2_base::ids::ItemKindId;
 use a2_content::{Content, ItemKind, Origin};
 use crate::{Error, Result};
@@ -13,10 +7,12 @@ fn is_dish(pack: &Content, item: ItemKindId) -> bool {
     pack.items.get(item.index()).is_some_and(|def| def.kind == ItemKind::Food)
 }
 
-/// Whether a dish may come from a source of this kind: a genuine favourite, and then only
-/// from a chest. Every other source gives no dish at all.
 fn allowed(pack: &Content, item: ItemKindId, source: Source) -> bool {
-    source == Source::Chest && pack.dish(item).is_some_and(|dish| dish.genuine)
+    pack.dish(item).is_some_and(|dish| match source {
+        Source::Shop => dish.keeps && !dish.genuine,
+        Source::Chest => dish.genuine,
+        _ => false,
+    })
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -31,7 +27,7 @@ impl Source {
 fn of_origin(origin: Origin) -> Option<Source> {
     match origin {
         Origin::Drop(_) => Some(Source::Drop),
-        Origin::BossPart(_) => Some(Source::Boss),
+        Origin::BossPart(_) | Origin::BossReward(_) => Some(Source::Boss),
         Origin::Quest(_) => Some(Source::Quest),
         Origin::Chest(_) => Some(Source::Chest),
         Origin::Find(_) => Some(Source::Find),
@@ -39,13 +35,19 @@ fn of_origin(origin: Origin) -> Option<Source> {
     }
 }
 
-/// Refuses any source that would put a cooked dish into the world other than a cook's
-/// making, naming the source and the dish.
 pub(super) fn validate(pack: &Content) -> Result<()> {
     let name = |item: ItemKindId| pack.items[item.index()].name.as_str();
     let refuse = |source: Source, whose: &str, item: ItemKindId| -> Result<()> {
         if is_dish(pack, item) && !allowed(pack, item, source) {
-            return Err(Error::new(format!("content: {whose} {} {}, a cooked dish; a dish is made by a cook, and only a genuine favourite is ever found, in a chest", source.word(), name(item))));
+            let dish = pack.dish(item).expect("food items have dish definitions");
+            let kind = if dish.genuine { "a genuine favourite" } else if dish.keeps { "food that keeps" } else { "a cooked meal" };
+            let rule = match source {
+                Source::Shop => "a shop may stock only food that keeps",
+                Source::Chest => "a chest may hold only a genuine favourite",
+                Source::Drop | Source::Boss | Source::Quest | Source::Errand => "dishes cannot be dropped or paid",
+                Source::Find => "only genuine favourites may be found in chests",
+            };
+            return Err(Error::new(format!("content: {whose} {} {}, {kind}; {rule}", source.word(), name(item))));
         }
         Ok(())
     };
@@ -75,10 +77,21 @@ mod tests {
     }
 
     #[test]
-    fn the_shipped_floor_has_no_source_of_cooked_dishes() {
+    fn the_shipped_floor_has_no_source_of_cooked_meals() {
         let fixture = Fixture::new();
         let pack = crate::compile(&fixture.dir).unwrap();
-        assert!(pack.vendors.iter().all(|vendor| vendor.stock.iter().all(|stock| pack.items[stock.item.index()].kind != a2_content::ItemKind::Food)), "no shop stocks a dish");
+        assert!(pack.vendors.iter().all(|vendor| vendor.stock.iter().all(|stock| !pack.cooked_dish(stock.item))), "no shop stocks a cooked meal");
+    }
+
+    #[test]
+    fn a_shop_may_stock_food_that_keeps() {
+        let fixture = Fixture::new();
+        let mut pack = crate::compile(&fixture.dir).unwrap();
+        let dish = pack.dishes.iter_mut().find(|dish| !dish.genuine && !dish.keeps).unwrap();
+        let item = dish.item;
+        dish.keeps = true;
+        pack.vendors[0].stock.push(a2_content::VendorStockDef { item, price: 1 });
+        super::validate(&pack).unwrap();
     }
 
     #[test]
@@ -90,13 +103,13 @@ mod tests {
     #[test]
     fn a_genuine_favourite_is_not_a_drop_either() {
         let error = refused("frenzy-boar.kdl", "drop \"Boar Hide\" chance=600 quantity=5", "drop \"Boar Hide\" chance=600 quantity=5\n        drop \"Baked Beans on Thick Toast\" chance=100 quantity=1");
-        assert!(error.contains("Baked Beans on Thick Toast") && error.contains("only a genuine favourite is ever found, in a chest"), "{error}");
+        assert!(error.contains("Baked Beans on Thick Toast") && error.contains("dishes cannot be dropped or paid"), "{error}");
     }
 
     #[test]
     fn a_shop_that_stocks_a_dish_is_refused() {
         let error = refused("town.kdl", "vendor \"town-of-beginnings-tavern\" {\n    location \"Town of Beginnings\"\n    smith #false\n", "vendor \"town-of-beginnings-tavern\" {\n    location \"Town of Beginnings\"\n    smith #false\n    stock \"Black Bread\" price=4\n");
-        assert!(error.contains("town-of-beginnings-tavern") && error.contains("a shop stocks") && error.contains("Black Bread"), "{error}");
+        assert!(error.contains("town-of-beginnings-tavern") && error.contains("a shop stocks") && error.contains("Black Bread") && error.contains("a shop may stock only food that keeps"), "{error}");
     }
 
     #[test]

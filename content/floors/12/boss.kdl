@@ -189,7 +189,7 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "the-hall-hob-billhook" slot="main-hand" integrity=100 tags="able-to-parry" {
+    equipment "the-hall-hob-billhook" slot="main-hand" integrity=100 {
         weapon family="billhook" power=6 channel="slash" penetration=160 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-48
         grants "the-hall-hob-door-hook"
@@ -271,9 +271,13 @@ battle {
     }
 
     boss mirrors-boss="The Hall Hob" species="the-hall-hob" sentinel="carter-hob" {
-        phase below=1000 doctrine="the-hall-hob-phase-1"
-        phase below=650 doctrine="the-hall-hob-phase-2"
-        phase below=300 doctrine="the-hall-hob-phase-3" adds=1 per=10
+        phase below=1000 doctrine="the-hall-hob-phase-1" {
+        }
+        phase below=650 doctrine="the-hall-hob-phase-2" {
+        }
+        phase below=300 doctrine="the-hall-hob-phase-3" {
+            reinforcement species="carter-hob" count=1 per=10
+        }
         pattern "The Door" tag="the-door"
         pattern "The Hearth" tag="the-hearth"
         pattern "The Hall" tag="the-hall"

@@ -1,0 +1,46 @@
+battle {
+    equipment "fan-rib-clay-spade" slot="main-hand" integrity=420 encumbrance=8 tags="able-to-parry" mirrors-item="Fan-Rib Clay Spade" {
+        weapon family="war-pick" power=37 channel="pierce" penetration=280 reach=0 hands=1 block=7
+    }
+
+    equipment "mouth-plate-wire-saw" slot="main-hand" integrity=412 encumbrance=4 tags="able-to-parry" mirrors-item="Mouth-Plate Wire Saw" {
+        weapon family="curved-sword" power=37 channel="slash" penetration=250 reach=0 hands=1 block=7
+    }
+
+    equipment "horn-spur-reed-staff" slot="main-hand" integrity=430 encumbrance=6 tags="able-to-parry" mirrors-item="Horn-Spur Reed Staff" {
+        weapon family="staff" power=38 channel="blunt" penetration=100 reach=1 hands=2 block=5
+    }
+
+    equipment "belt-weighted-clay-sling" slot="main-hand" integrity=400 encumbrance=4 tags="able-to-parry" mirrors-item="Belt-Weighted Clay Sling" {
+        weapon family="sling" power=37 channel="blunt" penetration=150 reach=1 hands=1 block=5
+    }
+
+    equipment "comb-spur-felt-coat" slot="torso" integrity=440 encumbrance=9 mirrors-item="Comb-Spur Felt Coat" {
+        armor layer=1 {
+            covers "torso" 850
+            covers "arm" 280
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 8
+        }
+    }
+
+    equipment "ridge-belt-reed-shield" slot="off-hand" integrity=430 encumbrance=5 mirrors-item="Ridge-Belt Reed Shield" {
+        armor layer=1 {
+            covers "arm" 390
+            covers "torso" 312
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 9
+        }
+    }
+}
+
+text {
+    term "equipment" "fan-rib-clay-spade" "Fan-Rib Clay Spade"
+    term "equipment" "mouth-plate-wire-saw" "Mouth-Plate Wire Saw"
+    term "equipment" "horn-spur-reed-staff" "Horn-Spur Reed Staff"
+    term "equipment" "belt-weighted-clay-sling" "Belt-Weighted Clay Sling"
+    term "equipment" "comb-spur-felt-coat" "Comb-Spur Felt Coat"
+    term "equipment" "ridge-belt-reed-shield" "Ridge-Belt Reed Shield"
+}

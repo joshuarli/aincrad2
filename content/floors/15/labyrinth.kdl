@@ -4,6 +4,96 @@ pack "world"
 // The labyrinth of floor 15 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// The beacon's door opens inside the gorse of the brake by a tunnel the Green cuts and the gorse closes again, and gives on the Faggot Floor, racked from flags to roof with furze faggots laid butt out, grey and brittle from the last time the beacon was kept.
+location "Ansell Beacon" {
+    kind "labyrinth"
+    safe #false
+    level-min 16
+    level-max 17
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Ansell Beacon"
+}
+
+// A round room of narrow windows with a bench running the whole way round the wall; the air is pale with a dust that is not sand, and in the cracks of the floor lie kernels of wheat with the husk whole, split and fouled where the rats have been at them.
+location "The Warden's Room" {
+    kind "labyrinth"
+    safe #false
+    level-min 16
+    level-max 17
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Warden's Room"
+}
+
+// A shaft in the thickness of the wall climbed by a ladder of juniper rungs pegged into the stone, black with old soot above the middle and pale below it where the heat of the last fires did not reach, with the dust lying in drifts in the corners.
+location "The Warden's Ladder" {
+    kind "labyrinth"
+    safe #false
+    level-min 16
+    level-max 17
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Warden's Ladder"
+}
+
+edge "floor-15-level-1-stair" {
+    from "Ansell Beacon"
+    to "The Warden's Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-15-level-2-stair" {
+    from "The Warden's Room"
+    to "The Warden's Ladder"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-15-level-3-stair" {
+    from "The Warden's Ladder"
+    to "The Cresset"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Ansell Beacon" {
+    group "Beacon Rat" count=1 weight=30
+    group "Beacon Rat" count=2 weight=15
+    group "Chaff Mouse" count=2 weight=20
+    group "Chaff Mouse" count=3 weight=10
+    group "Heath Hornet" count=1 weight=16
+    group "Heath Hornet" count=2 weight=8
+}
+
+encounter-table "The Warden's Room" {
+    group "Chaff Mouse" count=1 weight=23
+    group "Chaff Mouse" count=2 weight=11
+    group "Cinder Crow" count=1 weight=20
+    group "Cinder Crow" count=2 weight=10
+    group "Heather Spider" count=1 weight=23
+    group "Heather Spider" count=2 weight=11
+}
+
+encounter-table "The Warden's Ladder" {
+    group "Beacon Rat" count=1 weight=26
+    group "Beacon Rat" count=2 weight=13
+    group "Stone Adder" count=1 weight=23
+    group "Stone Adder" count=2 weight=11
+    group "Chaff Mouse" count=2 weight=16
+    group "Chaff Mouse" count=3 weight=8
+}
+
 labyrinth "Ansell Beacon" {
     entrance "floor-15-labyrinth-door"
     level "Ansell Beacon" stair="floor-15-level-1-stair" difficulty=520 barred-by="The Gorse Weaver" {

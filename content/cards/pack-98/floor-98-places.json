@@ -19,7 +19,7 @@
       ],
       "encounters": [
         {
-          "monster": "lure-falcon",
+          "monster": "stray-lure-falcon",
           "count_min": 1,
           "count_max": 1,
           "weight": 100
@@ -53,7 +53,7 @@
           "weight": 70
         },
         {
-          "monster": "lure-falcon",
+          "monster": "stray-lure-falcon",
           "count_min": 1,
           "count_max": 1,
           "weight": 30
@@ -81,7 +81,7 @@
       ],
       "encounters": [
         {
-          "monster": "lure-falcon",
+          "monster": "stray-lure-falcon",
           "count_min": 1,
           "count_max": 2,
           "weight": 100
@@ -144,12 +144,11 @@
     },
     {
       "card": "zone-ground",
-      "zone": "the-long-hundred",
+      "zone": "dung-yard",
       "ground": [
-        "heights",
-        "narrow"
+        "broken"
       ],
-      "note": "The Hundred is four paces wide, with dens along the inner wall and a raised coping above the cloud-side rail."
+      "note": "Seven heaps crusted over and hollow beneath stand inside the yard's wall; the dungman forks them over each week."
     },
     {
       "card": "creature-kinds",

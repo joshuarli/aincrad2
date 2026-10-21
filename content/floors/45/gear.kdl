@@ -148,7 +148,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "pruning-hook" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Pruning Hook" {
+    equipment "pruning-hook" slot="main-hand" integrity=358 encumbrance=5 mirrors-item="Pruning Hook" {
         weapon family="billhook" power=30 channel="slash" penetration=130 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
     }
@@ -163,7 +163,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "palebank-beater" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Palebank Beater" {
+    equipment "palebank-beater" slot="main-hand" integrity=360 encumbrance=4 mirrors-item="Palebank Beater" {
         weapon family="beater" power=30 channel="blunt" penetration=60 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=2
     }

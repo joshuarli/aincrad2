@@ -166,8 +166,11 @@ battle {
     }
 
     boss mirrors-boss="Stone Dropper" species="stone-dropper" sentinel="rope-crow" {
-        phase below=1000 doctrine="stone-dropper-phase-1" adds=2
-        phase below=450 doctrine="stone-dropper-phase-2"
+        phase below=1000 doctrine="stone-dropper-phase-1" {
+            reinforcement species="rope-crow" count=2
+        }
+        phase below=450 doctrine="stone-dropper-phase-2" {
+        }
         pattern "The Bones" tag="the-bones"
         pattern "The Stones" tag="the-stones"
         pattern "The Dropped Stone" tag="the-dropped-stone"

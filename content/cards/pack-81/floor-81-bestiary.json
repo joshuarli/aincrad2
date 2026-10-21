@@ -59,7 +59,7 @@
       "breakable": [
         {
           "part": "body",
-          "drop": null,
+          "drop": "ledge-fulmar-s-oil-gland",
           "disables": []
         }
       ],
@@ -148,7 +148,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "turf-puffin-s-bill-sheath",
           "disables": []
         }
       ],
@@ -237,7 +237,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "stack-gannet-s-neck-skin",
           "disables": []
         }
       ],
@@ -327,7 +327,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "stack-skua-s-pinion",
           "disables": []
         }
       ],
@@ -416,7 +416,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "wall-guillemot-s-wing-bone",
           "disables": []
         }
       ],

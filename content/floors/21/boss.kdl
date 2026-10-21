@@ -282,9 +282,13 @@ battle {
     }
 
     boss mirrors-boss="Ashrack The Standing Bull" species="ashrack-the-standing-bull" sentinel="ash-raven" {
-        phase below=1000 doctrine="ashrack-the-standing-bull-phase-1"
-        phase below=650 doctrine="ashrack-the-standing-bull-phase-2"
-        phase below=300 doctrine="ashrack-the-standing-bull-phase-3" adds=1 per=8
+        phase below=1000 doctrine="ashrack-the-standing-bull-phase-1" {
+        }
+        phase below=650 doctrine="ashrack-the-standing-bull-phase-2" {
+        }
+        phase below=300 doctrine="ashrack-the-standing-bull-phase-3" {
+            reinforcement species="ash-raven" count=1 per=8
+        }
         pattern "Standing Apart" tag="standing-apart"
         pattern "Rack Down" tag="rack-down"
         pattern "The Long Run (Ashrack The Standing Bull)" tag="the-long-run-ashrack-the-standing-bull"

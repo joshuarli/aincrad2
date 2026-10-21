@@ -93,45 +93,6 @@ location "The Sillgate" {
     respawn-per-hour 0
 }
 
-// A stair cut into the black wall at the Stand, beside a fish ladder of seven pools, one above the next, with pearl mussels lining the pools in rows like slates set on end and the water falling from one to the next in a sheet; six of the pools hold water and the seventh is dry, and the stair climbs on past it into the dark.
-location "The Fish Stair" {
-    kind "labyrinth"
-    safe #false
-    level-min 25
-    level-max 26
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Fish Stair"
-}
-
-// A gallery along the cliff above the gorge, open on the river side to the roar, with the end wall notched for every flood the river people marked and the highest cut twice; the notches are footholds as well as a tally, and the landings between them are ledges that a long dark animal can lie along.
-location "The Gauge Gallery" {
-    kind "labyrinth"
-    safe #false
-    level-min 25
-    level-max 26
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Gauge Gallery"
-}
-
-// A long hall flooded to the ankle, floored with reed mats rotted to felt and strewn with broken boat hulls, which lie with their bows to the wall the water comes in by; the mats lie on the stair into the hall as well as in it, woven and not drift, and a lake's worth of still water seeps in under the far wall. A frog the size of a dog sits in the shallows holding to the wall by its tongue.
-location "The Hull Hall" {
-    kind "labyrinth"
-    safe #false
-    level-min 25
-    level-max 26
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Hull Hall"
-}
-
 edge "floor-23-route-0" {
     from "The Lip"
     to "The Stand"
@@ -196,30 +157,6 @@ edge "floor-23-route-6" {
     encounter-rate 0
 }
 
-edge "floor-23-level-1-stair" {
-    from "The Fish Stair"
-    to "The Gauge Gallery"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-23-level-2-stair" {
-    from "The Gauge Gallery"
-    to "The Hull Hall"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-23-level-3-stair" {
-    from "The Hull Hall"
-    to "The Sillgate"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Lip" {
     group "Gorge Eagle" count=1 weight=20
     group "Gorge Eagle" count=2 weight=10
@@ -275,30 +212,5 @@ encounter-table "Firstword" {
     group "Pearl Mussel" count=4 weight=5
     group "Weir Lamprey" count=1 weight=16
     group "Weir Lamprey" count=2 weight=8
-}
-
-encounter-table "The Fish Stair" {
-    group "Pearl Mussel" count=2 weight=17
-    group "Pearl Mussel" count=3 weight=11
-    group "Pearl Mussel" count=4 weight=5
-    group "Weir Crayfish" count=1 weight=20
-    group "Weir Crayfish" count=2 weight=10
-    group "Weir Lamprey" count=1 weight=23
-    group "Weir Lamprey" count=2 weight=11
-}
-
-encounter-table "The Gauge Gallery" {
-    group "Gorge Fisher" count=1 weight=40
-    group "Creel Otter" count=2 weight=30
-    group "Gaff Hand" count=1 weight=20
-    group "Gaff Hand" count=2 weight=10
-}
-
-encounter-table "The Hull Hall" {
-    group "Sluice Warden" count=1 weight=30
-    group "Gaff Hand" count=1 weight=23
-    group "Gaff Hand" count=2 weight=11
-    group "Weir Lamprey" count=1 weight=23
-    group "Weir Lamprey" count=2 weight=11
 }
 

@@ -6,7 +6,7 @@
 use a2_base::fixed::mul_div;
 use a2_base::ids::*;
 use a2_content::runtime::{FactName, SkillName};
-use a2_content::{Content, CropDef, FoodGroup};
+use a2_content::{Content, CropDef, FoodGroup, PlotHolder};
 use a2_protocol::{Act, Action, Bundle, CommitmentState, GardenWork, Good, PlotStatus, Proposal};
 use super::{hours, means, outweighs, Candidate, Hours};
 use crate::agent::social::can_propose;
@@ -50,7 +50,7 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
 
 /// Whether someone works a plot of their own: one of their home's or their guild's, which
 /// their view shows them wherever they are.
-fn has_own_plot(view: &Deliberation) -> bool { view.me.making.plots.iter().any(|plot| plot.rent == 0) }
+fn has_own_plot(view: &Deliberation,content:&Content)->bool { view.me.making.plots.iter().any(|plot|matches!(content.garden.plots[plot.plot.index()].holder,PlotHolder::Dwelling(_))) }
 /// Whether the person has gardening in a slot.
 fn gardener(view: &Deliberation, content: &Content) -> bool {
     content.runtime.skill(SkillName::Gardening).is_some_and(|skill| view.me.skills.iter().any(|held| held.skill == skill))
@@ -63,10 +63,16 @@ fn gardener(view: &Deliberation, content: &Content) -> bool {
 /// hops, anyone else's pot.
 fn sowing(view: &Deliberation, content: &Content) -> Option<(Vec<Act>, Action)> {
     let home_here = view.me.home.as_deref().is_some_and(|home| content.dwellings[home.dwelling.index()].location == view.me.location);
-    let sows_allotments = !has_own_plot(view) && (gardener(view, content) || home_here);
+    let has_own=has_own_plot(view,content);
+    let sows_allotments = !has_own && (gardener(view, content) || home_here);
     // One allotment at a time is as much as someone without a garden of their own keeps up.
-    if view.me.making.plots.iter().any(|plot| plot.rent > 0 && plot.crop.as_ref().is_some_and(|crop| crop.owner == view.me.id)) && !has_own_plot(view) { return None; }
-    let plot = view.me.making.plots.iter().filter(|plot| plot.at == view.me.location && plot.crop.is_none() && (plot.rent == 0 || sows_allotments))
+    if view.me.making.plots.iter().any(|plot| matches!(content.garden.plots[plot.plot.index()].holder,PlotHolder::Town {..}|PlotHolder::Commons) && plot.crop.as_ref().is_some_and(|crop| crop.owner == view.me.id)) && !has_own { return None; }
+    let plot = view.me.making.plots.iter().filter(|plot| {
+        plot.at==view.me.location&&plot.crop.is_none()&&match content.garden.plots[plot.plot.index()].holder {
+            PlotHolder::Dwelling(_)=>true,
+            PlotHolder::Town {..}|PlotHolder::Commons=>sows_allotments,
+        }
+    })
         .min_by_key(|plot| (plot.rent, plot.plot))?;
     let mixer = content.runtime.skill(SkillName::Mixing).is_some_and(|skill| view.me.skills.iter().any(|held| held.skill == skill));
     let spare = means(view, content).spare();

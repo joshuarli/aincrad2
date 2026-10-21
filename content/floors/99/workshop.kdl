@@ -15,102 +15,38 @@ material "Bath Shrimp Shell" {
     worth 463
 }
 
-item "Cadge-Pole" {
-    rarity "common"
-    kind "weapon"
-    weapon-type "staff"
-    attack 123
-    per-plus 4
-    max-plus 6
-    durability 370
-    buy-price 0
-    sell-price 0
-}
-
-item "Gutter-Rake" {
-    rarity "common"
-    kind "weapon"
-    weapon-type "halberd"
-    attack 123
-    per-plus 4
-    max-plus 6
-    durability 372
-    buy-price 0
-    sell-price 0
-}
-
-item "Roofer's Lead Mallet" {
-    rarity "uncommon"
-    kind "weapon"
-    weapon-type "hammer"
-    attack 127
-    per-plus 4
-    max-plus 9
-    durability 390
-    buy-price 0
-    sell-price 0
-}
-
-item "Fowling Bow" {
-    rarity "uncommon"
-    kind "weapon"
-    weapon-type "bow"
-    attack 127
-    per-plus 4
-    max-plus 9
-    durability 380
-    buy-price 0
-    sell-price 0
-}
-
-item "Mews Knife" {
-    rarity "common"
-    kind "weapon"
-    weapon-type "knife"
-    attack 123
-    per-plus 4
-    max-plus 6
-    durability 360
-    buy-price 0
-    sell-price 0
-}
-
-item "Feather-Quilted Hide Coat" {
-    rarity "common"
-    kind "armor"
-    armor-slot "torso"
-    defense 27
-    durability 460
-    buy-price 0
-    sell-price 0
-}
-
-item "Falconer's Hood" {
-    rarity "common"
-    kind "armor"
-    armor-slot "head"
-    defense 21
-    durability 430
-    buy-price 0
-    sell-price 0
-}
-
-item "Deer-Hide Gauntlets" {
-    rarity "uncommon"
-    kind "armor"
-    armor-slot "arms"
-    defense 26
-    durability 440
-    buy-price 0
-    sell-price 0
-}
-
-item "Ash Hoop Shield" {
-    rarity "uncommon"
-    kind "armor"
-    armor-slot "shield"
-    defense 29
-    durability 450
-    buy-price 0
-    sell-price 0
+world {
+    key "Lure Falcon's Leg-Bell" {
+        from how="drop" id="Lure Falcon"
+        harvest part="legs" state="broken"
+        chance 250
+    }
+    key "Perch Gull's Primary" {
+        from how="drop" id="Perch Gull"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+    key "Roof Tortoise's Scute" {
+        from how="drop" id="Roof Tortoise"
+        harvest part="shell" state="broken"
+        chance 250
+    }
+    key "Roof Runner's Spur" {
+        from how="boss-part" id="The Roof Runner"
+        harvest part="legs" state="broken"
+        chance 1000
+    }
+    key "Roof Albatross's Wing-Quill" {
+        from how="boss-part" id="The Roof Albatross"
+        harvest part="left-wing" state="broken"
+        chance 1000
+    }
+    key "The Peeling Carp's Red Scale" {
+        from how="fish" id="The Spout Pool"
+        chance 1000
+    }
+    key "The Pipe Carp's Silver Scale" {
+        from how="fish" id="The Pipe Pool"
+        chance 1000
+    }
 }

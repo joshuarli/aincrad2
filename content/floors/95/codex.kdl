@@ -9,11 +9,20 @@ place "The Water House" "The Lily Tank sits in the middle of a wet glass house. 
 place "The Palm Court" "Palms stand in tubs around a cast-iron pot whose drain runs under the glasshouse beds."
 place "The Dead Cistern" "A lead-lined brick tank behind the Palm Court has never held water; Sash Mice winter in its dry seams."
 place "The Forcing Dark" "Pale rhubarb grows in a brick cellar beneath the Water House, warm from the flues and lit by candle."
-place "The Stack" "The Stack is a brick shell around the Stove-House flue. Its iron stair winds above the roof to the Glass Gallery."
 place "The Glass Gallery" "The oldest skep stands in a niche of warm brick under a cold glass roof at the head of the Stack."
 place "The Dampers" "Rust furred every damper rod but one. The bright rod stands drawn beside the stair."
 place "The Sweating Flight" "Damp runs down the Stack's steep stair. One landing pane is clear against the dry warm draw."
 place "The Cold Stage" "Frost rims the iron racks above the roof ridge. One of four spy-panes shows grey light."
+
+fodder "Passion Vine" "A climbing vine in the Range's flower beds, worked by the Pane Bee."
+fodder "Pot Heliotrope" "A flowering plant on the Heliotrope Pane and the Staging, fed on by its aphids."
+fodder "Pot Aphid" "A black glossy cluster on the Staging whose honeydew the Aphid Shepherd ants milk."
+fodder "Sash Moth" "A small white moth whose caterpillar strips Stove Grape leaves and whose adults visit the Cup Orchids at night."
+fodder "Sash Hoverfly" "A day-flying hoverfly that works the Mimosa and Lemon blossoms."
+fodder "Stove Wren" "A small brown bird that nests in the warm mortar of the Stack."
+fodder "Sash Mouse" "A mouse that eats seeds and bulbs fallen from the glasshouse beds."
+fodder "Linseed Putty" "Soft putty in the old pine bars, chewed by termites beneath the glass panes."
+fodder "Sash Pine" "The soft pine bars that hold the glasshouse sashes and are mended with timber from below."
 
 item "Stove Peach" "Wall Peach trained against the heated Bole Wall ripens before the rest of the house."
 item "Stove Grape" "Black grapes hang from the old pine wires of the Vinery."
@@ -60,17 +69,25 @@ creature "Putty Termite" {
     eats "Linseed Putty" "Sash Pine"
 }
 
-creature "The Pot-Bound Nepent" {
-    says "The pitcher plant lowers a heavy vessel from the Palm Court roof. Its roots take the floor through the drain, and the pitchers hold what falls into them."
-    sign "The swinging pitcher bows its vine under its weight."
-    eats "Sash Moth" "Stove Wren" "Sash Mouse"
-}
-
-creature "The Marked Queen" {
-    says "The queen sits in the Eldest Skep while nurses fan at its roof louvre. Eight cells can open in her place, unless a raid breaks them first."
-    sign "The louvre hums while the nurses fan."
-    eats "Pane Bee" "Bee Bread"
-}
-
 item "The Red Rudd" "The Lily Tank's legendary rudd is said to show the sunset's red glass and rise to the first lily flower. Nobody has landed it."
 item "The Glass Eel" "The Rain Butts' legendary eel is said to show as a thread of light at noon. Nobody has landed it."
+item "Sash Cucumber Seed" "Seed for the cucumber grown through the Long Range's glazed frames."
+item "Forcing Rhubarb Root" "A hardy root planted in the warm Forcing Dark to raise pale rhubarb stems."
+item "Straw-Bound Vent Pole" "A long iron hook on a straw-wrapped shaft, used to draw down a roof louvre from the path."
+item "Glazier's Lead Hammer" "A heavy cast-lead head on a short ash handle, made to crack old putty from a sash bar."
+item "Budding Knife" "A narrow knife with a hooked point for cutting a bud cleanly from a branch."
+item "Beater" "A flat board on a short handle, carried by the stokers when they beat pans during the swarm."
+item "Skep-Straw Smock" "A flax canvas coat quilted with skep straw and closed at the wrist against bees."
+item "Straw-Hackled Veil" "A deep straw hat with a silk-gauze veil that screens the face from bees."
+item "Louvre-Hinge Resin Dressing" "A resin dressing bound over a wound with the same steadying action as a fixed hinge."
+item "Warm Honey Broth" "A warm honey drink taken slowly from a cup."
+item "Louvre-Hinge Propolis Salve" "A propolis salve used as an antidote when a sting or other poison takes hold."
+item "Honey Burn Salve" "Honey worked into a salve and spread over a burn."
+item "Hive Smoke Pot" "A pot that throws a cloud of smoke to scatter the bees from a bole."
+item "Veil-Hoop Net" "A light hoop net used to catch or hold a small winged creature."
+item "Tank Rudd" "A rudd from the warm Lily Tank, rising for gnat larvae beneath the floating leaves."
+item "Lily Tench" "A tench that roots in the Lily Tank's mud for snails."
+item "Butt Minnow" "A small fish feeding on gnat larvae in the tarred Rain Butts."
+item "Butt Loach" "A loach working the sludge at the bottom of the Rain Butts."
+item "Melt Char" "A char in the cold Melt Cistern, feeding on insects that fall into the water."
+item "Melt Vendace" "A small surface-feeding fish from the Melt Cistern, grazing on its film."

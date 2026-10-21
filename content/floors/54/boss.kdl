@@ -264,9 +264,13 @@ battle {
     }
 
     boss mirrors-boss="The Standing Ice" species="the-standing-ice" sentinel="rime-moth" {
-        phase below=1000 doctrine="the-standing-ice-phase-1" adds=2
-        phase below=650 doctrine="the-standing-ice-phase-2"
-        phase below=300 doctrine="the-standing-ice-phase-3"
+        phase below=1000 doctrine="the-standing-ice-phase-1" {
+            reinforcement species="rime-moth" count=2
+        }
+        phase below=650 doctrine="the-standing-ice-phase-2" {
+        }
+        phase below=300 doctrine="the-standing-ice-phase-3" {
+        }
         pattern "Standing" tag="standing"
         pattern "Leaning" tag="leaning"
         pattern "Fallen" tag="fallen"

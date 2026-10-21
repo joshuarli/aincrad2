@@ -283,9 +283,13 @@ battle {
     }
 
     boss mirrors-boss="Sagskin The Lake Frog" species="sagskin-the-lake-frog" sentinel="rootcutter-crab" {
-        phase below=1000 doctrine="sagskin-the-lake-frog-phase-1"
-        phase below=650 doctrine="sagskin-the-lake-frog-phase-2" adds=1 per=8
-        phase below=300 doctrine="sagskin-the-lake-frog-phase-3"
+        phase below=1000 doctrine="sagskin-the-lake-frog-phase-1" {
+        }
+        phase below=650 doctrine="sagskin-the-lake-frog-phase-2" {
+            reinforcement species="rootcutter-crab" count=1 per=8
+        }
+        phase below=300 doctrine="sagskin-the-lake-frog-phase-3" {
+        }
         pattern "Sit" tag="sit"
         pattern "Spring" tag="spring"
         pattern "Folds Out" tag="folds-out"

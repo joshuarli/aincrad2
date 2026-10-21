@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Seed Ape. A grey gibbon stores hooked burrs and winged seeds in a fork among the touching crowns. It throws from the branches and does not come down.
+
+world {
+    monster "Seed Ape" {
+        level 97
+        col-min 1091000
+        col-max 1095000
+        drop "Seed Ape Hook" chance=300 quantity=1
+    }
+}
+
+battle {
+    cue "seed-ape-hook-burr-early"
+    cue "seed-ape-hook-burr-late"
+    cue "seed-ape-wing-seed-early"
+    cue "seed-ape-wing-seed-late"
+
+    // The ape throws hooked burrs that cling to a fighter's clothes and slow the next step.
+    ability "seed-ape-hook-burr" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=1 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=56
+            }
+        }
+        telegraph at=0 cue="seed-ape-hook-burr-early" specificity=1
+        telegraph at=7 cue="seed-ape-hook-burr-late" specificity=2
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    // The winged seed curves through the air toward the fighter who turns away.
+    ability "seed-ape-wing-seed" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=13 resolve=1 recovery=25
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=950 accuracy=3 channel="pierce"
+        telegraph at=0 cue="seed-ape-wing-seed-early" specificity=1
+        telegraph at=7 cue="seed-ape-wing-seed-late" specificity=2
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "seed-ape-natural-weapon" slot="jaws" natural=#true {
+        weapon family="thrown-limb" power=5 channel="pierce" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "seed-ape-hook-burr"
+        grants "seed-ape-wing-seed"
+    }
+
+    equipment "seed-ape-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // A fork piled with burrs and lower leaves threaded with torn cloth mark a Seed Ape's store.
+    species "seed-ape" body="giant" doctrine="thrower" bulk=1250 tags="beast giant skirmisher" mirrors-monster="Seed Ape" {
+        attribute "might" 15
+        attribute "agility" 12
+        attribute "endurance" 16
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "seed-ape-natural-weapon"
+        natural "seed-ape-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "seed-ape-hook-burr-early" "A fork full of hooked burrs shakes above the path."
+    term "cue" "seed-ape-hook-burr-late" "A fork full of hooked burrs shakes above the path."
+    term "cue" "seed-ape-wing-seed-early" "A pale wing turns as it drops from the bough."
+    term "cue" "seed-ape-wing-seed-late" "A pale wing turns as it drops from the bough."
+    term "ability" "seed-ape-hook-burr" "hooked burr volley"
+    term "ability" "seed-ape-wing-seed" "wing-seed throw"
+    term "equipment" "seed-ape-natural-weapon" "thrown seeds"
+    term "species" "seed-ape" "seed ape" plural="seed apes"
+}

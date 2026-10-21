@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 12 gained are made, and the
+// How the shelf tools and plain gear that floor 12 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "bramble-leaf-dressing" {
@@ -13,7 +13,6 @@ recipe "bramble-leaf-dressing" {
     minutes 45
     ingredient-of "greens" 2
     fuel "fibre" 5
-    in-book "Alder and Hemp"
 }
 
 recipe "windfall-vinegar-rag" {
@@ -26,7 +25,6 @@ recipe "windfall-vinegar-rag" {
     ingredient "Vinegar" 1
     ingredient-of "greens" 1
     fuel "wood" 1
-    in-book "Cider and Verjuice"
 }
 
 recipe "pear-pulp-slow-draught" {
@@ -39,7 +37,6 @@ recipe "pear-pulp-slow-draught" {
     ingredient-of "fruit" 2
     ingredient-of "grain" 1
     fuel "wood" 1
-    in-book "Cider and Verjuice"
 }
 
 recipe "laying-posset" {
@@ -53,7 +50,6 @@ recipe "laying-posset" {
     ingredient-of "sweet" 1
     ingredient-of "grain" 1
     fuel "wood" 1
-    in-book "Cider and Verjuice"
 }
 
 recipe "brash-smoke-pot" {
@@ -67,7 +63,6 @@ recipe "brash-smoke-pot" {
     fuel "wood" 1
     fuel "fibre" 3
     part "pot" 1
-    in-book "Cider and Verjuice"
 }
 
 recipe "hemp-lane-net" {
@@ -79,166 +74,5 @@ recipe "hemp-lane-net" {
     minutes 50
     fuel "fibre" 9
     part "fittings" 1
-    in-book "Alder and Hemp"
-}
-
-recipe "make-pearwood-stake-mallet" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Pearwood Stake Mallet" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Ground to a Sliver"
-}
-
-recipe "make-fire-hardened-ash-stave" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Fire-Hardened Ash Stave" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Ground to a Sliver"
-}
-
-recipe "make-sow-spear" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Sow Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Ground to a Sliver"
-}
-
-recipe "make-pollard-hatchet" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Pollard Hatchet" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Ground to a Sliver"
-}
-
-recipe "make-orchard-grafting-knife" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Orchard Grafting Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "grip" 1
-    in-book "Ground to a Sliver"
-}
-
-recipe "make-cross-billhook" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Cross Billhook" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "grip" 1
-    in-book "Ground to a Sliver"
-}
-
-recipe "make-hedge-grubber" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Hedge Grubber" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Ground to a Sliver"
-}
-
-recipe "make-cart-shed-sword" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Cart Shed Sword" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "bone" 107
-    part "grip" 1
-    in-book "Ground to a Sliver"
-}
-
-recipe "make-hedging-gauntlets" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Hedging Gauntlets" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Alder and Hemp"
-}
-
-recipe "make-briar-gaiters" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Briar Gaiters" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Alder and Hemp"
-}
-
-pages "Alder and Hemp" {
-    teaches "bramble-leaf-dressing"
-    teaches "hemp-lane-net"
-    teaches "make-hedging-gauntlets"
-    teaches "make-briar-gaiters"
-}
-
-pages "Cider and Verjuice" {
-    teaches "windfall-vinegar-rag"
-    teaches "pear-pulp-slow-draught"
-    teaches "laying-posset"
-    teaches "brash-smoke-pot"
-}
-
-pages "Ground to a Sliver" {
-    teaches "make-pearwood-stake-mallet"
-    teaches "make-fire-hardened-ash-stave"
-    teaches "make-sow-spear"
-    teaches "make-pollard-hatchet"
-    teaches "make-orchard-grafting-knife"
-    teaches "make-cross-billhook"
-    teaches "make-hedge-grubber"
-    teaches "make-cart-shed-sword"
 }
 

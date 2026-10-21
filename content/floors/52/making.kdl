@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 52 gained are made, and the
+// How the shelf tools and plain gear that floor 52 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "gum-and-ochre-poultice" {
@@ -14,7 +14,6 @@ recipe "gum-and-ochre-poultice" {
     ingredient-of "sweet" 1
     fuel "fibre" 6
     fuel "hide" 2
-    in-book "Hide and Ochre"
 }
 
 recipe "dried-hopper-broth" {
@@ -27,7 +26,6 @@ recipe "dried-hopper-broth" {
     ingredient-of "red-meat" 1
     ingredient-of "greens" 1
     fuel "bone" 2
-    in-book "Jar and Slab"
 }
 
 recipe "weep-water-cordial" {
@@ -39,7 +37,6 @@ recipe "weep-water-cordial" {
     minutes 60
     ingredient-of "fruit" 1
     fuel "bone" 1
-    in-book "Jar and Slab"
 }
 
 recipe "hot-slab-tonic" {
@@ -52,7 +49,6 @@ recipe "hot-slab-tonic" {
     ingredient-of "grain" 1
     ingredient-of "fruit" 1
     fuel "bone" 1
-    in-book "Jar and Slab"
 }
 
 recipe "needle-gum-smoke-pot" {
@@ -64,7 +60,6 @@ recipe "needle-gum-smoke-pot" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
-    in-book "Jar and Slab"
 }
 
 recipe "sinew-knotted-net" {
@@ -75,151 +70,5 @@ recipe "sinew-knotted-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
-    in-book "Hide and Ochre"
-}
-
-recipe "make-pit-head-pick" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Pit-Head Pick" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 560
-    fuel "bone" 160
-    part "haft" 1
-    part "grip" 1
-    in-book "Pit Iron"
-}
-
-recipe "make-ironstone-spear" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Ironstone-Headed Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 560
-    fuel "bone" 160
-    part "haft" 1
-    part "grip" 1
-    in-book "Pit Iron"
-}
-
-recipe "make-pit-prop-bar" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Pit Prop Bar" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 560
-    fuel "bone" 160
-    part "haft" 1
-    part "grip" 1
-    in-book "Pit Iron"
-}
-
-recipe "make-mark-maul" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Mark Maul" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 560
-    fuel "bone" 160
-    part "grip" 1
-    in-book "Pit Iron"
-}
-
-recipe "make-up-stair-sword" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Up-Stair Sword" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 560
-    fuel "bone" 160
-    part "grip" 1
-    in-book "Pit Iron"
-}
-
-recipe "make-hummock-cutters-hook" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Hummock Cutter's Hook" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 560
-    fuel "bone" 160
-    part "grip" 1
-    in-book "Pit Iron"
-}
-
-recipe "make-limb-hatchet" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Limb Hatchet" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 560
-    fuel "bone" 160
-    part "haft" 1
-    part "grip" 1
-    in-book "Pit Iron"
-}
-
-recipe "make-ochre-dressed-sleeves" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Ochre-Dressed Sleeves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Hide and Ochre"
-}
-
-recipe "make-slab-boots" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Slab Boots" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Hide and Ochre"
-}
-
-pages "Hide and Ochre" {
-    teaches "gum-and-ochre-poultice"
-    teaches "sinew-knotted-net"
-    teaches "make-ochre-dressed-sleeves"
-    teaches "make-slab-boots"
-}
-
-pages "Jar and Slab" {
-    teaches "dried-hopper-broth"
-    teaches "weep-water-cordial"
-    teaches "hot-slab-tonic"
-    teaches "needle-gum-smoke-pot"
-}
-
-pages "Pit Iron" {
-    teaches "make-pit-head-pick"
-    teaches "make-ironstone-spear"
-    teaches "make-pit-prop-bar"
-    teaches "make-mark-maul"
-    teaches "make-up-stair-sword"
-    teaches "make-hummock-cutters-hook"
-    teaches "make-limb-hatchet"
 }
 

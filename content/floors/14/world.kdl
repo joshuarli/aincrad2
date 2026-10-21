@@ -93,45 +93,6 @@ location "The Cooling Floor" {
     respawn-per-hour 0
 }
 
-// The Holm's one door opens on the Stoke Floor, a ring of arched flue-mouths under a brick roof, each with a draught-rag hung inside it by the stokers, soot to the height of a man on every wall and cinders drifted in the corners.
-location "Haldane Kiln" {
-    kind "labyrinth"
-    safe #false
-    level-min 14
-    level-max 15
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Haldane Kiln"
-}
-
-// Tiers of slatted racks climb the inside of the kiln house, loaded with ore the colour of dug earth, and the stair threads up between them through a haze of fine red dust that has not settled since the fire.
-location "The Roasting Rooms" {
-    kind "labyrinth"
-    safe #false
-    level-min 14
-    level-max 15
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Roasting Rooms"
-}
-
-// A stair climbs the inside wall of the stack, black with soot and slick under the ash, and a single grey streak runs down it from the roof where the seep has run for years; above it is the sound of water falling on water.
-location "The Quench Stair" {
-    kind "labyrinth"
-    safe #false
-    level-min 14
-    level-max 15
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Quench Stair"
-}
-
 edge "floor-14-route-0" {
     from "Carew's Stack"
     to "Irlam's Carr"
@@ -204,30 +165,6 @@ edge "floor-14-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-14-level-1-stair" {
-    from "Haldane Kiln"
-    to "The Roasting Rooms"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-14-level-2-stair" {
-    from "The Quench Stair"
-    to "The Roasting Rooms"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-14-level-3-stair" {
-    from "The Cooling Floor"
-    to "The Quench Stair"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "Irlam's Carr" {
     group "Peat Adder" count=1 weight=26
     group "Peat Adder" count=2 weight=13
@@ -278,32 +215,5 @@ encounter-table "Barton's Hags" {
     group "Bog Light" count=1 weight=25
     group "Sundew Mat" count=1 weight=10
     group "Sundew Mat" count=2 weight=5
-}
-
-encounter-table "Haldane Kiln" {
-    group "Cinder Adder" count=1 weight=30
-    group "Cinder Adder" count=2 weight=15
-    group "Creel Bearer" count=1 weight=23
-    group "Creel Bearer" count=2 weight=11
-    group "Ash Spider" count=1 weight=20
-}
-
-encounter-table "The Roasting Rooms" {
-    group "Ash Spider" count=1 weight=26
-    group "Ash Spider" count=2 weight=13
-    group "Cinder Adder" count=1 weight=23
-    group "Cinder Adder" count=2 weight=11
-    group "Peat Adder" count=1 weight=16
-    group "Peat Adder" count=2 weight=8
-}
-
-encounter-table "The Quench Stair" {
-    group "Sundew Mat" count=1 weight=23
-    group "Sundew Mat" count=2 weight=11
-    group "Ash Spider" count=1 weight=20
-    group "Ash Spider" count=2 weight=10
-    group "Bog Frog" count=1 weight=13
-    group "Bog Frog" count=2 weight=6
-    group "Cinder Adder" count=1 weight=15
 }
 

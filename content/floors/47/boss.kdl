@@ -269,9 +269,13 @@ battle {
     }
 
     boss mirrors-boss="Mother Nepent" species="mother-nepent" sentinel="pitcher-bloom" {
-        phase below=1000 doctrine="mother-nepent-phase-1"
-        phase below=650 doctrine="mother-nepent-phase-2"
-        phase below=300 doctrine="mother-nepent-phase-3" adds=3
+        phase below=1000 doctrine="mother-nepent-phase-1" {
+        }
+        phase below=650 doctrine="mother-nepent-phase-2" {
+        }
+        phase below=300 doctrine="mother-nepent-phase-3" {
+            reinforcement species="pitcher-bloom" count=3
+        }
         pattern "Bloom Open" tag="bloom-open"
         pattern "Vines" tag="vines"
         pattern "Seed Fall" tag="seed-fall"

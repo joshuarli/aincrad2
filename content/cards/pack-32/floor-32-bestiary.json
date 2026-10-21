@@ -304,7 +304,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "cloud-bat-s-roost-wing",
           "disables": []
         }
       ],
@@ -475,7 +475,7 @@
       "breakable": [
         {
           "part": "spinnerets",
-          "drop": null,
+          "drop": "dew-spider-s-beaded-strand",
           "disables": []
         }
       ],
@@ -808,7 +808,7 @@
       "breakable": [
         {
           "part": "torso",
-          "drop": null,
+          "drop": "pack-walker-s-turned-hump",
           "disables": []
         }
       ],

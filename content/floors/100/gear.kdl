@@ -1,0 +1,11 @@
+// Imported from content cards.
+// The weapons and armor of floor 100: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+}
+
+battle {}
+
+text {
+}

@@ -59,7 +59,7 @@
       "breakable": [
         {
           "part": "legs",
-          "drop": null,
+          "drop": "lure-falcon-s-leg-bell",
           "disables": []
         },
         {
@@ -69,11 +69,6 @@
         }
       ],
       "drops": [
-        {
-          "item": "lure-falcons-leg-bell",
-          "chance": 250,
-          "quantity": 1
-        },
         {
           "item": "roof-pheasant-feather",
           "chance": 600,
@@ -153,7 +148,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "perch-gull-s-primary",
           "disables": []
         },
         {
@@ -163,11 +158,6 @@
         }
       ],
       "drops": [
-        {
-          "item": "perch-gulls-primary",
-          "chance": 300,
-          "quantity": 1
-        },
         {
           "item": "roof-pheasant-feather",
           "chance": 400,
@@ -247,7 +237,7 @@
       "breakable": [
         {
           "part": "shell",
-          "drop": null,
+          "drop": "roof-tortoise-s-scute",
           "disables": []
         },
         {
@@ -267,11 +257,6 @@
         }
       ],
       "drops": [
-        {
-          "item": "roof-tortoises-scute",
-          "chance": 250,
-          "quantity": 1
-        },
         {
           "item": "bath-shrimp-shell",
           "chance": 500,
@@ -605,7 +590,7 @@
         "breakable": [
           {
             "part": "legs",
-            "drop": "roof-runners-spur",
+            "drop": "roof-runner-s-spur",
             "disables": []
           }
         ],
@@ -723,7 +708,7 @@
         "breakable": [
           {
             "part": "left-wing",
-            "drop": "roof-albatross-wing-quill",
+            "drop": "roof-albatross-s-wing-quill",
             "disables": []
           }
         ],

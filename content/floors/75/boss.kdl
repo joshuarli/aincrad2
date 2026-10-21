@@ -271,9 +271,13 @@ battle {
     }
 
     boss mirrors-boss="The Skull Reaper" species="the-skull-reaper" sentinel="husk-centipede" {
-        phase below=1000 doctrine="the-skull-reaper-phase-1"
-        phase below=600 doctrine="the-skull-reaper-phase-2" adds=2
-        phase below=300 doctrine="the-skull-reaper-phase-3"
+        phase below=1000 doctrine="the-skull-reaper-phase-1" {
+        }
+        phase below=600 doctrine="the-skull-reaper-phase-2" {
+            reinforcement species="husk-centipede" count=2
+        }
+        phase below=300 doctrine="the-skull-reaper-phase-3" {
+        }
         pattern "Husked" tag="husked"
         pattern "Moulting" tag="moulting"
         pattern "Bare (The Skull Reaper)" tag="bare-the-skull-reaper"

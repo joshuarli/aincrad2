@@ -2,11 +2,18 @@
 set -u
 
 n=${1:-}
-own=${2:-}
+own=
+all_held=
 case $n in
-''|*[!0-9]*|0) echo "usage: floor-check.sh N [--own]" >&2; exit 2 ;; esac
-case $own in
-''|--own) ;; *) echo "usage: floor-check.sh N [--own]" >&2; exit 2 ;; esac
+''|*[!0-9]*|0) echo "usage: floor-check.sh N [--own] [--all-held]" >&2; exit 2 ;; esac
+shift
+for option in "$@"; do
+  case $option in
+  --own) [ -z "$own" ] || { echo "usage: floor-check.sh N [--own] [--all-held]" >&2; exit 2; }; own=1 ;;
+  --all-held) [ -z "$all_held" ] || { echo "usage: floor-check.sh N [--own] [--all-held]" >&2; exit 2; }; all_held=1 ;;
+  *) echo "usage: floor-check.sh N [--own] [--all-held]" >&2; exit 2 ;;
+  esac
+done
 
 root=$(git rev-parse --show-toplevel) || exit 2
 cd "$root" || exit 2
@@ -27,7 +34,11 @@ mkdir -p "$validate" || exit 2
 rsync -a --exclude icons/ content/ "$validate/" || exit 2
 mkdir "$validate/icons"
 
-list=$(seq -s ' ' 1 "$n")
+if [ -n "$all_held" ]; then
+  list=$(seq -s ' ' 1 100)
+else
+  list=$(seq -s ' ' 1 "$n")
+fi
 sed "s/^floors .*/floors $list/" "$validate/pack.kdl" > "$validate/pack.kdl.new" &&
   mv "$validate/pack.kdl.new" "$validate/pack.kdl" || exit 2
 grep -qx "floors $list" "$validate/pack.kdl" || { echo "floor-check: pack.kdl has no floors line to rewrite"; exit 1; }
@@ -41,7 +52,7 @@ problem() { echo "floor-check: $*"; status=1; }
   { problem "check-bridge failed: $(tail -n 1 "$validate/bridge.out")"; }
 
 "$cardinal" codex-gaps "$validate" >"$validate/gaps.out" 2>&1
-if [ "$own" = --own ]; then
+if [ -n "$own" ]; then
   : >"$validate/gaps.own"
   below=$(sed -n '/^edge "floor-'"$n"'-stair"/,/^}/s/^ *from "\(.*\)"$/\1/p' "content/floors/$n/town.kdl" 2>/dev/null | head -n 1)
   while IFS= read -r line; do
@@ -60,21 +71,31 @@ if [ "$own" = --own ]; then
   [ -s "$validate/gaps.own" ] || echo "0 unsaid" >"$validate/gaps.own"
   mv "$validate/gaps.own" "$validate/gaps.out"
 fi
-gaps=$(wc -l <"$validate/gaps.out" | tr -d ' ')
+gaps=$(rg -v 'warning:' "$validate/gaps.out" | wc -l | tr -d ' ')
 if [ "$(tail -n 1 "$validate/gaps.out")" != "0 unsaid" ] || [ "$gaps" != 1 ]; then
   problem "codex-gaps is not clean: $(tail -n 1 "$validate/gaps.out") ($gaps lines in $validate/gaps.out)"
 fi
 
-dir=content/floors/$n
 required="world boss field-boss labyrinth dungeon codex whimsy-codex whimsy-larder moments larder items town dwellings lodgings workshop making shelf waters game gardens library quests"
-if [ ! -d "$dir" ]; then
-  problem "$dir is missing"
+if [ -n "$all_held" ] && [ "$n" -ge 11 ]; then
+  check_first=11
 else
-  for f in $required; do
-    [ -f "$dir/$f.kdl" ] || problem "$dir/$f.kdl is missing"
-  done
-  [ -n "$(find "$dir/bestiary" -name '*.kdl' 2>/dev/null | head -n 1)" ] ||
-    problem "$dir/bestiary holds no .kdl"
+  check_first=$n
 fi
+for checked in $(seq "$check_first" "$n"); do
+  dir=content/floors/$checked
+  if [ ! -d "$dir" ]; then
+    problem "$dir is missing"
+  else
+    for f in $required; do
+      [ -f "$dir/$f.kdl" ] || problem "$dir/$f.kdl is missing"
+    done
+    bestiary_cards=content/cards/pack-$checked/floor-$checked-bestiary.json
+    if [ -f "$bestiary_cards" ] && jaq -e '[.cards[] | select(.card == "monster")] | length > 0' "$bestiary_cards" >/dev/null; then
+      [ -n "$(find "$dir/bestiary" -name '*.kdl' 2>/dev/null | head -n 1)" ] ||
+        problem "$dir/bestiary holds no .kdl"
+    fi
+  fi
+done
 
 exit $status

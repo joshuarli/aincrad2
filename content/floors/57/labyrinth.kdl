@@ -4,6 +4,97 @@ pack "world"
 // The labyrinth of floor 57 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// A long vault of seven aisles cut in the foot of the Wall, with shelves in the rock tier on tier where the first dairy's wheels still lie, black as coal and hard as the rock beneath. In the still aisles the rinds are furred white; in one the air draws upward and the rinds are bare, black and dry.
+location "Old Cellar" {
+    kind "labyrinth"
+    safe #false
+    level-min 66
+    level-max 67
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Old Cellar"
+}
+
+// A loft cut along the face of the Wall above the cave mouths, where the first dairy stored its hay, hoisted from the Rap Walk through six doors, each with a beam over it to carry a rope. Five of the beams carry a rusted hook, and the sixth does not.
+location "Hay Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 66
+    level-max 67
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Hay Gallery"
+}
+
+// The top of the tower, where the stair goes out of the Wall onto its open face by a path cut a body wide, with the goats' ledges forking from it at every turn, trodden bare and hung with droppings. A rock pool lies at the turn of the path, and the Horn is at its end.
+location "Wall Walk" {
+    kind "labyrinth"
+    safe #false
+    level-min 66
+    level-max 67
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Wall Walk"
+}
+
+edge "floor-57-level-1-stair" {
+    from "Old Cellar"
+    to "Hay Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-57-level-2-stair" {
+    from "Hay Gallery"
+    to "Wall Walk"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-57-level-3-stair" {
+    from "Wall Walk"
+    to "Horn Ledge"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Old Cellar" {
+    group "Rind Mite" count=1 weight=35
+    group "Cellar Rat" count=2 weight=17
+    group "Cellar Rat" count=3 weight=11
+    group "Cellar Rat" count=4 weight=5
+    group "Cave Marten" count=1 weight=20
+    group "Cave Marten" count=2 weight=10
+}
+
+encounter-table "Hay Gallery" {
+    group "Rind Gull" count=2 weight=23
+    group "Rind Gull" count=3 weight=11
+    group "Cellar Rat" count=2 weight=16
+    group "Cellar Rat" count=3 weight=8
+    group "Barn Marten" count=1 weight=13
+    group "Barn Marten" count=2 weight=6
+    group "Rind Mite" count=1 weight=20
+}
+
+encounter-table "Wall Walk" {
+    group "High Goat" count=2 weight=20
+    group "High Goat" count=3 weight=10
+    group "Alp Wolf" count=2 weight=25
+    group "Pool Seal" count=1 weight=25
+    group "Rind Gull" count=2 weight=13
+    group "Rind Gull" count=3 weight=6
+}
+
 labyrinth "Old Cellar" {
     entrance "floor-57-labyrinth-door"
     level "Old Cellar" stair="floor-57-level-1-stair" difficulty=520 barred-by="Queen Cow" {

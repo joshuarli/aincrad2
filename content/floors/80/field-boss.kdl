@@ -181,8 +181,11 @@ battle {
     }
 
     boss mirrors-boss="The Lagoon Bull" species="the-lagoon-bull" sentinel="bachelor-sea-lion" {
-        phase below=1000 doctrine="the-lagoon-bull-phase-1"
-        phase below=450 doctrine="the-lagoon-bull-phase-2" adds=2
+        phase below=1000 doctrine="the-lagoon-bull-phase-1" {
+        }
+        phase below=450 doctrine="the-lagoon-bull-phase-2" {
+            reinforcement species="bachelor-sea-lion" count=2
+        }
         pattern "On the Sand" tag="on-the-sand"
         pattern "In the Water" tag="in-the-water"
         pattern "The Wet Line" tag="the-wet-line"

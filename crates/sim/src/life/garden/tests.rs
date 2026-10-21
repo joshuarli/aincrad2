@@ -43,7 +43,7 @@ fn a_plot_is_sown_tended_and_brought_in_by_its_owner_and_nobody_else() {
     let mut world=world();
     let plot=allotment(&world,P);
     let leek=seed(&mut world,P,"Leek Seed",1);
-    let rent=match world.content.garden.plots[plot.index()].holder {PlotHolder::Town {rent}=>u32::from(rent),PlotHolder::Dwelling(_)=>unreachable!()};
+    let rent=match world.content.garden.plots[plot.index()].holder {PlotHolder::Town {rent}=>u32::from(rent),PlotHolder::Dwelling(_)|PlotHolder::Commons=>unreachable!()};
     let wallet=world.players[P.index()].wallet;
     garden(&mut world,P,plot,GardenWork::Sow {seed:leek}).unwrap();
     let standing=crop(&world,plot).expect("the leeks stand");
@@ -63,6 +63,21 @@ fn a_plot_is_sown_tended_and_brought_in_by_its_owner_and_nobody_else() {
     assert_eq!(world.garden.tally.harvests,1);
     assert!(world.chronicle.iter().any(|event|world.content.chronicle_kinds[event.kind.index()].name=="crop-harvested"&&event.actors==[P]));
     world.validate_invariants().unwrap();
+}
+
+#[test]
+fn common_ground_is_open_at_its_location_and_costs_no_rent() {
+    let mut world=world();
+    let plot=allotment(&world,P);
+    std::sync::Arc::make_mut(&mut world.content).garden.plots[plot.index()].holder=PlotHolder::Commons;
+    let seed=seed(&mut world,P,"Turnip Seed",1);
+    let wallet=world.players[P.index()].wallet;
+    garden(&mut world,P,plot,GardenWork::Sow {seed}).unwrap();
+    assert_eq!(world.players[P.index()].wallet,wallet);
+    assert!(crop(&world,plot).is_some());
+    assert_eq!(world.observe_plots(&world.players[P.index()]).iter().find(|status|status.plot==plot).unwrap().rent,0);
+    world.players[Q.index()].body.location=world.players[P.index()].body.location;
+    assert_eq!(world.start_garden(Q,plot,GardenWork::Sow {seed}),Err(Failure::TargetUnavailable));
 }
 
 #[test]

@@ -1,0 +1,145 @@
+pack "world"
+
+// Imported from content cards.
+
+// The orchard grass slopes from the floor's lip to the moat wall. At the Moat Bridge, the middle arch is the Sluice and the Feeding Gap opens above the crocodile's reach; a party that keeps moving over the span is left alone.
+location "The Outer Bank" {
+    kind "field"
+    safe #false
+    level-min 95
+    level-max 95
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Outer Bank"
+}
+
+// Five fields lie in ridge and furrow among lanes closed over by hedge-trees. The Plough Team keeps its headland, the Goad Drover points beasts through the Byre Yard, the Bell Hounds range from the kitchen step, the Granary Keeper holds the Seed Granary, and the Hurdle Kobold keeps the Fold and Barn.
+location "The Home Ground" {
+    kind "field"
+    safe #false
+    level-min 95
+    level-max 95
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Home Ground"
+}
+
+// The brick-faced stackyard rises above the Home Ground on a steep clay ramp. Its top is the Granary Yard, where the Dovecote door opens from the Pen and the Corn Stair climbs behind the Stack Granary.
+location "The Stack Plinth" {
+    kind "field"
+    safe #false
+    level-min 95
+    level-max 96
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A long turf mound lies in the Barn's lee over a pit of turnips. In winter the hounds sleep on its warmth, and the pit below the turf is sound.
+location "The Root Clamp" {
+    kind "field"
+    safe #false
+    level-min 95
+    level-max 95
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A vaulted cell opens from the Race side of the Sluice pier, a stride below the Feeding Gap. The iron door is in the crocodile's reach, and the gate wheel inside is chained.
+location "The Windlass Room" {
+    kind "field"
+    safe #false
+    level-min 95
+    level-max 95
+    hidden #true
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Windlass Room"
+}
+
+// The cart-rut runs from the Yard Gate to the Stack Granary's Corn Stair. Stalls and pens line the walls, and the Head Drover stands in the yard with the farm's keys on his belt.
+location "The Granary Yard" {
+    kind "boss"
+    safe #false
+    level-min 96
+    level-max 96
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-91-route-0" {
+    from "Byre End"
+    to "The Outer Bank"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-91-route-1" {
+    from "The Home Ground"
+    to "The Outer Bank"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-91-route-2" {
+    from "The Outer Bank"
+    to "The Windlass Room"
+    minutes 15
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-91-route-3" {
+    from "The Home Ground"
+    to "The Stack Plinth"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-91-route-4" {
+    from "The Home Ground"
+    to "The Root Clamp"
+    minutes 20
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-91-labyrinth-door" {
+    from "The Cote Floor"
+    to "The Stack Plinth"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Outer Bank" {
+    group "Sluice Crocodile" count=1 weight=100
+}
+
+encounter-table "The Home Ground" {
+    group "Plough Team" count=1 weight=25
+    group "Bell Hound" count=3 weight=20
+    group "Goad Drover" count=1 weight=20
+    group "Granary Keeper" count=1 weight=15
+    group "Hurdle Kobold" count=1 weight=13
+    group "Hurdle Kobold" count=2 weight=6
+}
+
+encounter-table "The Windlass Room" {
+    group "Sluice Crocodile" count=1 weight=100
+}

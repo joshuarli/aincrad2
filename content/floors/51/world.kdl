@@ -79,45 +79,6 @@ location "The Throat Room" {
     respawn-per-hour 0
 }
 
-// The foot of the Cold Stack, a hall of sand floor ruled into channels, one long channel down the middle and short troughs either side where the iron once ran from the tap and filled them. In two of the three arches off the yard the sand along the long channel is soft and pale, raked smooth; in the third it is fused to a black glaze.
-location "The Cast House" {
-    kind "labyrinth"
-    safe #false
-    level-min 59
-    level-max 60
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Cast House"
-}
-
-// The belly of the stack, a tapering shaft ringed with galleries and with the eyes of the tuyeres, the nozzles the blast went in at, set round the wall at the height of a man. All but one are clayed shut; red dust lies in the galleries, and ochre has run down the brick in long stains.
-location "The Bosh" {
-    kind "labyrinth"
-    safe #false
-    level-min 59
-    level-max 60
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Bosh"
-}
-
-// The open top of the stack, planked and rutted, where ore, charcoal and lime were barrowed in. Three lanes of ruts cross the planking toward the throat; in the top flights the treads are slabs banded grey and red, and the dust rubs off on the hand as red as brick.
-location "The Charging Floor" {
-    kind "labyrinth"
-    safe #false
-    level-min 59
-    level-max 60
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Charging Floor"
-}
-
 edge "floor-51-route-0" {
     from "Hammerpond"
     to "The Feed Shingle"
@@ -198,30 +159,6 @@ edge "floor-51-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-51-level-1-stair" {
-    from "The Cast House"
-    to "The Bosh"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-51-level-2-stair" {
-    from "The Bosh"
-    to "The Charging Floor"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-51-level-3-stair" {
-    from "The Charging Floor"
-    to "The Throat Room"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Feed Shingle" {
     group "Warm-Heap Hound" count=1 weight=20
     group "Warm-Heap Hound" count=2 weight=10
@@ -266,35 +203,5 @@ encounter-table "The Cold Tip" {
     group "Clinker Kobold" count=2 weight=8
     group "Bellows Kobold" count=1 weight=13
     group "Bellows Kobold" count=2 weight=6
-}
-
-encounter-table "The Cast House" {
-    group "Tether Hound" count=1 weight=30
-    group "Prill Picker" count=1 weight=16
-    group "Prill Picker" count=2 weight=8
-    group "Clinker Kobold" count=1 weight=16
-    group "Clinker Kobold" count=2 weight=8
-    group "Slag-Wool Spider" count=1 weight=20
-}
-
-encounter-table "The Bosh" {
-    group "Bellows Kobold" count=1 weight=23
-    group "Bellows Kobold" count=2 weight=11
-    group "Slag-Wool Spider" count=1 weight=16
-    group "Slag-Wool Spider" count=2 weight=8
-    group "Prill Picker" count=1 weight=13
-    group "Prill Picker" count=2 weight=6
-    group "Clinker Kobold" count=1 weight=13
-    group "Clinker Kobold" count=2 weight=6
-}
-
-encounter-table "The Charging Floor" {
-    group "Clinker Kobold" count=1 weight=20
-    group "Clinker Kobold" count=2 weight=13
-    group "Clinker Kobold" count=3 weight=6
-    group "Bellows Kobold" count=1 weight=23
-    group "Bellows Kobold" count=2 weight=11
-    group "Prill Picker" count=1 weight=16
-    group "Prill Picker" count=2 weight=8
 }
 

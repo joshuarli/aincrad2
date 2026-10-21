@@ -189,8 +189,8 @@
     },
     {
       "card": "weapon",
-      "id": "antler-hafted-knife",
-      "name": "Antler-Hafted Knife",
+      "id": "park-antler-knife",
+      "name": "Park Antler Knife",
       "type": "knife",
       "floor": 93,
       "rarity": "common",
@@ -288,8 +288,8 @@
     },
     {
       "card": "armor",
-      "id": "felt-hood",
-      "name": "Felt Hood",
+      "id": "park-felt-hood",
+      "name": "Park Felt Hood",
       "floor": 93,
       "rarity": "common",
       "slot": "head",

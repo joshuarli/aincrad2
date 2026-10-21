@@ -1,0 +1,84 @@
+// Imported from content cards.
+// Hall Guard. Two keepers of red lacquer over cedar and iron, standing between each pair of pillars with their pikes grounded and facing across the red floor. They close on a fighter who walks between them; the clear aisles by the walls are not struck.
+
+world {
+    monster "Hall Guard" {
+        level 101
+        col-min 1397838
+        col-max 1542748
+    }
+}
+
+battle {
+    cue "hall-guards-pikes-close-across-aisle"
+    cue "hall-guard-pike-strikes-between-shafts"
+
+    // the pair of pikes closing across the aisle.
+    ability "hall-guard-close-the-shafts" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=25 resolve=2 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=52
+            }
+        }
+        telegraph at=0 cue="hall-guards-pikes-close-across-aisle" specificity=2
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // one pike thrusting between the crossed shafts.
+    ability "hall-guard-pike-between" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce"
+        telegraph at=0 cue="hall-guard-pike-strikes-between-shafts" specificity=3
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "hall-guard-weapon" slot="jaws" natural=#true {
+        weapon family="bone-spear" power=5 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hall-guard-close-the-shafts"
+        grants "hall-guard-pike-between"
+    }
+
+    equipment "hall-guard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    // The pikes close across the aisle and hold a fighter between the shafts. Both guards strike, and when one falls the one it held is free.
+    species "hall-guard" body="statue" doctrine="warden" bulk=1000 tags="statue guardian" mirrors-monster="Hall Guard" {
+        attribute "might" 18
+        attribute "agility" 8
+        attribute "endurance" 17
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hall-guard-weapon"
+        natural "hall-guard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hall-guards-pikes-close-across-aisle" "the pair of pikes closing across the aisle"
+    term "cue" "hall-guard-pike-strikes-between-shafts" "one pike thrusting between the crossed shafts"
+    term "ability" "hall-guard-close-the-shafts" "close the shafts"
+    term "ability" "hall-guard-pike-between" "pike between"
+    term "equipment" "hall-guard-weapon" "spear"
+    term "species" "hall-guard" "hall guard" plural="hall guards"
+}

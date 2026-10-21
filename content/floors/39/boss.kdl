@@ -278,9 +278,13 @@ battle {
     }
 
     boss mirrors-boss="Hollin The Great Pollard" species="hollin-the-great-pollard" sentinel="tawny-owl" {
-        phase below=1000 doctrine="hollin-the-great-pollard-phase-1"
-        phase below=650 doctrine="hollin-the-great-pollard-phase-2" adds=1
-        phase below=300 doctrine="hollin-the-great-pollard-phase-3"
+        phase below=1000 doctrine="hollin-the-great-pollard-phase-1" {
+        }
+        phase below=650 doctrine="hollin-the-great-pollard-phase-2" {
+            reinforcement species="tawny-owl" count=1
+        }
+        phase below=300 doctrine="hollin-the-great-pollard-phase-3" {
+        }
         pattern "The Crown" tag="the-crown"
         pattern "The Hollow" tag="the-hollow"
         pattern "The Roots" tag="the-roots"
