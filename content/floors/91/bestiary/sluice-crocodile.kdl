@@ -29,7 +29,7 @@ battle {
         telegraph at=0 cue="sluice-crocodile-geese-rise" specificity=1
         telegraph at=12 cue="sluice-crocodile-jaws-at-gap" specificity=3
         interrupt by="stagger"
-        cooldown 180
+        cooldown 240
         aimable
     }
 

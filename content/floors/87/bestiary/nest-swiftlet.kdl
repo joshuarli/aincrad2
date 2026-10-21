@@ -6,8 +6,6 @@ world {
         level 93
         col-min 741299
         col-max 818148
-        drop "Nest Swiftlet Dark Down" chance=500 quantity=1
-        drop "Nest Swiftlet Wing-Claw" chance=100 quantity=1
     }
 }
 
@@ -25,7 +23,7 @@ battle {
         telegraph at=0 cue="nest-swiftlet-wall-goes-quiet" specificity=2
         telegraph at=4 cue="nest-swiftlet-twenty-rise" specificity=3
         interrupt by="stagger"
-        cooldown 180
+        cooldown 200
     }
 
     equipment "nest-swiftlet-wings" slot="jaws" natural=#true {

@@ -18,7 +18,7 @@
         "dark"
       ],
       "encounters": [],
-      "encounters_per_hour": 2,
+      "encounters_per_hour": 0,
       "chests": [],
       "holds": "The true door is the one whose leather flap stands out flat from its sill in the draught."
     },
@@ -67,7 +67,7 @@
         "overlooked"
       ],
       "encounters": [],
-      "encounters_per_hour": 2,
+      "encounters_per_hour": 0,
       "chests": [],
       "holds": "Climb the stair whose blades are furred white with frost; the others are bare."
     },
@@ -285,22 +285,14 @@
       }
     },
     {
-      "card": "field-tool",
+      "card": "utility-tool",
       "id": "ice-house-ice-hook",
       "name": "Ice-House Ice Hook",
       "floor": 96,
       "rarity": "common",
-      "kind": "hook",
-      "describe": "A yew-shafted hook with an iron head, used to draw a cut block along the channel to the Slide. In a fight its point can pull a fighter off balance.",
-      "puts": "off-balance",
-      "lasts_ticks": 180,
-      "price": 260000,
-      "sold_by": [
-        "ice-counter"
-      ],
       "making": {
-        "craft": "metalwork",
-        "station": "anvil",
+        "craft": "smithing",
+        "station": "forge",
         "difficulty": 510,
         "minutes": 90,
         "makes_qty": 1,
@@ -313,29 +305,26 @@
         ],
         "parts": [
           {
-            "id": "Mound Yew",
+            "id": "haft",
             "qty": 1
           }
         ]
-      }
+      },
+      "describe": "A yew-shafted hook with an iron head, used to draw a cut block along the channel to the Slide.",
+      "sold_by": [
+        "ice-counter"
+      ],
+      "price": 260000
     },
     {
-      "card": "field-tool",
+      "card": "utility-tool",
       "id": "ice-cutting-chisel",
       "name": "Ice-Cutting Chisel",
       "floor": 96,
       "rarity": "common",
-      "kind": "knife",
-      "describe": "A short iron chisel for scoring the pond into squares before the saw enters the ice. The same edge can cut a leather tie or open a frozen seam.",
-      "puts": "bleeding",
-      "lasts_ticks": 120,
-      "price": 280000,
-      "sold_by": [
-        "ice-counter"
-      ],
       "making": {
-        "craft": "metalwork",
-        "station": "anvil",
+        "craft": "smithing",
+        "station": "forge",
         "difficulty": 510,
         "minutes": 90,
         "makes_qty": 1,
@@ -348,11 +337,16 @@
         ],
         "parts": [
           {
-            "id": "Mound Yew",
+            "id": "grip",
             "qty": 1
           }
         ]
-      }
+      },
+      "describe": "A short iron chisel for scoring the pond into squares before the saw enters the ice.",
+      "sold_by": [
+        "ice-counter"
+      ],
+      "price": 280000
     }
   ]
 }

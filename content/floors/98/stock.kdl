@@ -21,3 +21,4 @@ shelf "feeding-house-smith" {
     stock "Feed-House Cleaver" price=830000
     stock "Keeper's Hay-Fork" price=900000
 }
+

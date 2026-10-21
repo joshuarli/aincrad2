@@ -55,18 +55,6 @@ location "Key Yard" {
     encounter-table "Key Yard"
 }
 
-location "The Key Room" {
-    kind "field"
-    safe #false
-    level-min 99
-    level-max 100
-    hidden #true
-    inn-price 0
-    encounters-per-hour 0
-    spawn-pool 0
-    respawn-per-hour 0
-}
-
 // A raised walk on the backs of the courts, roofed in rye thatch and open to the cloud beyond its iron rail. The dens open to its inner side; the Long Hundred and Tiger Gate lie along its far reach.
 location "Keeper's Gallery" {
     kind "field"
@@ -224,14 +212,6 @@ edge "floor-98-route-8" {
     encounter-rate 0
 }
 
-edge "floor-98-route-13" {
-    from "Key Yard"
-    to "The Key Room"
-    minutes 1
-    hidden #true
-    encounter-rate 0
-}
-
 edge "floor-98-route-9" {
     from "Hook Hall"
     to "Keeper's Gallery"
@@ -304,3 +284,4 @@ encounter-table "Snake House" {
     group "Basket Cobra" count=3 weight=13
     group "Lamp Handler" count=1 weight=20
 }
+

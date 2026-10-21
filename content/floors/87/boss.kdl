@@ -18,7 +18,7 @@ world {
         location "The Chimney Head"
         sentinel "Nest Swiftlet"
         reward "Roof Centipede's Hook"
-        recommended-power 11280
+        recommended-power 33840
         xp 127660350
         col 4932010
         raid-min-level 94
@@ -92,10 +92,10 @@ battle {
         effect "damage" scale=1100 channel="slash"
         telegraph at=0 cue="roof-centipede-forelegs-open" specificity=2
         interrupt by="stagger"
-        cooldown 150
+        cooldown 200
     }
 
-    equipment "roof-centipede-mandibles" slot="jaws" natural=#true {
+    equipment "the-roof-centipede-mandibles" slot="jaws" natural=#true {
         weapon family="mandible" power=6 channel="pierce" penetration=180 hands=0
         modifier stat="accuracy" kind="flat" amount=-48
         grants "roof-centipede-reach-from-the-roof"
@@ -127,7 +127,7 @@ battle {
         scale "blood" 3490
         scale "shock" 2327
         scale "poise" 2327
-        natural "roof-centipede-mandibles"
+        natural "the-roof-centipede-mandibles"
         natural "the-roof-centipede-hide"
         ability "advance"
     }
@@ -188,6 +188,6 @@ text {
     term "ability" "roof-centipede-descend-the-wall" "descend the wall"
     term "ability" "roof-centipede-hooked-fall" "hooked fall"
     term "ability" "roof-centipede-forelegs-rake" "forelegs rake"
-    term "equipment" "roof-centipede-mandibles" "mandibles"
+    term "equipment" "the-roof-centipede-mandibles" "mandibles"
     term "species" "the-roof-centipede" "the roof centipede" plural="the roof centipedes"
 }

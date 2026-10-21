@@ -15,13 +15,13 @@ world {
         location "The Burr Ground"
         sentinel "Label Conk"
         reward "Treetop Ape Seed Store"
-        recommended-power 15680
+        recommended-power 11760
         xp 223278800
         col 2775960
         raid-min-level 97
         raid-min-size 1
-        phase 1 below-hp=1000 pattern="The Crown (The Treetop Ape)" hp=3750
-        phase 2 below-hp=500 pattern="The Canopy" hp=3750
+        phase 1 below-hp=1000 pattern="The Crown (The Treetop Ape)" hp=2812
+        phase 2 below-hp=500 pattern="The Canopy" hp=2812
     }
 }
 
@@ -37,7 +37,7 @@ battle {
         phases startup=20 resolve=1 recovery=36
         cost stamina=12
         selector "enemy" shape="row(front)"
-        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
             on-hit {
                 effect "apply-status" "slowed" ticks=40
             }
@@ -54,7 +54,7 @@ battle {
         phases startup=18 resolve=1 recovery=28
         cost stamina=9
         selector "enemy"
-        effect "damage" scale=1250 accuracy=1 channel="blunt" {
+        effect "damage" scale=1300 accuracy=1 channel="blunt" {
             on-hit {
                 effect "apply-status" "dazed" ticks=40
             }
@@ -68,8 +68,6 @@ battle {
     equipment "treetop-ape-natural-weapon" slot="jaws" natural=#true {
         weapon family="thrown-limb" power=8 channel="pierce" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-47
-        grants "seed-ape-hook-burr"
-        grants "seed-ape-wing-seed"
         grants "treetop-ape-store-volley"
         grants "treetop-ape-canopy-drop"
     }
@@ -86,7 +84,7 @@ battle {
     }
 
     // The hooks caught in its fur mark the thrown seeds. When the next tree shakes, the ape is about to drop behind the raid.
-    species "treetop-ape" body="giant" doctrine="thrower" bulk=18000 tags="beast giant boss fieldboss" {
+    species "treetop-ape" body="giant" doctrine="thrower" bulk=5000 tags="beast giant boss fieldboss" {
         attribute "might" 15
         attribute "agility" 12
         attribute "endurance" 16
@@ -94,10 +92,10 @@ battle {
         attribute "experience" 20
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 1610
-        scale "blood" 1207
-        scale "shock" 805
-        scale "poise" 805
+        scale "vitality" 1208
+        scale "blood" 906
+        scale "shock" 604
+        scale "poise" 604
         natural "treetop-ape-natural-weapon"
         natural "treetop-ape-hide"
         natural "fists"
@@ -105,18 +103,16 @@ battle {
         ability "guard"
     }
 
-    // Throws hooked burrs and winged seeds from the high fork above the path; breaking the seed store ends its volley.
+    // From the top of the Lookout Tree, the ape throws hooked and winged seeds at anyone in the fork or beneath the Burr Ground.
     doctrine "treetop-ape-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="treetop-ape-store-volley"
-        rule do="seed-ape-hook-burr" target="highest(threat)"
-        rule do="seed-ape-wing-seed" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
     }
 
-    // Crosses the touching crowns and drops behind the raid; the ladder is the only way up.
+    // The fight leaves the fork and follows the crowns around the Walk. A fighter watching one tree cannot see the old ape moving through the next, and the ladder remains the only way to reach him.
     doctrine "treetop-ape-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="treetop-ape-canopy-drop" target="highest(threat)"

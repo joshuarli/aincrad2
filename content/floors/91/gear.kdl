@@ -74,17 +74,17 @@ world {
         kind "armor"
         armor-slot "torso"
         defense 12
-        durability 370
+        durability 400
         buy-price 2050000
         sell-price 683333
     }
 
-    // An ash board bound at the rim and across the face with bog iron, broad enough to turn a horn or a hooked blade.
-    item "Ash Board Shield" {
+    // Stout boots fitted with iron hobnails for the hard roads between orchard, fields and byre.
+    item "Farm Hobnailed Boots" {
         rarity "common"
         kind "armor"
-        armor-slot "shield"
-        defense 15
+        armor-slot "legs"
+        defense 12
         durability 390
         buy-price 2400000
         sell-price 800000
@@ -118,22 +118,21 @@ battle {
         modifier stat="accuracy" kind="flat" amount=-1
     }
 
-    equipment "farm-hide-jerkin" slot="torso" integrity=370 encumbrance=5 mirrors-item="Farm-Hide Jerkin" {
+    equipment "farm-hide-jerkin" slot="torso" integrity=400 encumbrance=5 mirrors-item="Farm-Hide Jerkin" {
         armor layer=1 {
             covers "torso" 820
             protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 3
+            protection "pierce" 4
+            protection "blunt" 4
         }
     }
 
-    equipment "ash-board-shield" slot="off-hand" integrity=390 encumbrance=5 mirrors-item="Ash Board Shield" {
-        armor layer=3 {
-            covers "arm" 325
-            covers "torso" 260
-            protection "slash" 5
+    equipment "farm-hobnailed-boots" slot="legs" integrity=390 encumbrance=5 mirrors-item="Farm Hobnailed Boots" {
+        armor layer=1 {
+            covers "leg" 750
+            protection "slash" 4
             protection "pierce" 4
-            protection "blunt" 3
+            protection "blunt" 4
         }
     }
 }
@@ -145,5 +144,5 @@ text {
     term "equipment" "hedging-sickle" "Hedging Sickle"
     term "equipment" "headland-scythe" "Headland Scythe"
     term "equipment" "farm-hide-jerkin" "Farm-Hide Jerkin"
-    term "equipment" "ash-board-shield" "Ash Board Shield"
+    term "equipment" "farm-hobnailed-boots" "Farm Hobnailed Boots"
 }

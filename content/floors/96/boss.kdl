@@ -18,14 +18,14 @@ world {
         location "The Quench Gallery"
         sentinel "Mail Hound"
         reward "Quench Wyvern's Steel-Blue Plume"
-        recommended-power 5940
+        recommended-power 35640
         xp 256770600
         col 7651210
         raid-min-level 99
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="The Forge" hp=831
-        phase 2 below-hp=650 pattern="The Trough" hp=831
-        phase 3 below-hp=300 pattern="The Temper" hp=712
+        phase 1 below-hp=1000 pattern="The Forge" hp=7350
+        phase 2 below-hp=650 pattern="The Trough" hp=7350
+        phase 3 below-hp=300 pattern="The Temper" hp=6300
     }
 }
 
@@ -190,10 +190,10 @@ battle {
         attribute "experience" 20
         attribute "will" 19
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 500
-        scale "blood" 375
-        scale "shock" 250
-        scale "poise" 250
+        scale "vitality" 4419
+        scale "blood" 3314
+        scale "shock" 2209
+        scale "poise" 2209
         natural "quench-wyvern-jaws"
         natural "quench-wyvern-hide"
         ability "advance"

@@ -51,8 +51,8 @@ world {
         per-plus 4
         max-plus 5
         durability 360
-        buy-price 610000
-        sell-price 203333
+        buy-price 630000
+        sell-price 210000
     }
 
     // A heavy mattock for turning the leaf mould in the frames and cutting roots from the beds.
@@ -60,7 +60,7 @@ world {
         rarity "common"
         kind "weapon"
         weapon-type "war-pick"
-        attack 110
+        attack 102
         per-plus 4
         max-plus 5
         durability 360
@@ -84,7 +84,7 @@ world {
         rarity "common"
         kind "armor"
         armor-slot "legs"
-        defense 9
+        defense 12
         durability 400
         buy-price 2045039
         sell-price 681679
@@ -135,25 +135,25 @@ battle {
     }
 
     equipment "mattock" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Mattock" {
-        weapon family="war-pick" power=33 channel="blunt" penetration=175 reach=0 hands=1 block=7
+        weapon family="war-pick" power=31 channel="blunt" penetration=175 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=-1
     }
 
     equipment "woodward-apron" slot="torso" integrity=400 encumbrance=5 mirrors-item="Woodward's Apron" {
         armor layer=1 {
-            covers "torso" 900
+            covers "torso" 850
             protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 3
+            protection "pierce" 4
+            protection "blunt" 4
         }
     }
 
     equipment "woodward-gaiters" slot="legs" integrity=400 encumbrance=3 mirrors-item="Woodward's Gaiters" {
         armor layer=1 {
             covers "leg" 800
-            protection "slash" 3
-            protection "pierce" 2
-            protection "blunt" 2
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
         }
     }
 

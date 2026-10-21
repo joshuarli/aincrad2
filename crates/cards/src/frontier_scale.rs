@@ -243,8 +243,8 @@ pub fn asked(floor: u8) -> Option<Vec<(String, Asked)>> {
     let boss_trophies = usize::from(volume.field_boss && !matches!(floor, 82 | 97));
     let shop_weapons = match floor { 82 | 88 => 4, 97 => 5, _ => volume.weapons() };
     let shop_armor = match floor { 88 => 4, 100 => 0, _ => 2 };
-    let field_tools = usize::from(!matches!(floor, 88 | 100)) * 2;
-    let utility_tools = usize::from(floor == 88) * 2;
+    let field_tools = usize::from(!matches!(floor, 88 | 96 | 100)) * 2;
+    let utility_tools = usize::from(matches!(floor, 88 | 96)) * 2;
     let body_plans = usize::from(floor == 94);
     let game_species = game_species(floor);
     let moves = if floor == 93 { 7 } else { volume.moves() };

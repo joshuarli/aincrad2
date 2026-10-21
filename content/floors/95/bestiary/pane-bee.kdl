@@ -6,7 +6,6 @@ world {
         level 97
         col-min 1095239
         col-max 1100000
-        drop "Pane Bee Wing-Case" chance=600 quantity=1
     }
 }
 

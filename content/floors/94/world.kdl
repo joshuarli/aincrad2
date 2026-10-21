@@ -79,6 +79,14 @@ location "The Herbarium Yard" {
     respawn-per-hour 0
 }
 
+edge "floor-94-labyrinth-door" {
+    from "The Press Room"
+    to "The Walk of Nine Woods"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
 edge "floor-94-route-0" {
     from "The Potting Shed"
     to "The Walk of Nine Woods"
@@ -119,17 +127,11 @@ edge "floor-94-route-4" {
     encounter-rate 0
 }
 
-edge "floor-94-labyrinth-door" {
-    from "The Press Room"
-    to "The Walk of Nine Woods"
-    minutes 5
-    hidden #false
-    encounter-rate 0
-}
-
 encounter-table "The Walk of Nine Woods" {
-    group "Lawn Ring" count=1 weight=60
-    group "Walk Spider" count=1 weight=40
+    group "Label Conk" count=1 weight=20
+    group "Seed Ape" count=1 weight=20
+    group "Lawn Ring" count=1 weight=30
+    group "Walk Spider" count=1 weight=30
 }
 
 encounter-table "The Burr Ground" {
@@ -141,3 +143,4 @@ encounter-table "The Frame Lawn" {
     group "Lawn Ring" count=1 weight=65
     group "Seed Ape" count=1 weight=35
 }
+

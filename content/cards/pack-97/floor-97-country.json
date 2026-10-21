@@ -48,6 +48,10 @@
         {
           "to": "core-mausoleum",
           "minutes": 20
+        },
+        {
+          "to": "sculptors-lodge",
+          "minutes": 10
         }
       ],
       "encounters": [
@@ -66,7 +70,7 @@
       "id": "core-mausoleum",
       "name": "The Mausoleum and Vault",
       "floor": 97,
-      "kind": "labyrinth",
+      "kind": "field",
       "safe": false,
       "hidden": false,
       "level_min": 98,
@@ -78,8 +82,8 @@
           "minutes": 20
         },
         {
-          "to": "wardens-chamber",
-          "minutes": 30
+          "to": "mausoleum",
+          "minutes": 5
         }
       ],
       "encounters": [
@@ -284,12 +288,7 @@
       "level_min": 99,
       "level_max": 99,
       "description": "A round room under the Mausoleum lantern, ringed by small bronze niche-doors with names cut below them. The Warden stands in the Last Door with his back to the stair on.",
-      "connects": [
-        {
-          "to": "core-mausoleum",
-          "minutes": 30
-        }
-      ],
+      "connects": [],
       "encounters": [],
       "encounters_per_hour": 0,
       "inn_price": null

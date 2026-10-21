@@ -7,7 +7,7 @@ pack "world"
 dwelling "Breath-Stone Room" {
     location "Streamfoot"
     rung "let-room"
-    rent-weekly 414000
+    rent-weekly 600000
     beds 2
     comfort 2
     feature "bench"
@@ -19,7 +19,7 @@ dwelling "Breath-Stone Room" {
 dwelling "Year-Wall Room" {
     location "Streamfoot"
     rung "let-room"
-    rent-weekly 486000
+    rent-weekly 750000
     beds 2
     comfort 3
     feature "view"
@@ -43,7 +43,7 @@ dwelling "Header-Side Room" {
 dwelling "Pillar-Lee House" {
     location "Streamfoot"
     rung "lease"
-    rent-weekly 2780000
+    rent-weekly 3500000
     beds 5
     comfort 3
     feature "kitchen"
@@ -68,10 +68,10 @@ dwelling "Collar Carriers' House" {
     drawback "The stair draws air through the room and carries the smell of wool and salt into every stored sack."
 }
 
-dwelling "Sill Room House" {
+dwelling "Sill Room Inn" {
     location "Streamfoot"
-    rung "deed"
-    rent-weekly 3720000
+    rung "let-room"
+    rent-weekly 900000
     beds 5
     comfort 4
     feature "kitchen"
@@ -81,3 +81,4 @@ dwelling "Sill Room House" {
     describe "A broad house against the Pillar's black dolerite, with a cellar cut into the warm foot of the rock and a window over the Collar where the stair comes up from below."
     drawback "The dry draught from the Shaft reaches the hearth even when both valley winds have gone still."
 }
+

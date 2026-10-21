@@ -36,7 +36,7 @@ battle {
     cue "head-drover-goad-falls"
 
     // He points at a fighter; the beast he chooses goes for that one.
-    ability "head-drover-pointing-call" tags="melee utility blunt natural the-yard" {
+    ability "the-head-drover-pointing-call" tags="melee utility blunt natural the-yard" {
         intent "defense"
         phases startup=8 resolve=1 recovery=14
         cost stamina=3
@@ -45,7 +45,7 @@ battle {
     }
 
     // The Head Drover keeps the team moving at the fighter he points out.
-    ability "head-drover-yard-herd-call" tags="melee utility blunt natural the-yard" {
+    ability "the-head-drover-yard-herd-call" tags="melee utility blunt natural the-yard" {
         intent "defense"
         phases startup=10 resolve=1 recovery=16
         cost stamina=4
@@ -54,7 +54,7 @@ battle {
     }
 
     // The hounds go for the fighter named by the goad.
-    ability "head-drover-hound-direct" tags="melee utility blunt natural the-yard" {
+    ability "the-head-drover-hound-direct" tags="melee utility blunt natural the-yard" {
         intent "defense"
         phases startup=10 resolve=1 recovery=16
         cost stamina=4
@@ -63,7 +63,7 @@ battle {
     }
 
     // He takes the broken yoke-bar in both hands.
-    ability "head-drover-yoke-grip" tags="melee utility blunt natural the-headland" {
+    ability "the-head-drover-yoke-grip" tags="melee utility blunt natural the-headland" {
         intent "defense"
         phases startup=10 resolve=1 recovery=16
         cost stamina=5
@@ -72,7 +72,7 @@ battle {
     }
 
     // He drives the yoke-bar down the rut the oxen walked, sweeping the length of the yard.
-    ability "head-drover-yoke-bar-drive" tags="melee heavy blunt area natural the-headland" {
+    ability "the-head-drover-yoke-bar-drive" tags="melee heavy blunt area natural the-headland" {
         intent "damage" "area"
         phases startup=24 resolve=2 recovery=32
         cost stamina=18
@@ -90,7 +90,7 @@ battle {
     }
 
     // The yoke-bar cuts a line across the Granary Yard as he drives it along the rut.
-    ability "head-drover-rut-sweep" tags="melee area blunt natural the-headland" {
+    ability "the-head-drover-rut-sweep" tags="melee area blunt natural the-headland" {
         intent "damage" "area"
         phases startup=20 resolve=2 recovery=30
         cost stamina=14
@@ -105,8 +105,8 @@ battle {
         cooldown 220
     }
 
-    // He lets the goad fall to the clay, the evening call that brings in whatever the yard still holds.
-    ability "head-drover-dropped-goad" tags="melee utility blunt natural the-gate" {
+    // Its iron shoe rings on the clay when he lets the goad fall.
+    ability "the-head-drover-dropped-goad" tags="melee utility blunt natural the-gate" {
         intent "defense"
         phases startup=8 resolve=1 recovery=14
         cost stamina=3
@@ -115,7 +115,7 @@ battle {
     }
 
     // The stalls and pens along the walls stand open as the yard fills.
-    ability "head-drover-open-stalls" tags="melee utility blunt natural the-gate" {
+    ability "the-head-drover-open-stalls" tags="melee utility blunt natural the-gate" {
         intent "defense"
         phases startup=10 resolve=1 recovery=16
         cost stamina=4
@@ -124,7 +124,7 @@ battle {
     }
 
     // The raid thinks a dropped goad means the herd is lost, but the evening call brings the yard in.
-    ability "head-drover-goad-drop-ruse" tags="melee utility blunt natural the-dropped-goad" {
+    ability "the-head-drover-goad-drop-ruse" tags="melee utility blunt natural the-dropped-goad" {
         intent "defense"
         phases startup=8 resolve=1 recovery=14
         cost stamina=3
@@ -135,15 +135,15 @@ battle {
     equipment "the-head-drover-goad" slot="jaws" natural=#true {
         weapon family="elder-staff" power=7 channel="blunt" penetration=170 hands=0
         modifier stat="accuracy" kind="flat" amount=-49
-        grants "head-drover-pointing-call"
-        grants "head-drover-yard-herd-call"
-        grants "head-drover-hound-direct"
-        grants "head-drover-yoke-grip"
-        grants "head-drover-yoke-bar-drive"
-        grants "head-drover-rut-sweep"
-        grants "head-drover-dropped-goad"
-        grants "head-drover-open-stalls"
-        grants "head-drover-goad-drop-ruse"
+        grants "the-head-drover-pointing-call"
+        grants "the-head-drover-yard-herd-call"
+        grants "the-head-drover-hound-direct"
+        grants "the-head-drover-yoke-grip"
+        grants "the-head-drover-yoke-bar-drive"
+        grants "the-head-drover-rut-sweep"
+        grants "the-head-drover-dropped-goad"
+        grants "the-head-drover-open-stalls"
+        grants "the-head-drover-goad-drop-ruse"
     }
 
     equipment "the-head-drover-hide" slot="hide" natural=#true {
@@ -179,9 +179,9 @@ battle {
     // He holds still and points. The Plough Team, Bell Hounds and Hurdle Kobold go for the fighter he names.
     doctrine "the-head-drover-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="head-drover-pointing-call" target="highest(threat)"
-        rule do="head-drover-yard-herd-call" target="highest(threat)"
-        rule do="head-drover-hound-direct" target="highest(threat)"
+        rule do="the-head-drover-pointing-call" target="highest(threat)"
+        rule do="the-head-drover-yard-herd-call" target="highest(threat)"
+        rule do="the-head-drover-hound-direct" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
@@ -190,9 +190,9 @@ battle {
     // With the team down, he grips the broken yoke-bar in both hands and drives it along the furrow the oxen walked.
     doctrine "the-head-drover-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="head-drover-yoke-bar-drive"
-        rule do="head-drover-rut-sweep"
-        rule do="head-drover-yoke-grip" target="highest(threat)"
+        rule do="the-head-drover-yoke-bar-drive"
+        rule do="the-head-drover-rut-sweep"
+        rule do="the-head-drover-yoke-grip" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
@@ -201,8 +201,8 @@ battle {
     // He lets the goad fall. It is the evening call, and everything the yard still holds comes in at once.
     doctrine "the-head-drover-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="head-drover-dropped-goad" target="highest(threat)"
-        rule do="head-drover-open-stalls" target="highest(threat)"
+        rule do="the-head-drover-dropped-goad" target="highest(threat)"
+        rule do="the-head-drover-open-stalls" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
@@ -230,15 +230,15 @@ text {
     term "cue" "head-drover-grips-yoke-bar" "hands closing on the broken yoke bar"
     term "cue" "head-drover-bar-levels" "the bar leveling along the rut"
     term "cue" "head-drover-goad-falls" "the goad falling to the clay"
-    term "ability" "head-drover-pointing-call" "pointing call"
-    term "ability" "head-drover-yard-herd-call" "yard herd call"
-    term "ability" "head-drover-hound-direct" "hound direction"
-    term "ability" "head-drover-yoke-grip" "grip the yoke bar"
-    term "ability" "head-drover-yoke-bar-drive" "yoke bar drive"
-    term "ability" "head-drover-rut-sweep" "sweep along the rut"
-    term "ability" "head-drover-dropped-goad" "dropped goad"
-    term "ability" "head-drover-open-stalls" "open stalls"
-    term "ability" "head-drover-goad-drop-ruse" "goad drop"
+    term "ability" "the-head-drover-pointing-call" "pointing call"
+    term "ability" "the-head-drover-yard-herd-call" "yard herd call"
+    term "ability" "the-head-drover-hound-direct" "hound direction"
+    term "ability" "the-head-drover-yoke-grip" "grip the yoke bar"
+    term "ability" "the-head-drover-yoke-bar-drive" "yoke bar drive"
+    term "ability" "the-head-drover-rut-sweep" "sweep along the rut"
+    term "ability" "the-head-drover-dropped-goad" "dropped goad"
+    term "ability" "the-head-drover-open-stalls" "open stalls"
+    term "ability" "the-head-drover-goad-drop-ruse" "goad drop"
     term "equipment" "the-head-drover-goad" "boat-hook goad"
     term "species" "the-head-drover" "the head drover" plural="head drovers"
 }

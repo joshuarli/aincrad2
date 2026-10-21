@@ -1,30 +1,6 @@
 pack "world"
 
 world {
-    item "Grub-Cast Grit" {
-        rarity "common"
-        kind "material"
-        buy-price 0
-        sell-price 225000
-    }
-    item "Wind-Faceted Whetstone" {
-        rarity "uncommon"
-        kind "material"
-        buy-price 0
-        sell-price 330000
-    }
-    item "Stone Coney Pelt" {
-        rarity "common"
-        kind "material"
-        buy-price 0
-        sell-price 196000
-    }
-    item "Coney Bone" {
-        rarity "common"
-        kind "material"
-        buy-price 0
-        sell-price 182000
-    }
     item "Sandstone Grub's Mouth Plate" {
         rarity "rare"
         kind "key"

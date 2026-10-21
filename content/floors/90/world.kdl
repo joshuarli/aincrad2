@@ -208,3 +208,4 @@ encounter-table "The Three Ridges" {
 encounter-table "The Last Ridge" {
     group "Crest Glider" count=1 weight=100
 }
+

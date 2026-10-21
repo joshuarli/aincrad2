@@ -18,7 +18,7 @@ world {
         location "The Room at the Head of the Stair"
         sentinel "Door Guard"
         reward "The Usher's Iron Staff-Shoe"
-        recommended-power 6060
+        recommended-power 36360
         xp 339579100
         col 9300080
         raid-min-level 101
@@ -39,7 +39,7 @@ battle {
     cue "usher-staff-lifts-after-third-stroke"
     cue "usher-other-guards-answer"
 
-    // the white staff pointing down the stair.
+    // the long holly staff driving straight down the stair at its first climber.
     ability "usher-staff-thrust" tags="melee skill blunt natural the-staff" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=24
@@ -51,7 +51,7 @@ battle {
         cooldown 100
     }
 
-    // the white staff sweeping across the stair.
+    // the iron-shod staff cutting across the uppermost tread in one wide arc.
     ability "usher-staff-sweep" tags="melee heavy blunt area natural the-staff" {
         intent "damage" "area"
         phases startup=25 resolve=2 recovery=36

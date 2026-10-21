@@ -6,7 +6,6 @@ world {
         level 97
         col-min 1091000
         col-max 1095000
-        drop "Seed Ape Hook" chance=300 quantity=1
     }
 }
 
@@ -22,7 +21,7 @@ battle {
         phases startup=18 resolve=1 recovery=30
         cost stamina=10
         selector "enemy"
-        effect "damage" scale=1300 accuracy=2 channel="pierce" {
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
             on-hit {
                 effect "apply-status" "slowed" ticks=56
             }
@@ -30,7 +29,7 @@ battle {
         telegraph at=0 cue="seed-ape-hook-burr-early" specificity=1
         telegraph at=7 cue="seed-ape-hook-burr-late" specificity=2
         interrupt by="stagger"
-        cooldown 180
+        cooldown 200
     }
 
     // The winged seed curves through the air toward the fighter who turns away.
@@ -39,7 +38,7 @@ battle {
         phases startup=13 resolve=1 recovery=25
         cost stamina=7
         selector "enemy"
-        effect "damage" scale=950 accuracy=3 channel="pierce"
+        effect "damage" scale=1300 accuracy=3 channel="pierce"
         telegraph at=0 cue="seed-ape-wing-seed-early" specificity=1
         telegraph at=7 cue="seed-ape-wing-seed-late" specificity=2
         interrupt by="stagger"

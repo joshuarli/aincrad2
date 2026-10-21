@@ -47,7 +47,7 @@ battle {
         telegraph at=0 cue="plough-team-fallen-ox" specificity=1
         telegraph at=12 cue="plough-team-yoke-hauls" specificity=3
         interrupt by="stagger"
-        cooldown 180
+        cooldown 240
     }
 
     equipment "plough-team-horns" slot="jaws" natural=#true {

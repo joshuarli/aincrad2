@@ -1,79 +1,27 @@
 // Imported from content cards.
 
 world {
-    item "Louvre-Hinge Resin Dressing" {
-        rarity "common"
-        kind "consumable"
-        buy-price 250000
-        sell-price 62500
-    }
-
-    remedy "Louvre-Hinge Resin Dressing" {
-        kind "bandage"
-        condition "dressed"
-    }
-
-    item "Warm Honey Broth" {
-        rarity "common"
-        kind "consumable"
-        buy-price 300000
-        sell-price 75000
-    }
-
-    remedy "Warm Honey Broth" {
-        kind "slow-draught"
-    }
-
-    item "Louvre-Hinge Propolis Salve" {
+    item "Propolis for a Sting" {
         rarity "common"
         kind "consumable"
         buy-price 310000
         sell-price 77500
     }
 
-    remedy "Louvre-Hinge Propolis Salve" {
-        kind "antidote"
+    remedy "Propolis for a Sting" {
+        kind "salve"
+        condition "salved"
     }
 
-    item "Honey Burn Salve" {
+    item "Honey on a Burn" {
         rarity "common"
         kind "consumable"
         buy-price 340000
         sell-price 85000
     }
 
-    remedy "Honey Burn Salve" {
-        kind "tonic"
+    remedy "Honey on a Burn" {
+        kind "poultice"
     }
 
-    item "Hive Smoke Pot" {
-        rarity "common"
-        kind "consumable"
-        buy-price 300000
-        sell-price 75000
-    }
-
-    remedy "Hive Smoke Pot" {
-        kind "smoke-pot"
-    }
-
-    item "Veil-Hoop Net" {
-        rarity "common"
-        kind "consumable"
-        buy-price 320000
-        sell-price 80000
-    }
-
-    remedy "Veil-Hoop Net" {
-        kind "net"
-    }
-
-}
-battle {
-    item "louvre-hinge-resin-dressing" ability="bind-wound" mirrors-item="Louvre-Hinge Resin Dressing"
-    item "warm-honey-broth" ability="drink-slow-draught" mirrors-item="Warm Honey Broth"
-    item "louvre-hinge-propolis-salve" ability="drink-antidote" mirrors-item="Louvre-Hinge Propolis Salve"
-    item "honey-burn-salve" ability="drink-tonic" mirrors-item="Honey Burn Salve"
-    item "hive-smoke-pot" ability="throw-smoke" mirrors-item="Hive Smoke Pot"
-    item "veil-hoop-net" ability="throw-net" mirrors-item="Veil-Hoop Net"
 }

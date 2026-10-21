@@ -3,6 +3,38 @@
 // fight, the piece it is there and what it is called.
 
 world {
+    // The grubs leave clean cast in the seams below their feeding trenches; Streamfoot sieves and sells it to the salt cutters.
+    item "Grub-Cast Grit" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 225000
+    }
+
+    // The Outbreath lifts flat pebbles over the Notch Wall; their wind-cut facets sharpen the blades carried up from Lipside.
+    item "Wind-Faceted Whetstone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 330000
+    }
+
+    // The hamlet lines carry coats with the coney's dense pelt against the dry cold.
+    item "Stone Coney Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 196000
+    }
+
+    // The small bones are worked into the handles and hooks used by the diggers.
+    item "Coney Bone" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 182000
+    }
+
     // A steel bar on a short bristlecone haft, its point made to prise a seam in the Net Valley before the dipper takes the grit. It works as a pick in the hand that carries it and as a point when a face closes in.
     item "Streamfoot Digger's Pick" {
         rarity "common"
@@ -47,7 +79,7 @@ world {
         rarity "rare"
         kind "armor"
         armor-slot "shield"
-        defense 18
+        defense 24
         durability 390
         buy-price 0
         sell-price 558000
@@ -69,8 +101,8 @@ world {
         rarity "common"
         kind "armor"
         armor-slot "head"
-        defense 9
-        durability 360
+        defense 15
+        durability 400
         buy-price 1660000
         sell-price 553333
     }
@@ -93,11 +125,11 @@ battle {
 
     equipment "matron-winged-felt-guard" slot="off-hand" integrity=390 encumbrance=5 mirrors-item="Matron-Winged Felt Guard" {
         armor layer=1 {
-            covers "arm" 210
-            covers "torso" 168
-            protection "slash" 6
-            protection "pierce" 5
-            protection "blunt" 6
+            covers "arm" 390
+            covers "torso" 312
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 8
             protection "fire" 1
         }
     }
@@ -112,12 +144,13 @@ battle {
         }
     }
 
-    equipment "slit-visor-of-streamfoot" slot="head" integrity=360 encumbrance=2 mirrors-item="Streamfoot Slit Visor" {
+    equipment "slit-visor-of-streamfoot" slot="head" integrity=400 encumbrance=3 mirrors-item="Streamfoot Slit Visor" {
         armor layer=1 {
             covers "head" 830
-            protection "slash" 3
-            protection "pierce" 3
-            protection "blunt" 3
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
         }
     }
 }

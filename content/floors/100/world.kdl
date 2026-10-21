@@ -61,8 +61,8 @@ edge "floor-100-route-0" {
 }
 
 edge "floor-100-labyrinth-door" {
-    from "The Stair Hall"
-    to "The Parting Flight"
+    from "The Parting Flight"
+    to "The Stair Hall"
     minutes 10
     hidden #false
     encounter-rate 0
@@ -86,3 +86,4 @@ encounter-table "The Red Hall" {
 encounter-table "The Terrace" {
     group "Door Guard" count=1 weight=100
 }
+

@@ -12,8 +12,9 @@ location "The Still-Room" {
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0
-    tavern-session 450 540
-    tavern-session 1050 1230
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
 }
 
 // Four kitchen beds meet where the main walks cross. Cane frames fill the Bean Quarter, plaited bulbs hang in the Onion Quarter, and the Kale and Root Quarters hold the beds of greens and roots.
@@ -152,6 +153,14 @@ edge "floor-92-route-3" {
 }
 
 edge "floor-92-route-4" {
+    from "The Fruit Store"
+    to "The Quarters"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-92-route-5" {
     from "The Plum Orchard"
     to "The Wall Walk"
     minutes 15
@@ -159,7 +168,7 @@ edge "floor-92-route-4" {
     encounter-rate 0
 }
 
-edge "floor-92-route-5" {
+edge "floor-92-route-6" {
     from "The Head Cistern"
     to "The Wall Walk"
     minutes 10
@@ -167,19 +176,11 @@ edge "floor-92-route-5" {
     encounter-rate 0
 }
 
-edge "floor-92-route-6" {
+edge "floor-92-route-7" {
     from "The Wall Cupboard"
     to "The Wall Walk"
     minutes 10
     hidden #true
-    encounter-rate 0
-}
-
-edge "floor-92-route-7" {
-    from "The Fruit Store"
-    to "The Quarters"
-    minutes 25
-    hidden #false
     encounter-rate 0
 }
 
@@ -192,15 +193,14 @@ edge "floor-92-labyrinth-door" {
 }
 
 encounter-table "The Quarters" {
-    group "Pruner Hob" count=1 weight=40
-    group "Bean Frame" count=1 weight=35
-    group "Larder Mouse" count=1 weight=25
+    group "Pruner Hob" count=1 weight=50
+    group "Bean Frame" count=1 weight=50
 }
 
 encounter-table "The Plum Orchard" {
-    group "Plum Hornet" count=1 weight=60
-    group "Pruner Hob" count=1 weight=25
-    group "Larder Mouse" count=1 weight=15
+    group "Plum Hornet" count=1 weight=70
+    group "Pruner Hob" count=1 weight=20
+    group "Pruner Hob" count=2 weight=10
 }
 
 encounter-table "The Wall Walk" {
@@ -209,11 +209,13 @@ encounter-table "The Wall Walk" {
 }
 
 encounter-table "The Fruit Store" {
-    group "Larder Mouse" count=1 weight=63
-    group "Plum Hornet" count=1 weight=37
+    group "Larder Mouse" count=1 weight=40
+    group "Larder Mouse" count=2 weight=20
+    group "Plum Hornet" count=1 weight=40
 }
 
 encounter-table "The Sunk Bed" {
     group "Bean Frame" count=1 weight=60
     group "Larder Mouse" count=1 weight=40
 }
+

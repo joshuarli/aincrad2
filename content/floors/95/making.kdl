@@ -4,58 +4,23 @@ pack "world"
 // How the shelf tools and plain gear that floor 95 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
-recipe "louvre-hinge-resin-dressing" {
-    craft "mixing"
-    station "kitchen"
-    tier "common"
-    makes "Louvre-Hinge Resin Dressing" qty=2
-    difficulty 400
-    minutes 30
-}
-
-recipe "warm-honey-broth" {
-    craft "mixing"
-    station "kitchen"
-    tier "common"
-    makes "Warm Honey Broth" qty=2
-    difficulty 400
-    minutes 35
-}
-
 recipe "louvre-hinge-propolis-salve" {
     craft "mixing"
     station "kitchen"
     tier "common"
-    makes "Louvre-Hinge Propolis Salve" qty=2
+    makes "Propolis for a Sting" qty=1
     difficulty 400
     minutes 25
+    ingredient "Louvre Propolis" 1
 }
 
 recipe "honey-burn-salve" {
     craft "mixing"
     station "kitchen"
     tier "common"
-    makes "Honey Burn Salve" qty=2
+    makes "Honey on a Burn" qty=1
     difficulty 400
     minutes 25
+    ingredient "Lemon Pane Honey" 1
 }
 
-recipe "hive-smoke-pot" {
-    craft "mixing"
-    station "kitchen"
-    tier "common"
-    makes "Hive Smoke Pot" qty=2
-    difficulty 400
-    minutes 30
-    part "pot" 1
-}
-
-recipe "veil-hoop-net" {
-    craft "tailoring"
-    station "loom"
-    tier "common"
-    makes "Veil-Hoop Net" qty=1
-    difficulty 400
-    minutes 35
-    part "fittings" 1
-}

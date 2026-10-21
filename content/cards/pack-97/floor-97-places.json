@@ -11,11 +11,11 @@
       "level_min": 98,
       "level_max": 99,
       "stair_difficulty": 520,
-      "barred_by": null,
+      "barred_by": "pointing-frame",
       "describe": "Round sarcophagi bear the names of kings. The way on is the unfinished door, with point marks across its jamb and its leaf left ajar.",
       "ground": [
         "dark",
-        "close"
+        "narrow"
       ],
       "encounters": [
         {
@@ -67,10 +67,10 @@
       "level_min": 98,
       "level_max": 99,
       "stair_difficulty": 600,
-      "barred_by": "the-tomb-warden",
+      "barred_by": null,
       "describe": "The narrow stair climbs inside the dome in darkness. Hay lies in the upper dust, and a grille bar bends outward beside the smell of musk.",
       "ground": [
-        "dim",
+        "dark",
         "narrow"
       ],
       "encounters": [
@@ -114,7 +114,7 @@
       "zone": "core-mausoleum",
       "ground": [
         "dark",
-        "close"
+        "narrow"
       ],
       "note": "The vault is cold and still. Its flagged channel drains toward the Sump, and the Mausoleum stair turns through rooms that look alike."
     },
@@ -175,7 +175,7 @@
       "lasts_ticks": 300,
       "price": 120000,
       "sold_by": [
-        "tool-wall-apothecary"
+        "sculptors-lodge-apothecary"
       ],
       "making": {
         "craft": "mixing",
@@ -208,7 +208,7 @@
       "lasts_ticks": null,
       "price": 95000,
       "sold_by": [
-        "tool-wall-apothecary"
+        "sculptors-lodge-apothecary"
       ],
       "making": {
         "craft": "mixing",
@@ -241,7 +241,7 @@
       "lasts_ticks": null,
       "price": 90000,
       "sold_by": [
-        "tool-wall-apothecary"
+        "sculptors-lodge-apothecary"
       ],
       "making": {
         "craft": "mixing",
@@ -274,7 +274,7 @@
       "lasts_ticks": null,
       "price": 100000,
       "sold_by": [
-        "tool-wall-apothecary"
+        "sculptors-lodge-apothecary"
       ],
       "making": {
         "craft": "mixing",
@@ -304,7 +304,7 @@
       "lasts_ticks": 300,
       "price": 80000,
       "sold_by": [
-        "tool-wall-apothecary"
+        "sculptors-lodge-apothecary"
       ],
       "making": {
         "craft": "smithing",
@@ -325,7 +325,7 @@
     {
       "card": "field-tool",
       "id": "dust-veil",
-      "name": "Dust Veil",
+      "name": "Cutters' Dust Veil",
       "floor": 97,
       "rarity": "common",
       "kind": "net",
@@ -334,7 +334,7 @@
       "lasts_ticks": 150,
       "price": 80000,
       "sold_by": [
-        "tool-wall-apothecary"
+        "sculptors-lodge-apothecary"
       ],
       "making": {
         "craft": "smithing",

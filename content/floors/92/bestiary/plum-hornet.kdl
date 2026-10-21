@@ -4,9 +4,8 @@
 world {
     monster "Plum Hornet" {
         level 96
-        col-min 563189
-        col-max 1689677
-        drop "Plum Hornet Grey Paper" chance=100 quantity=1
+        col-min 946116
+        col-max 1044197
     }
 }
 
@@ -19,7 +18,7 @@ battle {
         phases startup=25 resolve=3 recovery=18
         cost stamina=18
         selector "enemy"
-        effect "damage" scale=650 accuracy=3 channel="pierce"
+        effect "damage" scale=1300 accuracy=3 channel="pierce"
         telegraph at=0 cue="plum-hornet-hum-falls" specificity=3
         interrupt by="stagger"
         cooldown 70

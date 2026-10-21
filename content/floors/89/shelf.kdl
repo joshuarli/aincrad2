@@ -72,7 +72,7 @@ world {
 }
 battle {
     item "felt-eye-wrap" ability="bind-wound" mirrors-item="Felt Eye Wrap"
-    item "stream-mat-broth-remedy" ability="drink-slow-draught" mirrors-item="Stream Mat Broth"
+    item "stream-mat-broth" ability="drink-slow-draught" mirrors-item="Stream Mat Broth"
     item "salt-water-eye-wash" ability="drink-antidote" mirrors-item="Salt-Water Eye Wash"
     item "coney-seed-balm" ability="drink-tonic" mirrors-item="Coney Seed Balm"
     item "grit-cloud-pot" ability="throw-smoke" mirrors-item="Grit-Cloud Pot"

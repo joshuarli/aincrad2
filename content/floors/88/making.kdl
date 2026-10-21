@@ -9,9 +9,9 @@ recipe "cushion-resin-dressing" {
     station "kitchen"
     tier "common"
     makes "Cushion Resin Dressing" qty=2
-    difficulty 500
+    difficulty 480
     minutes 50
-    fuel "fibre" 4
+    ingredient "Isle Cushion Resin" 1
 }
 
 recipe "llama-fat-rub" {
@@ -19,9 +19,9 @@ recipe "llama-fat-rub" {
     station "kitchen"
     tier "common"
     makes "Llama Fat Rub" qty=2
-    difficulty 520
+    difficulty 480
     minutes 60
-    ingredient "Llama Fat" 2
+    ingredient "Llama Fat" 1
 }
 
 recipe "wet-felt-eye-wrap" {
@@ -29,7 +29,7 @@ recipe "wet-felt-eye-wrap" {
     station "loom"
     tier "common"
     makes "Wet Felt Eye Wrap" qty=1
-    difficulty 520
+    difficulty 480
     minutes 45
     fuel "fibre" 3
 }
@@ -39,28 +39,29 @@ recipe "hot-brine-chilblain-soak" {
     station "kitchen"
     tier "common"
     makes "Hot Brine Chilblain Soak" qty=2
-    difficulty 540
+    difficulty 500
     minutes 75
-    fuel "wood" 3
+    fuel "fibre" 3
     part "pot" 1
 }
 
-recipe "llama-wool-eye-veil" {
+recipe "felt-eye-veil" {
     craft "tailoring"
     station "loom"
     tier "common"
-    makes "Llama-Wool Eye Veil" qty=1
+    makes "Felt Eye Veil" qty=1
     difficulty 480
     minutes 45
     fuel "fibre" 5
 }
 
-recipe "eye-ring-probe" {
+recipe "bone-eye-hook" {
     craft "carpentry"
     station "bench"
     tier "common"
-    makes "Eye-Ring Probe" qty=1
+    makes "Bone Eye Hook" qty=1
     difficulty 500
     minutes 35
     fuel "bone" 2
 }
+

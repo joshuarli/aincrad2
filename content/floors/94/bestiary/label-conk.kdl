@@ -6,7 +6,6 @@ world {
         level 97
         col-min 1090000
         col-max 1094200
-        drop "Label Conk Pore Plate" chance=350 quantity=1
     }
 }
 
@@ -22,7 +21,7 @@ battle {
         phases startup=18 resolve=1 recovery=32
         cost stamina=10
         selector "enemy" shape="row(front)"
-        effect "damage" scale=1200 channel="blunt" {
+        effect "damage" scale=2400 channel="blunt" {
             on-hit {
                 effect "apply-status" "dust-choked" ticks=56
             }
@@ -30,7 +29,7 @@ battle {
         telegraph at=0 cue="label-conk-pore-jet-early" specificity=1
         telegraph at=7 cue="label-conk-pore-jet-late" specificity=2
         interrupt by="stagger"
-        cooldown 160
+        cooldown 200
     }
 
     // A hard spore strikes like a splinter and leaves rot in the wound.
@@ -39,7 +38,7 @@ battle {
         phases startup=12 resolve=1 recovery=24
         cost stamina=7
         selector "enemy"
-        effect "damage" scale=850 accuracy=1 channel="pierce" {
+        effect "damage" scale=1300 accuracy=1 channel="pierce" {
             on-hit {
                 effect "apply-status" "armor-cracked" ticks=40
             }

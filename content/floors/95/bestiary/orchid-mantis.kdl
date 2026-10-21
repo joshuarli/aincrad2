@@ -6,7 +6,6 @@ world {
         level 98
         col-min 1120000
         col-max 1140000
-        drop "Orchid Mantis Petal-Limb" chance=600 quantity=1
     }
 }
 

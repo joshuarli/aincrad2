@@ -65,19 +65,19 @@ edge "floor-88-route-2" {
 }
 
 edge "floor-88-labyrinth-door" {
-    from "The Hollows"
-    to "The Isle"
+    from "The Isle"
+    to "The Hollows"
     minutes 30
     hidden #false
     encounter-rate 0
 }
 
 encounter-table "The Salt Fields" {
-    group "Salt Cat" count=1 weight=60
-    group "Vicuña Stud" count=1 weight=40
+    group "Salt Cat" count=1 weight=100
 }
 
 encounter-table "The Isle" {
     group "Vicuña Stud" count=1 weight=55
     group "Salt Cat" count=1 weight=45
 }
+

@@ -20,8 +20,8 @@ location "The Beaters' Hall" {
 location "The Bell Stair" {
     kind "labyrinth"
     safe #false
-    level-min 97
-    level-max 98
+    level-min 96
+    level-max 97
     inn-price 0
     encounters-per-hour 1
     spawn-pool 24
@@ -33,8 +33,8 @@ location "The Bell Stair" {
 location "The Watching Floor" {
     kind "labyrinth"
     safe #false
-    level-min 97
-    level-max 98
+    level-min 96
+    level-max 97
     inn-price 0
     encounters-per-hour 0
     spawn-pool 0
@@ -134,3 +134,4 @@ ground "The Watching Floor" {
     is "narrow"
     is "overlooked"
 }
+

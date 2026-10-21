@@ -4,9 +4,8 @@
 world {
     monster "Larder Mouse" {
         level 96
-        col-min 563189
-        col-max 1689677
-        drop "Larder Mouse Cut Cord" chance=100 quantity=1
+        col-min 946116
+        col-max 1044197
     }
 }
 
@@ -16,13 +15,13 @@ battle {
     // A ham or netted cheese falls when its gnawed cord parts.
     ability "larder-mouse-load-fall" tags="melee heavy blunt natural" {
         intent "damage" "single"
-        phases startup=28 resolve=4 recovery=26
+        phases startup=28 resolve=3 recovery=26
         cost stamina=24
         selector "enemy"
-        effect "damage" scale=950 accuracy=1 channel="blunt"
+        effect "damage" scale=2400 accuracy=1 channel="blunt"
         telegraph at=0 cue="larder-cord-sways" specificity=3
         interrupt by="stagger"
-        cooldown 100
+        cooldown 200
     }
 
     equipment "larder-mouse-teeth" slot="natural" natural=#true {

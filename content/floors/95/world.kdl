@@ -259,3 +259,4 @@ encounter-table "The Glass End" {
 encounter-table "The Palm Court" {
     group "Pane Bee" count=1 weight=100
 }
+

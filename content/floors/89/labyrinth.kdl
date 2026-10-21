@@ -9,7 +9,7 @@ location "The Lattice" {
     kind "labyrinth"
     safe #false
     level-min 94
-    level-max 94
+    level-max 95
     inn-price 0
     encounters-per-hour 2
     spawn-pool 24
@@ -72,8 +72,7 @@ encounter-table "The Lattice" {
 }
 
 encounter-table "The Rime Rooms" {
-    group "Valley Skua" count=1 weight=66
-    group "Valley Skua" count=2 weight=33
+    group "Valley Skua" count=1 weight=100
 }
 
 encounter-table "The Wind Slits" {
@@ -94,11 +93,6 @@ labyrinth "The Lattice" {
         describe "A gallery curving round the Heel, its inner wall cut by slits into the Paved Room. A tongue of pink-grey dust lies across the swept floor and points to the doorway that opens into the boss chamber."
         holds "The way on is through the doorway toward which the long tongue of pink-grey dust lies, driven there by the Shaft's steady draught."
     }
-}
-
-ground "The Last Valley" {
-    is "broken"
-    note "The pavement is split in polygons and the flags ring differently over a gallery than over rock; the dry Outbreath carries grit down the Last Valley."
 }
 
 ground "The Net Valley" {
@@ -124,3 +118,4 @@ ground "The Wind Slits" {
     is "narrow"
     is "broken"
 }
+

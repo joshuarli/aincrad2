@@ -15,20 +15,16 @@ battle {
     cue "hurdle-kobold-hurdle-between"
 
     // The kobold plants a hurdle between fighters and shoves, forcing space between the line.
-    ability "hurdle-kobold-stack-shove" tags="melee heavy blunt area natural" {
-        intent "damage" "area"
+    ability "hurdle-kobold-stack-shove" tags="melee utility blunt area natural" {
+        intent "control" "area"
         phases startup=16 resolve=2 recovery=26
         cost stamina=14
         selector "enemy" shape="row(front)"
-        effect "damage" scale=1600 channel="blunt" {
-            on-hit {
-                effect "push" bands=1
-            }
-        }
+        effect "push" bands=1
         telegraph at=0 cue="hurdle-kobold-withies-creak" specificity=1
         telegraph at=10 cue="hurdle-kobold-hurdle-between" specificity=3
         interrupt by="stagger"
-        cooldown 160
+        cooldown 120
     }
 
     // With the hurdles spent, the kobold goes for whoever hurt it most.

@@ -15,7 +15,7 @@ world {
         location "The Nest Hall"
         sentinel "Nest Swiftlet"
         reward "Bell Frog's Bell"
-        recommended-power 14880
+        recommended-power 15040
         xp 127660350
         col 1972800
         raid-min-level 93
@@ -88,7 +88,7 @@ battle {
         cooldown 110
     }
 
-    equipment "bell-frog-tongue" slot="jaws" natural=#true {
+    equipment "the-bell-frog-tongue" slot="jaws" natural=#true {
         weapon family="tongue" power=6 channel="blunt" penetration=100 hands=0
         modifier stat="accuracy" kind="flat" amount=-49
         grants "bell-frog-leap-to-the-ledge"
@@ -97,7 +97,7 @@ battle {
         grants "bell-frog-turning-jaw"
     }
 
-    equipment "bell-frog-body-slam" slot="natural" natural=#true {
+    equipment "the-bell-frog-body-slam" slot="natural" natural=#true {
         weapon family="slam" power=4 channel="blunt" penetration=60 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
@@ -113,7 +113,7 @@ battle {
     }
 
     // Watch the water stand still before it leaps and the throat rise before it calls; breaking the head takes the bell from its call.
-    species "the-bell-frog" body="amphibian" doctrine="lurk" bulk=9000 tags="amphibian boss fieldboss" {
+    species "the-bell-frog" body="amphibian" doctrine="lurk" bulk=5500 tags="amphibian boss fieldboss" {
         attribute "might" 18
         attribute "agility" 10
         attribute "endurance" 18
@@ -125,8 +125,8 @@ battle {
         scale "blood" 786
         scale "shock" 524
         scale "poise" 524
-        natural "bell-frog-tongue"
-        natural "bell-frog-body-slam"
+        natural "the-bell-frog-tongue"
+        natural "the-bell-frog-body-slam"
         natural "the-bell-frog-hide"
         ability "advance"
     }
@@ -174,7 +174,7 @@ text {
     term "ability" "bell-frog-swell-and-call" "swell and call"
     term "ability" "bell-frog-croak-at-the-wall" "croak at the wall"
     term "ability" "bell-frog-turning-jaw" "turning jaw"
-    term "equipment" "bell-frog-tongue" "tongue and jaw"
-    term "equipment" "bell-frog-body-slam" "body"
+    term "equipment" "the-bell-frog-tongue" "tongue and jaw"
+    term "equipment" "the-bell-frog-body-slam" "body"
     term "species" "the-bell-frog" "the bell frog" plural="the bell frogs"
 }

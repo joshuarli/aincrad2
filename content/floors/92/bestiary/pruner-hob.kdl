@@ -4,22 +4,21 @@
 world {
     monster "Pruner Hob" {
         level 96
-        col-min 563189
-        col-max 1689677
-        drop "Pruner Hob Hook-Blade" chance=100 quantity=1
+        col-min 946116
+        col-max 1044197
     }
 }
 
 battle {
     cue "pruner-hook-rings-on-wire"
 
-    // The Pruner Hob hooks the longest weapon or arm and cuts it down to a stump.
+    // Iron hum runs ahead of the hook along the top wire, then the hob cuts toward the widest reach.
     ability "pruner-hob-hook-cut" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=36 resolve=5 recovery=24
-        cost stamina=36
+        phases startup=36 resolve=3 recovery=24
+        cost stamina=30
         selector "enemy"
-        effect "damage" scale=900 accuracy=2 channel="slash" {
+        effect "damage" scale=1300 accuracy=2 channel="slash" {
             on-hit {
                 effect "apply-status" "disarmed" ticks=60
             }

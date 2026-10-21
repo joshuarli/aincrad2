@@ -4,7 +4,7 @@
 
 world {
     // A short steel point set on llama shin-bone, balanced for prying a plate up at its seam without breaking the sixth.
-    item "Salt Seam Pry-Pick" {
+    item "Salt Pick" {
         rarity "common"
         kind "weapon"
         weapon-type "ice-axe"
@@ -12,12 +12,12 @@ world {
         per-plus 4
         max-plus 5
         durability 360
-        buy-price 850000
-        sell-price 283333
+        buy-price 500000
+        sell-price 166666
     }
 
     // A compact iron axe with a broad head, carried by cutters to split a lifted plate in six measured pieces.
-    item "Plate-Splitting Axe" {
+    item "Cutter's Axe" {
         rarity "common"
         kind "weapon"
         weapon-type "hand-axe"
@@ -25,12 +25,12 @@ world {
         per-plus 4
         max-plus 5
         durability 370
-        buy-price 835000
-        sell-price 278333
+        buy-price 540000
+        sell-price 180000
     }
 
     // A bristlecone staff shod with iron at the end, used to keep a llama string in line and a puma at reach.
-    item "Camp Herding Staff" {
+    item "Herder's Staff" {
         rarity "common"
         kind "weapon"
         weapon-type "staff"
@@ -38,11 +38,11 @@ world {
         per-plus 4
         max-plus 5
         durability 350
-        buy-price 810000
-        sell-price 270000
+        buy-price 480000
+        sell-price 160000
     }
 
-    // A pouch of dense wool on a twisted cord, made to cast a flat pan stone without catching the salt wind.
+    // A sling of tightly twisted llama wool, carried at the Camp to turn a small stone at a fox or viscacha.
     item "Wool-Sling" {
         rarity "common"
         kind "weapon"
@@ -51,8 +51,8 @@ world {
         per-plus 4
         max-plus 5
         durability 350
-        buy-price 820000
-        sell-price 273333
+        buy-price 520000
+        sell-price 173333
     }
 
     // The wrist quills of the Lip Condor laid over felt and stitched to a hide mantle, each shaft set to turn a blow away from the shoulders.
@@ -88,48 +88,48 @@ world {
         sell-price 593333
     }
 
-    // Pressed llama felt quilted over hide, fastened high at the throat against the Low Cold.
-    item "Llama-Felt Coat" {
+    // Pressed felt quilted over llama hide and stiffened in brine against the Low Cold.
+    item "Pressed-Felt Coat" {
         rarity "common"
         kind "armor"
         armor-slot "torso"
         defense 15
         durability 400
         buy-price 1850000
-        sell-price 616667
+        sell-price 616666
     }
 
-    // Pressed felt stretched tight across a hoop of llama shin-bone, made to take a pan stone at arm's length.
+    // Pressed felt stretched over a bone hoop, stiffened in brine and held between the bearer and a blow.
     item "Bone-Hoop Felt Shield" {
         rarity "common"
         kind "armor"
         armor-slot "shield"
         defense 15
-        durability 395
-        buy-price 1750000
-        sell-price 583333
+        durability 390
+        buy-price 1950000
+        sell-price 650000
     }
 
 }
 
 battle {
-    equipment "salt-cutting-pick" slot="main-hand" integrity=360 encumbrance=7 mirrors-item="Salt Seam Pry-Pick" {
+    equipment "salt-cutting-pick" slot="main-hand" integrity=360 encumbrance=7 mirrors-item="Salt Pick" {
         weapon family="ice-axe" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "lipside-cutter-axe" slot="main-hand" integrity=370 encumbrance=6 tags="able-to-parry" mirrors-item="Plate-Splitting Axe" {
+    equipment "lipside-cutter-axe" slot="main-hand" integrity=370 encumbrance=6 tags="able-to-parry" mirrors-item="Cutter's Axe" {
         weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
     }
 
-    equipment "wool-camp-herder-staff" slot="main-hand" integrity=350 encumbrance=5 tags="able-to-parry" mirrors-item="Camp Herding Staff" {
+    equipment "wool-camp-herder-staff" slot="main-hand" integrity=350 encumbrance=5 tags="able-to-parry" mirrors-item="Herder's Staff" {
         weapon family="staff" power=31 channel="blunt" penetration=0 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "wool-sling" slot="main-hand" integrity=350 encumbrance=3 mirrors-item="Wool-Sling" {
-        weapon family="sling" power=30 channel="blunt" penetration=100 reach=1 hands=1 block=5
-        modifier stat="accuracy" kind="flat" amount=3
+    equipment "wool-camp-sling" slot="main-hand" integrity=350 encumbrance=2 mirrors-item="Wool-Sling" {
+        weapon family="sling" power=30 channel="blunt" penetration=0 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=2
     }
 
     equipment "lip-condor-quill-mantle" slot="torso" integrity=410 encumbrance=5 mirrors-item="Lip Condor Quill Mantle" {
@@ -146,8 +146,8 @@ battle {
         armor layer=1 {
             covers "arm" 780
             protection "slash" 4
-            protection "pierce" 2
-            protection "blunt" 2
+            protection "pierce" 4
+            protection "blunt" 4
         }
     }
 
@@ -155,12 +155,12 @@ battle {
         armor layer=1 {
             covers "leg" 820
             protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 2
+            protection "pierce" 4
+            protection "blunt" 4
         }
     }
 
-    equipment "llama-felt-coat" slot="torso" integrity=400 encumbrance=7 mirrors-item="Llama-Felt Coat" {
+    equipment "lipside-pressed-felt-coat" slot="torso" integrity=400 encumbrance=6 mirrors-item="Pressed-Felt Coat" {
         armor layer=1 {
             covers "torso" 820
             protection "slash" 5
@@ -169,11 +169,11 @@ battle {
         }
     }
 
-    equipment "bone-hoop-felt-shield" slot="off-hand" integrity=395 encumbrance=5 mirrors-item="Bone-Hoop Felt Shield" {
+    equipment "bone-hoop-felt-shield" slot="off-hand" integrity=390 encumbrance=4 mirrors-item="Bone-Hoop Felt Shield" {
         armor layer=1 {
             covers "arm" 390
             covers "torso" 312
-            protection "slash" 4
+            protection "slash" 5
             protection "pierce" 4
             protection "blunt" 5
         }
@@ -181,13 +181,13 @@ battle {
 }
 
 text {
-    term "equipment" "salt-cutting-pick" "Salt Seam Pry-Pick"
-    term "equipment" "lipside-cutter-axe" "Plate-Splitting Axe"
-    term "equipment" "wool-camp-herder-staff" "Camp Herding Staff"
-    term "equipment" "wool-sling" "Wool-Sling"
+    term "equipment" "salt-cutting-pick" "Salt Pick"
+    term "equipment" "lipside-cutter-axe" "Cutter's Axe"
+    term "equipment" "wool-camp-herder-staff" "Herder's Staff"
+    term "equipment" "wool-camp-sling" "Wool-Sling"
     term "equipment" "lip-condor-quill-mantle" "Lip Condor Quill Mantle"
     term "equipment" "llama-felt-mittens" "Llama-Felt Mittens"
     term "equipment" "salt-felt-boots" "Salt-Felt Boots"
-    term "equipment" "llama-felt-coat" "Llama-Felt Coat"
+    term "equipment" "lipside-pressed-felt-coat" "Pressed-Felt Coat"
     term "equipment" "bone-hoop-felt-shield" "Bone-Hoop Felt Shield"
 }

@@ -9,7 +9,7 @@ location "The Pegged Wall" {
     kind "labyrinth"
     safe #false
     level-min 93
-    level-max 93
+    level-max 94
     inn-price 0
     encounters-per-hour 0
     spawn-pool 0
@@ -32,7 +32,7 @@ location "The Seven Ladders" {
 location "The Crust Flight" {
     kind "labyrinth"
     safe #false
-    level-min 94
+    level-min 93
     level-max 94
     inn-price 0
     encounters-per-hour 0
@@ -74,7 +74,7 @@ labyrinth "The Pegged Wall" {
         describe "Seven bristlecone ladders are lashed to the iron pegs inside the shaft. Each reaches a landing with fissures where a held lamp flame either lays over into the true climb or stands still in a blind cleft."
         holds "At the true fissure, the cold from above bends the flame down the passage."
     }
-    level "The Crust Flight" stair="floor-87-level-3-stair" difficulty=660 {
+    level "The Crust Flight" stair="floor-87-level-3-stair" difficulty=650 {
         describe "Sixty steps cut into the shaft split into three flights. A thin white salt skin lies on the true treads, while the other two are wet and black; the stair ends at the Chimney Head."
         holds "The white crust follows the stair whose draught comes down from the floor above."
     }
@@ -85,6 +85,19 @@ ground "The Nest Hall" {
     is "dark"
     is "loose-footing"
     note "The gravel Road narrows to a stride above the cold river, the ledges of flowstone slope toward the edge, and lamps cannot light the roof."
+}
+
+ground "Lampmouth" {
+    is "open"
+    is "loose-footing"
+    note "Broken slabs on the Doorstep cross the river below the Shelf, whose limestone rooms face the Nest Hall."
+}
+
+ground "The Stone Nests" {
+    is "narrow"
+    is "dark"
+    is "loose-footing"
+    note "The side gallery behind the First Basin is lined with hard flowstone blisters where no living swiftlet nests."
 }
 
 ground "The Pegged Wall" {
@@ -103,3 +116,4 @@ ground "The Crust Flight" {
     is "heights"
     is "loose-footing"
 }
+

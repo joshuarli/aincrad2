@@ -9,12 +9,11 @@ location "The Dampers" {
     kind "labyrinth"
     safe #false
     level-min 97
-    level-max 97
+    level-max 98
     inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Dampers"
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
 }
 
 // A steep stair inside the brick shell, where damp from the pit condenses on the walls. Small panes at each landing look into the flue; the clear one is on the side of the dry warm draw.
@@ -24,17 +23,16 @@ location "The Sweating Flight" {
     level-min 97
     level-max 98
     inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Sweating Flight"
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
 }
 
 // The Stack opens above the roof ridge into the cold under the ice house, where frost rims the iron racks and straw covers the landing. Four doors stand around it; only one spy-pane shows grey light.
 location "The Cold Stage" {
     kind "labyrinth"
     safe #false
-    level-min 98
+    level-min 97
     level-max 98
     inn-price 0
     encounters-per-hour 2
@@ -67,21 +65,10 @@ edge "floor-95-level-3-stair" {
     encounter-rate 0
 }
 
-encounter-table "The Dampers" {
-    group "Putty Termite" count=2 weight=50
-    group "Putty Termite" count=3 weight=33
-    group "Putty Termite" count=4 weight=16
-}
-
-encounter-table "The Sweating Flight" {
-    group "Pane Bee" count=1 weight=45
-    group "Putty Termite" count=2 weight=27
-    group "Putty Termite" count=3 weight=18
-    group "Putty Termite" count=4 weight=9
-}
-
 encounter-table "The Cold Stage" {
-    group "Pane Bee" count=1 weight=100
+    group "Rack Kobold" count=1 weight=50
+    group "Rack Kobold" count=2 weight=33
+    group "Rack Kobold" count=3 weight=16
 }
 
 labyrinth "The Dampers" {
@@ -165,3 +152,4 @@ ground "The Cold Stage" {
     is "heights"
     is "narrow"
 }
+

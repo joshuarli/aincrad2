@@ -23,3 +23,4 @@ shelf "still-room-smith" {
     stock "Long Hoe" price=700000
     stock "Sickle" price=575000
 }
+

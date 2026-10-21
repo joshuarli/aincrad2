@@ -13,7 +13,7 @@ battle {
     cue "door-guard-blade-turns-to-sill"
     cue "door-guard-halberd-descends"
 
-    // the halberd blade turned toward the nearer side of the sill.
+    // the halberd's weighted head falling on the first body over the sill.
     ability "door-guard-sill-stroke" tags="melee heavy edged natural" {
         intent "damage" "single"
         phases startup=25 resolve=2 recovery=36

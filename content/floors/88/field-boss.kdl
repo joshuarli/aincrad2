@@ -15,7 +15,7 @@ world {
         location "The Salt Fields"
         sentinel "Salt Cat"
         reward "Salt Puma's Haunch Sinew"
-        recommended-power 15040
+        recommended-power 15200
         xp 146809400
         col 2071450
         raid-min-level 94

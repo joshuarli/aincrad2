@@ -151,7 +151,7 @@
       ],
       "drops": [
         {
-          "item": "heir-burial-bronze",
+          "item": "burial-bronze",
           "chance": 500,
           "quantity": 1
         }
@@ -233,7 +233,7 @@
       ],
       "drops": [
         {
-          "item": "bat-plaster-hair",
+          "item": "plaster-hair",
           "chance": 500,
           "quantity": 1
         }
@@ -445,7 +445,7 @@
         "breakable": [
           {
             "part": "right-hand",
-            "drop": "the-tomb-warden-key",
+            "drop": "tomb-warden-key",
             "disables": []
           }
         ],
@@ -517,7 +517,7 @@
           "the-tomb-warden-open-door"
         ]
       },
-      "reward": "the-tomb-warden-key",
+      "reward": "tomb-warden-key",
       "recommended_party": 3,
       "recommended_level": 99
     },

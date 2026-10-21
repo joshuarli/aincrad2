@@ -6,8 +6,7 @@ world {
         level 94
         col-min 817282
         col-max 902007
-        drop "Grub-Cast Grit" chance=650 quantity=2
-        drop "Sandstone Grub's Mouth Plate" chance=90 quantity=1
+        drop "Grub-Cast Grit" chance=650 quantity=1
     }
 }
 

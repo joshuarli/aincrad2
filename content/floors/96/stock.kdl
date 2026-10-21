@@ -11,7 +11,7 @@ shelf "fitting-rail" {
     stock "Burnished Pike" price=800000
     stock "Burnished Quarterstaff" price=684624
     stock "Straw-Quilted Arming Coat" price=2600000
-    stock "Lead-Bound Skep Lid" price=2200000
+    stock "Lead-Bound Skep Lid" price=2600000
 }
 
 shelf "ice-counter" {
@@ -22,3 +22,4 @@ shelf "ice-counter" {
     stock "Ice-House Ice Hook" price=260000
     stock "Ice-Cutting Chisel" price=280000
 }
+

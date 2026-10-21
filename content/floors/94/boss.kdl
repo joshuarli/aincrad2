@@ -18,7 +18,7 @@ world {
         location "The Herbarium Yard"
         sentinel "Label Conk"
         reward "Scion Collar"
-        recommended-power 11760
+        recommended-power 35280
         xp 223278800
         col 6939890
         raid-min-level 98
@@ -45,7 +45,7 @@ battle {
         phases startup=24 resolve=2 recovery=38
         cost stamina=14
         selector "enemy" shape="row(front)"
-        effect "damage" scale=1450 channel="blunt"
+        effect "damage" scale=2400 channel="blunt"
         telegraph at=0 cue="scion-tree-stock-step-early" specificity=1
         telegraph at=7 cue="scion-tree-stock-step-late" specificity=2
         interrupt by="stagger"
@@ -53,12 +53,12 @@ battle {
     }
 
     // The Mist limb casts a thorned vine across the tallest fighter.
-    ability "scion-tree-thorn-vine" tags="melee heavy pointed natural the-scions the-graft-line" {
+    ability "scion-tree-thorn-vine" tags="melee heavy pointed natural the-scions" {
         intent "damage" "single"
         phases startup=19 resolve=1 recovery=32
         cost stamina=11
         selector "enemy"
-        effect "damage" scale=1350 accuracy=2 channel="pierce" {
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
             on-hit {
                 effect "apply-status" "bleeding" ticks=36
             }
@@ -66,16 +66,16 @@ battle {
         telegraph at=0 cue="scion-tree-thorn-vine-early" specificity=1
         telegraph at=7 cue="scion-tree-thorn-vine-late" specificity=2
         interrupt by="stagger"
-        cooldown 180
+        cooldown 200
     }
 
     // A living graft drops a coil around one fighter's legs.
-    ability "scion-tree-root-coil" tags="melee skill blunt natural the-scions the-graft-line" {
+    ability "scion-tree-root-coil" tags="melee skill blunt natural the-scions" {
         intent "damage" "single"
         phases startup=17 resolve=2 recovery=30
         cost stamina=10
         selector "enemy"
-        effect "damage" scale=1200 accuracy=1 channel="blunt" {
+        effect "damage" scale=1300 accuracy=1 channel="blunt" {
             on-hit {
                 effect "apply-status" "slowed" ticks=48
             }
@@ -124,7 +124,7 @@ battle {
     }
 
     // A limb changes colour a breath before it acts. The Head sinking inside its curb warns that the roots are taking the yard.
-    species "scion-tree" body="scion-tree" doctrine="bold" bulk=28000 tags="plant scion-tree boss fieldboss" {
+    species "scion-tree" body="scion-tree" doctrine="bold" bulk=14000 tags="plant scion-tree boss fieldboss" {
         attribute "might" 15
         attribute "agility" 12
         attribute "endurance" 16

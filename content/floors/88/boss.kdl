@@ -18,7 +18,7 @@ world {
         location "The Lip Condor's Ledge"
         sentinel "Salt Cat"
         reward "Lip Condor Quill Mantle"
-        recommended-power 15200
+        recommended-power 34200
         xp 146809400
         col 5178630
         raid-min-level 95

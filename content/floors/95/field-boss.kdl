@@ -20,8 +20,8 @@ world {
         col 2914730
         raid-min-level 97
         raid-min-size 1
-        phase 1 below-hp=1000 pattern="The Lowered Pitcher" hp=2681
-        phase 2 below-hp=450 pattern="The Floor Drain" hp=2193
+        phase 1 below-hp=1000 pattern="The Lowered Pitcher" hp=2437
+        phase 2 below-hp=500 pattern="The Floor Drain" hp=2437
     }
 }
 
@@ -30,10 +30,10 @@ battle {
     cue "nepent-pitcher-lowers"
     cue "nepent-drain-cracks"
     cue "nepent-roots-rise"
+    cue "nepent-lantern-shakes"
     cue "nepent-pitcher-tips"
     cue "nepent-vines-tighten"
     cue "nepent-vine-turn"
-    cue "nepent-lantern-shakes"
     cue "nepent-roof-drop"
 
     // A heavy pitcher drops over one fighter and draws him toward the rim.
@@ -54,7 +54,7 @@ battle {
         aimable
     }
 
-    // Roots take the floor and bind the ankles of fighters standing over the drain.
+    // Runners spread beneath the iron grating and yank upward at the legs of anyone crossing it.
     ability "nepent-floor-drain" tags="melee heavy blunt area natural the-floor-drain" {
         intent "damage" "control" "area"
         phases startup=30 resolve=3 recovery=42
@@ -78,14 +78,14 @@ battle {
         cost stamina=16
         selector "enemy" shape="row(front)"
         effect "damage" scale=1400 channel="blunt"
-        telegraph at=10 cue="nepent-vine-bows" specificity=2
+        telegraph at=10 cue="nepent-lantern-shakes" specificity=2
         telegraph at=20 cue="nepent-pitcher-tips" specificity=3
         interrupt by="stagger"
         cooldown 320
     }
 
     // A hanging vine lashes down across one rank.
-    ability "nepent-vine-turn" tags="melee skill edged natural the-lowered-pitcher" {
+    ability "nepent-vine-turn" tags="melee skill edged natural the-lowered-pitcher the-floor-drain" {
         intent "damage" "single"
         phases startup=16 resolve=2 recovery=27
         cost stamina=13
@@ -98,7 +98,7 @@ battle {
     }
 
     // Hanging pitchers fall across the Palm Court floor.
-    ability "nepent-roof-drop" tags="melee area blunt natural the-floor-drain" {
+    ability "nepent-roof-drop" tags="melee area blunt natural the-lowered-pitcher" {
         intent "damage" "area"
         phases startup=20 resolve=2 recovery=30
         cost stamina=12
@@ -110,7 +110,7 @@ battle {
         cooldown 250
     }
 
-    equipment "pot-bound-nepent-pitchers" slot="jaws" natural=#true {
+    equipment "the-pot-bound-nepent-pitchers" slot="jaws" natural=#true {
         weapon family="pitcher-leaves" power=6 channel="blunt" penetration=100 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "nepent-lowered-pitcher"
@@ -143,26 +143,27 @@ battle {
         scale "blood" 785
         scale "shock" 523
         scale "poise" 523
-        natural "pot-bound-nepent-pitchers"
+        natural "the-pot-bound-nepent-pitchers"
         natural "the-pot-bound-nepent-hide"
         ability "advance"
     }
 
-    // Lowers one heavy pitcher over a fighter and draws him toward the rim while its hanging vines cut across a rank.
+    // A lowered pitcher covers one fighter at a time and draws that fighter up to the rim.
     doctrine "the-pot-bound-nepent-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="nepent-lowered-pitcher" target="highest(threat)"
         rule do="nepent-vine-turn" target="highest(threat)"
+        rule do="nepent-roof-drop"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
     }
 
-    // Roots take the floor and bind ankles over the drain as hanging pitchers fall across the Palm Court.
+    // The roots take the floor and the ankles, so the fight is the ground.
     doctrine "the-pot-bound-nepent-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="nepent-floor-drain"
-        rule do="nepent-roof-drop"
+        rule do="nepent-vine-turn" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
@@ -171,7 +172,7 @@ battle {
     boss mirrors-boss="The Pot-Bound Nepent" species="the-pot-bound-nepent" sentinel="pane-bee" {
         phase below=1000 doctrine="the-pot-bound-nepent-phase-1" {
         }
-        phase below=450 doctrine="the-pot-bound-nepent-phase-2" {
+        phase below=500 doctrine="the-pot-bound-nepent-phase-2" {
         }
         pattern "The Lowered Pitcher" tag="the-lowered-pitcher"
         pattern "The Floor Drain" tag="the-floor-drain"
@@ -185,16 +186,16 @@ text {
     term "cue" "nepent-pitcher-lowers" "the pitcher dropping over one fighter"
     term "cue" "nepent-drain-cracks" "the tub's drain shuddering under the flags"
     term "cue" "nepent-roots-rise" "roots lifting the floor around the party's ankles"
+    term "cue" "nepent-lantern-shakes" "a pitcher bowing its vine as it swings"
     term "cue" "nepent-pitcher-tips" "the full mouth turning down over the ranks"
     term "cue" "nepent-vines-tighten" "the vines drawing tight above the tubs"
     term "cue" "nepent-vine-turn" "a long vine cutting down across one rank"
-    term "cue" "nepent-lantern-shakes" "the palm lantern trembling above the tub"
     term "cue" "nepent-roof-drop" "pitchers plunging from the lantern together"
     term "ability" "nepent-lowered-pitcher" "lower a pitcher"
     term "ability" "nepent-floor-drain" "take the floor"
     term "ability" "nepent-full-vessel" "tip the full pitcher"
     term "ability" "nepent-vine-turn" "vine turns"
     term "ability" "nepent-roof-drop" "roof drop"
-    term "equipment" "pot-bound-nepent-pitchers" "pitchers"
+    term "equipment" "the-pot-bound-nepent-pitchers" "pitchers"
     term "species" "the-pot-bound-nepent" "the pot-bound nepent" plural="the pot-bound nepents"
 }

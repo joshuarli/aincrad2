@@ -57,9 +57,8 @@
       "describe": "Pear-wood drawers and seed jars line the cold wall. Snow lies in the corners around a deer's print on the landing, and the stair continues to the Store Hall.",
       "ground": ["narrow", "dark"],
       "encounters": [
-        {"monster": "larder-mouse", "count_min": 1, "count_max": 1, "weight": 30},
-        {"monster": "plum-hornet", "count_min": 1, "count_max": 1, "weight": 30},
-        {"monster": "bay-hound", "count_min": 1, "count_max": 1, "weight": 40}
+        {"monster": "larder-mouse", "count_min": 1, "count_max": 1, "weight": 50},
+        {"monster": "plum-hornet", "count_min": 1, "count_max": 1, "weight": 50}
       ],
       "encounters_per_hour": 2,
       "chests": [],
@@ -191,7 +190,7 @@
       "lasts_ticks": null,
       "price": 300000,
       "sold_by": ["still-room-apothecary"],
-      "making": {"craft": "mixing", "station": "kitchen", "difficulty": 480, "minutes": 65, "makes_qty": 1, "ingredients": [{"id": "honey", "group": null, "qty": 1}], "fuel": [{"stock": "fibre", "amount": 8}], "parts": []}
+      "making": {"craft": "mixing", "station": "kitchen", "difficulty": 480, "minutes": 65, "makes_qty": 1, "ingredients": [{"id": "lemon-pane-honey", "group": null, "qty": 1}], "fuel": [{"stock": "fibre", "amount": 8}], "parts": []}
     }
   ]
 }

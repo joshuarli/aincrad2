@@ -18,7 +18,7 @@ world {
         location "Store Hall"
         sentinel "Pruner Hob"
         reward "Store Hall Key"
-        recommended-power 23280
+        recommended-power 34920
         xp 194155450
         col 6294690
         raid-min-level 97
@@ -37,41 +37,41 @@ battle {
     // The Larder Hob throws a stored plum that bursts on a fighter.
     ability "larder-hob-plum-throw" tags="melee heavy blunt natural the-floor" {
         intent "damage" "single"
-        phases startup=32 resolve=4 recovery=25
-        cost stamina=32
+        phases startup=32 resolve=3 recovery=25
+        cost stamina=30
         selector "enemy"
-        effect "damage" scale=850 accuracy=1 channel="blunt"
+        effect "damage" scale=2400 accuracy=1 channel="blunt"
         telegraph at=0 cue="larder-hob-plum-raised" specificity=3
         interrupt by="stagger"
-        cooldown 95
+        cooldown 200
         aimable
     }
 
     // The Larder Hob cuts a hanging ham loose above the fighter below.
     ability "larder-hob-ham-drop" tags="melee heavy blunt natural the-racks" {
         intent "damage" "single"
-        phases startup=36 resolve=5 recovery=30
-        cost stamina=40
+        phases startup=36 resolve=3 recovery=30
+        cost stamina=30
         selector "enemy"
-        effect "damage" scale=1100 channel="blunt"
+        effect "damage" scale=2400 channel="blunt"
         telegraph at=0 cue="larder-hob-hanging-ham-sways" specificity=3
         interrupt by="stagger"
-        cooldown 110
+        cooldown 200
     }
 
     // The Larder Hob burns the raid's garlic on the brazier, and smoke spreads across the loft.
     ability "larder-hob-garlic-smoke" tags="melee area blunt natural the-loft the-garlic" {
         intent "control" "area"
-        phases startup=36 resolve=8 recovery=26
+        phases startup=36 resolve=3 recovery=26
         cost stamina=30
         selector "enemy" shape="row(front)"
-        effect "apply-status" "smoke-blind" ticks=420
+        effect "apply-status" "smoke-blind" ticks=240
         telegraph at=0 cue="larder-hob-garlic-ropes-burn" specificity=3
         interrupt by="stagger"
-        cooldown 120
+        cooldown 200
     }
 
-    equipment "larder-hob-fists" slot="natural" natural=#true {
+    equipment "the-larder-hob-fists" slot="natural" natural=#true {
         weapon family="slam" power=8 channel="blunt" penetration=160 hands=0
         modifier stat="accuracy" kind="flat" amount=-49
         grants "larder-hob-plum-throw"
@@ -91,7 +91,7 @@ battle {
     }
 
     // A plum bursts on one fighter before the hob climbs to the racks and drops what hangs above the raid.
-    species "the-larder-hob" body="humanoid" doctrine="warden" bulk=1250 tags="hob humanoid boss fieldboss" {
+    species "the-larder-hob" body="humanoid" doctrine="warden" bulk=9000 tags="hob humanoid boss fieldboss" {
         attribute "might" 20
         attribute "agility" 13
         attribute "endurance" 19
@@ -103,7 +103,7 @@ battle {
         scale "blood" 3744
         scale "shock" 2496
         scale "poise" 2496
-        natural "larder-hob-fists"
+        natural "the-larder-hob-fists"
         natural "the-larder-hob-hide"
         natural "fists"
         ability "advance"
@@ -158,6 +158,6 @@ text {
     term "ability" "larder-hob-plum-throw" "plum throw"
     term "ability" "larder-hob-ham-drop" "falling ham"
     term "ability" "larder-hob-garlic-smoke" "garlic smoke"
-    term "equipment" "larder-hob-fists" "heavy hands"
+    term "equipment" "the-larder-hob-fists" "heavy hands"
     term "species" "the-larder-hob" "the larder hob" plural="larder hobs"
 }

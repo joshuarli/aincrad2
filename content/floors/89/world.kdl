@@ -57,8 +57,8 @@ edge "floor-89-route-1" {
 }
 
 edge "floor-89-labyrinth-door" {
-    from "The Lattice"
-    to "The Net Valley"
+    from "The Net Valley"
+    to "The Lattice"
     minutes 75
     hidden #false
     encounter-rate 0
@@ -74,3 +74,4 @@ encounter-table "The Net Valley" {
     group "Valley Skua" count=1 weight=33
     group "Valley Skua" count=2 weight=16
 }
+

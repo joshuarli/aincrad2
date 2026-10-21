@@ -9,7 +9,7 @@ location "The Cote Floor" {
     kind "labyrinth"
     safe #false
     level-min 95
-    level-max 95
+    level-max 96
     inn-price 0
     encounters-per-hour 0
     spawn-pool 0
@@ -66,7 +66,7 @@ edge "floor-91-level-3-stair" {
 }
 
 encounter-table "The Lantern" {
-    group "Dovecote Pruner" count=1 weight=100
+    group "Pruner Hob" count=1 weight=100
 }
 
 labyrinth "The Cote Floor" {
@@ -130,3 +130,4 @@ ground "The Lantern" {
     is "heights"
     is "dark"
 }
+

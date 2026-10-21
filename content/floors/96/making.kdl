@@ -9,7 +9,7 @@ recipe "wax-hand-salve" {
     station "kitchen"
     tier "common"
     makes "Wax Hand Salve" qty=2
-    difficulty 500
+    difficulty 510
     minutes 60
     ingredient-of "sweet" 1
     fuel "wood" 1
@@ -20,7 +20,7 @@ recipe "ice-house-broth" {
     station "kitchen"
     tier "common"
     makes "Ice-House Broth" qty=2
-    difficulty 520
+    difficulty 510
     minutes 70
     ingredient-of "grain" 1
     fuel "wood" 2
@@ -31,7 +31,7 @@ recipe "pond-rush-antidote" {
     station "kitchen"
     tier "common"
     makes "Pond Rush Antidote" qty=2
-    difficulty 540
+    difficulty 510
     minutes 60
     ingredient-of "greens" 1
     fuel "wood" 1
@@ -42,7 +42,7 @@ recipe "vault-moss-tonic" {
     station "kitchen"
     tier "common"
     makes "Vault Moss Tonic" qty=2
-    difficulty 560
+    difficulty 510
     minutes 60
     ingredient-of "greens" 2
     fuel "wood" 1
@@ -53,7 +53,7 @@ recipe "ice-house-ice-hook" {
     station "forge"
     tier "common"
     makes "Ice-House Ice Hook" qty=1
-    difficulty 560
+    difficulty 510
     minutes 90
     fuel "wood" 2
     part "haft" 1
@@ -64,8 +64,9 @@ recipe "ice-cutting-chisel" {
     station "forge"
     tier "common"
     makes "Ice-Cutting Chisel" qty=1
-    difficulty 580
+    difficulty 510
     minutes 90
     fuel "wood" 2
     part "grip" 1
 }
+

@@ -65,14 +65,6 @@ edge "floor-87-route-0" {
 }
 
 edge "floor-87-route-1" {
-    from "Lampmouth"
-    to "The Stone Nests"
-    minutes 90
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-87-route-2" {
     from "The Nest Hall"
     to "The Stone Nests"
     minutes 45
@@ -96,3 +88,4 @@ encounter-table "The Nest Hall" {
 encounter-table "The Stone Nests" {
     group "Ledge Spider" count=1 weight=100
 }
+

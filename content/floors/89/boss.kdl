@@ -42,7 +42,6 @@ battle {
     cue "grinder-dark-flag-folding"
     cue "grinder-gallery-ticking-below"
     cue "grinder-rising-beyond-nearest"
-    cue "grinder-pale-flag-cracking"
     cue "grinder-pale-flag-splitting"
 
     // A dark flag tears loose beneath the nearest fighter and a pit opens in a burst of pink-grey grit.
@@ -176,13 +175,13 @@ battle {
                 effect "apply-status" "dust-choked" ticks=70
             }
         }
-        telegraph at=0 cue="grinder-pale-flag-cracking" specificity=2
+        telegraph at=0 cue="grinder-flag-dull-thud" specificity=2
         telegraph at=17 cue="grinder-pale-flag-splitting" specificity=3
         interrupt by="stagger"
         cooldown 330
     }
 
-    equipment "grinder-rasping-mouth" slot="jaws" natural=#true {
+    equipment "the-grinder-rasping-mouth" slot="jaws" natural=#true {
         weapon family="rasp" power=7 channel="blunt" penetration=220 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "grinder-floor-tear"
@@ -219,7 +218,7 @@ battle {
         scale "blood" 3375
         scale "shock" 2250
         scale "poise" 2250
-        natural "grinder-rasping-mouth"
+        natural "the-grinder-rasping-mouth"
         natural "the-grinder-hide"
         ability "advance"
     }
@@ -285,7 +284,6 @@ text {
     term "cue" "grinder-dark-flag-folding" "the dark skin folding into the gallery"
     term "cue" "grinder-gallery-ticking-below" "a dry rasp ticking beneath the flags"
     term "cue" "grinder-rising-beyond-nearest" "the floor lifting beyond the nearest fighter"
-    term "cue" "grinder-pale-flag-cracking" "a pale flag cracking under the boot"
     term "cue" "grinder-pale-flag-splitting" "the pale flag splitting open"
     term "ability" "grinder-floor-tear" "floor tear"
     term "ability" "grinder-grit-burst" "grit burst"
@@ -296,6 +294,6 @@ text {
     term "ability" "grinder-dark-flag-fall" "dark flag fall"
     term "ability" "grinder-under-slab-cross" "under-slab cross"
     term "ability" "grinder-rumored-pale-break" "pale flag break"
-    term "equipment" "grinder-rasping-mouth" "rasping plates"
+    term "equipment" "the-grinder-rasping-mouth" "rasping plates"
     term "species" "the-grinder" "the grinder" plural="grinders"
 }

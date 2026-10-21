@@ -15,13 +15,13 @@ world {
         location "The Ice Yard"
         sentinel "Mail Hound"
         reward "Straw Bear's Ice Plate"
-        recommended-power 1960
+        recommended-power 11880
         xp 256770600
         col 3060480
         raid-min-level 98
         raid-min-size 1
-        phase 1 below-hp=1000 pattern="From the Straw" hp=816
-        phase 2 below-hp=450 pattern="From the Pond" hp=668
+        phase 1 below-hp=1000 pattern="From the Straw" hp=2835
+        phase 2 below-hp=450 pattern="From the Pond" hp=2320
     }
 }
 
@@ -126,10 +126,10 @@ battle {
         attribute "experience" 20
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 315
-        scale "blood" 236
-        scale "shock" 157
-        scale "poise" 157
+        scale "vitality" 1096
+        scale "blood" 822
+        scale "shock" 548
+        scale "poise" 548
         natural "straw-bear-claws"
         natural "straw-bear-hide"
         ability "advance"

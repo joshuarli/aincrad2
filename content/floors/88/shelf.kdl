@@ -45,17 +45,17 @@ world {
 
     remedy "Hot Brine Chilblain Soak" {
         kind "slow-draught"
-        heals 4200
+        heals 4000
     }
 
-    item "Llama-Wool Eye Veil" {
+    item "Felt Eye Veil" {
         rarity "common"
         kind "tool"
         buy-price 162000
         sell-price 40500
     }
 
-    item "Eye-Ring Probe" {
+    item "Bone Eye Hook" {
         rarity "common"
         kind "tool"
         buy-price 175000

@@ -6,7 +6,6 @@ world {
         level 94
         col-min 741299
         col-max 818148
-        drop "Hall Frog Drum-Skin" chance=350 quantity=1
     }
 }
 

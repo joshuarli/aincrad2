@@ -43,6 +43,7 @@ recipe "honey-burn-dressing" {
     makes "Honey Burn Dressing" qty=1
     difficulty 480
     minutes 65
-    ingredient-of "sweet" 1
+    ingredient "Lemon Pane Honey" 1
     fuel "fibre" 8
 }
+

@@ -68,7 +68,7 @@ battle {
         cooldown 240
     }
 
-    // The hind legs plant and the whole dome comes forward along the Road at a walking pace, and what stands in the lane goes back before it.
+    // The hind feet bite the Road. The grazer drives its weight through the file and sends anyone in its path out of line.
     ability "grazer-hind-leg-drive" tags="melee heavy blunt natural pushing" {
         intent "damage" "single"
         phases startup=34 resolve=3 recovery=44

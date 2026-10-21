@@ -63,3 +63,4 @@ recipe "dust-veil" {
     minutes 60
     fuel "wood" 2
 }
+

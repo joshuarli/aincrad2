@@ -6,8 +6,6 @@ world {
         level 93
         col-min 741299
         col-max 818148
-        drop "Ledge Spider Pale Silk" chance=600 quantity=1
-        drop "Ledge Spider Thread-Gland" chance=100 quantity=1
     }
 }
 
@@ -21,7 +19,7 @@ battle {
         phases startup=24 resolve=2 recovery=34
         cost stamina=8
         selector "enemy"
-        effect "damage" scale=2200 channel="blunt" {
+        effect "damage" scale=2400 channel="blunt" {
             on-hit {
                 effect "apply-status" "downed" ticks=45
             }

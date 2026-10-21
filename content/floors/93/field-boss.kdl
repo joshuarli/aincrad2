@@ -40,10 +40,10 @@ battle {
         phases startup=22 resolve=2 recovery=32
         cost stamina=15
         selector "enemy" shape="row(front)"
-        effect "damage" scale=1800 accuracy=2 channel="blunt"
+        effect "damage" scale=1500 accuracy=2 channel="blunt"
         telegraph at=0 cue="head-parker-rail-level" specificity=2
         interrupt by="stagger"
-        cooldown 160
+        cooldown 200
     }
 
     // He sights along the rail's notch and throws it the length of the Close.
@@ -65,7 +65,7 @@ battle {
         phases startup=18 resolve=2 recovery=28
         cost stamina=12
         selector "enemy"
-        effect "damage" scale=1000 channel="blunt"
+        effect "damage" scale=1300 channel="blunt"
         telegraph at=0 cue="head-parker-rail-level" specificity=2
         interrupt by="stagger"
         cooldown 90

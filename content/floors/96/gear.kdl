@@ -65,7 +65,7 @@ world {
         max-plus 5
         durability 360
         buy-price 800000
-        sell-price 266000
+        sell-price 266667
     }
 
     // A quarterstaff rubbed smooth on the Shed's bench, the old finish taken off and a fresh grip cut where the hands turn.
@@ -86,10 +86,10 @@ world {
         rarity "common"
         kind "armor"
         armor-slot "torso"
-        defense 21
-        durability 420
+        defense 18
+        durability 400
         buy-price 2600000
-        sell-price 866000
+        sell-price 866667
     }
 
     // A thick lid from a straw skep, bound in lead and fitted with a leather handle for the off hand.
@@ -99,8 +99,8 @@ world {
         armor-slot "shield"
         defense 21
         durability 400
-        buy-price 2200000
-        sell-price 733000
+        buy-price 2600000
+        sell-price 866667
     }
 
 }
@@ -134,10 +134,10 @@ battle {
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "straw-quilted-arming-coat" slot="torso" integrity=420 encumbrance=7 mirrors-item="Straw-Quilted Arming Coat" {
+    equipment "straw-quilted-arming-coat" slot="torso" integrity=400 encumbrance=7 mirrors-item="Straw-Quilted Arming Coat" {
         armor layer=2 {
             covers "torso" 850
-            protection "slash" 7
+            protection "slash" 6
             protection "pierce" 4
             protection "blunt" 4
             protection "fire" 1
@@ -146,8 +146,8 @@ battle {
 
     equipment "lead-bound-skep-lid" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Lead-Bound Skep Lid" {
         armor layer=2 {
-            covers "arm" 300
-            covers "torso" 240
+            covers "arm" 375
+            covers "torso" 300
             protection "slash" 6
             protection "pierce" 6
             protection "blunt" 7

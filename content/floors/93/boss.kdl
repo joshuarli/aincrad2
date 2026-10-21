@@ -84,7 +84,7 @@ battle {
         effect "damage" scale=2600 accuracy=1 channel="pierce"
         telegraph at=0 cue="unhunted-stag-antlers-lowering" specificity=1
         interrupt by="stagger"
-        cooldown 120
+        cooldown 200
     }
 
     equipment "unhunted-stag-horns" slot="horns" natural=#true {

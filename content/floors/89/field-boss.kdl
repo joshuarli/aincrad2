@@ -15,7 +15,7 @@ world {
         location "The Last Valley"
         sentinel "Valley Skua"
         reward "Matron-Winged Felt Guard"
-        recommended-power 15040
+        recommended-power 15200
         xp 146809400
         col 2175010
         raid-min-level 94
@@ -29,7 +29,6 @@ battle {
     cue "matron-wings-held-on-inbreath"
     cue "matron-head-dropped-on-line"
     cue "matron-wings-folded-on-stones"
-    cue "matron-cairn-ring-rumor"
     cue "matron-ring-dive-line"
 
     // She drops from the Inbreath in a straight line at one fighter; if the line is clear she climbs back on the wind.
@@ -92,13 +91,13 @@ battle {
         cost stamina=17
         selector "enemy"
         effect "damage" scale=3000 accuracy=2 channel="pierce"
-        telegraph at=0 cue="matron-cairn-ring-rumor" specificity=2
+        telegraph at=0 cue="matron-wings-held-on-inbreath" specificity=2
         telegraph at=18 cue="matron-ring-dive-line" specificity=3
         interrupt by="stagger"
         cooldown 320
     }
 
-    equipment "matron-beak" slot="jaws" natural=#true {
+    equipment "the-valley-skua-matron-beak" slot="jaws" natural=#true {
         weapon family="beak" power=6 channel="pierce" penetration=210 hands=0
         modifier stat="accuracy" kind="flat" amount=-48
         grants "matron-stoop"
@@ -108,7 +107,7 @@ battle {
         grants "matron-false-ring-dive"
     }
 
-    equipment "matron-wings" slot="natural" natural=#true {
+    equipment "the-valley-skua-matron-wings" slot="natural" natural=#true {
         weapon family="wing" power=6 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-49
     }
@@ -136,8 +135,8 @@ battle {
         scale "blood" 819
         scale "shock" 546
         scale "poise" 546
-        natural "matron-beak"
-        natural "matron-wings"
+        natural "the-valley-skua-matron-beak"
+        natural "the-valley-skua-matron-wings"
         natural "the-valley-skua-matron-hide"
         ability "advance"
     }
@@ -179,14 +178,13 @@ text {
     term "cue" "matron-wings-held-on-inbreath" "the Matron hanging on the wind above the Cairn"
     term "cue" "matron-head-dropped-on-line" "her head dropping into a straight line"
     term "cue" "matron-wings-folded-on-stones" "the Matron folding her wings on the stones"
-    term "cue" "matron-cairn-ring-rumor" "the Matron circling tight over the Cairn"
     term "cue" "matron-ring-dive-line" "a dive ending at the Cairn's edge"
     term "ability" "matron-stoop" "the stoop"
     term "ability" "matron-windward-turn" "windward turn"
     term "ability" "matron-walks-the-gravel" "walks the gravel"
     term "ability" "matron-hooked-bill" "hooked bill"
     term "ability" "matron-false-ring-dive" "ring-bound dive"
-    term "equipment" "matron-beak" "hooked beak"
-    term "equipment" "matron-wings" "wings"
+    term "equipment" "the-valley-skua-matron-beak" "hooked beak"
+    term "equipment" "the-valley-skua-matron-wings" "wings"
     term "species" "the-valley-skua-matron" "the valley skua matron" plural="valley skua matrons"
 }

@@ -23,7 +23,7 @@ battle {
         telegraph at=0 cue="dovecote-pruner-pole-hook-bends" specificity=1
     }
 
-    // The hook catches the longest weapon and takes it down to a stump.
+    // The hooked pole reaches past short blades toward the raid's longest weapon.
     ability "dovecote-pruner-hook-the-long-reach" tags="melee utility edged natural" {
         intent "control" "single"
         phases startup=12 resolve=1 recovery=16

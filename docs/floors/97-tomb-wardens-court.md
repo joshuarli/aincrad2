@@ -120,7 +120,7 @@ end and the Lodge's one brazier; the Lodge sits round it on the sifting stools. 
 from the apples of 91, and the floor's dish, hare stewed with bay and garlic. A stranger pays for the evening with what he
 brought up: a bag of charcoal, a chisel's steel, news from below. The shop is **the Tool Wall**, the Lodge's back wall hung
 with the steel that stone wears away: points, claws, flat chisels, rasps, mallets, lifting bars, and the slit-mask and
-the dust veil. Tools are sold singly, each with its owner's mark filed out of the shank, and the first thing a stranger is
+the cutters' dust veil. Tools are sold singly, each with its owner's mark filed out of the shank, and the first thing a stranger is
 told to buy is the slit-mask, for the glare of the Yard.
 
 **The Yard** is the cutters' ground, a flagged square wide enough to turn a block-sledge. The **Stack** runs along its north
@@ -339,16 +339,16 @@ Design reasons the content does not state:
 Hare), at dawn and dusk and in the cool months, on the Lawn. Wood: scarce, Statuary Cypress only. Zone state: `dim` for the Warden's
 chamber. Fish of the three waters: Basin Carp and Basin Tench; Step Stickleback and Step Bleak; Sump Shrimp and Sump Cavefish;
 and the legends The Lead Carp and The Tomb Eel. Look-alikes, two, each growing beside what it passes for: Balustrade Spurge for
-Balustrade Caper and Plinth Crocus for Plinth Garlic. Gardens: Plinth Garlic (Plinth Crocus its stray) in the beds along the
-Lawn, Tomb Chicory in the cellar troughs, and Basin Mint at the Round Basin's lip. Rows for `docs/ingredient-judgement.tsv`,
+Balustrade Caper and Plinth Crocus for Plinth Garlic. Forage: Plinth Garlic and its Plinth Crocus double on the Lawn, Basin Mint
+at the Round Basin lip. Garden: Tomb Chicory in the cellar troughs. Rows for `docs/ingredient-judgement.tsv`,
 floor 97 (Court Pigeon takes 97 in the floors column of Game Bird, Plinth Hare in that of Field Hare):
 
 | Name | Group | Verdict | Why |
 |---|---|---|---|
 | Balustrade Caper | spice | safe-raw | the bud of the trailing caper of the Balustrade joints, bitter and pickled |
-| Balustrade Spurge | greens | poisonous-raw, violent-sickness, no preparation | the milk-sapped double, a purge, taken for the caper by its bud |
+| Balustrade Spurge | greens | poisonous, violent-sickness, survives preparation | the milk-sapped double, a purge, taken for the caper by its bud |
 | Plinth Garlic | greens | safe-raw | the broad-leaved wild garlic of the plinths' north side |
-| Plinth Crocus | greens | poisonous-raw, poisoning, no preparation | the crocus whose spring leaf is taken for the garlic's, a bulb poison |
+| Plinth Crocus | greens | poisonous, poisoning, survives preparation | the crocus whose spring leaf is taken for the garlic's, a bulb poison |
 | Tomb Chicory | greens | safe-raw | the bleached bitter shoot forced in the dark |
 | Basin Mint | spice | safe-raw | the mint of the Round Basin's lip |
 | Court Bay | spice | safe-raw | the aromatic laurel leaf of the Lawn's hedge |
@@ -402,7 +402,8 @@ floor, and the company's count here is one, as told.
 - **In the card rewards.** The two bosses yield the Pointing Frame Needle and Tomb-Warden Key as keys for gear; the book names no separate trophy weapon or armor, so none is added.
 - **In the dish schema.** The importer has no white-meat savour, so pigeon uses the nearest supported meat savour, `red-meat`.
 - **In the moment schema.** The importer has no `unease` flavour or `morning` occasion; uneasy moments use supported `wonder`, while the first-light gate is a `vista`.
-- **In the find schema.** Foraged ingredients require an effect rule, which the book does not specify; Floor 97 uses zero extra servings to preserve a neutral result.
+- **In the find schema.** Foraged ingredients require an effect rule. Their runtime ration ignores the `fills-more` amount, so the cards use the required minimum without making raw greens more filling. Balustrade Spurge and Plinth Crocus use the poisonous look-alike outcome because neither poison is cooked away.
+- **In the garden model.** The wild Lawn Garlic and Basin Mint are forage in The Middle Court, the card's combined field zone. The cellar-grown Tomb Chicory remains in the Lodge's rented trough plot.
 - **In material stock.** The engine has no stone stock, so Yard Marble Chip uses its metal stock category.
 - **In the card labels.** The required remedy card calls the flower's seed "Flower Seed Pinch" because the content format needs an item name; the book leaves the flower unnamed. The Moulding Loft remains the town inn with its three named beds; the book gives no separate rent, lease or deed offer, so it has no dwelling card. The field-tool cards map the slit-mask and dust veil to the available smoke-pot and net effects; those effects do not model glare reduction or dust protection literally.
 - **Against the neighbours.** The Armoury of 96 shows 97 a hand and white dust, and its stray is a Murmur Bat: the Murmur Bat here

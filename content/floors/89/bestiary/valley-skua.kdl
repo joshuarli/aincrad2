@@ -6,7 +6,6 @@ world {
         level 94
         col-min 817282
         col-max 902007
-        drop "Valley Skua's Pinion" chance=120 quantity=1
     }
 }
 

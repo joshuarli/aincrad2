@@ -20,8 +20,8 @@ world {
         col 2397960
         raid-min-level 95
         raid-min-size 1
-        phase 1 below-hp=1000 pattern="The Capped Drive" hp=6831
-        phase 2 below-hp=450 pattern="Bare Tusks" hp=5589
+        phase 1 below-hp=1000 pattern="The Capped Drive" hp=3135
+        phase 2 below-hp=450 pattern="Bare Tusks" hp=2565
     }
 }
 
@@ -32,7 +32,7 @@ battle {
     cue "pen-boar-head-turns"
 
     // The boar drives straight down the pen and knocks the line aside without wounding it.
-    ability "pen-boar-capped-drive" tags="melee area blunt natural the-capped-drive" {
+    ability "the-pen-boar-capped-drive" tags="melee area blunt natural the-capped-drive" {
         intent "control" "area"
         phases startup=24 resolve=2 recovery=34
         cost stamina=19
@@ -47,7 +47,7 @@ battle {
     }
 
     // A snort sends dust across the pen before the charge.
-    ability "pen-boar-dust-snort" tags="melee utility pointed natural the-capped-drive" {
+    ability "the-pen-boar-dust-snort" tags="melee utility pointed natural the-capped-drive" {
         intent "defense"
         phases startup=12 resolve=1 recovery=16
         cost stamina=4
@@ -56,7 +56,7 @@ battle {
     }
 
     // The uncapped tusk hooks upward from low beneath the shield line.
-    ability "pen-boar-tusk-hook" tags="melee skill pointed natural bare-tusks" {
+    ability "the-pen-boar-tusk-hook" tags="melee skill pointed natural bare-tusks" {
         intent "damage" "single"
         phases startup=16 resolve=2 recovery=24
         cost stamina=10
@@ -69,7 +69,7 @@ battle {
     }
 
     // The boar sweeps its long tusks across the fighters in the pen.
-    ability "pen-boar-head-sweep" tags="melee area pointed natural bare-tusks" {
+    ability "the-pen-boar-head-sweep" tags="melee area pointed natural bare-tusks" {
         intent "damage" "area"
         phases startup=20 resolve=2 recovery=30
         cost stamina=14
@@ -81,7 +81,7 @@ battle {
     }
 
     // The dust and capped tusks suggest the iron takes the harm from the drive, but the caps are the household's mercy.
-    ability "pen-boar-cap-charge-ruse" tags="melee area blunt natural the-iron-caps" {
+    ability "the-pen-boar-cap-charge-ruse" tags="melee area blunt natural the-iron-caps" {
         intent "control" "area"
         phases startup=24 resolve=2 recovery=34
         cost stamina=19
@@ -96,11 +96,11 @@ battle {
     equipment "the-pen-boar-tusks" slot="tusks" natural=#true {
         weapon family="tusk" power=7 channel="pierce" penetration=200 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "pen-boar-capped-drive"
-        grants "pen-boar-dust-snort"
-        grants "pen-boar-tusk-hook"
-        grants "pen-boar-head-sweep"
-        grants "pen-boar-cap-charge-ruse"
+        grants "the-pen-boar-capped-drive"
+        grants "the-pen-boar-dust-snort"
+        grants "the-pen-boar-tusk-hook"
+        grants "the-pen-boar-head-sweep"
+        grants "the-pen-boar-cap-charge-ruse"
     }
 
     equipment "the-pen-boar-hide" slot="hide" natural=#true {
@@ -122,10 +122,10 @@ battle {
         attribute "experience" 20
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 2723
-        scale "blood" 2042
-        scale "shock" 1361
-        scale "poise" 1361
+        scale "vitality" 1250
+        scale "blood" 937
+        scale "shock" 625
+        scale "poise" 625
         natural "the-pen-boar-tusks"
         natural "the-pen-boar-hide"
         ability "advance"
@@ -134,8 +134,8 @@ battle {
     // Snorts dust across the dry pen and drives through the line. The iron-capped tusks knock fighters aside without wounding them.
     doctrine "the-pen-boar-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="pen-boar-dust-snort" target="highest(threat)"
-        rule do="pen-boar-capped-drive"
+        rule do="the-pen-boar-dust-snort" target="highest(threat)"
+        rule do="the-pen-boar-capped-drive"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
@@ -144,8 +144,8 @@ battle {
     // Once a hard blow has taken a cap, the boar hooks upward with the long tusks and sweeps his head across the pen.
     doctrine "the-pen-boar-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="pen-boar-tusk-hook" target="highest(threat)"
-        rule do="pen-boar-head-sweep"
+        rule do="the-pen-boar-tusk-hook" target="highest(threat)"
+        rule do="the-pen-boar-head-sweep"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
@@ -167,11 +167,11 @@ text {
     term "cue" "pen-boar-head-drops" "the boar lowering its head for the straight drive"
     term "cue" "pen-boar-bare-tusk-lifts" "a bare tusk hooking up from low"
     term "cue" "pen-boar-head-turns" "the boar's head turning across the pen"
-    term "ability" "pen-boar-capped-drive" "capped drive"
-    term "ability" "pen-boar-dust-snort" "dust snort"
-    term "ability" "pen-boar-tusk-hook" "bare tusk hook"
-    term "ability" "pen-boar-head-sweep" "head sweep"
-    term "ability" "pen-boar-cap-charge-ruse" "cap charge"
+    term "ability" "the-pen-boar-capped-drive" "capped drive"
+    term "ability" "the-pen-boar-dust-snort" "dust snort"
+    term "ability" "the-pen-boar-tusk-hook" "bare tusk hook"
+    term "ability" "the-pen-boar-head-sweep" "head sweep"
+    term "ability" "the-pen-boar-cap-charge-ruse" "cap charge"
     term "equipment" "the-pen-boar-tusks" "iron-capped tusks"
     term "species" "the-pen-boar" "the pen boar" plural="pen boars"
 }

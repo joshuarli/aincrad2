@@ -78,7 +78,7 @@ battle {
         aimable
     }
 
-    // A hard knock runs along the marble as the staff's ferrule lands. The fighters flinch at the sudden report.
+    // The staff rises at the end of a name. A niche opens and an heir steps into the room.
     ability "the-tomb-warden-call-the-roll" tags="melee area blunt natural the-roll-the-tomb-warden" {
         intent "damage" "area"
         phases startup=18 resolve=2 recovery=25

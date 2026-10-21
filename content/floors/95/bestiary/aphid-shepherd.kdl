@@ -6,7 +6,6 @@ world {
         level 97
         col-min 1100000
         col-max 1120000
-        drop "Aphid Shepherd Jaw" chance=600 quantity=1
     }
 }
 

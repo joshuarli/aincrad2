@@ -42,7 +42,7 @@ floor below, the porters of Lampmouth say, a rain comes out of the cave roof for
 river; nobody in Lipside has heard it land.
 
 **Rim, middle, core.** The rim is the Lip and its bank, bright, windy and the coldest ground on the floor, where the cold
-spills in. The middle is the crust: the Fields, the clean flat between the Lip and the Heave where the plates are cut; the
+spills in. The middle is the crust: the Salt Fields, called the Fields by cutters, the clean flat between the Lip and the Heave where the plates are cut; the
 Heave; and, beyond the Isle, the South Pan with its Eyes. Nothing grows on any of it. The core is the Isle and the **Fringe**,
 a belt of salt grass and bog round its foot, where the melt of the Seeps thins the brine enough to feed a plant, and where
 the vicuñas graze, the viscachas run and the Wool Camp stands. The core is not dim, as a core usually is: the white crust

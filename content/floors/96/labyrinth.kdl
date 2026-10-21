@@ -9,7 +9,7 @@ location "The Doors" {
     kind "labyrinth"
     safe #false
     level-min 98
-    level-max 98
+    level-max 99
     inn-price 0
     encounters-per-hour 0
     spawn-pool 0
@@ -33,7 +33,7 @@ location "The Pike Hall" {
 location "The Sword Gallery" {
     kind "labyrinth"
     safe #false
-    level-min 99
+    level-min 98
     level-max 99
     inn-price 0
     encounters-per-hour 0
@@ -73,15 +73,15 @@ encounter-table "The Pike Hall" {
 
 labyrinth "The Doors" {
     entrance "floor-96-labyrinth-door"
-    level "The Doors" stair="floor-96-level-1-stair" difficulty=720 barred-by="The Straw Bear" {
+    level "The Doors" stair="floor-96-level-1-stair" difficulty=620 barred-by="The Straw Bear" {
         describe "A lobby in the Armoury with three doors copied from the ice-house passage. Two leather draught-flaps hang still over blind store-rooms; the third stands flat in the cold air rising up the true stair."
         holds "The true door is the one whose leather flap stands out flat from its sill in the draught."
     }
-    level "The Pike Hall" stair="floor-96-level-2-stair" difficulty=760 {
+    level "The Pike Hall" stair="floor-96-level-2-stair" difficulty=660 {
         describe "A hall of pole-arm racks in long aisles. The kobolds keep their rounds along the true way, where every pike sits in its slot and each butt rests on its mat."
         holds "Take the aisle where the pole-arms are all returned to their slots and their butts line up on the mats."
     }
-    level "The Sword Gallery" stair="floor-96-level-3-stair" difficulty=800 {
+    level "The Sword Gallery" stair="floor-96-level-3-stair" difficulty=700 {
         describe "A high gallery of sword wheels and fans. Four stairs rise from it; frost furrows the blades on the one that reaches the Quench Gallery."
         holds "Climb the stair whose blades are furred white with frost; the others are bare."
     }
@@ -101,11 +101,13 @@ ground "The Rack Walk" {
 
 ground "The Ice Yard" {
     is "loose-footing"
+    is "narrow"
     note "Loose straw hides the paving by the Yard Door and gives under a step; the pond quay is slick with ice in the cold half of the year."
 }
 
 ground "The Doors" {
     is "narrow"
+    is "dark"
 }
 
 ground "The Pike Hall" {
@@ -115,4 +117,6 @@ ground "The Pike Hall" {
 
 ground "The Sword Gallery" {
     is "narrow"
+    is "overlooked"
 }
+

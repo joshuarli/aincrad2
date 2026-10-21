@@ -9,7 +9,7 @@ location "The Apple Room" {
     kind "labyrinth"
     safe #false
     level-min 96
-    level-max 96
+    level-max 97
     inn-price 0
     encounters-per-hour 2
     spawn-pool 24
@@ -34,7 +34,7 @@ location "The Salting Room" {
 location "The Seed Room" {
     kind "labyrinth"
     safe #false
-    level-min 97
+    level-min 96
     level-max 97
     inn-price 0
     encounters-per-hour 2
@@ -74,13 +74,12 @@ encounter-table "The Apple Room" {
 
 encounter-table "The Salting Room" {
     group "Larder Mouse" count=1 weight=60
-    group "Pruner Hob" count=1 weight=40
+    group "Plum Hornet" count=1 weight=40
 }
 
 encounter-table "The Seed Room" {
     group "Larder Mouse" count=1 weight=50
-    group "Plum Hornet" count=1 weight=37
-    group "Bean Frame" count=1 weight=13
+    group "Plum Hornet" count=1 weight=50
 }
 
 labyrinth "The Apple Room" {
@@ -135,15 +134,15 @@ ground "The Fruit Store" {
 }
 
 ground "The Sunk Bed" {
-    is "dark"
+    is "narrow"
     is "deep-water"
-    note "A brick-lined pit a man's depth holds black water under duckweed, and Prize Marrow leaves cover its mouth."
+    note "The crumb ends at the brick lip; a man would drop into still water with a skin of duckweed."
 }
 
 ground "The Wall Cupboard" {
     is "narrow"
     is "dark"
-    note "A door behind a fan of Plum Wall branches opens into a narrow recess in the wall's thickness."
+    note "Uneven brick closes to a shallow recess behind the espaliers, where the branches hide the doorway from the Walk."
 }
 
 ground "The Apple Room" {
@@ -160,3 +159,4 @@ ground "The Seed Room" {
     is "narrow"
     is "dark"
 }
+

@@ -3,9 +3,9 @@
   "cards": [
     {
       "card": "zone",
-      "id": "the-fields",
+      "id": "the-salt-fields",
       "floor": 88,
-      "name": "The Fields",
+      "name": "The Salt Fields",
       "kind": "field",
       "safe": false,
       "hidden": false,
@@ -46,7 +46,7 @@
       "description": "Pale pitted rock rises from the crust, ringed at its foot by the Fringe's salt grass and peat. The Wool Camp's pens stand on the north side; the vicuñas graze nearby, and the stair in the rock's fault climbs through the Hollows and the Rime Gallery to the Open Stair.",
       "connects": [
         {
-          "to": "the-fields",
+          "to": "the-salt-fields",
           "minutes": 60
         },
         {

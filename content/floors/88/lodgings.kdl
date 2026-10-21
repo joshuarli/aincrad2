@@ -56,8 +56,8 @@ dwelling "Bell House Let Room" {
 dwelling "Wall House" {
     location "Lipside"
     rung "lease"
-    rent-weekly 2277340
-    beds 4
+    rent-weekly 3500000
+    beds 6
     comfort 4
     feature "kitchen"
     feature "cellar"
@@ -71,7 +71,7 @@ dwelling "Market Buyer House" {
     location "Lipside"
     rung "lease"
     rent-weekly 7413990
-    beds 3
+    beds 1
     comfort 4
     feature "kitchen"
     feature "larder"
@@ -80,3 +80,4 @@ dwelling "Market Buyer House" {
     describe "A large salt-block house off the Market, with a cool cellar for flour and salt and a kitchen for buyers who stay through the cut."
     drawback "The Market opens before first light during the salt cut."
 }
+

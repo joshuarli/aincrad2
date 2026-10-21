@@ -6,7 +6,6 @@ world {
         level 98
         col-min 1140000
         col-max 1160000
-        drop "Putty Termite Paste" chance=600 quantity=1
     }
 }
 

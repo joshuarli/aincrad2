@@ -18,7 +18,7 @@ world {
         location "The Glass Gallery"
         sentinel "Pane Bee"
         reward "Queen Cell"
-        recommended-power 5880
+        recommended-power 39200
         xp 223278800
         col 7286830
         raid-min-level 98
@@ -45,9 +45,8 @@ battle {
     cue "queen-white-dot-shows"
     cue "queen-dot-turn"
     cue "queen-buzz-thins"
-    cue "queen-dying-buzz"
-    cue "queen-hive-goes-still"
     cue "queen-rumor-death"
+    cue "queen-dying-buzz"
 
     // Nurse bees fan at the louvre and sweep toward the warmest fighter.
     ability "queen-nurse-fan" tags="melee area pointed natural the-nurses" {
@@ -149,8 +148,21 @@ battle {
         cooldown 220
     }
 
+    // The queen falls while the hive scatters from the skep.
+    ability "queen-rumor-death" tags="melee heavy pointed area natural the-queens-death" {
+        intent "damage" "area"
+        phases startup=27 resolve=2 recovery=39
+        cost stamina=17
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2400 channel="pierce"
+        telegraph at=12 cue="queen-buzz-thins" specificity=1
+        telegraph at=24 cue="queen-rumor-death" specificity=3
+        interrupt by="stagger"
+        cooldown 350
+    }
+
     // The queen drops from the comb as the hive's hum thins.
-    ability "queen-dying-buzz" tags="melee heavy pointed area natural the-nurses the-queens-death" {
+    ability "queen-dying-buzz" tags="melee heavy pointed area natural the-nurses" {
         intent "damage" "area"
         phases startup=26 resolve=2 recovery=38
         cost stamina=17
@@ -162,20 +174,7 @@ battle {
         cooldown 350
     }
 
-    // The queen falls while the hive scatters from the skep.
-    ability "queen-rumor-death" tags="melee heavy pointed area natural the-queens-death" {
-        intent "damage" "area"
-        phases startup=27 resolve=2 recovery=39
-        cost stamina=17
-        selector "enemy" shape="row(front)"
-        effect "damage" scale=2400 channel="pierce"
-        telegraph at=12 cue="queen-hive-goes-still" specificity=1
-        telegraph at=24 cue="queen-rumor-death" specificity=3
-        interrupt by="stagger"
-        cooldown 350
-    }
-
-    equipment "marked-queen-sting" slot="natural" natural=#true {
+    equipment "the-marked-queen-sting" slot="natural" natural=#true {
         weapon family="crowd-bites" power=6 channel="pierce" penetration=180 hands=0
         modifier stat="accuracy" kind="flat" amount=-48
         grants "queen-nurse-fan"
@@ -185,8 +184,8 @@ battle {
         grants "queen-cell-step"
         grants "queen-wax-sweep"
         grants "queen-dot-turn"
-        grants "queen-dying-buzz"
         grants "queen-rumor-death"
+        grants "queen-dying-buzz"
     }
 
     equipment "the-marked-queen-hide" slot="hide" natural=#true {
@@ -200,7 +199,7 @@ battle {
     }
 
     // The louvre above the skep hums while the nurses fan; when it stops, the hive comes out. A new queen carries the same white dot.
-    species "the-marked-queen" body="swarm" doctrine="mob" bulk=300 tags="insect swarm boss elite" {
+    species "the-marked-queen" body="swarm" doctrine="mob" bulk=10000 tags="insect swarm boss fieldboss" {
         attribute "might" 17
         attribute "agility" 17
         attribute "endurance" 18
@@ -212,7 +211,7 @@ battle {
         scale "blood" 3750
         scale "shock" 2500
         scale "poise" 2500
-        natural "marked-queen-sting"
+        natural "the-marked-queen-sting"
         natural "the-marked-queen-hide"
         ability "advance"
     }
@@ -281,10 +280,9 @@ text {
     term "cue" "queen-wax-sweep" "the queen sweeping across the wax shelf"
     term "cue" "queen-white-dot-shows" "the pale dot turning into view"
     term "cue" "queen-dot-turn" "the marked back turning toward one fighter"
-    term "cue" "queen-buzz-thins" "the hive's hum thinning beneath the louvre"
-    term "cue" "queen-dying-buzz" "the queen dropping from the comb in a cloud"
-    term "cue" "queen-hive-goes-still" "the hive falling quiet around the skep"
+    term "cue" "queen-buzz-thins" "the hive falling quiet around the skep"
     term "cue" "queen-rumor-death" "the queen dropping as the swarm scatters"
+    term "cue" "queen-dying-buzz" "the queen dropping from the comb in a cloud"
     term "ability" "queen-nurse-fan" "nurses fan"
     term "ability" "queen-cell-call" "call from the cell"
     term "ability" "queen-comb-sting" "comb sting"
@@ -292,8 +290,8 @@ text {
     term "ability" "queen-cell-step" "step from the cell"
     term "ability" "queen-wax-sweep" "sweep the wax"
     term "ability" "queen-dot-turn" "turn the marked back"
-    term "ability" "queen-dying-buzz" "dying buzz"
     term "ability" "queen-rumor-death" "queen falls and hive disperses"
-    term "equipment" "marked-queen-sting" "crowd"
+    term "ability" "queen-dying-buzz" "dying buzz"
+    term "equipment" "the-marked-queen-sting" "crowd"
     term "species" "the-marked-queen" "the marked queen" plural="the marked queens"
 }

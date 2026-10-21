@@ -14,7 +14,7 @@ recipe "felt-eye-wrap" {
     fuel "fibre" 4
 }
 
-recipe "stream-mat-broth-remedy" {
+recipe "stream-mat-broth" {
     craft "mixing"
     station "kitchen"
     tier "common"
@@ -22,6 +22,7 @@ recipe "stream-mat-broth-remedy" {
     difficulty 420
     minutes 75
     ingredient "Stream Mat" 1
+    ingredient-of "spice" 1
     fuel "wood" 1
 }
 
@@ -32,8 +33,7 @@ recipe "salt-water-eye-wash" {
     makes "Salt-Water Eye Wash" qty=2
     difficulty 460
     minutes 45
-    ingredient "Salt" 1
-    fuel "wood" 1
+    ingredient-of "spice" 1
 }
 
 recipe "coney-seed-balm" {
@@ -66,3 +66,4 @@ recipe "felt-capture-loop" {
     minutes 50
     fuel "fibre" 7
 }
+

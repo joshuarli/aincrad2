@@ -14,6 +14,7 @@ shelf "potting-shed-smith" {
     stock "Pole Pruner" price=620976
     stock "Billhook" price=645000
     stock "Grafting Knife" price=640000
-    stock "Stake-Mallet" price=610000
+    stock "Stake-Mallet" price=630000
     stock "Mattock" price=690000
 }
+
