@@ -386,6 +386,8 @@ mod tests {
 
     const TEMPLATE: &str = include_str!("../../../docs/content/ost-prompt.template.md");
     const STYLE: &str = include_str!("../../../docs/content/ost/STYLE.md");
+    const MARCHES: &str = include_str!("../../../docs/content/ost/marches.csv");
+    const CROWN: &str = include_str!("../../../docs/content/ost/crown.csv");
     const DENY: &str = "# names\nKirito\n\nsword art online\n";
     const ID: usize = 0;
     const FLOOR: usize = 1;
@@ -466,6 +468,21 @@ mod tests {
         assert_eq!(path_of(Path::new("out/OST-MEGA-PROMPT.md"), Some("marches")), Path::new("out/OST-MEGA-PROMPT-marches.md"));
         assert_eq!(path_of(Path::new("out/OST-MEGA-PROMPT.md"), None), Path::new("out/OST-MEGA-PROMPT.md"));
         assert!("floor".parse::<Split>().is_err());
+    }
+
+    #[test]
+    fn reviewed_strata_do_not_reintroduce_known_repeated_prompt_boilerplate() {
+        let files = [("marches.csv".to_owned(), MARCHES.to_owned()), ("crown.csv".to_owned(), CROWN.to_owned())];
+        let tracks = album(&Source { files: &files, deny: "", require_all: false }).unwrap();
+        let marches_quiet: Vec<_> = tracks.iter().filter(|track| matches!(track.id, Id::Floor { floor: 11..=20, role: Role::Quiet })).collect();
+        assert_eq!(marches_quiet.len(), 10);
+        assert!(marches_quiet.iter().all(|track| !track.exclude.contains("section section")));
+        let crown_tracks: Vec<_> = tracks.iter().filter(|track| matches!(track.id, Id::Floor { floor: 91..=100, .. })).collect();
+        assert_eq!(crown_tracks.len(), 80);
+        for track in crown_tracks {
+            assert!(!track.prompt.contains("a color voice answers"), "{}", track.name);
+            assert!(!track.prompt.contains("The accent presses harder without rubato."), "{}", track.name);
+        }
     }
 
     #[test]
