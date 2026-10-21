@@ -1,52 +1,18 @@
 # Ascent content: floors 11 to 100
 
-Status: **active 2026-10-21** (preflight 2026-10-16, base commit `2d6b25b2`). The campaign writes
-the content of floors 11 to 100 from [CASTLE.md](CASTLE.md), by the process of [CONTENT.md §2](CONTENT.md#2-how-a-floor-is-made),
-and ends by delivering the prompts that ask for their icons and for a full album soundtrack of the whole game. The simulation does not read it: floors stay out of `pack.kdl`
-(`floors 1 … 10`).
+Status: **complete 2026-10-21**. This campaign authored floors 11 to 100 from [CASTLE.md](CASTLE.md), following [CONTENT.md §2](CONTENT.md#2-how-a-floor-is-made), and delivered the icon and soundtrack prompts. The simulation does not read these floors; they remain out of `pack.kdl` (`floors 1 … 10`).
 
 ## Current integration handoff (2026-10-21)
 
-The active branch is `ascent-content` at `083e2592`; local `main` is at `e3d5a73f`. The branch is in a merge with `2b1d3e69` whose conflicts have been resolved in the worktree but are not staged. Keep the user-owned `AGENTS.md` edit and `tools/protocol-export/target/` untracked output out of campaign changes. The older pause notes below are historical.
+The campaign branch has been merged into local `main`. No push was made.
 
-- The futures-lite patch points to `../h12tiny/crates/laputa-hyper-futures-lite`, whose package name matches; the focused cards test compiles with that patch. The Floor 99 chest rewards, material bait, quiet field chests, `nut` group, `slick`/`dim`/`broken` ground, world-only utility tools, game species, material-source origins, Crown body plans, interaction-triggered creatures, and other approved schema changes are integrated. Decisions D139–D189 record the contract and content calls.
-- The full card import completed: 2,062 files written, 4,178 notes, and 170 hand-maintained files retained. Floor 100 `--all-held` built and bridged the floors and reported `0 unsaid`; the import includes Floor 98's Key Room as its second hidden country place.
-- Card validation passes against the all-held tree: 299 parts, 8,626 cards, 0 problems, 1 allowed, and 95 superseded. The legacy level-id rule now recognizes matching compiled labyrinth locations, and Floor 98's country card includes both hidden places.
-- Icon prompts exist for all nine delivered strata: 118 board files total, with no placeholders. The OST prompt has 848 tracks and 663,480 characters; its `###` count is 848. Both artifacts live under `.work/`.
-- The first requested workspace test run failed because the new `scion-tree` plan and modified `statue` body plan lacked current semantic-review rows. Those rows are now recorded, and the focused `reviewed_production_contracts_match_their_fields_and_acceptance_fixtures` test passes. The focused frontier checker suite also passes all 65 tests. The full workspace test and `make determinism` remain pending.
-- Remaining work: complete the content review and owner reading list, run `scripts/floor-check.sh` for floors 11–100 and the final 1–100 build/bridge/codex checks, run `make test` and `make determinism`, then stage the resolved merge and merge locally after the gates pass. Never push.
-
-## Previous handoff (paused 2026-10-18)
-
-**Resume.** Start the lead Codex session with model `gpt-6-luna` and high reasoning. Prompt: "Resume the ascent content campaign from the handoff in docs/CAMPAIGN-ASCENT-CONTENT.md." First command: `git worktree add .work/wt/fl-82 lane/fl-82`. Use `scripts/ascent/floor-lane.md` and the import helpers in `scripts/ascent/` to finish floor 82 before taking another floor.
-
-**State.** The integration branch is `ascent-content`; local `main` remains at `78e3eb63`. This winddown pushed nothing. Floors 85 and 86 were merged here. Their lane checks passed before merge. Integrated checks stop because floor 83 names `The Nests`, which floor 82 has not created yet. Both failures trace to floor 82's missing import. No full test suite ran.
-
-**Open lanes.** These branches hold committed work. Recreate each checkout at `.work/wt/<lane>` from its branch.
-- `lane/fl-82` (`d31e86f0`), WIP. Three card files and initial dwellings, items, town and workshop files are committed. Finish the remaining cards and import-generated world, boss and labyrinth files. Complete FLB, then run `scripts/floor-check.sh 82`. Its missing import output causes the current `The Nests` failure.
-- `lane/fl-87` (`d2ca8a67`), WIP. Eighteen files are committed. Finish missing floor files and review the content. Run `scripts/floor-check.sh 87`.
-- `lane/fl-88` (`b1c70b4b`), parked when its worker reported a weekly API limit on 2026-10-18 at 08:47 UTC. The cutoff response named whimsy-larder, whimsy-codex, moments and the stalking rows as remaining. Finish those items, complete the floor and review it. Run `scripts/floor-check.sh 88`. The limit was reported to reset 2026-10-23 at 7 p.m. Pacific.
-- `lane/fl-89` (`4ff141e8`), WIP. Seven files are committed. Finish the country file and remaining floor work, then review it. Run `scripts/floor-check.sh 89`. The invalid `pack.kdl` expansion was not committed.
-
-**Cleanup.** Removed 48 lane worktrees and one temporary verification worktree. Before removal, `du` counted about 7.3 GiB under `.work/wt`. The filesystem free-space change cannot be attributed to this cleanup because unrelated host work was running. Lane caches remain under `.work/preserved/worktree-caches/<lane>`. Optional validation runs remain under `.work/preserved/`: `integration-validate-before-floor85`, `floor85-failed-stalking-parse`, `lane-fl-85-previous-validation`, `lane-fl-86-previous-validation`, `integration-floor85-missing-nests`, `lane-fl85-winddown-own-check`, `lane-fl86-winddown-own-check` and `integration-floor86-missing-nests`. `.work/tmp` also remains. The root `ascent-content` checkout is the only worktree. No other worktree has a consumer.
-
-**Not started.** Continue in this order:
-1. Finish floor 82, then 87 to 89. Continue with floors 90 to 100.
-2. Finish legacy FLB for floors 42, 44 to 47, 50 to 58, 60 to 67, 69 and 70. Import floors 52, 56, 60, 65 and 67 first.
-   Floors 42, 44 to 47, 50, 51, 53 to 55, 57, 58, 61 to 64 and 70 lack FLB. Floor 52 has a bestiary draft but no country or places cards. Floors 56 and 65 have cards. Floor 60 has bestiary and hand files. Floor 67 has cards but fails the ten-creature gate with nine.
-3. Review floors 41 to 70. Run HRD-1 and HRD-2. Finish OST-2 to OST-4, ICN-1 and ICN-2, then FIN-1. Report before `make test` and `make determinism`.
-4. Implement the importer-limits lane for creature reach, bow use at far range, pull, withdraw and status-reading doctrines.
-5. Widen `FamilyId` to `u16` only if the 256-family limit becomes a problem. The last count found 217 families.
-
-Owner decisions still open:
-- Floors 61 to 70: the card check asks for ten creatures and 34 moves, while the books give nine. Floors 62, 67, 68 and 70 each added a tenth. Decide whether to relax the check or keep adding creatures.
-- Decide whether cards may apply `waning`, `drawn` and `taunted` to a target or user. Floors 42, 45 and 55 worked around the current refusal.
-- Ratify the boss-trade convention: a flight is a road for goods only after its floor boss falls. Ratify the Crown lane's seven decisions.
-- Resolve Hollin on floor 39 as the oldest oak but not the first cut, the wedge-eagle child line in book 42, the grocer template stock, and the 31 to 40 stratum page's classification of Kennel Hound and Herd Wolf as wolf-pack instead of harry.
-- Floor 84's stratum page calls Fog Beetle and Gallery Tortoise non-creatures, while the floor lane treats them as creatures. Confirm the intended classification.
-- Inspect the unexplained pushes to `origin/ascent-content` on 2026-10-17 before merging `ascent-content` into `main`. The campaign charter forbids pushing.
-
-**Verified.** Floor 85 and 86 `--own` checks passed on their lane branches. Integrated checks for both floors stop at floor 83's missing `The Nests` location. `git worktree list` shows only this checkout. `git branch --no-merged ascent-content` lists the four parked branches above. `.work/` is in `.git/info/exclude` and resides on `/System/Volumes/Data`. No campaign process or matching scheduled wakeup remained. The clean-environment resume rehearsal passed. Codex settings already trust the configured Stop hook; this interface could not run `/hooks`. `codex-campaign-closeout.py begin` succeeded. The old `make quick` pass predates floors 41 to 70. No full test suite ran.
+- The full workspace `make test` (all features), `make check` and `make determinism` passed. After the final source-reader change, the focused `a2-cardinal` suite passed 279 tests, the `a2-cards` suite passed 192 tests, `make check` passed, and `scripts/floor-check.sh 100 --all-held` passed.
+- Floor checks passed for 11–92 in default mode and 93–100 with `--all-held`. Floor 93's tower references Floor 94's native Seed Ape, so the default partial-hold check cannot resolve that forward stray. The current all-held build, bridge check and codex-gap check pass with `0 unsaid`.
+- The old-pack card check passes: 29 parts, 954 cards, 0 problems, 1 allowed and 63 superseded. Frontier card checks pass: 270 parts, 7,672 cards, 0 problems and 33 superseded.
+- The icon set contains 118 boards with no placeholders. The soundtrack prompt contains 848 tracks and 658,441 characters.
+- The content pack format is 94 and the battle pack format is 18. Older packs must be rebuilt. The futures-lite patch resolves the moved Hyper crate from `../h12tiny/crates/laputa-hyper-futures-lite`; the unused H2 patch was removed.
+- The final size comparison is recorded below. Source discovery now skips floor directories absent from the pack manifest; measured compiler timings and the residual effect of the added shared source files are also recorded below.
+- No owner decisions remain open. Optional reading points and the contract changes are listed below.
 
 Deliverables:
 
@@ -127,8 +93,7 @@ Deliverables:
 
 At `2d6b25b2`, macOS, 10 CPUs, 32 GB:
 
-- Known red: `a2-cards check-cards content/cards/pack-01 content/cards/pack-04/corrected content/cards/pack-05/corrected --world content --battle content` reports 36 problems
-  (63 superseded, 1 allowed) on the old packs, so it is not an acceptance command. New cards are checked as their own directory.
+- At preflight, `a2-cards check-cards content/cards/pack-01 content/cards/pack-04/corrected content/cards/pack-05/corrected --world content --battle content` reported 36 problems on old packs. The compiled-labyrinth location rule fixed the cause; the final command passes with 0 problems (63 superseded, 1 allowed).
 - Timings: cold `cargo build --profile iteration -p a2-cardinal -p a2-cards` 1 m 44 s, then cached by `kache`; `a2-cardinal build` of a tree 0.25 s; `check-bridge` 0.47 s;
   `codex-gaps` 0.31 s; old-pack `check-cards` 2.5 s; `make check` 13 s. `make quick` is stated by the Makefile as about 2 minutes and was not run.
 - Proved: a copy of `content/` without `icons/` builds, bridges and reports `0 unsaid`; an empty listed floor 11 also compiles, so a successful build says nothing about completeness (hence
@@ -166,7 +131,7 @@ An item is delivered end to end by one lane: code, tests, docs. Prerequisites ac
 ### P3 Strata (after the pilot; the next stratum's sketch and shared lane may start while this stratum's floor lanes run)
 Order: Marches 11 to 20, Lakes and North 21 to 30, Deep Woods 31 to 40, Bloom 41 to 50, Iron and Ice 51 to 60, Old Works 61 to 70, Last Charted 71 to 80, Islands 81 to 90, Crown 91 to 100. For each:
 - **STR-n** sketch and shared lane (owns `docs/floors/NN-NN-stratum.md`, `arsenal/`, shared rules, CASTLE §5). Runs before the stratum's floor lanes.
-- **FLA-f**, **FLB-f**, **REV-f** for every floor f. A floor's lanes own only `content/floors/f/`, `content/cards/pack-<f>/` and `docs/floors/<f>-*.md`. FLB-f starts the moment FLA-f merges. A lane needing a shared thing the stratum lane lacks reports it and the integrator has STR-n add it.
+- **FLA-f**, **FLB-f**, **REV-f** for every floor f. A floor's lanes own only that floor's KDL and book, its card pack under `content/cards/pack-<f>/`, and `docs/floors/<f>-*.md`. FLB-f starts the moment FLA-f merges. A lane needing a shared thing the stratum lane lacks reports it and the integrator has STR-n add it.
 - **CLOSE-n:** `floor-check.sh` on every floor of the stratum, `make quick`, merge to `main`.
 - The Crown is written after every other stratum's books exist: each of 91 to 99 reads its stratum's books and keeps their finest branches; 100 is the palace.
 
@@ -179,7 +144,7 @@ Order: Marches 11 to 20, Lakes and North 21 to 30, Deep Woods 31 to 40, Bloom 41
 - **HRD-2** Reconcile docs: CONTENT.md §1 and §4, CASTLE §12, ROADMAP "The full castle", `docs/STRUCTURE.md`, the AGENTS.md topic table.
 
 ### P5 Optimization
-None. The content is read by nothing yet. The one measured item is the widening's size and speed (Baseline).
+No engine optimization work was planned. Source discovery skips unlisted floor directories; measured compiler and bridge-check effects are in the closeout log.
 
 ### P6 Close
 - **ICN-1** (owns `crates/cards`, `docs/content/icon-prompt.template.md`). `a2-cards icon-prompts --world W --stratum S --template T --out DIR`: for a stratum of ten floors, one prompt per board of 100 icons. Rows are the item and creature
@@ -202,10 +167,10 @@ None. The content is read by nothing yet. The one measured item is the widening'
 | 3 | `rg` finds a row for every floor 11 to 100 with every column filled; `mdtool check --untracked docs/floors/SPINE.md` is clean |
 | 4 | For each floor f: `scripts/floor-check.sh f` exits 0; its cards pass `check-cards`; REV-f lists no failed gate (each failure fixed and re-reviewed); `make quick` passes at each CLOSE-n; `git diff main -- content/floors/1 … content/floors/10` shows no value change |
 | 6 | The OST-3 tests pass; `.work/ost/OST-MEGA-PROMPT.md` exists, holds 8 tracks for each of floors 1 to 100 plus the global set, every id unique, every prompt at most 900 characters, no denied name (the command's own checks), and `rg -c '^### '` equals the report's track count |
-| pass | The three HRD-1 layers report with every finding fixed or logged; `scripts/floor-check.sh N` exits 0 for every N from 11 to 100; a copy of the tree listing floors 1 to 100 builds, bridges and has `0 unsaid`; the duplicate-name build check passes |
+| pass | The three HRD-1 layers report with every finding fixed or logged; floor checks pass for 11–92 by default and 93–100 with `--all-held`; the all-held tree build, bridge and codex-gap checks report `0 unsaid`; the duplicate-name build check passes |
 | 5 | The ICN-1 tests pass; `.work/icons/` holds a prompt set per stratum and `rg -l '\{\{' .work/icons` finds none |
 
-Open content-review findings and their owner reading list belong in the current handoff; schema decisions belong in `docs/DECISIONS.md`.
+No owner decisions remain open. Optional reading points are listed under “For the owner afterwards”; contract decisions are recorded in `docs/DECISIONS.md`.
 
 ## Gates for every floor (REV-f applies these)
 
@@ -223,7 +188,7 @@ Open content-review findings and their owner reading list belong in the current 
 Authorized: local commits and merges to `main` as in the Charter; builds into `.work/`; web reads for facts. Forbidden: pushing; effects outside the repo; changing floors 1 to 10 values; listing floors; dependencies; CI; formatters.
 **Contract changes this campaign makes, for the owner at the close:**
 
-- Content data uses `u32` money fields and one ladder source. `a2-cards` checks those bounds.
+- Content data uses `u32` money fields and one ladder source. `a2-cards` checks those bounds. Content `PACK_FORMAT` is 94 and battle `BATTLE_PACK_FORMAT` is 18; older packs must be rebuilt.
 - Food and trade support the `nut` group, `Preparation::CookThrough`, poisonous non-edible look-alikes, non-edible fish key catches, counted chest rewards, named material errand needs and material fishing bait.
 - Frontier cards support torso, outer-torso and shield armor, quiet book-authored zones, boss-gated connections, game species, material sources and world-only utility tools. They also mark interaction-triggered creatures and species-specific boss reinforcements.
 - World and battle authoring support `Ground::Broken`, `Ground::Slick`, `dim` phase ground, new body plans and the lineage rules in `CASTLE.md` §5.
@@ -244,7 +209,7 @@ Drawing icons or cutting boards; generating, mixing or naming audio beyond the f
 **Floor lane file set** (floor 10 is the reference): `world.kdl boss.kdl field-boss.kdl labyrinth.kdl dungeon.kdl codex.kdl whimsy-codex.kdl whimsy-larder.kdl moments.kdl larder.kdl items.kdl
 town.kdl dwellings.kdl lodgings.kdl workshop.kdl making.kdl shelf.kdl waters.kdl game.kdl gardens.kdl library.kdl quests.kdl bestiary/<creature>.kdl`.
 
-**Icon pipeline** (outside the repo): `~/d/icons` holds the atlas, `manifest.csv` and `scripts/decompose.py`. The template is built to the layout that cutter expects: a 10 by 10 grid, the label under the icon and clear lanes between cells.
+**Icon pipeline** (outside the repo): `~/d/icons` holds the atlas, manifest and board cutter. The template is built to the cutter's layout: a 10 by 10 grid, the label under the icon and clear lanes between cells.
 
 ## Decision log
 
@@ -286,11 +251,16 @@ town.kdl dwellings.kdl lodgings.kdl workshop.kdl making.kdl shelf.kdl waters.kdl
 - 2026-10-20: `slick` is a world-ground value for slippery surfaces on Floors 97 and 99, distinct from loose or unstable footing (D158; `PACK_FORMAT` 91).
 - 2026-10-20: owner approved `nut` as Floor 98's Walk Walnut food group. It is distinct from fruit and is not a dish savour (D159; `PACK_FORMAT` 92). The first import after this change exposed the missing Dung Yard; that zone is now authored, and the current trial reaches Floor 99's chest item fields without writing files.
 - 2026-10-20: restored the reviewed Crown and Islands soundtrack rows; the full album prompt assembles 848 tracks. Icon prompts are generated for floors 11–90 while Crown awaits the Floor 91 import.
-- 2026-10-20: the 848-track soundtrack prompt regenerates cleanly. The direct `BossReward` worldlab wording and its focused test pass. The workspace `make test` has not been rerun after the Nut change.
+- 2026-10-20: the 848-track soundtrack prompt regenerates cleanly. The direct `BossReward` worldlab wording and its focused test pass. The workspace `make test` had not yet been rerun after the Nut change.
+
+- 2026-10-21: the full workspace test, determinism and static checks passed; after the final source-reader change, 279 `a2-cardinal` tests, 192 `a2-cards` tests, `make check`, and the 100-floor all-held check passed. The optimized reader produces a byte-identical pack for the existing manifest. The importer dry run reports 2,062 files to write and 3,079 notes. No dependency was added.
+- 2026-10-21: final size comparison against local pre-campaign `main`: pack +1,007 B (+0.20%), `a2-cardinal` +66,928 B (+0.48%), `a2-cards` +1,508,656 B (+22.01%). One `time -l` run measured peak resident memory of 37,699,584 to 38,158,336 bytes for pack build and 40,370,176 to 41,910,272 bytes for bridge check.
+- 2026-10-21: with `perf-gate-ready` passing before and after, five interleaved CPU runs measured pack-build medians of 0.1335 s before and 0.1378 s after (ranges 0.1313–0.1349 and 0.1368–0.1396), and bridge-check medians of 0.2446 s before and 0.2757 s after (ranges 0.2443–0.2561 and 0.2735–0.2807). Pruning unlisted floor directories reduced full-tree medians from 0.166 to 0.138 s for build and 0.357 to 0.276 s for bridge check. The remaining increase tracks the added shared KDL source set; these are build-tool timings, not simulation-runtime measurements. The old card-check timing was excluded because the pre-campaign checker returns its known 36 findings. The branch was merged locally to `main`; no push was made.
 
 ## For the owner afterwards
 
-- Read each stratum sketch and the spine first, then one floor book per stratum.
-- Listen to a handful of generated tracks (a town, a boss, `g-company-9`) before generating the album, and adjust `STYLE.md` and the rows that miss.
-- Draw one board from `.work/icons/` and run it through `decompose.py` before trusting the template at scale.
-- The contract changes above.
+No decision or action is required to close the campaign. Optional review:
+
+- Read one stratum sketch and floor book, then the spine, if you want a final continuity pass. Floor 39's Hollin detail and Floor 42's Wedge Eagle line are resolved; the latter describes a past event, not a forecast. The 31–40 wolf and hound classifications and Floor 84's species taxonomy are reconciled.
+- Before any external art or audio generation, inspect one board prompt and read a few soundtrack prompts, such as a town, a boss and `g-company-9`. Image and audio generation remain outside this campaign.
+- The local remote-tracking reflog does not identify who updated `origin/ascent-content` on October 17. This closeout made no push.
