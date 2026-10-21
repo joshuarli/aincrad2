@@ -230,7 +230,7 @@ impl Volume {
             96 => (1, 0, 0),
             97 => (4, 2, 0),
             98 => (3, 0, 0),
-            99 => (3, 2, 0),
+            99 => (3, 0, 0),
             100 => (0, 0, 0),
             11..=80 => (4, 2, 12),
             _ => return None,
@@ -277,7 +277,7 @@ pub fn asked(floor: u8) -> Option<Vec<(String, Asked)>> {
     let moves = match floor { 87 => 15, 92 => 12, 93 => 7, 94 => 14, 98 => 12, 99 => 14, _ => volume.moves() };
     let weapons = match floor { 82 | 88 => 4, 87 | 100 => 0, 90 => 4, 91 | 92 => 5, 93 => 4, 94 => 5, 95 => 4, 96 => 6, 97 | 98 => 5, 99 => 6, _ => volume.weapons() };
     let armor = match floor { 87 | 100 => 0, 88 => 4, 91 => 3, 92 | 93 => 3, 94 => 4, 95 | 99 => 3, 96 => 1, _ => 2 };
-    let utility_tools = usize::from(matches!(floor, 88 | 96)) * 2;
+    let utility_tools = usize::from(matches!(floor, 88 | 96 | 99)) * 2;
     Some(vec![
         (name("bestiary"), counted(&[("body-plan", body_plans), ("game-species", game_species(floor)), ("monster", volume.creatures), ("boss", volume.bosses()), ("move", moves), ("weapon armor", volume.field_boss_trophies)])),
         (name("country"), counted(&[("zone", volume.country_zones - 1), ("weapon", weapons), ("armor", armor)])),
@@ -494,8 +494,8 @@ mod tests {
 
     #[test]
     fn crown_remedies_tools_and_dwellings_follow_authored_inventory_counts() {
-        for (floor, remedies, tools, dwellings) in [(91,0,0,0),(92,4,0,0),(93,0,0,0),(94,0,0,0),(95,2,0,0),(96,1,0,0),(97,4,2,0),(98,3,0,0),(99,3,2,0),(100,0,0,0)] {
-            assert_eq!((count(floor,"places","remedy"), count(floor,"places","field-tool"), count(floor,"places","dwelling")), (remedies,tools,dwellings), "floor {floor}");
+        for (floor, remedies, tools, utility_tools, dwellings) in [(91,0,0,0,0),(92,4,0,0,0),(93,0,0,0,0),(94,0,0,0,0),(95,2,0,0,0),(96,1,0,2,0),(97,4,2,0,0),(98,3,0,0,0),(99,3,0,2,0),(100,0,0,0,0)] {
+            assert_eq!((count(floor,"places","remedy"), count(floor,"places","field-tool"), count(floor,"places","utility-tool"), count(floor,"places","dwelling")), (remedies,tools,utility_tools,dwellings), "floor {floor}");
         }
         for floor in 91..=100 {
             assert_eq!(bounds(floor).unwrap().bed_distribution, None, "floor {floor}");

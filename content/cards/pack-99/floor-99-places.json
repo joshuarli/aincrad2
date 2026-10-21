@@ -186,9 +186,7 @@
       "gives": null,
       "lasts_ticks": null,
       "price": 276020,
-      "sold_by": [
-        "mew-loft-apothecary"
-      ],
+      "sold_by": [],
       "making": {
         "craft": "mixing",
         "station": "kitchen",
@@ -225,9 +223,7 @@
       "gives": null,
       "lasts_ticks": null,
       "price": 330225,
-      "sold_by": [
-        "mew-loft-apothecary"
-      ],
+      "sold_by": [],
       "making": {
         "craft": "mixing",
         "station": "kitchen",
@@ -264,9 +260,7 @@
       "gives": "braced",
       "lasts_ticks": 600,
       "price": 276020,
-      "sold_by": [
-        "mew-loft-apothecary"
-      ],
+      "sold_by": [],
       "making": {
         "craft": "mixing",
         "station": "kitchen",
@@ -290,18 +284,15 @@
       }
     },
     {
-      "card": "field-tool",
+      "card": "utility-tool",
       "id": "swing-cord",
       "name": "Swing-Cord",
       "floor": 99,
       "rarity": "common",
-      "kind": "smoke-pot",
       "describe": "A fathom and a half of hair rope with a leather pad stuffed with felt and dressed in moult feathers. Swinging it draws the Lure Falcon's stoop away from a runner.",
-      "puts": "smoke-blind",
-      "lasts_ticks": 400,
       "price": 660450,
       "sold_by": [
-        "mew-loft-apothecary"
+        "furniture-room"
       ],
       "making": {
         "craft": "tailoring",
@@ -320,18 +311,15 @@
       }
     },
     {
-      "card": "field-tool",
+      "card": "utility-tool",
       "id": "cadge-pole-tool",
       "name": "Cadge-Pole Tool",
       "floor": 99,
       "rarity": "common",
-      "kind": "net",
       "describe": "A cadge pole, long ash haft and forked iron head, useful for holding a bird at the far end of its reach.",
-      "puts": "netted",
-      "lasts_ticks": 200,
       "price": 660450,
       "sold_by": [
-        "mew-loft-apothecary"
+        "furniture-room"
       ],
       "making": {
         "craft": "carpentry",

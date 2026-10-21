@@ -284,7 +284,7 @@
       "sources": [
         {
           "how": "shop",
-          "from": "mew-loft-smith"
+          "from": "furniture-room"
         }
       ],
       "flavor": "A long ash pole with an iron hook and a forked head, used to carry a falcon on its cadge and keep its talons away from the hand."
@@ -308,7 +308,7 @@
       "sources": [
         {
           "how": "shop",
-          "from": "mew-loft-smith"
+          "from": "furniture-room"
         }
       ],
       "flavor": "A rake on a long ash haft, its iron teeth long enough to clear the lead rolls from the Ridge without putting a hand into the gutter."
@@ -332,7 +332,7 @@
       "sources": [
         {
           "how": "shop",
-          "from": "mew-loft-smith"
+          "from": "furniture-room"
         }
       ],
       "flavor": "A roofer's ash haft and a lead head shaped to tap a seam flat without splitting the sheet below it."
@@ -356,7 +356,7 @@
       "sources": [
         {
           "how": "shop",
-          "from": "mew-loft-smith"
+          "from": "furniture-room"
         }
       ],
       "flavor": "A short yew bow kept for birds that cross the open court, with a narrow stave that clears the roof door and the Mews's low bays."
@@ -380,7 +380,7 @@
       "sources": [
         {
           "how": "shop",
-          "from": "mew-loft-smith"
+          "from": "furniture-room"
         }
       ],
       "flavor": "A short knife for cutting jesses and cord, its blunt-backed blade easy to use with a glove on."
@@ -431,7 +431,7 @@
       "sources": [
         {
           "how": "shop",
-          "from": "mew-loft-armorer"
+          "from": "furniture-room"
         }
       ],
       "flavor": "Deer hide quilted over with the close feathers shed by the household's birds, warm against the cold lead and supple enough for the Ridge."
@@ -458,7 +458,7 @@
       "sources": [
         {
           "how": "shop",
-          "from": "mew-loft-armorer"
+          "from": "furniture-room"
         }
       ],
       "flavor": "An ash hoop faced in deer hide, built light enough to carry along the narrow Ridge and broad enough to turn a stoop."

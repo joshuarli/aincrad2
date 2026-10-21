@@ -3,24 +3,15 @@ pack "world"
 // Imported from content cards.
 // What the shops of floor 99 sell of the weapons, armor, remedies and tools the cards bring.
 
-shelf "mew-loft-apothecary" {
-    stock "Stonecrop Burn Dressing" price=276020
-    stock "Honey-Gauze" price=330225
-    stock "Mustard Chest Plaster" price=276020
-    stock "Swing-Cord" price=660450
-    stock "Cadge-Pole Tool" price=660450
-}
-
-shelf "mew-loft-armorer" {
-    stock "Feather-Quilted Hide Coat" price=2610046
-    stock "Ash Hoop Shield" price=3895040
-}
-
-shelf "mew-loft-smith" {
+shelf "furniture-room" {
     stock "Cadge-Pole" price=792540
     stock "Gutter-Rake" price=825000
     stock "Roofer's Lead Mallet" price=891600
     stock "Fowling Bow" price=990675
     stock "Mews Knife" price=792540
+    stock "Feather-Quilted Hide Coat" price=2610046
+    stock "Ash Hoop Shield" price=3895040
+    stock "Swing-Cord" price=660450
+    stock "Cadge-Pole Tool" price=660450
 }
 

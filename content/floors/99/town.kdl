@@ -63,22 +63,7 @@ vendor "mew-loft-grocer" {
     smith #false
 }
 
-vendor "mew-loft-smith" {
+vendor "furniture-room" {
     location "The Mew Loft"
     smith #true
-}
-
-vendor "mew-loft-armorer" {
-    location "The Mew Loft"
-    smith #false
-}
-
-vendor "mew-loft-general" {
-    location "The Mew Loft"
-    smith #false
-}
-
-vendor "mew-loft-apothecary" {
-    location "The Mew Loft"
-    smith #false
 }

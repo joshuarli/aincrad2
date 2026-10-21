@@ -14,7 +14,7 @@ book "The Imping Table Board" {
     teaches "stonecrop-with-oil"
     teaches "soaked-stockfish-and-mustard-greens"
     min-proficiency 0
-    from how="shop" id="mew-loft-general"
+    from how="shop" id="furniture-room"
     price 276020
 }
 
@@ -35,7 +35,7 @@ book "Feather and Cord" {
     fact "The Loft says walk to each person taking the lure outside, and the lure on its hook means nobody is on the roof."
     fact "The wind's gusts cross the Nest Leads; the Roof Albatross rises only while the gust holds."
     min-proficiency 0
-    from how="shop" id="mew-loft-general"
+    from how="shop" id="furniture-room"
     price 330225
 }
 
@@ -54,6 +54,6 @@ book "Lead and Ash" {
     fact "The Bath and the two pools are joined by the Long Gutter, and the Pipe Pool drains toward the pipe through the roof of 98."
     fact "The lead of the Shaded Bay can be taken up on a hand and carried to the mouth, and the Gutterman forbids kneeling there."
     min-proficiency 0
-    from how="shop" id="mew-loft-general"
+    from how="shop" id="furniture-room"
     price 330225
 }

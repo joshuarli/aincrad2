@@ -38,24 +38,16 @@ world {
 
     item "Swing-Cord" {
         rarity "common"
-        kind "consumable"
+        kind "tool"
         buy-price 660450
         sell-price 165112
-    }
-
-    remedy "Swing-Cord" {
-        kind "smoke-pot"
     }
 
     item "Cadge-Pole Tool" {
         rarity "common"
-        kind "consumable"
+        kind "tool"
         buy-price 660450
         sell-price 165112
-    }
-
-    remedy "Cadge-Pole Tool" {
-        kind "net"
     }
 
 }
@@ -63,6 +55,4 @@ battle {
     item "stonecrop-burn-dressing" ability="bind-wound" mirrors-item="Stonecrop Burn Dressing"
     item "honey-gauze" ability="drink-slow-draught" mirrors-item="Honey-Gauze"
     item "mustard-chest-plaster" ability="drink-tonic" mirrors-item="Mustard Chest Plaster"
-    item "swing-cord" ability="throw-smoke" mirrors-item="Swing-Cord"
-    item "cadge-pole-tool" ability="throw-net" mirrors-item="Cadge-Pole Tool"
 }

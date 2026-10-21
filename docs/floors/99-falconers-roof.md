@@ -370,9 +370,8 @@ ribbons.
   departures are that the whole floor is a roof; that there is no net and the birds are free; that the whole stock moults on one night;
   that the falcons stoop at whoever runs; and that a lure hangs by the door as a tally.
 - **Card limits.** The country card calls the book's Ridge **The Roof Ridge** to distinguish it from the Ridge on floor 42. The
-  imported game model has one time window, so the Roof Pheasant's dawn window represents the dawn and dusk hunts. Its field-tool
-  model offers only smoke-blind and netted effects; the swing-cord and cadge-pole use those effects, and the cards place both tools
-  with the apothecary as the shelf checker requires.
+  imported game model has one time window, so the Roof Pheasant's dawn window represents the dawn and dusk hunts. The simulation
+  has no hunting-tool action; the swing-cord and cadge-pole remain world-only goods, and their use is described but not simulated.
 - **Canon.** Nothing: floor 99 has no place in the source, and Falconer's Roof is the stratum's name. The one canon anchor above it,
   the Ruby Palace of 100, this book does not describe.
 - **Against the stratum sketch.** The roster, the bosses and their false stories, the trade and the tower are as the sketch gives
