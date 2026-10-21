@@ -112,7 +112,7 @@ fn loading_rejects_invalid_find_hours_and_a_missing_cooked_counterpart() {
 fn a_poisonous_lookalike_cannot_enter_food_through_a_group_recipe() {
     let world=world();let mut content=(*world.content).clone();
     let (double,dish)={let def=content.countryside.finds.iter().find_map(|find|find.lookalike.as_ref()).unwrap();(def.item,def.cooked_dish().unwrap())};
-    let group=content.ingredients.iter().find(|ingredient|ingredient.item==double).unwrap().group;
+    let group=content.ingredients.iter().find(|ingredient|ingredient.item==double).unwrap().group.unwrap();
     let recipe=content.recipes.iter_mut().find(|recipe|recipe.makes==a2_content::Made::Item(dish)).unwrap();
     let need=recipe.ingredients.iter_mut().find(|(need,_)|*need==a2_content::IngredientNeed::Item(double)).unwrap();need.0=a2_content::IngredientNeed::AnyOf(group);
     content.countryside.finds.iter_mut().find_map(|find|find.lookalike.as_mut()).unwrap().outcome=a2_content::LookAlikeOutcome::Poisonous;
