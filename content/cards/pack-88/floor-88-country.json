@@ -27,13 +27,7 @@
           "monster": "salt-cat",
           "count_min": 1,
           "count_max": 1,
-          "weight": 60
-        },
-        {
-          "monster": "vicuna-stud",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 40
+          "weight": 100
         }
       ],
       "encounters_per_hour": 2,
@@ -60,7 +54,7 @@
           "minutes": 90
         },
         {
-          "to": "the-hollows",
+          "to": "the-salar-tower",
           "minutes": 30
         }
       ],
@@ -179,8 +173,8 @@
       "class": "cloth",
       "protection": {
         "slash": 4,
-        "pierce": 2,
-        "blunt": 2,
+        "pierce": 4,
+        "blunt": 4,
         "fire": 0
       },
       "coverage": 780,
@@ -206,8 +200,8 @@
       "class": "hide",
       "protection": {
         "slash": 4,
-        "pierce": 3,
-        "blunt": 2,
+        "pierce": 4,
+        "blunt": 4,
         "fire": 0
       },
       "coverage": 820,
@@ -222,6 +216,84 @@
         }
       ],
       "flavor": "Felt folded over a hide sole, sealed with brine so the teeth of the crust take longer to cut through."
+    },
+    {
+      "card": "weapon",
+      "id": "wool-camp-sling",
+      "name": "Wool-Sling",
+      "type": "sling",
+      "floor": 88,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 0,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 520000,
+      "sell_price": 173333,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-smith"
+        }
+      ],
+      "flavor": "A sling of tightly twisted llama wool, carried at the Camp to turn a small stone at a fox or viscacha."
+    },
+    {
+      "card": "armor",
+      "id": "lipside-pressed-felt-coat",
+      "name": "Pressed-Felt Coat",
+      "floor": 88,
+      "rarity": "common",
+      "slot": "torso",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 820,
+      "encumbrance": 6,
+      "durability": 400,
+      "buy_price": 1850000,
+      "sell_price": 616666,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-armorer"
+        }
+      ],
+      "flavor": "Pressed felt quilted over llama hide and stiffened in brine against the Low Cold."
+    },
+    {
+      "card": "armor",
+      "id": "bone-hoop-felt-shield",
+      "name": "Bone-Hoop Felt Shield",
+      "floor": 88,
+      "rarity": "common",
+      "slot": "shield",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 390,
+      "buy_price": 1950000,
+      "sell_price": 650000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lipside-armorer"
+        }
+      ],
+      "flavor": "Pressed felt stretched over a bone hoop, stiffened in brine and held between the bearer and a blow."
     }
   ]
 }
