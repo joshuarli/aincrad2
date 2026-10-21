@@ -1,16 +1,15 @@
 # Ascent content: floors 11 to 100
 
-Status: **complete 2026-10-21**. This campaign authored floors 11 to 100 from [CASTLE.md](CASTLE.md), following [CONTENT.md §2](CONTENT.md#2-how-a-floor-is-made), and delivered the icon and soundtrack prompts. The simulation does not read these floors; they remain out of `pack.kdl` (`floors 1 … 10`).
+Status: **authored and independently validated 2026-10-21**. This campaign authored floors 11 to 100 from [CASTLE.md](CASTLE.md), following [CONTENT.md §2](CONTENT.md#2-how-a-floor-is-made), and made the icon and soundtrack prompts reproducible. The simulation does not read these floors; they remain out of `pack.kdl` (`floors 1 … 10`). Runtime integration and gameplay calibration remain deferred.
 
 ## Current integration handoff (2026-10-21)
 
 The campaign branch has been merged into local `main`. No push was made.
 
-- The full workspace `make test` (all features), `make check` and `make determinism` passed. After the final source-reader change, the focused `a2-cardinal` suite passed 279 tests, the `a2-cards` suite passed 192 tests, `make check` passed, and `scripts/floor-check.sh 100 --all-held` passed.
-- Floor checks passed for 11–92 in default mode and 93–100 with `--all-held`. Floor 93's tower references Floor 94's native Seed Ape, so the default partial-hold check cannot resolve that forward stray. The current all-held build, bridge check and codex-gap check pass with `0 unsaid`.
-- The old-pack card check passes: 29 parts, 954 cards, 0 problems, 1 allowed and 63 superseded. Frontier card checks pass: 270 parts, 7,672 cards, 0 problems and 33 superseded.
-- The icon set contains 118 boards with no placeholders. The soundtrack prompt contains 848 tracks and 658,441 characters.
-- The content pack format is 94 and the battle pack format is 18. Older packs must be rebuilt. The futures-lite patch resolves the moved Hyper crate from `../h12tiny/crates/laputa-hyper-futures-lite`; the unused H2 patch was removed.
+- On the current tree, `make check`, `make quick`, `make test` and `make determinism` passed. Targeted tests for `a2-content`, `a2-cardinal`, `a2-cards` and `a2-release` passed; the final OST regression and the floor-check negative fixtures also passed.
+- Individual floor checks passed for 11–92; 93–100 require `--all-held` because Floor 93's tower refers forward to Floor 94's native Seed Ape. The final all-held check validates every frontier floor, then builds and bridges floors 1–100, reports `0 unsaid`, and checks legacy plus frontier cards.
+- The 118 icon boards regenerated twice from checked-in sources with identical bytes and no placeholders. Strict OST generation validated all 848 tracks, including 48 global tracks, and produced byte-identical mega-prompts and 11-file splits; the mega-prompt is 654,340 characters.
+- The content pack format is 94 and the battle pack format is 18. Older packs must be rebuilt. Gateway dependencies now use published `h12tiny 0.4.0` and `laputa-hyper-futures-lite 1.12.0-beta.0`; local path overrides were removed, and an isolated archive resolves the lockfile without the sibling checkout.
 - The final size comparison is recorded below. Source discovery now skips floor directories absent from the pack manifest; measured compiler timings and the residual effect of the added shared source files are also recorded below.
 - No owner decisions remain open. Optional reading points and the contract changes are listed below.
 
@@ -18,14 +17,14 @@ Deliverables:
 
 1. **Ladder and widening.** One source for the level, money and growth ladder of floors 11 to 100, and the money fields of the content
    schema widened from `u16` to `u32`.
-2. **Tooling.** `a2-cards` checks floors 11 to 100 against that ladder; `scripts/floor-check.sh N` proves a floor complete.
+2. **Tooling.** `a2-cards` checks floors 11 to 100 against that ladder; `scripts/floor-check.sh N` checks a floor's required source files, card parts and compiler invariants. It does not prove full gameplay.
 3. **The spine.** `docs/floors/SPINE.md`: the interface table of all 100 floors.
 4. **Nine strata of ten floors** (Marches 11 to 20 through the Crown 91 to 100): each a stratum sketch, shared arsenal and rules, and for every
-   floor a book, words, cards and KDL in `content/floors/<n>/`, reviewed.
+   floor a book, words, cards and 22 common KDL modules in `content/floors/<n>/`, reviewed.
 5. **Icon prompts.** The template [content/icon-prompt.template.md](content/icon-prompt.template.md), an `a2-cards` command that fills it
-   from the codex of a stratum, and the prompts for floors 11 to 100 written to `.work/icons/`. Drawing icons is not part of it.
+   from the codex of a stratum, and reproducible prompts for floors 11 to 100. Generated boards stay under `.work/`; drawing icons is not part of it.
 6. **Soundtrack mega-prompt.** The authored track list of the whole game (floors 1 to 100 and the global set, about 850 tracks), a style bible, and one command that
-   assembles them into a single prompt file, `.work/ost/OST-MEGA-PROMPT.md`, with a prescribed filename for every track. Generating audio is not part of it.
+   assembles them into a single prompt with a prescribed filename for every track. Generated prompts stay under `.work/`; generating audio is not part of it.
 
 ## Charter
 
@@ -63,7 +62,7 @@ Deliverables:
 - *Ladder bounds* (reason: measured envelope). Creature and boss levels stay at most 105 (`xp_to_next` panics past level 110 at `xp-growth` 1150).
   Level equals the floor number to floor 10, as in the tree (floor 10: levels 10 and 11, boss `raid-min-level` 11), then about 1.2 a floor to floor 75
   (about 88), flattening to about 100 on floor 100. Money growth after floor 10 is between 1.03 and 1.08 a floor, and the kill pay of floor 100 is under 10% of
-  the `u32` wallet. Floor 10 anchors it: kill pay 17,315 to 18,265, weapons to 12,370, an inn bed 1,718. The ladder lives in one place read by `frontier_check`, the
+  the `u32` wallet. Floor 10 anchors it: kill pay 17,315 to 19,110, weapons to 12,885, an inn bed 1,718. The ladder lives in one place read by `frontier_check`, the
   card prompt and the lanes.
 - *The scale reference is the tree*, not the old `bounds` table in `crates/cards/src/frontier_check.rs` (floor 2 top level 15) and not the retired scale in
   `docs/content/pack-prompt.template.md`. Both are rewritten from the ladder. Reverse only if FND-1 finds the tree itself inconsistent.
@@ -117,8 +116,7 @@ An item is delivered end to end by one lane: code, tests, docs. Prerequisites ac
   Tests: `xp_to_next` fits at the top level; the ladder at floor 100 fits every field; floors 1 to 10 compile to the same values. Merge the ladder function first as the seam for FND-2.
 - **FND-2** (owns `crates/cards/src/frontier*.rs`, `import_floors.rs`, `docs/content/pack-prompt.template.md`; needs the FND-1 seam). Replace the hard-coded `bounds` table and the floors-1-to-10 and six-level assumptions
   with the ladder and three labyrinth levels; floors 1 to 10 keep behaving as now; the template's inventory section works for any floor.
-- **FND-3** (owns `scripts/floor-check.sh`). `floor-check.sh N`: copy `content/` minus `icons/` to `.work/validate/`, list floors 1 to N in its `pack.kdl`, run build, `check-bridge` and `codex-gaps` (fail unless `0 unsaid` and no gaps), and
-  compare floor N's files with the floor lane file set below. Prove it on a stub floor in the real tree (it must fail), then run `make quick` once with the stub present to settle the open baseline question.
+- **FND-3** (owns `scripts/floor-check.sh`). Require a nonempty floor book, the required KDL modules, nonempty bestiary/country/places card parts and a moment declaration; parse every floor card part and require `shelf.kdl` when remedy or field-tool cards need it. Copy `content/` minus `icons/` to `.work/tmp/`, rewrite only the copy's manifest to list floor N or all floors 1 to 100, then run build, `check-bridge`, `codex-gaps` and `check-cards`; every nonzero exit fails. Keep source validation deterministic and read-only. Exercise missing books, malformed card parts, missing moments and false-success exit codes in temporary fixtures.
 - **SPN-1** (owns `docs/floors/SPINE.md`, `CASTLE.md`). Extend the table of `docs/floors/01-10-stratum.md` to floors 11 to 100: water in, what falls over the rim, what the tower shows of the floor above,
   the day of the year, the First Company trace, quiet or feared or rich, the one sound, the edge. Water runs down, so each floor's water comes from the floor above. Lanes read the spine as law.
 
@@ -163,14 +161,77 @@ No engine optimization work was planned. Source discovery skips unlisted floor d
 | Deliverable | Proof |
 |---|---|
 | 1 | `cargo test -p a2-content -p a2-cardinal -p a2-cards -p a2-release`; `a2-cardinal build content` and `check-bridge` pass; the DECISIONS entry exists; pack and binary sizes before and after are in the report |
-| 2 | `a2-cards check-cards` reports no problems on the old packs after recognizing compiled labyrinth locations, and on a new floor's cards; `scripts/floor-check.sh 11` exits 0, and non-zero when a required file is removed |
-| 3 | `rg` finds a row for every floor 11 to 100 with every column filled; `mdtool check --untracked docs/floors/SPINE.md` is clean |
-| 4 | For each floor f: `scripts/floor-check.sh f` exits 0; its cards pass `check-cards`; REV-f lists no failed gate (each failure fixed and re-reviewed); `make quick` passes at each CLOSE-n; `git diff main -- content/floors/1 … content/floors/10` shows no value change |
-| 6 | The OST-3 tests pass; `.work/ost/OST-MEGA-PROMPT.md` exists, holds 8 tracks for each of floors 1 to 100 plus the global set, every id unique, every prompt at most 900 characters, no denied name (the command's own checks), and `rg -c '^### '` equals the report's track count |
-| pass | The three HRD-1 layers report with every finding fixed or logged; floor checks pass for 11–92 by default and 93–100 with `--all-held`; the all-held tree build, bridge and codex-gap checks report `0 unsaid`; the duplicate-name build check passes |
-| 5 | The ICN-1 tests pass; `.work/icons/` holds a prompt set per stratum and `rg -l '\{\{' .work/icons` finds none |
+| 2 | `a2-cards check-cards` reports no problems on the old packs after recognizing compiled labyrinth locations, and on new floor cards; `scripts/ascent/test-floor-check.sh` rejects missing books, malformed parts, missing required KDL modules and declarations, and false-success validation exits |
+| 3 | `rg` finds a row for every floor 11 to 100 with every column filled; `mdtool check --untracked docs/floors/SPINE.md` reports 0 errors and 0 warnings, with 3 overlap notes |
+| 4 | `scripts/floor-check.sh` passed individually for 11–92 and with `--all-held` for 93–100; the checker requires all 22 common KDL modules, with only book-justified empty modules excepted, and checks every frontier card part. The all-held build checks duplicate names and returns `0 unsaid`. |
+| 5 | The icon writer regression tests cover shrinking, zero boards and failure rollback. Two generations of each frontier stratum compare byte-for-byte: 16, 16, 15, 15, 15, 15, 13, 8 and 5 boards; 118 total, no placeholders. |
+| 6 | `a2-cards ost-prompt --require-all` validates 848 tracks, 48 global and eight roles on each floor, unique ids, denied names and prompt bounds. Two mega-prompts and all 11 stratum-split outputs compare byte-for-byte; generated files remain under `.work/`. |
+| pass | The book-to-KDL audit, soundtrack review and per-floor matrix below record completed repairs and book-justified absence. Floors 1–10 retain their original semantic values; only formatting/comments differ in 18 generated source files. Runtime playability and battle calibration remain deferred. |
 
 No owner decisions remain open. Optional reading points are listed under “For the owner afterwards”; contract decisions are recorded in `docs/DECISIONS.md`.
+
+## Final acceptance
+
+This audit separates authored content, validation and playability. Floors 11–100 are authored and validated below; they remain unlisted in `content/pack.kdl`, so this campaign does not claim that they are playable.
+
+The final checker passed in default mode for floors 11–92 and with `--all-held` for floors 93–100. The latter is required because Floor 93's tower references Floor 94's Seed Ape. Its all-held closure checks all 22 common KDL modules on floors 11–100, validates every card part with the legacy packs, builds and bridges floors 1–100 in a scratch copy, and reports `0 unsaid`. The `--own` filtering path is not part of final acceptance. Negative fixtures cover a missing book, malformed cards, missing moments, empty required modules, nonzero validation exits, refusal of a partial Floor 93 check, and source-tree immutability.
+
+### Per-floor matrix
+
+Each `floor:count` is the number of authored moment declarations in that floor's KDL. Counts show the actual content volume; they are not minimums. “Default” means the floor passed its individual `floor-check.sh N`; “all-held” means checked as part of the required 93–100 closure.
+
+| Stratum | Floors and authored moments | Check |
+|---|---|---|
+| Marches | 11:24, 12:24, 13:24, 14:24, 15:24, 16:24, 17:24, 18:24, 19:24, 20:24 | default, each |
+| Lakes and North | 21:24, 22:24, 23:24, 24:24, 25:24, 26:24, 27:24, 28:24, 29:24, 30:25 | default, each |
+| Deep Woods | 31:24, 32:25, 33:24, 34:24, 35:25, 36:25, 37:24, 38:26, 39:25, 40:24 | default, each |
+| Bloom | 41:12, 42:16, 43:24, 44:24, 45:24, 46:13, 47:16, 48:25, 49:24, 50:24 | default, each |
+| Iron and Ice | 51:22, 52:25, 53:14, 54:12, 55:12, 56:13, 57:18, 58:11, 59:12, 60:12 | default, each |
+| Old Works | 61:14, 62:14, 63:24, 64:12, 65:24, 66:24, 67:24, 68:24, 69:24, 70:24 | default, each |
+| Last Charted | 71:24, 72:24, 73:18, 74:24, 75:24, 76:24, 77:21, 78:24, 79:17, 80:19 | default, each |
+| Islands | 81:24, 82:5, 83:24, 84:24, 85:24, 86:24, 87:4, 88:26, 89:3, 90:6 | default, each |
+| Crown | 91:2, 92:4, 93:3, 94:3, 95:2, 96:4, 97:25, 98:6, 99:5, 100:2 | 91–92 default; 93–100 all-held |
+
+The deliberately empty modules are limited to these book-justified cases. Every named file still exists and is checked; all other common modules contain declarations.
+
+| Floor | Empty modules | Book-based reason |
+|---|---|---|
+| 82 | `library`, `quests` | The book offers no findable reading or request. |
+| 87 | `library`, `lodgings`, `making`, `quests`, `shelf` | No separate tenancy, recipe, request, shelf-stocked remedy/tool or readable book is described. |
+| 88 | `dungeon`, `dwellings`, `quests` | The book describes no hidden room, private home or errand; lodging is in the inn. The Wool Camp price book is now a library item. |
+| 89 | `dungeon`, `quests`, `whimsy-codex` | The book names no hidden cache, request or special codex find. |
+| 90 | `library`, `quests`, `whimsy-codex` | No readable item, request or special codex find is described. |
+| 91 | `dungeon`, `dwellings`, `library`, `lodgings`, `making`, `quests` | Its open country has no hidden room, separately owned home, rented room, book, recipe or request. |
+| 92 | `dungeon`, `dwellings`, `lodgings`, `quests` | The book gives no hidden room, home offer, separate lodging or request. |
+| 93 | `dungeon`, `dwellings`, `lodgings`, `making`, `quests` | Residents do not start fights; the book names no hidden lair, tenancy, recipe or request. Its Book of Tracks and Ground Book are represented in the library. |
+| 94 | `dungeon`, `dwellings`, `lodgings`, `making`, `quests`, `whimsy-codex`, `whimsy-larder` | The Catalogue is represented in the library; no hidden room, rented home, lodging, recipe, request or separate whimsy find is described. |
+| 95 | `dungeon`, `dwellings`, `library`, `lodgings`, `quests`, `whimsy-larder` | No hidden room, home offer, readable book, separate lodging, request or larder find is described. |
+| 96 | `dwellings`, `lodgings`, `quests`, `whimsy-larder` | No home offer, rented room, request or larder find is described; the Rack Book is in the library. |
+| 97 | `dwellings`, `library`, `lodgings`, `quests`, `whimsy-codex` | No home offer, readable book, rented room, request or additional codex find is described. |
+| 98 | `dwellings`, `lodgings`, `quests`, `whimsy-codex`, `whimsy-larder` | Key Room ledgers are represented as a counted chest reward and library book; no home offer, lodging, request or further whimsy find is described. |
+| 99 | `dwellings`, `lodgings`, `whimsy-codex` | No home offer, rented room or special codex find is described. |
+| 100 | `dungeon`, `dwellings`, `game`, `gardens`, `larder`, `library`, `lodgings`, `making`, `quests`, `waters`, `whimsy-codex`, `whimsy-larder` | The book explicitly withholds ordinary country, homes, lodging, recipes, requests, water activity, game, gardens and extra finds from the palace. |
+
+### Fidelity repairs and limits
+
+- Floors 82 and 89 now distinguish forage, game and garden sources according to where each find comes from. Forage finds no longer require a food effect. An unsupported Crowfoot garden source was removed.
+- Floor 88's Wool Camp price book, Floor 93's two physical books, Floor 94's Catalogue, Floor 96's Rack Book, and Floor 98's Key Room ledgers are findable through library or chest records. Floor 93's additional moments and whimsy records reflect its book; its three noncombat residents remain game species and contribute zero combat monsters.
+- The floor books and KDL were cross-read for creature moves and rewards, ecology, food/material sources, shops and trade direction, water/rim continuity, towers, lineages, named routes and First Company traces. Seasonal descriptions stay prose where the scheduler cannot express a recurring day-of-year event: Floor 93's annual thaw and Floor 100's red dawn do not claim a recurring runtime moment or ground transition.
+- Remaining card/engine gaps are explicit in the books: Floor 89's salt-water eye wash and seed balm use supported status effects because there is no eye condition or skin-repair effect; Floor 94's bell glasses have no item representation, and armor slots cannot represent the book's head covering. The annual events and these unavailable mechanics are authored context, not delivered gameplay.
+- Floors 1–10 were compared with `2d6b25b2`: the 18 changed KDL files differ only by comments or whitespace, and `content/pack.kdl` is unchanged. Floor 10's verified maximum kill pay and weapon price are 19,110 Col and 12,885 Col; the charter's former values were stale.
+
+### Reproducibility and test evidence
+
+- Icon prompts were generated twice for strata 2–10 with `a2-cards icon-prompts`; recursive byte comparison passed and found no `{{...}}` placeholders. Board counts are Marches 16, Lakes and North 16, Deep Woods 15, Bloom 15, Iron and Ice 15, Old Works 15, Last Charted 13, Islands 8 and Crown 5: 118 total. The writer removes only stale generated `board-NNN.md` files, preserves unrelated output, and restores the old set after a failed generation; its tests cover 3-to-2, zero-board, render-error and install-error cases.
+- OST generation used `a2-cards ost-prompt --require-all` with the checked-in template, all CSVs and denied-name list. It validated 848 rows (48 global and 80 per floor), generated the 654,340-character mega-prompt and 11 stratum-split files twice, and byte comparison passed. The reviewed Marches exclusions, repeated Crown instructions, duplicated Lowlands motif lines and Floor 86 sentence have targeted corrections; a regression test guards the known boilerplate without rejecting repeated musical motifs.
+- `cargo test --profile iteration-test -p a2-content -p a2-cardinal -p a2-cards -p a2-release`, `make check`, `make quick`, `make test`, `make determinism`, `scripts/ascent/test-floor-check.sh` and the final `scripts/floor-check.sh 100 --all-held` all passed. After switching the gateway to registry dependencies, its check and six unit tests passed; two database-backed tests were ignored. An isolated archive passed offline Cargo metadata resolution without the `h12tiny` sibling. The focused OST regression passed after its addition. PostgreSQL integration tests without a configured database and seven release-artifact tests requiring `A2_RELEASE_FIXTURE` were ignored by their harnesses.
+- Measured iteration binaries are `a2-cards` 8,364,640 bytes and `a2-cardinal` 14,093,248 bytes. The pre-follow-up iteration artifacts were 8,367,856 and 14,026,320 bytes respectively. The icon generator's measured maximum resident size for the 16-board Marches output was 70,156,288 bytes. No new dependency was added; the existing gateway dependency now resolves from crates.io. The authoring-tool sizes are separate from the gateway's release-size gate.
+
+### Scope still deferred
+
+- The real manifest still lists floors 1–10 only. The frontier is authored and structurally validated, not runtime-playable; combat scenario sweeps, progression/economy calibration and full-castle simulation remain outside this campaign.
+- The gateway's 30 MiB release-size gate is for Linux x86_64 musl. This macOS host cannot run that artifact gate; the focused iteration-test gateway executable is 7,394,192 bytes, and its check and tests pass.
+- Generated icon and OST documents live in ignored `.work/` scratch space and are reproducible from checked-in sources; they are not committed deliverables. Image drawing and audio generation remain outside scope.
 
 ## Gates for every floor (REV-f applies these)
 
@@ -189,7 +250,7 @@ Authorized: local commits and merges to `main` as in the Charter; builds into `.
 **Contract changes this campaign makes, for the owner at the close:**
 
 - Content data uses `u32` money fields and one ladder source. `a2-cards` checks those bounds. Content `PACK_FORMAT` is 94 and battle `BATTLE_PACK_FORMAT` is 18; older packs must be rebuilt.
-- Food and trade support the `nut` group, `Preparation::CookThrough`, poisonous non-edible look-alikes, non-edible fish key catches, counted chest rewards, named material errand needs and material fishing bait.
+- Food and trade support the `nut` group, `Preparation::CookThrough`, wild finds without a small item effect, poisonous non-edible look-alikes, non-edible fish key catches, counted chest rewards, named material errand needs and material fishing bait.
 - Frontier cards support torso, outer-torso and shield armor, quiet book-authored zones, boss-gated connections, game species, material sources and world-only utility tools. They also mark interaction-triggered creatures and species-specific boss reinforcements.
 - World and battle authoring support `Ground::Broken`, `Ground::Slick`, `dim` phase ground, new body plans and the lineage rules in `CASTLE.md` §5.
 - `a2-cards` provides `icon-prompts` and `ost-prompt` commands.
