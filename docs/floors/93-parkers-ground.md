@@ -228,7 +228,7 @@ stag of the Winter Hall, the crowfoot taken for the cress and the hotcap taken f
 ## What lives here
 
 Each family below is a lineage already in the castle ([CASTLE.md](../CASTLE.md) section 5), finished. A household took the last and
-finest branch of each and kept it for one use, and then the tending stopped, and what is left is the use. No people holds the
+finest branch of each and kept it for one use, and then the tending stopped, and what is left is the use. No household keeps the
 park. A veteran of the Lakes looks for the thrown stone, the pack that follows and the hole with a reach, and finds all three
 here with the harm moved: the stone does none, the pack does not bite, and the reach is the steam's.
 
