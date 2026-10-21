@@ -465,10 +465,10 @@ cords' wear and took them for a craft, and what Mishe calls a tie was a rope.
   person passing, Midway's call, Troopless, Standless, the Hall Spring, the three tells of the Hall,
   three game and the rim camellia.
 - **Against the spine.** None.
-- **Against floor 34.** Its book says the Stair Wolf followed a party up; strays come down, so here
-  a Tail Wolf follows a party out of Mishe and down the Crown Stair, and the word in that book
-  should read down. Its Cone Ape is a cast-out young male that found the well, and the strings on
-  the Crown Stair are the apprentices'. Floor 33's pith, floor 32's bark cloth and floor 34's
+- **Against floor 34.** Its book says the Stair Wolf followed a party down the stair and stayed at
+  its turn, which is the right direction for a stray; here a Tail Wolf follows a party out of Mishe
+  and down the Crown Stair. Its Cone Ape is a cast-out young male that found the well, and the strings
+  on the Crown Stair are the apprentices'. Floor 33's pith, floor 32's bark cloth and floor 34's
   tinder, jars and dried cap come up as their books say.
 - **Against the cards.** The tower has three levels and a top: the Tie Hall, the Drip Hall and the Leaf
   Stair, and then the Hanging Hall, which is the boss room and holds the third tell. The importer

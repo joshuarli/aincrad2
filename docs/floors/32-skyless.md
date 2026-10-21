@@ -15,11 +15,11 @@ The thirty-second floor is a slope that falls from the Snow Ridge on the rim to 
 core, and all of it stands in cloud. The rock is a close dark stone under a hand of black soil and
 then the moss, and the moss is the floor: it lies over the stone, the roots, the fallen trunks, the
 roofs of the town and the ropes of its streets, in cushions, in hanging beards, in sheets a boot
-sinks into to the ankle. The one tree is the redpeel, low, twisted and many-stemmed, with bark that
-comes away in red sheets as thin as paper, and every limb of it carries a garden of its own: rain
+sinks into to the ankle. The forest's one tree is the redpeel, low, twisted and many-stemmed, with
+bark that comes away in red sheets as thin as paper, and every limb of it carries a garden of its own: rain
 cups, ferns, orchids, moss on the moss. Under the redpeel, on terraces cut into the spur, the shade
-bean grows, the floor's one crop. Nothing is level for the length of a house except the spur
-Skyless stands on, and nothing is dry.
+bean grows, the floor's one crop, beneath pod trees planted for shade. Nothing is level for the length
+of a house except the spur Skyless stands on, and nothing is dry.
 
 **The cloud.** The floor does not make it. The gullies of the floor above shed their streams over
 its rim as spray, the updraught that climbs the castle's flank turns the spray to cloud and
