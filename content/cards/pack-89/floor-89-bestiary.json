@@ -9,8 +9,7 @@
       "floor": 89,
       "zones": [
         "the-net-valley",
-        "the-lattice",
-        "the-wind-slits"
+        "the-pillar"
       ],
       "level": 94,
       "role": "ambusher",
@@ -68,11 +67,6 @@
         {
           "item": "grub-cast-grit",
           "chance": 650,
-          "quantity": 2
-        },
-        {
-          "item": "sandstone-grub-s-mouth-plate",
-          "chance": 90,
           "quantity": 1
         }
       ],
@@ -100,7 +94,7 @@
       "zones": [
         "the-last-valley",
         "the-net-valley",
-        "the-rime-rooms"
+        "the-pillar"
       ],
       "level": 94,
       "role": "skirmisher",
@@ -154,13 +148,7 @@
           "disables": []
         }
       ],
-      "drops": [
-        {
-          "item": "valley-skua-s-pinion",
-          "chance": 120,
-          "quantity": 1
-        }
-      ],
+      "drops": [],
       "col_min": 817282,
       "col_max": 902007,
       "world": {
@@ -204,7 +192,7 @@
         },
         "natural_weapons": [
           {
-            "id": "matron-beak",
+            "id": "the-valley-skua-matron-beak",
             "name": "hooked beak",
             "type": "beak",
             "power": 8,
@@ -213,7 +201,7 @@
             "penetration": 210
           },
           {
-            "id": "matron-wings",
+            "id": "the-valley-skua-matron-wings",
             "name": "wings",
             "type": "wing",
             "power": 7,
@@ -308,7 +296,7 @@
       },
       "reward": "matron-winged-felt-guard",
       "recommended_party": 8,
-      "recommended_level": 94
+      "recommended_level": 95
     },
     {
       "card": "boss",
@@ -338,7 +326,7 @@
         },
         "natural_weapons": [
           {
-            "id": "grinder-rasping-mouth",
+            "id": "the-grinder-rasping-mouth",
             "name": "rasping plates",
             "type": "rasp",
             "power": 9,
@@ -810,7 +798,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "matron-cairn-ring-rumor",
+          "cue": "matron-wings-held-on-inbreath",
           "looks_like": "the Matron circling tight over the Cairn",
           "specificity": 2
         },
@@ -821,7 +809,7 @@
           "specificity": 3
         }
       ],
-      "lookalike_of": null,
+      "lookalike_of": "matron-stoop",
       "verbs": [
         "dived at the Cairn's edge",
         "cut through the ring",
@@ -1037,7 +1025,7 @@
           "specificity": 1
         }
       ],
-      "lookalike_of": "grinder-floor-tear",
+      "lookalike_of": null,
       "verbs": [
         "crossed the pits toward",
         "rasped past",
@@ -1212,7 +1200,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "grinder-pale-flag-cracking",
+          "cue": "grinder-flag-dull-thud",
           "looks_like": "a pale flag cracking under the boot",
           "specificity": 2
         },
@@ -1223,7 +1211,7 @@
           "specificity": 3
         }
       ],
-      "lookalike_of": null,
+      "lookalike_of": "grinder-floor-tear",
       "verbs": [
         "broke the pale flag under",
         "opened a bright pit beneath",
@@ -1240,12 +1228,12 @@
       "slot": "shield",
       "class": "hide",
       "protection": {
-        "slash": 6,
-        "pierce": 5,
-        "blunt": 6,
+        "slash": 8,
+        "pierce": 8,
+        "blunt": 8,
         "fire": 1
       },
-      "coverage": 420,
+      "coverage": 780,
       "encumbrance": 5,
       "durability": 390,
       "buy_price": null,

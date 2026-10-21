@@ -3,13 +3,13 @@
   "cards": [
     {
       "card": "level",
-      "id": "the-lattice",
+      "id": "the-pillar",
       "name": "The Lattice",
       "floor": 89,
       "labyrinth": "the-pillar",
       "order": 1,
       "level_min": 94,
-      "level_max": 94,
+      "level_max": 95,
       "stair_difficulty": 590,
       "barred_by": "the-valley-skua-matron",
       "describe": "Square passages cut along the sandstone's joints, all drifted with grit. The bores of stone-eaters pock every wall but one, whose black dolerite is too hard for their mouths; the stair climbs through that smooth passage.",
@@ -48,7 +48,7 @@
         {
           "monster": "valley-skua",
           "count_min": 1,
-          "count_max": 2,
+          "count_max": 1,
           "weight": 100
         }
       ],
@@ -83,14 +83,6 @@
       "encounters_per_hour": 2,
       "chests": [],
       "holds": "The way on is through the doorway toward which the long tongue of pink-grey dust lies, driven there by the Shaft's steady draught."
-    },
-    {
-      "card": "zone-ground",
-      "zone": "the-last-valley",
-      "ground": [
-        "broken"
-      ],
-      "note": "The pavement is split in polygons and the flags ring differently over a gallery than over rock; the dry Outbreath carries grit down the Last Valley."
     },
     {
       "card": "zone-ground",
@@ -173,7 +165,7 @@
     },
     {
       "card": "remedy",
-      "id": "stream-mat-broth-remedy",
+      "id": "stream-mat-broth",
       "name": "Stream Mat Broth",
       "floor": 89,
       "rarity": "common",
@@ -196,8 +188,13 @@
         "makes_qty": 2,
         "ingredients": [
           {
-            "id": "Stream Mat",
+            "id": "stream-mat",
             "group": null,
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
             "qty": 1
           }
         ],
@@ -235,17 +232,12 @@
         "makes_qty": 2,
         "ingredients": [
           {
-            "id": "Salt",
-            "group": null,
+            "id": null,
+            "group": "spice",
             "qty": 1
           }
         ],
-        "fuel": [
-          {
-            "stock": "wood",
-            "amount": 1
-          }
-        ],
+        "fuel": [],
         "parts": []
       }
     },
@@ -274,7 +266,7 @@
         "makes_qty": 2,
         "ingredients": [
           {
-            "id": "Unnamed Flower Seed",
+            "id": "unnamed-flower-seed",
             "group": null,
             "qty": 1
           }
@@ -290,8 +282,8 @@
       "floor": 89,
       "rarity": "common",
       "kind": "smoke-pot",
-      "describe": "A small lidded clay pot packed with pink-grey cast. Thrown onto the flags, the pot breaks and its dry grit rises in a choking cloud.",
-      "puts": "dust-choked",
+      "describe": "A small lidded clay pot packed with pink-grey cast. Thrown onto the flags, the pot breaks and its dry grit rises in a choking cloud that blurs sight and breath.",
+      "puts": "smoke-blind",
       "lasts_ticks": 480,
       "price": 170000,
       "sold_by": [
@@ -355,7 +347,7 @@
       "floor": 89,
       "zone": "streamfoot",
       "rung": "let-room",
-      "rent_weekly": 414000,
+      "rent_weekly": 600000,
       "price": null,
       "beds": 2,
       "comfort": 2,
@@ -373,7 +365,7 @@
       "floor": 89,
       "zone": "streamfoot",
       "rung": "let-room",
-      "rent_weekly": 486000,
+      "rent_weekly": 750000,
       "price": null,
       "beds": 2,
       "comfort": 3,
@@ -409,7 +401,7 @@
       "floor": 89,
       "zone": "streamfoot",
       "rung": "lease",
-      "rent_weekly": 2780000,
+      "rent_weekly": 3500000,
       "price": null,
       "beds": 5,
       "comfort": 3,
@@ -444,12 +436,12 @@
     },
     {
       "card": "dwelling",
-      "id": "sill-room-house",
-      "name": "Sill Room House",
+      "id": "sill-room-inn",
+      "name": "Sill Room Inn",
       "floor": 89,
       "zone": "streamfoot",
-      "rung": "deed",
-      "rent_weekly": 3720000,
+      "rung": "let-room",
+      "rent_weekly": 900000,
       "price": null,
       "beds": 5,
       "comfort": 4,

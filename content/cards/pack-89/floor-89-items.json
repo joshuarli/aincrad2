@@ -1,0 +1,77 @@
+{
+  "part": "floor-89-items",
+  "cards": [
+    {
+      "card": "item",
+      "id": "grub-cast-grit",
+      "name": "Grub-Cast Grit",
+      "floor": 89,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 225000,
+      "effect": null,
+      "sources": [
+        {
+          "how": "drop",
+          "from": "sandstone-grub"
+        }
+      ],
+      "used_for": "The grubs leave clean cast in the seams below their feeding trenches; Streamfoot sieves and sells it to the salt cutters."
+    },
+    {
+      "card": "item",
+      "id": "wind-faceted-whetstone",
+      "name": "Wind-Faceted Whetstone",
+      "floor": 89,
+      "kind": "material",
+      "rarity": "uncommon",
+      "buy_price": null,
+      "sell_price": 330000,
+      "effect": null,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-last-valley"
+        }
+      ],
+      "used_for": "The Outbreath lifts flat pebbles over the Notch Wall; their wind-cut facets sharpen the blades carried up from Lipside."
+    },
+    {
+      "card": "item",
+      "id": "stone-coney-pelt",
+      "name": "Stone Coney Pelt",
+      "floor": 89,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 196000,
+      "effect": null,
+      "sources": [
+        {
+          "how": "game",
+          "from": "stone-coney"
+        }
+      ],
+      "used_for": "The hamlet lines carry coats with the coney's dense pelt against the dry cold."
+    },
+    {
+      "card": "item",
+      "id": "coney-bone",
+      "name": "Coney Bone",
+      "floor": 89,
+      "kind": "material",
+      "rarity": "common",
+      "buy_price": null,
+      "sell_price": 182000,
+      "effect": null,
+      "sources": [
+        {
+          "how": "game",
+          "from": "stone-coney"
+        }
+      ],
+      "used_for": "The small bones are worked into the handles and hooks used by the diggers."
+    }
+  ]
+}
