@@ -6,6 +6,7 @@ node_modules/
 .DS_Store
 __pycache__/
 /.claude/worktrees/
+tools/protocol-export/target
 
 # Verification layer
 /verification/lean/.lake/
