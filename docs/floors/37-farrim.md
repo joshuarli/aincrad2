@@ -4,10 +4,6 @@ Forest in pits: a pavement of white limestone with every grain of the floor's so
 at the bottom of each, and a village that moves nothing sideways. A plain floor, where almost nothing follows a
 party and what kills is the lip, the rope and the cup.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in `content/pack.kdl`.
-Its interfaces are in [SPINE.md](SPINE.md) and its roster in [31-40-stratum.md](31-40-stratum.md). Words, cards and
-KDL follow this book, which keeps the design they will not state.
-
 ## The country
 
 The thirty-seventh floor is a pavement with holes in it. The rock is white limestone and it lies bare under the

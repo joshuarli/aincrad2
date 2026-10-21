@@ -11,3 +11,27 @@ moment "The rustless lantern hook" {
     days 0 65535
     notice 440
 }
+
+moment "The sorts at the warm lip" {
+    title "The sorts at the warm lip"
+    describe "Leaves ride down the Brook from a forest above: a scarlet one broad as a plate beside a yellow one no bigger than a nail, then bronze and wine-dark. At dawn one of each rests at the Pool's warm lip, and not one grew on this floor."
+    location "The Middle"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 7
+    days 0 65535
+    notice 470
+}
+
+moment "The herd at the Pale" {
+    title "The herd at the Pale"
+    describe "At dusk the hinds come down from the lawns in ones and twos, until a hundred stand nose to rail and face the drop. Behind them the snow is blue; below the cloud the flank of the castle goes into shadow."
+    location "The Park Pale"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 20
+    days 0 65535
+    notice 470
+}

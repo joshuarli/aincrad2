@@ -3,10 +3,9 @@
 Birch upland and beaver meadows, bark and tar kilns. Plain country, the first of the Lakes and
 the North, and a floor that is crossed on the tops of dams.
 
-Built in `content/floors/21/` and `content/cards/pack-21/`, and not yet listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[21-30-stratum.md](21-30-stratum.md). Words, cards and KDL follow this book, which keeps the
-design they will not state.
+Floor 21's authored files live in `content/floors/21/` and `content/cards/pack-21/`; it remains
+unlisted in runtime `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster
+is in [21-30-stratum.md](21-30-stratum.md). This book records details the files do not state.
 
 ## The country
 

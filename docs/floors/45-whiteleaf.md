@@ -2,11 +2,6 @@
 
 Mulberry groves on dykes between fish ponds, and the moths. The quiet floor of the Bloom.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[41-50-stratum.md](41-50-stratum.md). Words, cards and KDL follow this book, which keeps the design
-they will not state.
-
 ## The country
 
 The forty-fifth floor is ruled like a ledger. Ponds lie in rows, each a long rectangle of still

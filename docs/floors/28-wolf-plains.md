@@ -4,11 +4,6 @@ Cold feather-grass from rim to rim, the herds that cross it, and the wolves that
 river that wanders and sinks, a fair on a gravel bar at its ford, and a tower of stone in the shape of a
 tent. Plain country, crossed in the lee of a herd.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[21-30-stratum.md](21-30-stratum.md). Words, cards and KDL follow this book, which keeps the design
-they will not state.
-
 ## The country
 
 The twenty-eighth floor is a plain laid on soft pale rock, a stone that takes a thumbnail when it is

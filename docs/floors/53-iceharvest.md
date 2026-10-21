@@ -4,10 +4,6 @@ A glacier ending in a milky lake, gravel flats under ridges of cobble, and a tow
 the castle and burns the dung of wild herds to do it. Plain country, cold and in the wind, with its dangers on the
 slope, behind the cairn and in the shallows.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
-`content/pack.kdl`. Words, cards and KDL follow this book. The floor's interfaces are in [SPINE.md](SPINE.md) and its
-roster in [51-60-stratum.md](51-60-stratum.md); this book keeps the design the content will not state.
-
 ## The country
 
 The fifty-third floor is cobble, flour and ice. A glacier comes out from under the roof at the middle of the floor and

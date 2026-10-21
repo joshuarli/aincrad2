@@ -4,11 +4,6 @@ Coppice woods cut in fourteen rounds, hills of furnace glass, and a chain of red
 wheels. Plain country, green and damp and smoking, where the iron leaves more behind than it sends
 away.
 
-This book is written ahead of its content. The floor has no directory in the tree yet and is not
-listed in `content/pack.kdl`; its words, cards and KDL follow, and the book keeps the design they
-will not state. The floor's interfaces are in [SPINE.md](SPINE.md), and its roster is in
-[51-60-stratum.md](51-60-stratum.md).
-
 ## The country
 
 The fifty-first floor is wood again after the market city, but a wood with a calendar. Low clay

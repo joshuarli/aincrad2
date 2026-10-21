@@ -4,9 +4,9 @@ Keeps on rock pillars over a ravine full of cloud, joined by rope and hauled acr
 whose households has stood on the ground. The plain floor at the top of the Deep Woods, where the stratum's long
 argument about lines ends in a line hung over nothing.
 
-Built in `content/floors/40/` and `content/cards/pack-40/`, and not yet listed in `content/pack.kdl`. Its interfaces
-are in [SPINE.md](SPINE.md) and its roster in [31-40-stratum.md](31-40-stratum.md). Words, cards and KDL follow this
-book, which keeps the design they will not state.
+Floor 40's authored files live in `content/floors/40/` and `content/cards/pack-40/`; it remains
+unlisted in runtime `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster
+is in [31-40-stratum.md](31-40-stratum.md). This book records details the files do not state.
 
 ## The country
 

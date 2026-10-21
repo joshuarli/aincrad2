@@ -14,3 +14,18 @@ book "The Book of Tracks" {
     from how="find" id="Park Lodge"
     copies 1
 }
+
+item "The Ground Book" {
+    rarity "common"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Ground Book" {
+    fact "The Tracker draws one charcoal plan each year of what the snow covered at the thaw."
+    fact "Its marks include a lost glove, a skull, a stone and a rail down in the Buried Ride."
+    min-proficiency 0
+    from how="find" id="Park Lodge"
+    copies 1
+}

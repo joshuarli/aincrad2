@@ -3,10 +3,9 @@
 A river gorge across the whole floor, five weirs, and a run of salmon once a year. Plain
 country, wet and loud, and cut in two by water.
 
-The floor is built in `content/floors/23/` and `content/cards/pack-23/` and is not yet listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[21-30-stratum.md](21-30-stratum.md). Words, cards and KDL follow this book, which keeps the
-design they will not state.
+Floor 23's authored files live in `content/floors/23/` and `content/cards/pack-23/`; it remains
+unlisted in runtime `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster
+is in [21-30-stratum.md](21-30-stratum.md). This book records details the files do not state.
 
 ## The country
 

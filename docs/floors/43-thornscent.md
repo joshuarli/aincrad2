@@ -1,11 +1,6 @@
 # Floor 43: Thornscent
 
-Thorn scrub on a pan of pale lime, browsers that eat the trees, and a town in a grove of fever trees. Plain
-country, open to the eye, and fenced against every night in thorn.
-
-Built in `content/floors/43/` and `content/cards/pack-43/`, and not yet listed in `content/pack.kdl`. Words, cards
-and KDL follow this book. The floor's interfaces are in [SPINE.md](SPINE.md) and its roster in
-[41-50-stratum.md](41-50-stratum.md); this book keeps the design the content will not state.
+Floor 43 is authored under `content/floors/43/` and `content/cards/pack-43/`, but remains unlisted in runtime `content/pack.kdl`. Its spine row is in [SPINE.md](SPINE.md); its roster is in the stratum sketch.
 
 ## The country
 

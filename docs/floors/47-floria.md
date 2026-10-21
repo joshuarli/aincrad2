@@ -4,11 +4,6 @@ Flower meadows over red sand and a hill of copper, and at the dim middle a pool 
 that eat. Plain country, bright and windy at the rim and open to the eye, with its danger in the
 still places.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[41-50-stratum.md](41-50-stratum.md). Words, cards and KDL follow this book, which keeps the design
-they will not state.
-
 ## The country
 
 The forty-seventh floor is red: sand the colour of fired brick in long swells and flats, with old

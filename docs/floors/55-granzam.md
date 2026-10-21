@@ -1,12 +1,6 @@
 # Floor 55: Granzam
 
-A grey mountain with a coal seam in its flank, a vein of ore and crystal through its heart and a dragon in the top of
-it that eats the crystal. One iron city on a shelf, larger than the floor can feed. Rich country.
-
-Built in `content/floors/55/` and `content/cards/pack-55/`, and not yet listed in `content/pack.kdl`. Words, cards and
-KDL follow this book, and the section "Where the content departs" says where they could not. The floor's interfaces are
-in [SPINE.md](SPINE.md) and its roster in [51-60-stratum.md](51-60-stratum.md); this book keeps the design the content
-will not state.
+Floor 55 is authored under `content/floors/55/` and `content/cards/pack-55/`, but remains unlisted in runtime `content/pack.kdl`. Its spine row is in [SPINE.md](SPINE.md); its roster is in the stratum sketch.
 
 ## The country
 

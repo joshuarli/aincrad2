@@ -2,10 +2,9 @@
 
 Honeycomb rock, cut through and shut in. The feared floor of the Lakes and the North.
 
-Built in `content/floors/27/` and `content/cards/pack-27/`, and not yet listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[21-30-stratum.md](21-30-stratum.md). Words, cards and KDL follow this book, which keeps the design
-they will not state.
+Floor 27's authored files live in `content/floors/27/` and `content/cards/pack-27/`; it remains
+unlisted in runtime `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster
+is in [21-30-stratum.md](21-30-stratum.md). This book records details the files do not state.
 
 ## The country
 

@@ -4,11 +4,6 @@ A bowl of black-soiled meadow, open to the sky on one side and walled on the oth
 whose two arms hold the cheese caves. Plain country, cattle and hay, where a wheel of cheese is dear
 in more than milk.
 
-The floor is not built: it has no directory in the tree and no line in `content/pack.kdl`. Its
-water, rim and tower are fixed by [SPINE.md](SPINE.md) and its roster by
-[51-60-stratum.md](51-60-stratum.md); this book keeps the design that the words, cards and KDL will
-not state.
-
 ## The country
 
 The fifty-seventh floor is a bowl with one side open. The open side is the rim, and from it the

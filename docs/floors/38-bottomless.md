@@ -5,9 +5,9 @@ boat-yards on piles at the one dry ground on the rim. The drain of the Deep Wood
 this one passes through it, and it lets none go for years. A plain floor, crossed by boat, where what kills is the
 water.
 
-Built in `content/floors/38/` and `content/cards/pack-38/`, and not yet listed in `content/pack.kdl`. Its interfaces
-are in [SPINE.md](SPINE.md) and its roster in [31-40-stratum.md](31-40-stratum.md). Words, cards and KDL follow this
-book, which keeps the design they will not state.
+Floor 38's authored files live in `content/floors/38/` and `content/cards/pack-38/`; it remains
+unlisted in runtime `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster
+is in [31-40-stratum.md](31-40-stratum.md). This book records details the files do not state.
 
 ## The country
 

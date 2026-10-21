@@ -4,10 +4,9 @@ Braided gravel rivers and willow thicket under the melt of the floor above; a ro
 of them with a ferry office on it, and a drift line of wood torn from a cloud forest. Plain country,
 crossed by the day's line.
 
-Built in `content/floors/31/` and `content/cards/pack-31/`, and not yet listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[31-40-stratum.md](31-40-stratum.md). Words, cards and KDL follow this book, which keeps the design
-they will not state.
+Floor 31's authored files live in `content/floors/31/` and `content/cards/pack-31/`; it remains
+unlisted in runtime `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster
+is in [31-40-stratum.md](31-40-stratum.md). This book records details the files do not state.
 
 ## The country
 

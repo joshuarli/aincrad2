@@ -1,1 +1,28 @@
 pack "world"
+
+find "Steam Cress" {
+    location "The Middle"
+    hours 0 23
+    look-alike "Brook Crowfoot" outcome="poisonous" difficulty=580 chance=300 harm="poisoning" trained="Steam Cress has dark rounded sprays and a peppery smell; Brook Crowfoot grows among it with more deeply cut leaves, and its poison survives cooking."
+}
+
+find "Bank Mallow" {
+    location "The Middle"
+    hours 0 23
+}
+
+find "Bank Hip" {
+    location "The Middle"
+    hours 0 23
+}
+
+find "Belt Juniper Berry" {
+    location "The Middle"
+    hours 0 23
+}
+
+find "Belt Milkcap" {
+    location "The Middle"
+    hours 0 23
+    look-alike "Pine Hotcap" outcome="poisonous" difficulty=600 chance=300 harm="violent-sickness" trained="Belt Milkcap rises orange and weeping from pine mould; Pine Hotcap grows beside it, paler and more acrid, and remains poisonous after cooking."
+}

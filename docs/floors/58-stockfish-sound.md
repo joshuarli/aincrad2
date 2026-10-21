@@ -3,10 +3,6 @@
 One cold water between rock walls, fresh above and salt below, with cod hung to dry along its shore. Plain country,
 bright at the mouth and dark at the heart, and kept by a fish.
 
-This book is written ahead of its content: the floor has no directory in the tree and is not in `content/pack.kdl`.
-The interfaces it keeps are [SPINE.md](SPINE.md)'s and its roster is [51-60-stratum.md](51-60-stratum.md)'s; the
-words, cards and KDL come after it and do not restate what it decides.
-
 ## The country
 
 The fifty-eighth floor is a split in the rock with water in it. The stone is grey gneiss banded with white and folded

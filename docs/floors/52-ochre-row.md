@@ -3,11 +3,6 @@
 Banded ironstone and the soft red and yellow beds between its bands, dug in pits along the one stream.
 Plain country, hot at noon and cold enough at night to stiffen a hand, and kept by a seam.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[51-60-stratum.md](51-60-stratum.md). Words, cards and KDL follow this book, which keeps the design they
-will not state.
-
 ## The country
 
 The fifty-second floor is stone in stripes. The ranges, which the Row calls the Bands, are ironstone laid in

@@ -3,10 +3,9 @@
 Fern gullies under a wall of cedar, tree ferns, leeches and the splitting of timber. Plain
 country, wet and green-dark, and cut by gullies whose floors nobody sees.
 
-Built in `content/floors/33/` and `content/cards/pack-33/`, and not yet listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[31-40-stratum.md](31-40-stratum.md). Words, cards and KDL follow this book, which keeps the
-design they will not state.
+Floor 33's authored files live in `content/floors/33/` and `content/cards/pack-33/`; it remains
+unlisted in runtime `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster
+is in [31-40-stratum.md](31-40-stratum.md). This book records details the files do not state.
 
 ## The country
 

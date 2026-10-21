@@ -3,10 +3,9 @@
 A forest of fallen giants, fungus taller than a man, one road laid along the tops of the logs and a
 town that makes tinder and may not strike a spark. Plain country, wet and dim, and rotten underfoot.
 
-Built in `content/floors/34/` and `content/cards/pack-34/`, and not yet listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[31-40-stratum.md](31-40-stratum.md). Words, cards and KDL follow this book, which keeps the design
-they will not state.
+Floor 34's authored files live in `content/floors/34/` and `content/cards/pack-34/`; it remains
+unlisted in runtime `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster
+is in [31-40-stratum.md](31-40-stratum.md). This book records details the files do not state.
 
 ## The country
 

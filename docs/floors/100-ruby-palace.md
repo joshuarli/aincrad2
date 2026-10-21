@@ -283,6 +283,7 @@ this floor nothing tells it.
 
 ## Where this departs
 
+- **The red dawn.** The once-a-year sunrise remains in the book and spine. The moment scheduler's `days` bounds use absolute run days rather than a recurring day of year, so no moment claims that it recurs on a particular date.
 - **Its real country.** None; the floor is ours, as the sketch has it. It borrows a few things and no country: a palace's long hall
   laid on the line of one sunrise; vermilion lacquer on cedar pillars; an imperial stair that parts at a half-landing into two return
   flights; a lead roof with gutters, pipes and spouts; an usher's white staff. Its departures from any palace are that nobody is in it,

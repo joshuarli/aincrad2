@@ -3,11 +3,6 @@
 One city on a ridge: flat roofs, warm canals, pigeon lofts and kitchen gardens, and not a field in the
 disc. Rich country, the second wall, and nobody rules it.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[41-50-stratum.md](41-50-stratum.md). Words, cards and KDL follow this book, which keeps the design they
-will not state.
-
 ## The country
 
 The fiftieth floor is one city, and from the stair there is nothing else to see. It fills the disc from

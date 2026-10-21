@@ -4,10 +4,6 @@ Moss a boot deep over a lava field, the tubes of the old flow breathing warm ben
 bakes the town's bread. Plain country, grey in a dry month and green in a day after rain, where the ground that
 looks safest is the ground to watch.
 
-This book is written ahead of its content. The floor has no directory in the tree yet and is not in
-`content/pack.kdl`; its words, cards and KDL follow, and the book keeps the design they will not state. The floor's
-interfaces are in [SPINE.md](SPINE.md), and its roster is in [51-60-stratum.md](51-60-stratum.md).
-
 ## The country
 
 The fifty-sixth floor is a lava field, and most of it cannot be seen. The flow came out of the ground in a year the

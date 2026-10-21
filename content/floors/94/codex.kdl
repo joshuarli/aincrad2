@@ -1,6 +1,7 @@
 pack "codex"
 
 place "The Potting Shed" "A long low house of brick and glass at the Herbarium's north range, warmed by the Head's channel. Potting benches fill the middle; seed bins and the Tool Store line the walls."
+item "The Catalogue" "A book in the Potting Shed listing thirty castle woods, including the twenty not planted on the Walk."
 place "The Walk of Nine Woods" "The path from the Potting Shed to the Lookout Tree passes through nine planted woods, following the Brook and its bridges."
 place "The Burr Ground" "The rough grass belt at the rim where Seed-gatherers sweep the hooked and winged seeds that fall from above."
 place "The Frame Lawn" "Rows of glazed seed boxes stand west of the Potting Shed, banked with leaf mould."

@@ -3,11 +3,6 @@
 Mound savanna: grass over red clay, and towers of clay built by the termites that live in them. Plain
 country, open to the eye, and kept by the dry and the wet in turn.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[41-50-stratum.md](41-50-stratum.md). Words, cards and KDL follow this book, which keeps the design
-they will not state.
-
 ## The country
 
 The forty-second floor is grass over red clay, and from the stair it looks as level as a table. It is

@@ -1,1 +1,16 @@
 pack "world"
+
+item "The Rack Book" {
+    rarity "common"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Rack Book" {
+    fact "The Rack Book lists the empty sword-rack slot by its length."
+    fact "The slot's leather is oiled on Whiting Day; its neighbours are dry."
+    min-proficiency 0
+    from how="find" id="Burnishing Shed"
+    copies 1
+}

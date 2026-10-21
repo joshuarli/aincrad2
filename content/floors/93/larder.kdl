@@ -20,9 +20,7 @@ item "Brook Crowfoot" {
 }
 
 ingredient "Brook Crowfoot" {
-    group "greens"
     from how="forage" id="The Middle"
-    raw-risk "poisoning"
 }
 
 item "Bank Mallow" {
@@ -85,9 +83,7 @@ item "Pine Hotcap" {
 }
 
 ingredient "Pine Hotcap" {
-    group "mushroom"
     from how="forage" id="The Middle"
-    raw-risk "violent-sickness"
 }
 
 item "Run Stockfish" {

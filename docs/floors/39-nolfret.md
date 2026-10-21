@@ -4,10 +4,9 @@ A park of old pollards grazed to a lawn by deer, one wall round it and one gate 
 aloud each dawn what the park gave up. The rich floor of the Deep Woods: the only ground in the stratum that feeds the
 people standing on it.
 
-Built in `content/floors/39/` and `content/cards/pack-39/`, and not yet listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[31-40-stratum.md](31-40-stratum.md). Words, cards and KDL follow this book, which keeps the design they will not
-state.
+Floor 39's authored files live in `content/floors/39/` and `content/cards/pack-39/`; it remains
+unlisted in runtime `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster
+is in [31-40-stratum.md](31-40-stratum.md). This book records details the files do not state.
 
 ## The country
 

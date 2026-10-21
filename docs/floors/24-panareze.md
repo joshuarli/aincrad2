@@ -2,10 +2,9 @@
 
 One lake, reed beds and a town laid on the water. The rich floor of the Lakes and the North.
 
-Built in `content/floors/24/` and `content/cards/pack-24/`, and not yet listed in
-`content/pack.kdl`. Words, cards and KDL follow this book. The floor's interfaces are in
-[SPINE.md](SPINE.md) and its roster in [21-30-stratum.md](21-30-stratum.md); this book keeps
-the design the content will not state.
+Floor 24's authored files live in `content/floors/24/` and `content/cards/pack-24/`; it remains
+unlisted in runtime `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster
+is in [21-30-stratum.md](21-30-stratum.md). This book records details the files do not state.
 
 ## The country
 

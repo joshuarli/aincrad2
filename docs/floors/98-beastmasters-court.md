@@ -373,4 +373,5 @@ doorway at the Cutting hour, and the cutter reads the hour off it.
   model. Since Floor 40 already has an item named Goat Tallow, the grocer's purchase is named Feed Goat Tallow here. The Fish of Legend are registered
   as rare catches because the water data cannot name them without a catch entry. The boss phase model cannot make the Coated Ape's reinforcement depend
   on an intact key ring or make the Gallery Tiger lose only its rail slam when the near forepaw breaks; the pack keeps one formal reinforcement phase
-  and records both parts without changing those phase or move rules.
+  and records both parts without changing those phase or move rules. The Key Room chest yields the household ledgers as a book; its entry records the
+  names beneath the hooks and the Beastmaster's mark stated here.

@@ -3,10 +3,9 @@
 Scree, larch and the treeline; marmots, eagles and the summer pasture. Plain country, steep,
 and crossed by one track.
 
-Built in `content/floors/26/` and `content/cards/pack-26/`, and not yet listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[21-30-stratum.md](21-30-stratum.md). Words, cards and KDL follow this book, which keeps the
-design they will not state.
+Floor 26's authored files live in `content/floors/26/` and `content/cards/pack-26/`; it remains
+unlisted in runtime `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster
+is in [21-30-stratum.md](21-30-stratum.md). This book records details the files do not state.
 
 ## The country
 

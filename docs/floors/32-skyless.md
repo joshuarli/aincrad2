@@ -4,10 +4,9 @@ Cloud forest on a slope, moss on everything, one crop grown in the shade, and a 
 that is the only place on the floor with a sky over it. Plain country, wet and shut in, and
 crossed by a line that a person keeps one hand on.
 
-Built in `content/floors/32/` and `content/cards/pack-32/`, and not yet listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[31-40-stratum.md](31-40-stratum.md). Words, cards and KDL follow this book, which keeps the
-design they will not state.
+Floor 32's authored files live in `content/floors/32/` and `content/cards/pack-32/`; it remains
+unlisted in runtime `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster
+is in [31-40-stratum.md](31-40-stratum.md). This book records details the files do not state.
 
 ## The country
 

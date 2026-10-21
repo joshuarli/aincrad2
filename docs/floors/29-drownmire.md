@@ -4,9 +4,9 @@ Black-spruce muskeg on standing water, hung with beard lichen and thick with bit
 plank road laid across it. Plain country: the whole floor is a road to be crossed, and everything on
 it lives at the road's edge or comes to it.
 
-Built in `content/floors/29/` and `content/cards/pack-29/`, and not yet listed in `content/pack.kdl`.
-[SPINE.md](SPINE.md) holds its interfaces and [21-30-stratum.md](21-30-stratum.md) its roster; words,
-cards and KDL follow this book, which keeps the design the content will not state.
+Floor 29's authored files live in `content/floors/29/` and `content/cards/pack-29/`; it remains
+unlisted in runtime `content/pack.kdl`. [SPINE.md](SPINE.md) holds its interfaces and
+[21-30-stratum.md](21-30-stratum.md) its roster. This book records details the files do not state.
 
 ## The country
 

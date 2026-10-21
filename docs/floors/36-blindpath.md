@@ -4,10 +4,9 @@ Rhododendron thicket over the ravines of a limestone floor, every path a tunnel 
 town that pays its road by the stride. The quiet floor of the Deep Woods: nothing here follows anybody, and what
 kills waits in one place.
 
-Built in `content/floors/36/` and `content/cards/pack-36/`, and not yet listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[31-40-stratum.md](31-40-stratum.md). Words, cards and KDL follow this book, which keeps the design they will
-not state.
+Floor 36's authored files live in `content/floors/36/` and `content/cards/pack-36/`; it remains
+unlisted in runtime `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster
+is in [31-40-stratum.md](31-40-stratum.md). This book records details the files do not state.
 
 ## The country
 

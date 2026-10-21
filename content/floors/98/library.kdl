@@ -1,1 +1,15 @@
 pack "world"
+
+item "Key Room Ledgers" {
+    rarity "common"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Key Room Ledgers" {
+    fact "Names are cut beneath the hooks in the Key Room; most hooks are empty, and one bears the Beastmaster's mark."
+    min-proficiency 0
+    from how="chest" id="key-room-ledger-chest"
+    copies 1
+}

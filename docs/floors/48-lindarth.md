@@ -1,12 +1,6 @@
 # Floor 48: Lindarth
 
-Four chalk streams, a flight of mills, water meadows drowned in winter and a people who keep the
-weirs. Plain country, clear and quick, and loud a long way off with hammers.
-
-Built from this book: the floor's files are in `content/floors/48/` and its cards in
-`content/cards/pack-48/`, and it is not yet listed in `content/pack.kdl`. Its interfaces are in
-[SPINE.md](SPINE.md) and its roster in [41-50-stratum.md](41-50-stratum.md). Words, cards and KDL
-follow this book, which keeps the design they will not state.
+Floor 48 is authored under `content/floors/48/` and `content/cards/pack-48/`, but remains unlisted in runtime `content/pack.kdl`. Its spine row is in [SPINE.md](SPINE.md); its roster is in the stratum sketch.
 
 ## The country
 

@@ -1,11 +1,6 @@
 # Floor 49: Myujen
 
-Terraced hills in mist, and tea. Plain country, wet to the eye and dry in the sheds, and kept by the
-hour at which a leaf is picked.
-
-Built in `content/floors/49/` and `content/cards/pack-49/`, and not yet listed in `content/pack.kdl`. Its interfaces
-are in [SPINE.md](SPINE.md) and its roster in [41-50-stratum.md](41-50-stratum.md). Words, cards and KDL follow this
-book, which keeps the design they will not state.
+Floor 49 is authored under `content/floors/49/` and `content/cards/pack-49/`, but remains unlisted in runtime `content/pack.kdl`. Its spine row is in [SPINE.md](SPINE.md); its roster is in the stratum sketch.
 
 ## The country
 

@@ -4,10 +4,6 @@ White terraces stepping down from the rim in a stair of hot pools, a plain of sm
 is baths above and dye vats below. Plain country with steam on it from rim to core and no fire anywhere in it, where the
 one custom is that nobody stays in the water.
 
-Written before the floor's words and KDL exist: the floor has no directory in the tree and is not listed in
-`content/pack.kdl`, and this book keeps the design they will not state. [SPINE.md](SPINE.md) holds the floor's
-interfaces and [51-60-stratum.md](51-60-stratum.md) its roster.
-
 ## The country
 
 The sixtieth floor is a hill that water built, and the water is still building it. Hot water comes out of the ground at

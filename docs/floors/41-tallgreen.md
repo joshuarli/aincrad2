@@ -1,12 +1,6 @@
 # Floor 41: Tallgreen
 
-Tallgrass over burrow-towns, burnt in a week and green in a day. Plain country, open to the sky and
-shut to the eye, and kept by a fire.
-
-Built in `content/floors/41/` and `content/cards/pack-41/`, and not yet listed in `content/pack.kdl`. Words,
-cards and KDL follow this book, and the section "Where the content departs" says where they could not. The
-floor's interfaces are in [SPINE.md](SPINE.md) and its roster in [41-50-stratum.md](41-50-stratum.md); this
-book keeps the design the content will not state.
+Floor 41 is authored under `content/floors/41/` and `content/cards/pack-41/`, but remains unlisted in runtime `content/pack.kdl`. Its spine row is in [SPINE.md](SPINE.md); its roster is in the stratum sketch.
 
 ## The country
 

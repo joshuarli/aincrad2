@@ -3,10 +3,9 @@
 Fells and a frozen lake; the first snow that stays. The last floor of the Lakes and the North: plain
 country, crossed by a lake that bears weight on one day of the year.
 
-Built in `content/floors/30/` and `content/cards/pack-30/`, and not yet listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[21-30-stratum.md](21-30-stratum.md). Words, cards and KDL follow this book, which keeps the design
-they will not state.
+Floor 30's authored files live in `content/floors/30/` and `content/cards/pack-30/`; it remains
+unlisted in runtime `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster
+is in [21-30-stratum.md](21-30-stratum.md). This book records details the files do not state.
 
 ## The country
 

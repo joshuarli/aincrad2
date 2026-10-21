@@ -30,12 +30,14 @@ while calibration is open. Their levels and prices come from [LADDER.md](LADDER.
 
 (Floor 1's twelve include the Ruin Kobold Sentinel, met only in Illfang's room.)
 
-**What a floor holds.** Each floor directory has the same files
-([content-cardinal.md §1](content-cardinal.md#1-layout)), with 24 moments and a whimsy
-larder of 12 finds, 4 or 5 look-alikes and 10 fare rules ([WHIMSY.md](WHIMSY.md)). Floor 1
+**What a floor holds.** Floors 2 to 10 follow the common volume in
+([content-cardinal.md §1](content-cardinal.md#1-layout)) and [WHIMSY.md](WHIMSY.md):
+24 moments and a whimsy larder of 12 finds, 4 or 5 look-alikes and 10 fare rules. Floor 1
 has no field boss and no labyrinth, making or shelf file: its two labyrinth tiers are
 locations of its graph. It alone has a briefing (`briefing.kdl`: the Town of Beginnings
-tells arrivals West Field's danger) and stock markets (`stocks.kdl`).
+tells arrivals West Field's danger) and stock markets (`stocks.kdl`). The authored floors
+11 to 100 do not inherit those counts as a quota; deliberate scarcity and engine limits
+are recorded in the [ascent campaign closeout](CAMPAIGN-ASCENT-CONTENT.md#final-acceptance).
 
 **How floors join.** A floor's field boss bars its labyrinth's first stair until it
 falls. The labyrinth's levels climb by visible stairs to the floor boss's room. The

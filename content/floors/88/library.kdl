@@ -1,1 +1,16 @@
 pack "world"
+
+item "The Market Book" {
+    rarity "common"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Market Book" {
+    fact "The Gauge-keeper enters the new staff's price in the Market's book."
+    fact "The bristlecone staff is Lipside's dearest single stick."
+    min-proficiency 0
+    from how="find" id="Lipside"
+    copies 1
+}

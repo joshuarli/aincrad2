@@ -3,10 +3,9 @@
 Pine forest on sand ridges and five small lakes. The quiet floor of the Lakes and the North:
 almost nothing hunts in the open, and every creature keeps one place.
 
-Built in `content/floors/22/` and `content/cards/pack-22/`, and not yet listed in
-`content/pack.kdl`. Words, cards and KDL follow this book. The floor's interfaces are in
-[SPINE.md](SPINE.md) and its roster in [21-30-stratum.md](21-30-stratum.md); this book keeps the
-design the content will not state.
+Floor 22's authored files live in `content/floors/22/` and `content/cards/pack-22/`; it remains
+unlisted in runtime `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster
+is in [21-30-stratum.md](21-30-stratum.md). This book records details the files do not state.
 
 ## The country
 

@@ -4,10 +4,10 @@ A forest of cedars older than any road, in which every glade is the glade before
 that keeps no map and apes that keep one by voice. Feared country, where the first danger is not
 knowing where you are.
 
-Built in `content/floors/35/` and `content/cards/pack-35/`, and not yet listed in `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[31-40-stratum.md](31-40-stratum.md). The names of the floor and of Mishe are the source's, and the
-book claims nothing of the source's floor beyond them. Words, cards and KDL follow this book, which
-keeps the design they will not state.
+Floor 35's authored files live in `content/floors/35/` and `content/cards/pack-35/`; it remains
+unlisted in runtime `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster
+is in [31-40-stratum.md](31-40-stratum.md). The names of the floor and Mishe are the source's; the
+book claims nothing else about the source's floor and records details the files do not state.
 
 ## The country
 

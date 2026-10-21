@@ -3,11 +3,6 @@
 An icefall poured over a step in the rock, blue caves bored in it by animals, and a camp of ice cutters at
 its foot. Feared country, and the fear is of the next step.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[51-60-stratum.md](51-60-stratum.md). Words, cards and KDL follow this book, which keeps the design they
-will not state.
-
 ## The country
 
 The fifty-fourth floor is a river of ice that is going somewhere. It comes in from the rim as a wide grey

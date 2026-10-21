@@ -1,12 +1,6 @@
 # Floor 59: Danac
 
-Green hills on warm stone, flocks that graze in every month, and a town whose walls are heated by the spring it stands
-on. The quiet floor of Iron and Ice: little hunts here, and the one hunter takes only the walker who is alone.
-
-This book comes before the floor's content: `content/pack.kdl` does not list floor 59. Its interfaces are fixed in
-[SPINE.md](SPINE.md) and its roster in [51-60-stratum.md](51-60-stratum.md); the words, cards and KDL in
-`content/floors/59/` and `content/cards/pack-59/` are written from here, and this page keeps the design reasons they
-will not state.
+Floor 59 is authored under `content/floors/59/` and `content/cards/pack-59/`, but remains unlisted in runtime `content/pack.kdl`. Its spine row is in [SPINE.md](SPINE.md); its roster is in the stratum sketch.
 
 ## The country
 

@@ -7,6 +7,14 @@ hidden-room "key-room" {
     quiet
 }
 
+chest "key-room-ledger-chest" {
+    location "Key Yard"
+    describe "A narrow chest in the Key Room holds the household's ledgers; names are cut beneath the hooks, most empty, with one bearing the Beastmaster's mark."
+    searching-min 1150
+    book "Key Room Ledgers"
+    col 0
+}
+
 trap "gallery-eaves-board" {
     location "Keeper's Gallery"
     kind "pit"

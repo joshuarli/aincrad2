@@ -1,14 +1,6 @@
 # Floor 97: Tomb-Warden's Court
 
-A court of white marble in which nothing has been finished, a yard that is still cutting, and under the paving a vault of
-kings who keep their order. The feared floor of the Crown: the fear is of the ground that rings hollow, the dark under it
-and the figures that stand with their backs to you, before it is of anything that lives here. It holds three creatures and a
-stray, and neither boss goes out to meet a party. Each keeps one post, and what the floor takes from a party is blows,
-time, and a count kept in the wrong place.
-
-This book comes before the floor's content: there is no directory for floor 97 in the tree and `content/pack.kdl` does not
-list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md); the
-words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+Floor 97 is authored under `content/floors/97/` and `content/cards/pack-97/`, but remains unlisted in runtime `content/pack.kdl`. Its spine row is in [SPINE.md](SPINE.md); its roster is in the stratum sketch.
 
 ## The country
 

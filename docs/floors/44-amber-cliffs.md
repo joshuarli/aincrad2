@@ -3,11 +3,6 @@
 A wall of grey stone courses over a sea of cloud, a comb hung under every overhang, and a ring of
 bare rock on top for people to stand on. Plain country, most of it vertical.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[41-50-stratum.md](41-50-stratum.md). Words, cards and KDL follow this book, which keeps the design
-they will not state.
-
 ## The country
 
 The forty-fourth floor is a wall with a slope behind it. The wall is the rim: the castle's own
