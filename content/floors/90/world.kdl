@@ -92,6 +92,32 @@ location "The Rolling Stair" {
     respawn-per-hour 0
 }
 
+// Wind cut a ridge across a thick seam of reed, leaving black layers as high as two people. The reed still springs under a hand and smells of old wet; Ridge Burrower galleries open inside it.
+location "The Reed Cut" {
+    kind "field"
+    safe #false
+    level-min 95
+    level-max 95
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A threshing-floor-sized basin of crust lies in the lee of the sharpest ridge at the rim. The run does not reach it and nothing grows there; after the rain, its crust is the flower's color.
+location "The Dry Basin" {
+    kind "field"
+    safe #false
+    level-min 95
+    level-max 95
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
 edge "floor-90-route-0" {
     from "The Outer Ring"
     to "The Windward Rim"
@@ -101,6 +127,14 @@ edge "floor-90-route-0" {
 }
 
 edge "floor-90-route-1" {
+    from "The Dry Basin"
+    to "The Windward Rim"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-90-route-2" {
     from "The Outer Ring"
     to "The Ridge Field"
     minutes 35
@@ -108,7 +142,7 @@ edge "floor-90-route-1" {
     encounter-rate 0
 }
 
-edge "floor-90-route-2" {
+edge "floor-90-route-3" {
     from "The Clay Wash"
     to "The Outer Ring"
     minutes 30
@@ -116,7 +150,7 @@ edge "floor-90-route-2" {
     encounter-rate 0
 }
 
-edge "floor-90-route-3" {
+edge "floor-90-route-4" {
     from "The Clay Wash"
     to "The Ridge Field"
     minutes 30
@@ -124,7 +158,7 @@ edge "floor-90-route-3" {
     encounter-rate 0
 }
 
-edge "floor-90-route-4" {
+edge "floor-90-route-5" {
     from "The Ridge Field"
     to "The Three Ridges"
     minutes 40
@@ -132,7 +166,15 @@ edge "floor-90-route-4" {
     encounter-rate 0
 }
 
-edge "floor-90-route-5" {
+edge "floor-90-route-6" {
+    from "The Ridge Field"
+    to "The Reed Cut"
+    minutes 25
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-90-route-7" {
     from "The Clay Wash"
     to "The Three Ridges"
     minutes 35
@@ -140,7 +182,7 @@ edge "floor-90-route-5" {
     encounter-rate 0
 }
 
-edge "floor-90-route-6" {
+edge "floor-90-route-8" {
     from "The Clay Wash"
     to "The Last Ridge"
     minutes 45
@@ -148,7 +190,7 @@ edge "floor-90-route-6" {
     encounter-rate 0
 }
 
-edge "floor-90-route-7" {
+edge "floor-90-route-9" {
     from "The Last Ridge"
     to "The Three Ridges"
     minutes 20
@@ -156,7 +198,7 @@ edge "floor-90-route-7" {
     encounter-rate 0
 }
 
-edge "floor-90-route-8" {
+edge "floor-90-route-10" {
     from "Claypit"
     to "The Three Ridges"
     minutes 10
@@ -164,7 +206,7 @@ edge "floor-90-route-8" {
     encounter-rate 0
 }
 
-edge "floor-90-route-9" {
+edge "floor-90-route-11" {
     from "Claypit"
     to "The Last Ridge"
     minutes 15
@@ -186,8 +228,9 @@ encounter-table "The Windward Rim" {
 }
 
 encounter-table "The Outer Ring" {
-    group "Crest Glider" count=1 weight=66
+    group "Crest Glider" count=1 weight=50
     group "Crest Glider" count=2 weight=33
+    group "Crest Glider" count=3 weight=16
 }
 
 encounter-table "The Ridge Field" {

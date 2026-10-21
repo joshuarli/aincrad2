@@ -24,6 +24,10 @@
         {
           "to": "net-floor",
           "minutes": 15
+        },
+        {
+          "to": "bone-lee",
+          "minutes": 25
         }
       ],
       "encounters": [
@@ -58,23 +62,21 @@
         {
           "to": "the-dunes",
           "minutes": 60
+        },
+        {
+          "to": "rime-hollow",
+          "minutes": 30
         }
       ],
       "encounters": [
         {
           "monster": "sidewinder",
           "count_min": 1,
-          "count_max": 2,
-          "weight": 55
-        },
-        {
-          "monster": "dune-scorpion",
-          "count_min": 1,
           "count_max": 1,
-          "weight": 45
+          "weight": 100
         }
       ],
-      "encounters_per_hour": 3,
+      "encounters_per_hour": 2,
       "inn_price": null
     },
     {
@@ -218,6 +220,48 @@
         }
       ],
       "flavor": "Mittens of sealskin laced to the elbow, worn by the netters who take the Line in the fog hours to empty the bowls, that keep the salt off the hands and the cord from cutting them."
+    },
+    {
+      "card": "zone",
+      "id": "bone-lee",
+      "floor": 84,
+      "name": "The Bone Lee",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 92,
+      "level_max": 93,
+      "description": "The lee of the second dune from the west is a bowl in its horn. The wind misses it and the fog thins above it; shells of dead Fog Beetles drift to the knee, and larks nest there while the households leave the place alone.",
+      "inn_price": null,
+      "encounters_per_hour": 0,
+      "encounters": [],
+      "connects": [
+        {
+          "to": "the-dunes",
+          "minutes": 25
+        }
+      ]
+    },
+    {
+      "card": "zone",
+      "id": "rime-hollow",
+      "floor": 84,
+      "name": "The Rime Hollow",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 92,
+      "level_max": 93,
+      "description": "The bowl in the east Gravel catches the Cold Slip before it spills. Frost coats its lichen in the cold weeks, and on frosted mornings hares sit in rows where the lichen stays wet.",
+      "inn_price": null,
+      "encounters_per_hour": 0,
+      "encounters": [],
+      "connects": [
+        {
+          "to": "the-fields",
+          "minutes": 30
+        }
+      ]
     }
   ]
 }

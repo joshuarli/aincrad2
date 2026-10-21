@@ -57,7 +57,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "roughed-keeper-point",
           "disables": []
         },
         {
@@ -84,7 +84,8 @@
       "tell": "The head is still a blocked lump; watch the point marks and the stone shoulder before stepping into reach.",
       "verbs": [
         "shoved with its slab",
-        "drove its point into a seam"
+        "drove its point into a seam",
+        "turned its unfinished face toward the striker"
       ],
       "card": "monster"
     },
@@ -94,8 +95,7 @@
       "plural": "Heir Dead",
       "floor": 97,
       "zones": [
-        "core-mausoleum",
-        "mausoleum"
+        "core-mausoleum"
       ],
       "level": 98,
       "role": "guardian",
@@ -145,7 +145,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "heir-dead-sword",
           "disables": []
         }
       ],
@@ -167,7 +167,8 @@
       "tell": "The heirs stand in order of the niche; the king at the end is stronger than those before him.",
       "verbs": [
         "cut across the rank",
-        "brought the sword down"
+        "brought the sword down",
+        "stood from the niche with a better blade"
       ],
       "card": "monster"
     },
@@ -227,7 +228,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "murmur-bat-wing",
           "disables": []
         }
       ],
@@ -249,7 +250,8 @@
       "tell": "The murmur lifting by one note is the sign that a colony is coming out of a statue.",
       "verbs": [
         "swerved down from the mouth",
-        "closed in a cloak"
+        "closed in a cloak",
+        "shook the court with its rising murmur"
       ],
       "card": "monster"
     },
@@ -323,8 +325,8 @@
           }
         ],
         "drops": [],
-        "col_min": 1207504,
-        "col_max": 1332683,
+        "col_min": 0,
+        "col_max": 0,
         "world": {
           "hp": 15840,
           "attack": 0,
@@ -356,8 +358,7 @@
           "pattern": "The Pair",
           "moves": [
             "pointing-frame-pair-count",
-            "pointing-frame-single-measure",
-            "pointing-frame-false-mark"
+            "pointing-frame-single-measure"
           ],
           "adds": null,
           "status": null,
@@ -391,9 +392,9 @@
           "wardens-chamber"
         ],
         "level": 99,
-        "role": "guardian",
+        "role": "field-boss",
         "body": "skeletal-humanoid",
-        "bulk": 1800,
+        "bulk": 9000,
         "attributes": {
           "might": 18,
           "agility": 9,
@@ -501,8 +502,7 @@
           "pattern": "The Lamp",
           "moves": [
             "the-tomb-warden-lamp-down",
-            "the-tomb-warden-dark-staff",
-            "the-tomb-warden-open-door"
+            "the-tomb-warden-dark-staff"
           ],
           "adds": null,
           "status": null,
@@ -518,7 +518,7 @@
         ]
       },
       "reward": "tomb-warden-key",
-      "recommended_party": 3,
+      "recommended_party": 1,
       "recommended_level": 99
     },
     {
@@ -551,7 +551,9 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "drove the point through"
+        "drove the point through",
+        "pierced the joint seam",
+        "thrust into the cut edge"
       ],
       "description": "It turns the point toward a seam in the figure and drives through the cut edge."
     },
@@ -585,7 +587,9 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "swept the block across"
+        "swept the block across",
+        "drove its stone shoulder forward",
+        "shoved the unfinished block into the line"
       ],
       "description": "The keeper turns its unfinished shoulder and brings the block across the space in front of it."
     },
@@ -619,7 +623,9 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "cut across the rank"
+        "cut across the rank",
+        "stepped from the niche to slash",
+        "brought its sword through the row"
       ],
       "description": "The dead take one measured step from the niche and cut across the space before them."
     },
@@ -653,7 +659,9 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "brought the sword down"
+        "brought the sword down",
+        "cut with both hands",
+        "struck at the fighter before it"
       ],
       "description": "The king turns the sword toward the fighter before him and brings it down with both hands."
     },
@@ -671,7 +679,7 @@
       "active": 2,
       "recovery": 25,
       "stamina": 12,
-      "cooldown": 180,
+      "cooldown": 200,
       "aimable": false,
       "area": true,
       "min_proficiency": 0,
@@ -695,7 +703,9 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "shook the court"
+        "shook the court",
+        "raised a shivering note",
+        "rattled the fighters with its murmur"
       ],
       "description": "The row of statues speaks together; the sound shakes anyone within the court."
     },
@@ -737,7 +747,9 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "closed around the striker"
+        "closed around the striker",
+        "poured from the statue mouth",
+        "swept over the one who struck"
       ],
       "description": "The colony pours from one statue mouth and closes around the fighter who struck it."
     },
@@ -771,7 +783,9 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "marked the fighter"
+        "marked the fighter",
+        "lowered its brass needles onto the line",
+        "counted the leader beneath the frame"
       ],
       "description": "The brass needles descend in turn and mark the fighter standing beneath the frame."
     },
@@ -813,7 +827,9 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "cut the place"
+        "cut the place",
+        "struck the marked ground",
+        "drove its arm into the fighter’s last place"
       ],
       "description": "The carving arm comes down on the measured place and cuts whoever stands there."
     },
@@ -847,7 +863,9 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "swept between two marks"
+        "swept between two marks",
+        "closed two arms on the line",
+        "counted two fighters together"
       ],
       "description": "Two arms close on separate marks and the frame sweeps between them."
     },
@@ -881,7 +899,9 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "cut from the far side"
+        "cut from the far side",
+        "held one needle on its mark",
+        "measured a single fighter"
       ],
       "description": "A single needle holds its mark while the frame cuts from the opposite side."
     },
@@ -893,7 +913,7 @@
       "user": "natural",
       "kind": "skill",
       "channel": "blunt",
-      "damage": 1200,
+      "damage": 1300,
       "accuracy": 0,
       "startup": 15,
       "active": 2,
@@ -915,7 +935,9 @@
       ],
       "lookalike_of": "pointing-frame-measure",
       "verbs": [
-        "cut the unmeasured place"
+        "cut the unmeasured place",
+        "turned its arm toward the empty mark",
+        "struck the fighter who stepped into the gap"
       ],
       "description": "The frame shifts its cut toward the fighter who steps into the place it did not measure."
     },
@@ -949,7 +971,9 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "struck down the doorway"
+        "struck down the doorway",
+        "thrust the staff into the file",
+        "drove the staff along the door"
       ],
       "description": "The Warden strikes down the narrow doorway from the Last Door."
     },
@@ -983,7 +1007,9 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "swept the threshold"
+        "swept the threshold",
+        "caught the front of the file",
+        "struck across the entry"
       ],
       "description": "The staff sweeps across the threshold and catches the front of the file."
     },
@@ -1017,7 +1043,9 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "turned with the keys"
+        "turned with the keys",
+        "struck from the hip",
+        "swung the coat of keys at the fighter"
       ],
       "description": "The coat of keys turns as the Warden pivots and strikes at the fighter beside the door."
     },
@@ -1035,7 +1063,7 @@
       "active": 2,
       "recovery": 25,
       "stamina": 15,
-      "cooldown": 190,
+      "cooldown": 200,
       "aimable": false,
       "area": true,
       "min_proficiency": 0,
@@ -1059,9 +1087,11 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "called the dead"
+        "called the dead",
+        "shook the room with the roll",
+        "summoned an heir from a niche"
       ],
-      "description": "The staff rises at the end of a name. A niche opens and an heir steps into the room."
+      "description": "The Warden calls through the bronze niches, and the buried answer by stepping into the room."
     },
     {
       "card": "move",
@@ -1093,7 +1123,9 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "cut from the niche"
+        "cut from the niche",
+        "stepped from the niche to strike",
+        "slashed across the aisle"
       ],
       "description": "An heir leaves the open niche and cuts across the space before it."
     },
@@ -1135,7 +1167,9 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "dimmed the chamber"
+        "dimmed the chamber",
+        "set the hooded lamp on the stone",
+        "left the room in a small pool of light"
       ],
       "description": "The Warden sets the hooded lamp down; its narrow light leaves the chamber dim."
     },
@@ -1169,7 +1203,9 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "struck at the edge of light"
+        "struck at the edge of light",
+        "thrust from the dark",
+        "swept the staff out of the shadow"
       ],
       "description": "He strikes from the dark beyond the lamp’s small pool."
     },
@@ -1196,14 +1232,16 @@
       "tells": [
         {
           "at": 0,
-          "cue": "the-tomb-warden-door-opens-behind-him",
-          "looks_like": "the Last Door opening behind him",
+          "cue": "the-tomb-warden-staff-levels-in-the-door",
+          "looks_like": "the staff level in the open doorway",
           "specificity": 2
         }
       ],
-      "lookalike_of": null,
+      "lookalike_of": "the-tomb-warden-doorway-staff",
       "verbs": [
-        "held the open doorway"
+        "held the open doorway",
+        "kept his post in the door",
+        "stood with the Last Door behind him"
       ],
       "description": "The Warden holds the doorway while the Last Door opens behind his back."
     },
@@ -1237,7 +1275,9 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "brought the staff down"
+        "brought the staff down",
+        "raised the staff after the name",
+        "drove the staff toward the fighter by the niche"
       ],
       "description": "At the end of a name the staff lifts and comes down toward the fighter closest to the niche."
     }

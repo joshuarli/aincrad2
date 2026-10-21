@@ -63,7 +63,23 @@ battle {
     }
 
     // The marrow splits on the Show Bench; pulp dazes the front rank while its wet spray hides those behind.
-    ability "prize-marrow-pulp-spray" tags="melee area blunt natural the-bench the-hollow-knock" {
+    ability "prize-marrow-pulp-spray" tags="melee area blunt natural the-bench" {
+        intent "damage" "area"
+        phases startup=36 resolve=3 recovery=34
+        cost stamina=30
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=80
+            }
+        }
+        telegraph at=0 cue="marrow-hollow-note" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The hollow note is mistaken for a ripeness test; the marrow is drawing breath before it opens in a spray of pulp.
+    ability "prize-marrow-hollow-knock" tags="melee area blunt natural the-hollow-knock" {
         intent "damage" "area"
         phases startup=36 resolve=3 recovery=34
         cost stamina=30
@@ -84,6 +100,7 @@ battle {
         grants "prize-marrow-bean-runner"
         grants "prize-marrow-root-runner"
         grants "prize-marrow-pulp-spray"
+        grants "prize-marrow-hollow-knock"
     }
 
     equipment "the-prize-marrow-hide" slot="hide" natural=#true {
@@ -152,6 +169,7 @@ text {
     term "ability" "prize-marrow-bean-runner" "Bean runner lash"
     term "ability" "prize-marrow-root-runner" "Root runner lash"
     term "ability" "prize-marrow-pulp-spray" "pulp spray"
+    term "ability" "prize-marrow-hollow-knock" "hollow knock"
     term "equipment" "the-prize-marrow-vines" "crossing runners"
     term "species" "the-prize-marrow" "the prize marrow" plural="prize marrows"
 }

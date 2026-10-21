@@ -40,6 +40,32 @@ location "The Lip Condor's Ledge" {
     respawn-per-hour 0
 }
 
+// Under the Heave's tallest ridge, a crack enters a hollow roofed by one plate. Salt crystals grow from its floor and walls as long as an arm; walkers caught by the Low Cold shelter there, though the Market does not speak of it.
+location "The Crystal Room" {
+    kind "field"
+    safe #false
+    level-min 94
+    level-max 95
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A house-wide Isle Cushion grows on the Isle's leeward slope. Its middle has died grey while its rim stays green; the Camp does not point it out, and nobody has cut a block from it.
+location "The Dead Cushion" {
+    kind "field"
+    safe #false
+    level-min 94
+    level-max 95
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
 edge "floor-88-route-0" {
     from "Lipside"
     to "The Salt Fields"
@@ -57,6 +83,14 @@ edge "floor-88-route-1" {
 }
 
 edge "floor-88-route-2" {
+    from "The Crystal Room"
+    to "The Salt Fields"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-88-route-3" {
     from "Lipside"
     to "The Isle"
     minutes 90
@@ -69,6 +103,14 @@ edge "floor-88-labyrinth-door" {
     to "The Hollows"
     minutes 30
     hidden #false
+    encounter-rate 0
+}
+
+edge "floor-88-route-4" {
+    from "The Dead Cushion"
+    to "The Isle"
+    minutes 25
+    hidden #true
     encounter-rate 0
 }
 

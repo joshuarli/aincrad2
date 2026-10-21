@@ -111,6 +111,12 @@ ground "The Bone Hollow" {
     note "The hollow's loose red clay is packed with old burrow mouths and dry bones; a monitor can move through the bank without crossing the open ground."
 }
 
+ground "The Reserve" {
+    is "narrow"
+    is "dark"
+    note "The crack opens behind the Loft into a stacked store of sealed gourds, with room for one person to pass between the jars."
+}
+
 ground "The Chine Foot" {
     is "narrow"
     is "dark"

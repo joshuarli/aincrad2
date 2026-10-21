@@ -75,7 +75,7 @@ impl crate::Content {
             LookAlikeOutcome::CookedDish {item:dish}=>if self.items.get(dish.index()).is_none_or(|item|item.kind!=crate::ItemKind::Food)||!self.recipes.iter().any(|recipe|recipe.makes==crate::Made::Item(dish)&&recipe.ingredients.iter().any(|(need,_)|*need==crate::IngredientNeed::Item(double.item))) {return Err("a cooked double needs a dish recipe using the actual double".into());},
             LookAlikeOutcome::Poisonous=>if self.recipes.iter().any(|recipe|self.made_to_swallow(recipe.id)&&recipe.ingredients.iter().any(|(need,_)|match need {
                 crate::IngredientNeed::Item(item)=>*item==double.item,
-                crate::IngredientNeed::AnyOf(group)=>self.ingredients.iter().any(|ingredient|ingredient.item==double.item&&ingredient.group==*group)&&self.sound_in(recipe.id,double.item),
+                crate::IngredientNeed::AnyOf(group)=>self.ingredients.iter().any(|ingredient|ingredient.item==double.item&&ingredient.group==*group),
             })) {return Err("a poisonous look-alike cannot be used in a food or drink recipe".into());},
         }}}
         if finds.iter().any(|item|doubles.contains(item)) {return Err("a look-alike cannot also be a true find".into());}

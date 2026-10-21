@@ -9,7 +9,7 @@
       "labyrinth": "feed-tower",
       "order": 1,
       "level_min": 99,
-      "level_max": 99,
+      "level_max": 100,
       "stair_difficulty": 620,
       "barred_by": "the-coated-ape",
       "describe": "The lowest round hall has iron rails running from a central drum to six doors. Five rails end at dull carcass hooks; the sixth reaches the stair, whose bottom tread is worn hollow by sacks.",
@@ -17,15 +17,8 @@
         "narrow",
         "dark"
       ],
-      "encounters": [
-        {
-          "monster": "stray-lure-falcon",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 100
-        }
-      ],
-      "encounters_per_hour": 2,
+      "encounters": [],
+      "encounters_per_hour": 0,
       "chests": [],
       "holds": "The way up is the rail whose door stands by the worn stair tread."
     },
@@ -45,21 +38,8 @@
         "narrow",
         "overlooked"
       ],
-      "encounters": [
-        {
-          "monster": "basket-cobra",
-          "count_min": 1,
-          "count_max": 2,
-          "weight": 70
-        },
-        {
-          "monster": "stray-lure-falcon",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 30
-        }
-      ],
-      "encounters_per_hour": 2,
+      "encounters": [],
+      "encounters_per_hour": 0,
       "chests": [],
       "holds": "The clean strip up the tallow-dark stair is the only way onward."
     },
@@ -70,7 +50,7 @@
       "floor": 98,
       "labyrinth": "feed-tower",
       "order": 3,
-      "level_min": 100,
+      "level_min": 99,
       "level_max": 100,
       "stair_difficulty": 700,
       "barred_by": null,
@@ -83,7 +63,7 @@
         {
           "monster": "stray-lure-falcon",
           "count_min": 1,
-          "count_max": 2,
+          "count_max": 1,
           "weight": 100
         }
       ],
@@ -143,14 +123,6 @@
       "note": "The brick floor is bare between rows of wicker baskets. The lids lie open beside them, and the reed pipe hangs by the door."
     },
     {
-      "card": "zone-ground",
-      "zone": "dung-yard",
-      "ground": [
-        "broken"
-      ],
-      "note": "Seven heaps crusted over and hollow beneath stand inside the yard's wall; the dungman forks them over each week."
-    },
-    {
       "card": "creature-kinds",
       "floor": 98,
       "of": [
@@ -176,7 +148,7 @@
           ]
         },
         {
-          "creature": "lure-falcon",
+          "creature": "stray-lure-falcon",
           "kinds": [
             "bird"
           ]
@@ -205,7 +177,7 @@
       "rarity": "common",
       "kind": "slow-draught",
       "describe": "Honey and tallow worked together on the claw-rake of a keeper hurt at the cage. The Feeding House keeps the salve by the hatch.",
-      "heals": 5600,
+      "heals": 7040,
       "over_ticks": 2200,
       "treats": null,
       "gives": null,
@@ -217,18 +189,18 @@
       "making": {
         "craft": "mixing",
         "station": "kitchen",
-        "difficulty": 600,
+        "difficulty": 450,
         "minutes": 80,
         "makes_qty": 2,
         "ingredients": [
           {
-            "id": null,
-            "group": "spice",
+            "id": "lemon-pane-honey",
+            "group": null,
             "qty": 1
           },
           {
-            "id": null,
-            "group": "sweet",
+            "id": "feed-goat-tallow",
+            "group": null,
             "qty": 1
           }
         ],
@@ -261,7 +233,7 @@
       "making": {
         "craft": "tailoring",
         "station": "loom",
-        "difficulty": 600,
+        "difficulty": 450,
         "minutes": 40,
         "makes_qty": 4,
         "ingredients": [],
@@ -294,7 +266,7 @@
       "making": {
         "craft": "mixing",
         "station": "kitchen",
-        "difficulty": 600,
+        "difficulty": 450,
         "minutes": 45,
         "makes_qty": 2,
         "ingredients": [
@@ -330,6 +302,23 @@
         "narrow"
       ],
       "note": "The service stair descends beside the Ring Drain to three iron grates, with warm water and animal breath rising from below."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "dung-yard",
+      "ground": [
+        "loose-footing"
+      ],
+      "note": "The walled yard holds seven heaps of manure and bedding. Their crusts are hollow underfoot and steam in the cold half of the year."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "key-room",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "The swinging rack hides a narrow stone cell with a ledger chest; the hooks bear names, and one carries the Beastmaster’s mark."
     }
   ]
 }

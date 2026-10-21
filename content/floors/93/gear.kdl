@@ -1,4 +1,9 @@
+// Imported from content cards.
+// The weapons and armor of floor 93: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
 world {
+    // A hook fixed to a long pole, kept in the Tack Room for mending the rails of the Pale.
     item "Pale-Bill" {
         rarity "common"
         kind "weapon"
@@ -11,6 +16,7 @@ world {
         sell-price 221666
     }
 
+    // A sharp knife with a handle of shed antler, the kind the household's cast antlers provide.
     item "Park Antler Knife" {
         rarity "common"
         kind "weapon"
@@ -23,6 +29,7 @@ world {
         sell-price 221666
     }
 
+    // A fork kept for turning the hay in the empty racks.
     item "Hay-Fork" {
         rarity "common"
         kind "weapon"
@@ -35,6 +42,7 @@ world {
         sell-price 221666
     }
 
+    // The straight staff a keeper carries on the rides.
     item "Keeper's Staff" {
         rarity "common"
         kind "weapon"
@@ -47,6 +55,7 @@ world {
         sell-price 221666
     }
 
+    // A felt coat lined with the hide of deer that died in the park.
     item "Felt-Lined Hide Coat" {
         rarity "common"
         kind "armor"
@@ -57,6 +66,7 @@ world {
         sell-price 800000
     }
 
+    // A hood of thick black felt worn against the glare and cold.
     item "Park Felt Hood" {
         rarity "common"
         kind "armor"
@@ -67,6 +77,7 @@ world {
         sell-price 800000
     }
 
+    // Felt gaiters lined with hide and strapped above the boot.
     item "Felt Gaiters" {
         rarity "common"
         kind "armor"
@@ -76,6 +87,7 @@ world {
         buy-price 2400000
         sell-price 800000
     }
+
 }
 
 battle {

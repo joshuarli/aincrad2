@@ -9,8 +9,8 @@
       "floor": 84,
       "zones": [
         "the-dunes",
-        "net-floor",
-        "the-fields"
+        "the-fields",
+        "net-floor"
       ],
       "level": 92,
       "role": "skirmisher",
@@ -192,9 +192,7 @@
       "plural": "Dune Scorpions",
       "floor": 84,
       "zones": [
-        "the-dunes",
-        "the-fields",
-        "net-floor"
+        "the-dunes"
       ],
       "level": 93,
       "role": "ambusher",
@@ -1313,6 +1311,72 @@
         "threw off"
       ],
       "description": "A cut at the groove meets the strongest ridge on the beetle, and it throws its head up against the blade."
+    },
+    {
+      "card": "material-source",
+      "item": "net-gecko-skin",
+      "floor": 84,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-fields"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "fog-beetle-husk",
+      "floor": 84,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "bone-lee"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "needle-shell-scute",
+      "floor": 84,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "sand-gallery"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "webbed-foot-fold",
+      "floor": 84,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-fields"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "dimpled-back-plate",
+      "floor": 84,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-dunes"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "yearling-shell-plate",
+      "floor": 84,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "sand-gallery"
+        }
+      ]
     }
   ]
 }

@@ -11,10 +11,9 @@ location "Hall of Reigns" {
     level-min 98
     level-max 99
     inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Hall of Reigns"
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
 }
 
 // A spiral gallery branches at each turn. In blind branches the niche figures sleep with shut eyes; the ones on the rising path look up the stair.
@@ -24,10 +23,9 @@ location "Sleepers' Gallery" {
     level-min 98
     level-max 99
     inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Sleepers' Gallery"
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
 }
 
 // The narrow stair climbs inside the dome in darkness. Hay lies in the upper dust, and a grille bar bends outward beside the smell of musk.
@@ -67,26 +65,8 @@ edge "floor-97-level-3-stair" {
     encounter-rate 0
 }
 
-encounter-table "Hall of Reigns" {
-    group "Heir Dead" count=1 weight=40
-    group "Heir Dead" count=2 weight=30
-    group "Heir Dead" count=3 weight=20
-    group "Heir Dead" count=4 weight=10
-}
-
-encounter-table "Sleepers' Gallery" {
-    group "Heir Dead" count=1 weight=40
-    group "Heir Dead" count=2 weight=30
-    group "Heir Dead" count=3 weight=20
-    group "Heir Dead" count=4 weight=10
-}
-
 encounter-table "Lantern Stair" {
-    group "Heir Dead" count=1 weight=32
-    group "Heir Dead" count=2 weight=24
-    group "Heir Dead" count=3 weight=16
-    group "Heir Dead" count=4 weight=8
-    group "Basket Cobra" count=1 weight=20
+    group "Basket Cobra" count=1 weight=100
 }
 
 labyrinth "Hall of Reigns" {

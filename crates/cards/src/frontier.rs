@@ -60,6 +60,7 @@ pub enum Card {
     Move(MoveCard),
     BodyPlan(BodyPlanCard),
     GameSpecies(GameSpeciesCard),
+    MaterialSource(MaterialSourceCard),
     Monster(MonsterCard),
     Boss(BossCard),
     Weapon(WeaponCard),
@@ -78,7 +79,7 @@ impl Card {
     /// The kind as a card spells it in its `card` field.
     pub fn kind(&self) -> &'static str {
         match self {
-            Card::Move(_) => "move", Card::BodyPlan(_) => "body-plan", Card::GameSpecies(_) => "game-species", Card::Monster(_) => "monster", Card::Boss(_) => "boss", Card::Weapon(_) => "weapon", Card::Armor(_) => "armor", Card::Zone(_) => "zone", Card::Level(_) => "level",
+            Card::Move(_) => "move", Card::BodyPlan(_) => "body-plan", Card::GameSpecies(_) => "game-species", Card::MaterialSource(_) => "material-source", Card::Monster(_) => "monster", Card::Boss(_) => "boss", Card::Weapon(_) => "weapon", Card::Armor(_) => "armor", Card::Zone(_) => "zone", Card::Level(_) => "level",
             Card::ZoneGround(_) => "zone-ground", Card::CreatureKinds(_) => "creature-kinds", Card::Remedy(_) => "remedy", Card::FieldTool(_) => "field-tool", Card::UtilityTool(_) => "utility-tool", Card::Dwelling(_) => "dwelling",
         }
     }
@@ -87,7 +88,7 @@ impl Card {
     /// known by its zone and a floor's creature kinds by the floor.
     pub fn id(&self) -> String {
         match self {
-            Card::Move(card) => card.id.clone(), Card::BodyPlan(card) => card.id.clone(), Card::GameSpecies(card) => card.id.clone(), Card::Monster(card) => card.id.clone(), Card::Boss(card) => card.id.clone(), Card::Weapon(card) => card.id.clone(), Card::Armor(card) => card.id.clone(), Card::Zone(card) => card.id.clone(),
+            Card::Move(card) => card.id.clone(), Card::BodyPlan(card) => card.id.clone(), Card::GameSpecies(card) => card.id.clone(), Card::MaterialSource(card) => card.item.clone(), Card::Monster(card) => card.id.clone(), Card::Boss(card) => card.id.clone(), Card::Weapon(card) => card.id.clone(), Card::Armor(card) => card.id.clone(), Card::Zone(card) => card.id.clone(),
             Card::Level(card) => card.id.clone(), Card::ZoneGround(card) => card.zone.clone(), Card::CreatureKinds(card) => format!("floor-{:02}", card.floor), Card::Remedy(card) => card.id.clone(), Card::FieldTool(card) => card.id.clone(), Card::UtilityTool(card) => card.id.clone(), Card::Dwelling(card) => card.id.clone(),
         }
     }
@@ -146,6 +147,25 @@ pub struct GameSpeciesCard {
     pub id: String,
     pub name: String,
     pub floor: u8,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MaterialSourceCard {
+    pub item: String,
+    pub floor: u8,
+    pub sources: Vec<MaterialOrigin>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(tag = "how", content = "from", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum MaterialOrigin {
+    Shop(String),
+    Trade(String),
+    Forage(String),
+    Game(String),
+    BossPart(String),
+    Garden,
 }
 
 /// Something a remedy is mixed from: one ingredient, or anything of a food group.
@@ -228,7 +248,7 @@ pub struct UtilityToolCard {
     pub making: Making,
 }
 
-pub const FIELDS: [(&str, &[&str]); 15] = [
+pub const FIELDS: [(&str, &[&str]); 16] = [
     ("move", &["card", "id", "name", "known_as", "user", "kind", "channel", "damage", "accuracy", "startup", "active", "recovery", "stamina", "cooldown", "aimable", "area", "min_proficiency", "interruptible", "effects", "tells", "lookalike_of", "verbs", "description"]),
     ("body-plan", &["card", "id", "name", "parts", "notes"]),
     ("monster", &["card", "id", "name", "plural", "floor", "zones", "level", "role", "body", "bulk", "attributes", "natural_weapons", "wears", "hide", "moves", "behavior", "group_min", "group_max", "resists", "weak_to", "breakable", "drops", "col_min", "col_max", "world", "lore", "tell", "verbs"]),
@@ -240,6 +260,7 @@ pub const FIELDS: [(&str, &[&str]); 15] = [
     ("zone-ground", &["card", "zone", "ground", "note"]),
     ("creature-kinds", &["card", "floor", "of"]),
     ("game-species", &["card", "id", "name", "floor"]),
+    ("material-source", &["card", "item", "floor", "sources"]),
     ("remedy", &["card", "id", "name", "floor", "rarity", "kind", "describe", "heals", "over_ticks", "treats", "gives", "lasts_ticks", "price", "sold_by", "making"]),
     ("field-tool", &["card", "id", "name", "floor", "rarity", "kind", "describe", "puts", "lasts_ticks", "price", "sold_by", "making"]),
     ("utility-tool", &["card", "id", "name", "floor", "rarity", "describe", "price", "sold_by", "making"]),
@@ -256,7 +277,7 @@ pub fn missing_fields(text: &str) -> Vec<String> {
     for card in value.get("cards").and_then(serde_json::Value::as_array).into_iter().flatten() {
         let Some(kind) = card.get("card").and_then(serde_json::Value::as_str) else { continue; };
         let Some((_, fields)) = FIELDS.iter().find(|(known, _)| *known == kind) else { continue; };
-        let id = card.get("id").or_else(|| card.get("zone")).and_then(serde_json::Value::as_str).unwrap_or_default();
+        let id = card.get("id").or_else(|| card.get("zone")).or_else(|| card.get("item")).and_then(serde_json::Value::as_str).unwrap_or_default();
         let mut lacks = |object: &serde_json::Value, fields: &[&str], of: &str| for field in fields.iter().filter(|field| object.get(**field).is_none()) { problems.push(format!("{part} / {kind} {id}: {of}has no `{field}`; every field is written, `null` or `[]` where its shape allows")); };
         lacks(card, fields, "");
         // A boss holds its creature whole, as a monster card without its `card`.
@@ -273,6 +294,7 @@ pub fn missing_fields(text: &str) -> Vec<String> {
 pub struct Floor<'a> {
     pub moves: Vec<&'a MoveCard>,
     pub plans: Vec<&'a BodyPlanCard>,
+    pub material_sources: Vec<&'a MaterialSourceCard>,
     pub monsters: Vec<&'a MonsterCard>,
     pub bosses: Vec<&'a BossCard>,
     pub weapons: Vec<&'a WeaponCard>,
@@ -296,7 +318,7 @@ pub fn by_floor(parts: &[Part]) -> BTreeMap<u8, Floor<'_>> {
         let floor = floors.entry(number).or_default();
         for card in &part.cards {
             match card {
-                Card::Move(card) => floor.moves.push(card), Card::BodyPlan(card) => floor.plans.push(card), Card::GameSpecies(_) => {}, Card::Monster(card) => floor.monsters.push(card), Card::Boss(card) => floor.bosses.push(card), Card::Weapon(card) => floor.weapons.push(card), Card::Armor(card) => floor.armor.push(card),
+                Card::Move(card) => floor.moves.push(card), Card::BodyPlan(card) => floor.plans.push(card), Card::GameSpecies(_) => {}, Card::MaterialSource(card) => floor.material_sources.push(card), Card::Monster(card) => floor.monsters.push(card), Card::Boss(card) => floor.bosses.push(card), Card::Weapon(card) => floor.weapons.push(card), Card::Armor(card) => floor.armor.push(card),
                 Card::Zone(card) => floor.zones.push(card), Card::Level(card) => floor.levels.push(card), Card::ZoneGround(card) => floor.grounds.push(card), Card::CreatureKinds(card) => floor.kinds.extend(&card.of),
                 Card::Remedy(card) => floor.remedies.push(card), Card::FieldTool(card) => floor.tools.push(card), Card::UtilityTool(card) => floor.utility_tools.push(card), Card::Dwelling(card) => floor.dwellings.push(card),
             }
@@ -347,11 +369,11 @@ fn replace_labyrinth(cards: &mut Vec<Arsenal>, floor: &Floor) {
     })).or_else(|| floor.bosses.iter().max_by_key(|boss| boss.creature.level).map(|boss| boss.room.clone()));
     let outside: Vec<Connection> = old.as_ref().map_or_else(Vec::new, |old| old.connects.iter().filter(|way| Some(&way.to) != room.as_ref()).cloned().collect());
     let up = old.as_ref().and_then(|old| old.connects.iter().find(|way| Some(&way.to) == room.as_ref()).cloned())
-        .or_else(|| room.as_ref().map(|room| Connection { to: room.clone(), minutes: STAIR_MINUTES }));
+        .or_else(|| room.as_ref().map(|room| Connection { to: room.clone(), minutes: STAIR_MINUTES, barred_by: None }));
     let mut zones = Vec::new();
     for (order, level) in floor.levels.iter().enumerate() {
-        let before = order.checked_sub(1).map(|below| Connection { to: floor.levels[below].id.clone(), minutes: STAIR_MINUTES });
-        let after = floor.levels.get(order + 1).map(|next| Connection { to: next.id.clone(), minutes: STAIR_MINUTES }).or_else(|| up.clone());
+        let before = order.checked_sub(1).map(|below| Connection { to: floor.levels[below].id.clone(), minutes: STAIR_MINUTES, barred_by: None });
+        let after = floor.levels.get(order + 1).map(|next| Connection { to: next.id.clone(), minutes: STAIR_MINUTES, barred_by: None }).or_else(|| up.clone());
         let mut zone = level_zone(level, before, after);
         if order == 0 { zone.connects.splice(0..0, outside.iter().cloned()); }
         zones.push(Arsenal::Zone(zone));
@@ -359,7 +381,7 @@ fn replace_labyrinth(cards: &mut Vec<Arsenal>, floor: &Floor) {
     if let (Some(old), Some(room), Some(last), Some(up)) = (&old, &room, floor.levels.last(), &up) {
         for known in cards.iter_mut() {
             if let Arsenal::Zone(zone) = known && zone.id == *room {
-                for way in zone.connects.iter_mut().filter(|way| way.to == old.id) { *way = Connection { to: last.id.clone(), minutes: up.minutes }; }
+                for way in zone.connects.iter_mut().filter(|way| way.to == old.id) { *way = Connection { to: last.id.clone(), minutes: up.minutes, barred_by: up.barred_by.clone() }; }
             }
         }
     }
@@ -444,6 +466,21 @@ mod tests {
         assert_eq!(parts[0].cards[0].id(), "ride-giant");
         assert!(by_floor(&parts)[&93].monsters.is_empty());
         assert!(merge(&[], &parts).iter().flat_map(|part| &part.cards).all(|card| !matches!(card, Arsenal::Monster(_))));
+    }
+
+    #[test]
+    fn material_sources_keep_only_bookable_origins() {
+        let text = r#"{"part":"floor-83-bestiary","cards":[{"card":"material-source","item":"midge-wing-film","floor":83,"sources":[{"how":"forage","from":"tussock-bank"},{"how":"shop","from":"tally-shed"},{"how":"trade","from":"ruhtara-general"},{"how":"boss-part","from":"the-ridge-worm"},{"how":"garden"}]}]}"#;
+        let parts = [serde_json::from_str::<Part>(text).unwrap()];
+        assert_eq!(parts[0].cards[0].kind(), "material-source");
+        assert_eq!(parts[0].cards[0].id(), "midge-wing-film");
+
+        let unbookable = text.replace("\"how\":\"forage\"", "\"how\":\"drop\"");
+        assert!(serde_json::from_str::<Part>(&unbookable).is_err());
+        let missing_field = text.replace("\"how\":\"forage\",\"from\":\"tussock-bank\"", "\"how\":\"forage\"");
+        assert!(serde_json::from_str::<Part>(&missing_field).is_err());
+        let unexpected_field = text.replace("\"how\":\"garden\"", "\"how\":\"garden\",\"from\":\"wrong\"");
+        assert!(serde_json::from_str::<Part>(&unexpected_field).is_err());
     }
 
     #[test]

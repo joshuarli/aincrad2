@@ -9,10 +9,10 @@ recipe "keeper-claw-rake-salve" {
     station "kitchen"
     tier "common"
     makes "Keeper's Claw-Rake Salve" qty=2
-    difficulty 600
+    difficulty 450
     minutes 80
-    ingredient-of "spice" 1
-    ingredient-of "sweet" 1
+    ingredient "Lemon Pane Honey" 1
+    ingredient "Feed Goat Tallow" 1
     part "pot" 1
 }
 
@@ -21,7 +21,7 @@ recipe "sacking-bandage" {
     station "loom"
     tier "common"
     makes "Sacking Bandage" qty=4
-    difficulty 600
+    difficulty 450
     minutes 40
     fuel "fibre" 1
 }
@@ -31,7 +31,7 @@ recipe "dung-yard-flower-leaf" {
     station "kitchen"
     tier "common"
     makes "Dung Yard Flower Leaf" qty=2
-    difficulty 600
+    difficulty 450
     minutes 45
     ingredient-of "greens" 1
     part "pot" 1

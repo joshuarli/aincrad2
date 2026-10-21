@@ -8,11 +8,14 @@
       "plural": "Cage Leopards",
       "floor": 98,
       "zones": [
+        "goat-lawn",
+        "keeper-gallery",
+        "key-yard",
         "outer-way"
       ],
       "level": 99,
       "role": "skirmisher",
-      "body": "tailed-quadruped",
+      "body": "floor-98-cat",
       "bulk": 820,
       "attributes": {
         "might": 14,
@@ -41,7 +44,6 @@
         "fire": 1
       },
       "moves": [
-        "pack-rake",
         "cage-leopard-corner-rake"
       ],
       "behavior": {
@@ -64,13 +66,8 @@
       ],
       "drops": [
         {
-          "item": "Cage Leopard Fur",
+          "item": "cage-leopard-fur",
           "chance": 580,
-          "quantity": 1
-        },
-        {
-          "item": "Cage Leopard's Claw",
-          "chance": 300,
           "quantity": 1
         }
       ],
@@ -96,11 +93,13 @@
       "plural": "Lamp Handlers",
       "floor": 98,
       "zones": [
-        "outer-way"
+        "basking-court",
+        "key-yard",
+        "snake-house"
       ],
       "level": 99,
       "role": "skirmisher",
-      "body": "humanoid",
+      "body": "floor-98-lamp-handler",
       "bulk": 1050,
       "attributes": {
         "might": 13,
@@ -129,7 +128,6 @@
         "fire": 1
       },
       "moves": [
-        "pole-thrust",
         "lamp-handler-hooded-thrust"
       ],
       "behavior": {
@@ -152,13 +150,8 @@
       ],
       "drops": [
         {
-          "item": "Lamp Handler's Copper Wick",
+          "item": "lamp-handler-s-copper-wick",
           "chance": 600,
-          "quantity": 1
-        },
-        {
-          "item": "Lamp Handler's Hood",
-          "chance": 300,
           "quantity": 1
         }
       ],
@@ -184,11 +177,14 @@
       "plural": "Basket Cobras",
       "floor": 98,
       "zones": [
-        "outer-way"
+        "basking-court",
+        "goat-lawn",
+        "outer-way",
+        "snake-house"
       ],
       "level": 99,
       "role": "ambusher",
-      "body": "serpent",
+      "body": "floor-98-basket-cobra",
       "bulk": 210,
       "attributes": {
         "might": 12,
@@ -217,7 +213,6 @@
         "fire": 0
       },
       "moves": [
-        "bite",
         "basket-cobra-answering-strike"
       ],
       "behavior": {
@@ -240,13 +235,8 @@
       ],
       "drops": [
         {
-          "item": "Basket Cobra's Shed Skin",
+          "item": "basket-cobra-s-shed-skin",
           "chance": 600,
-          "quantity": 1
-        },
-        {
-          "item": "Basket Cobra's Hood Scale",
-          "chance": 300,
           "quantity": 1
         }
       ],
@@ -272,8 +262,7 @@
       "plural": "Stray Lure Falcons",
       "floor": 98,
       "zones": [
-        "feed-tower",
-        "keeper-gallery"
+        "feed-tower"
       ],
       "level": 100,
       "role": "ambusher",
@@ -289,7 +278,7 @@
       },
       "natural_weapons": [
         {
-          "id": "lure-falcon-talons",
+          "id": "stray-lure-falcon-talons",
           "name": "talons",
           "type": "saker-talons",
           "power": 6,
@@ -306,7 +295,6 @@
         "fire": 0
       },
       "moves": [
-        "skid-strike",
         "lure-falcon-running-stoop"
       ],
       "behavior": {
@@ -329,13 +317,8 @@
       ],
       "drops": [
         {
-          "item": "Lure Falcon Feather",
+          "item": "lure-falcon-feather",
           "chance": 600,
-          "quantity": 1
-        },
-        {
-          "item": "Lure Falcon's Pinion",
-          "chance": 300,
           "quantity": 1
         }
       ],
@@ -370,8 +353,8 @@
         ],
         "level": 99,
         "role": "field-boss",
-        "body": "humanoid",
-        "bulk": 1450,
+        "body": "floor-98-coated-ape",
+        "bulk": 1800,
         "attributes": {
           "might": 17,
           "agility": 15,
@@ -382,7 +365,7 @@
         },
         "natural_weapons": [
           {
-            "id": "coated-ape-fists",
+            "id": "the-coated-ape-fists",
             "name": "fists",
             "type": "ape-fists",
             "power": 7,
@@ -401,8 +384,6 @@
         "moves": [
           "coated-ape-cage-latch",
           "coated-ape-key-rattle",
-          "coated-ape-coat-grab",
-          "coated-ape-ring-sweep",
           "coated-ape-broken-keys"
         ],
         "behavior": {
@@ -419,19 +400,13 @@
         "breakable": [
           {
             "part": "key-ring",
-          "drop": "coated-ape-s-key-ring",
+            "drop": "coated-ape-s-key-ring",
             "disables": []
           }
         ],
-        "drops": [
-          {
-            "item": "Ape Coat Hair",
-            "chance": 600,
-            "quantity": 1
-          }
-        ],
-        "col_min": 1267885,
-        "col_max": 1321000,
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
         "world": {
           "hp": 17000,
           "attack": 0,
@@ -450,9 +425,7 @@
           "below": 1000,
           "pattern": "The Round",
           "moves": [
-            "coated-ape-cage-latch",
-            "coated-ape-coat-grab",
-            "coated-ape-ring-sweep"
+            "coated-ape-cage-latch"
           ],
           "adds": null,
           "status": null,
@@ -463,8 +436,7 @@
           "below": 500,
           "pattern": "The Rattle",
           "moves": [
-            "coated-ape-key-rattle",
-            "coated-ape-broken-keys"
+            "coated-ape-key-rattle"
           ],
           "adds": {
             "monster": "lamp-handler",
@@ -483,9 +455,9 @@
           "coated-ape-broken-keys"
         ]
       },
-      "reward": "Coated Ape's Key Ring",
-      "recommended_party": 1,
-      "recommended_level": 99
+      "reward": "coated-ape-s-key-ring",
+      "recommended_party": 6,
+      "recommended_level": 100
     },
     {
       "card": "boss",
@@ -503,8 +475,8 @@
         ],
         "level": 100,
         "role": "field-boss",
-        "body": "tailed-quadruped",
-        "bulk": 3600,
+        "body": "floor-98-cat",
+        "bulk": 9000,
         "attributes": {
           "might": 19,
           "agility": 18,
@@ -515,7 +487,7 @@
         },
         "natural_weapons": [
           {
-            "id": "gallery-tiger-claws",
+            "id": "the-gallery-tiger-claws",
             "name": "foreclaws",
             "type": "great-cat-claws",
             "power": 9,
@@ -535,12 +507,8 @@
           "gallery-tiger-pace-turn",
           "gallery-tiger-rail-slam",
           "gallery-tiger-return-bite",
-          "gallery-tiger-shadow-rake",
           "gallery-tiger-fixed-count",
-          "gallery-tiger-loop-rake",
-          "gallery-tiger-rail-feint",
-          "gallery-tiger-cloud-pounce",
-          "pounce-rake"
+          "gallery-tiger-loop-rake"
         ],
         "behavior": {
           "doctrine": "skilled",
@@ -556,19 +524,13 @@
         "breakable": [
           {
             "part": "near-forepaw",
-          "drop": "gallery-tiger-s-forepaw",
+            "drop": "gallery-tiger-s-forepaw",
             "disables": []
           }
         ],
-        "drops": [
-          {
-            "item": "Tiger Guard Hair",
-            "chance": 600,
-            "quantity": 1
-          }
-        ],
-        "col_min": 1360000,
-        "col_max": 1399323,
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
         "world": {
           "hp": 48000,
           "attack": 0,
@@ -588,10 +550,7 @@
           "below": 1000,
           "pattern": "The Pace",
           "moves": [
-            "gallery-tiger-pace-turn",
-            "gallery-tiger-shadow-rake",
-            "gallery-tiger-fixed-count",
-            "gallery-tiger-loop-rake"
+            "gallery-tiger-pace-turn"
           ],
           "adds": null,
           "status": null,
@@ -603,9 +562,7 @@
           "pattern": "The Rail",
           "moves": [
             "gallery-tiger-rail-slam",
-            "gallery-tiger-return-bite",
-            "gallery-tiger-rail-feint",
-            "gallery-tiger-cloud-pounce"
+            "gallery-tiger-return-bite"
           ],
           "adds": null,
           "status": null,
@@ -621,8 +578,8 @@
           "gallery-tiger-loop-rake"
         ]
       },
-      "reward": "Gallery Tiger's Forepaw",
-      "recommended_party": 3,
+      "reward": "gallery-tiger-s-forepaw",
+      "recommended_party": 18,
       "recommended_level": 100
     },
     {
@@ -858,7 +815,11 @@
         }
       ],
       "lookalike_of": null,
-      "verbs": [],
+      "verbs": [
+        "worked",
+        "unlatched",
+        "released"
+      ],
       "description": "The ape works a cage bolt by hand and releases the leopard inside."
     },
     {
@@ -896,100 +857,12 @@
         }
       ],
       "lookalike_of": null,
-      "verbs": [],
+      "verbs": [
+        "shook",
+        "rattled",
+        "called"
+      ],
       "description": "The ape raises and shakes the keys as the two handlers answer the call of The Rattle."
-    },
-    {
-      "card": "move",
-      "id": "coated-ape-coat-grab",
-      "name": "grab through the coat",
-      "known_as": null,
-      "user": "natural",
-      "kind": "skill",
-      "channel": "blunt",
-      "damage": 1350,
-      "accuracy": 3,
-      "startup": 13,
-      "active": 2,
-      "recovery": 25,
-      "stamina": 14,
-      "cooldown": 50,
-      "aimable": true,
-      "area": false,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [
-        {
-          "effect": "apply-status",
-          "status": "off-balance",
-          "ticks": 40,
-          "on_self": false,
-          "chance": 350
-        }
-      ],
-      "tells": [
-        {
-          "at": 0,
-          "cue": "coated-ape-coat-opens-at-throat",
-          "looks_like": "the brown coat opening at the throat",
-          "specificity": 1
-        },
-        {
-          "at": 9,
-          "cue": "coated-ape-arms-fold-forward",
-          "looks_like": "the ape's arms folding in",
-          "specificity": 3
-        }
-      ],
-      "lookalike_of": null,
-      "verbs": [
-        "grabbed",
-        "heaved",
-        "struck"
-      ],
-      "description": "It catches a fighter through the loose front of the coat and wrenches them off balance."
-    },
-    {
-      "card": "move",
-      "id": "coated-ape-ring-sweep",
-      "name": "sweep with the ring",
-      "known_as": null,
-      "user": "natural",
-      "kind": "heavy",
-      "channel": "blunt",
-      "damage": 2600,
-      "accuracy": 2,
-      "startup": 27,
-      "active": 2,
-      "recovery": 34,
-      "stamina": 16,
-      "cooldown": 155,
-      "aimable": false,
-      "area": true,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [],
-      "tells": [
-        {
-          "at": 0,
-          "cue": "coated-ape-ring-lifts",
-          "looks_like": "the ring lifting from the ape's coat",
-          "specificity": 1
-        },
-        {
-          "at": 18,
-          "cue": "coated-ape-arm-swings-wide",
-          "looks_like": "the arm swinging wide across the yard",
-          "specificity": 3
-        }
-      ],
-      "lookalike_of": null,
-      "verbs": [
-        "swept",
-        "struck",
-        "clipped"
-      ],
-      "description": "The ape sweeps its ring hand across the Key Yard in a wide blow."
     },
     {
       "card": "move",
@@ -1097,7 +970,7 @@
       "active": 2,
       "recovery": 36,
       "stamina": 17,
-      "cooldown": 180,
+      "cooldown": 200,
       "aimable": false,
       "area": true,
       "min_proficiency": 0,
@@ -1181,48 +1054,6 @@
     },
     {
       "card": "move",
-      "id": "gallery-tiger-shadow-rake",
-      "name": "rake along the rail",
-      "known_as": null,
-      "user": "natural",
-      "kind": "skill",
-      "channel": "slash",
-      "damage": 1500,
-      "accuracy": 4,
-      "startup": 16,
-      "active": 2,
-      "recovery": 28,
-      "stamina": 14,
-      "cooldown": 75,
-      "aimable": true,
-      "area": false,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [],
-      "tells": [
-        {
-          "at": 0,
-          "cue": "gallery-tiger-shadow-runs-ahead",
-          "looks_like": "the tiger's shadow running ahead over the cloud",
-          "specificity": 1
-        },
-        {
-          "at": 10,
-          "cue": "gallery-tiger-near-paw-lifts",
-          "looks_like": "the near forepaw lifting from the rail",
-          "specificity": 3
-        }
-      ],
-      "lookalike_of": null,
-      "verbs": [
-        "raked",
-        "cut",
-        "clawed"
-      ],
-      "description": "The tiger rakes along the coping as it passes a fighter on the walk."
-    },
-    {
-      "card": "move",
       "id": "gallery-tiger-fixed-count",
       "name": "counted turn",
       "known_as": null,
@@ -1235,7 +1066,7 @@
       "active": 2,
       "recovery": 34,
       "stamina": 16,
-      "cooldown": 170,
+      "cooldown": 200,
       "aimable": false,
       "area": true,
       "min_proficiency": 0,
@@ -1314,93 +1145,433 @@
       "description": "A false fixed-loop technique: it rakes at the corner where a counted pace would bring it."
     },
     {
-      "card": "move",
-      "id": "gallery-tiger-rail-feint",
-      "name": "feint from the coping",
-      "known_as": null,
-      "user": "natural",
-      "kind": "skill",
-      "channel": "slash",
-      "damage": 1350,
-      "accuracy": 4,
-      "startup": 13,
-      "active": 2,
-      "recovery": 24,
-      "stamina": 13,
-      "cooldown": 65,
-      "aimable": true,
-      "area": false,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [],
-      "tells": [
+      "card": "body-plan",
+      "id": "floor-98-cat",
+      "name": "Beastmaster's Cat",
+      "notes": "The cats of the courts have a severable foreclaw group and near forepaw.",
+      "parts": [
         {
-          "at": 0,
-          "cue": "gallery-tiger-paw-sets-on-coping",
-          "looks_like": "the near forepaw setting on the coping",
-          "specificity": 2
+          "id": "body",
+          "parent": null,
+          "weight": 40,
+          "integrity": 100,
+          "tags": [
+            "vital",
+            "torso"
+          ],
+          "vital_share": 1000,
+          "severable": false
         },
         {
-          "at": 8,
-          "cue": "gallery-tiger-withdraws-rail-paw",
-          "looks_like": "the paw drawing back from the coping",
-          "specificity": 3
+          "id": "head",
+          "parent": "body",
+          "weight": 12,
+          "integrity": 45,
+          "tags": [
+            "vital",
+            "head",
+            "sense"
+          ],
+          "vital_share": 1500,
+          "severable": true
+        },
+        {
+          "id": "left-foreleg",
+          "parent": "body",
+          "weight": 9,
+          "integrity": 40,
+          "tags": [
+            "limb",
+            "leg"
+          ],
+          "vital_share": 500,
+          "severable": true
+        },
+        {
+          "id": "right-foreleg",
+          "parent": "body",
+          "weight": 9,
+          "integrity": 40,
+          "tags": [
+            "limb",
+            "leg"
+          ],
+          "vital_share": 500,
+          "severable": true
+        },
+        {
+          "id": "left-hindleg",
+          "parent": "body",
+          "weight": 9,
+          "integrity": 40,
+          "tags": [
+            "limb",
+            "leg"
+          ],
+          "vital_share": 500,
+          "severable": true
+        },
+        {
+          "id": "right-hindleg",
+          "parent": "body",
+          "weight": 9,
+          "integrity": 40,
+          "tags": [
+            "limb",
+            "leg"
+          ],
+          "vital_share": 500,
+          "severable": true
+        },
+        {
+          "id": "tail",
+          "parent": "body",
+          "weight": 8,
+          "integrity": 36,
+          "tags": [
+            "tail"
+          ],
+          "vital_share": 150,
+          "severable": true
+        },
+        {
+          "id": "foreclaws",
+          "parent": "left-foreleg",
+          "weight": 2,
+          "integrity": 20,
+          "tags": [],
+          "vital_share": 0,
+          "severable": true
+        },
+        {
+          "id": "near-forepaw",
+          "parent": "right-foreleg",
+          "weight": 4,
+          "integrity": 25,
+          "tags": [],
+          "vital_share": 100,
+          "severable": true
         }
-      ],
-      "lookalike_of": "gallery-tiger-rail-slam",
-      "verbs": [
-        "feinted",
-        "raked",
-        "clawed"
-      ],
-      "description": "The tiger feints a drop from the rail and cuts at the fighter waiting below."
+      ]
     },
     {
-      "card": "move",
-      "id": "gallery-tiger-cloud-pounce",
-      "name": "pounce from the cloud rail",
-      "known_as": null,
-      "user": "natural",
-      "kind": "heavy",
-      "channel": "slash",
-      "damage": 2800,
-      "accuracy": 5,
-      "startup": 29,
-      "active": 2,
-      "recovery": 38,
-      "stamina": 17,
-      "cooldown": 190,
-      "aimable": false,
-      "area": true,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [
+      "card": "body-plan",
+      "id": "floor-98-lamp-handler",
+      "name": "Lamp Handler",
+      "notes": "A humanoid body carries the hooded lamp as a breakable part in one hand.",
+      "parts": [
         {
-          "effect": "push",
-          "bands": 1
-        }
-      ],
-      "tells": [
-        {
-          "at": 0,
-          "cue": "gallery-tiger-paw-sets-on-coping",
-          "looks_like": "the near forepaw setting on the coping",
-          "specificity": 2
+          "id": "torso",
+          "parent": null,
+          "weight": 34,
+          "integrity": 110,
+          "tags": [
+            "vital",
+            "torso"
+          ],
+          "vital_share": 1000,
+          "severable": false
         },
         {
-          "at": 21,
-          "cue": "gallery-tiger-pounces-over-rail",
-          "looks_like": "the tiger pouncing across the rail",
-          "specificity": 3
+          "id": "head",
+          "parent": "torso",
+          "weight": 8,
+          "integrity": 50,
+          "tags": [
+            "vital",
+            "head",
+            "sense"
+          ],
+          "vital_share": 1500,
+          "severable": true
+        },
+        {
+          "id": "left-arm",
+          "parent": "torso",
+          "weight": 9,
+          "integrity": 45,
+          "tags": [
+            "limb",
+            "arm"
+          ],
+          "vital_share": 500,
+          "severable": true
+        },
+        {
+          "id": "left-hand",
+          "parent": "left-arm",
+          "weight": 4,
+          "integrity": 25,
+          "tags": [
+            "limb",
+            "arm",
+            "hand"
+          ],
+          "vital_share": 300,
+          "severable": true
+        },
+        {
+          "id": "right-arm",
+          "parent": "torso",
+          "weight": 9,
+          "integrity": 45,
+          "tags": [
+            "limb",
+            "arm"
+          ],
+          "vital_share": 500,
+          "severable": true
+        },
+        {
+          "id": "right-hand",
+          "parent": "right-arm",
+          "weight": 4,
+          "integrity": 25,
+          "tags": [
+            "limb",
+            "arm",
+            "hand"
+          ],
+          "vital_share": 300,
+          "severable": true
+        },
+        {
+          "id": "lamp",
+          "parent": "right-hand",
+          "weight": 3,
+          "integrity": 20,
+          "tags": [],
+          "vital_share": 0,
+          "severable": true
+        },
+        {
+          "id": "left-leg",
+          "parent": "torso",
+          "weight": 14,
+          "integrity": 60,
+          "tags": [
+            "limb",
+            "leg"
+          ],
+          "vital_share": 600,
+          "severable": true
+        },
+        {
+          "id": "right-leg",
+          "parent": "torso",
+          "weight": 14,
+          "integrity": 60,
+          "tags": [
+            "limb",
+            "leg"
+          ],
+          "vital_share": 600,
+          "severable": true
         }
-      ],
-      "lookalike_of": "gallery-tiger-rail-slam",
-      "verbs": [
-        "pounced",
-        "slammed",
-        "drove back"
-      ],
-      "description": "The tiger launches from the coping onto the Gallery and knocks the line apart."
+      ]
+    },
+    {
+      "card": "body-plan",
+      "id": "floor-98-basket-cobra",
+      "name": "Basket Cobra",
+      "notes": "The cobra's hood is a breakable part set on its head.",
+      "parts": [
+        {
+          "id": "body",
+          "parent": null,
+          "weight": 45,
+          "integrity": 140,
+          "tags": [
+            "vital",
+            "torso"
+          ],
+          "vital_share": 1000,
+          "severable": false
+        },
+        {
+          "id": "neck",
+          "parent": "body",
+          "weight": 8,
+          "integrity": 45,
+          "tags": [
+            "limb"
+          ],
+          "vital_share": 700,
+          "severable": false
+        },
+        {
+          "id": "head",
+          "parent": "neck",
+          "weight": 10,
+          "integrity": 55,
+          "tags": [
+            "vital",
+            "head",
+            "sense"
+          ],
+          "vital_share": 1300,
+          "severable": true
+        },
+        {
+          "id": "hood",
+          "parent": "head",
+          "weight": 5,
+          "integrity": 28,
+          "tags": [],
+          "vital_share": 100,
+          "severable": true
+        },
+        {
+          "id": "tail",
+          "parent": "body",
+          "weight": 24,
+          "integrity": 70,
+          "tags": [
+            "tail",
+            "limb"
+          ],
+          "vital_share": 350,
+          "severable": true
+        }
+      ]
+    },
+    {
+      "card": "body-plan",
+      "id": "floor-98-coated-ape",
+      "name": "Coated Ape",
+      "notes": "The keeper ape carries a severable key ring on its cord.",
+      "parts": [
+        {
+          "id": "torso",
+          "parent": null,
+          "weight": 34,
+          "integrity": 110,
+          "tags": [
+            "vital",
+            "torso"
+          ],
+          "vital_share": 1000,
+          "severable": false
+        },
+        {
+          "id": "head",
+          "parent": "torso",
+          "weight": 8,
+          "integrity": 50,
+          "tags": [
+            "vital",
+            "head",
+            "sense"
+          ],
+          "vital_share": 1500,
+          "severable": true
+        },
+        {
+          "id": "left-arm",
+          "parent": "torso",
+          "weight": 9,
+          "integrity": 45,
+          "tags": [
+            "limb",
+            "arm"
+          ],
+          "vital_share": 500,
+          "severable": true
+        },
+        {
+          "id": "left-hand",
+          "parent": "left-arm",
+          "weight": 4,
+          "integrity": 25,
+          "tags": [
+            "limb",
+            "arm",
+            "hand"
+          ],
+          "vital_share": 300,
+          "severable": true
+        },
+        {
+          "id": "right-arm",
+          "parent": "torso",
+          "weight": 9,
+          "integrity": 45,
+          "tags": [
+            "limb",
+            "arm"
+          ],
+          "vital_share": 500,
+          "severable": true
+        },
+        {
+          "id": "right-hand",
+          "parent": "right-arm",
+          "weight": 4,
+          "integrity": 25,
+          "tags": [
+            "limb",
+            "arm",
+            "hand"
+          ],
+          "vital_share": 300,
+          "severable": true
+        },
+        {
+          "id": "key-ring",
+          "parent": "torso",
+          "weight": 2,
+          "integrity": 18,
+          "tags": [],
+          "vital_share": 0,
+          "severable": true
+        },
+        {
+          "id": "left-leg",
+          "parent": "torso",
+          "weight": 14,
+          "integrity": 60,
+          "tags": [
+            "limb",
+            "leg"
+          ],
+          "vital_share": 600,
+          "severable": true
+        },
+        {
+          "id": "right-leg",
+          "parent": "torso",
+          "weight": 14,
+          "integrity": 60,
+          "tags": [
+            "limb",
+            "leg"
+          ],
+          "vital_share": 600,
+          "severable": true
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "ape-coat-hair",
+      "floor": 98,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "key-yard"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "tiger-guard-hair",
+      "floor": 98,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "outer-way"
+        }
+      ]
     }
   ]
 }

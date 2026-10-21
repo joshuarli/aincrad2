@@ -104,7 +104,7 @@ mod tests {
     fn work_bouts_use_the_engine_and_a_timely_reading_preserves_quality() {
         let (_,pack)=packs();
         assert_eq!(pack.work.iter().filter(|p|p.kind==Kind::Cooking).count(),6);
-        assert_eq!(pack.work.iter().filter(|p|p.kind==Kind::Line).count(),20);
+        assert_eq!(pack.work.iter().filter(|p|p.kind==Kind::Line).count(),32);
         for profile in &pack.work {
             let solve=|skill| {let setup=a2_battle::work::setup(pack,profile,42,skill,0);a2_battle::work::resolve(pack,profile,&setup,skill,Recorder::Full)};
             let novice=solve(0);let master=solve(1000);

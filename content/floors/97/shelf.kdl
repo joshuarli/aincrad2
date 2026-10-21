@@ -4,8 +4,8 @@ world {
     item "Acanthus Leaf Poultice" {
         rarity "common"
         kind "consumable"
-        buy-price 120000
-        sell-price 30000
+        buy-price 350000
+        sell-price 87500
     }
 
     remedy "Acanthus Leaf Poultice" {
@@ -16,8 +16,8 @@ world {
     item "Basin Mint Water" {
         rarity "common"
         kind "consumable"
-        buy-price 95000
-        sell-price 23750
+        buy-price 300000
+        sell-price 75000
     }
 
     remedy "Basin Mint Water" {
@@ -27,8 +27,8 @@ world {
     item "Bay Cold Water" {
         rarity "common"
         kind "consumable"
-        buy-price 90000
-        sell-price 22500
+        buy-price 280000
+        sell-price 70000
     }
 
     remedy "Bay Cold Water" {
@@ -38,8 +38,8 @@ world {
     item "Flower Seed Pinch" {
         rarity "common"
         kind "consumable"
-        buy-price 100000
-        sell-price 25000
+        buy-price 400000
+        sell-price 100000
     }
 
     remedy "Flower Seed Pinch" {
@@ -49,8 +49,8 @@ world {
     item "Slit-Mask" {
         rarity "common"
         kind "consumable"
-        buy-price 80000
-        sell-price 20000
+        buy-price 400000
+        sell-price 100000
     }
 
     remedy "Slit-Mask" {
@@ -60,8 +60,8 @@ world {
     item "Cutters' Dust Veil" {
         rarity "common"
         kind "consumable"
-        buy-price 80000
-        sell-price 20000
+        buy-price 420000
+        sell-price 105000
     }
 
     remedy "Cutters' Dust Veil" {
@@ -75,5 +75,5 @@ battle {
     item "bay-cold-water" ability="drink-tonic" mirrors-item="Bay Cold Water"
     item "flower-seed-pinch" ability="drink-tonic" mirrors-item="Flower Seed Pinch"
     item "slit-mask" ability="throw-smoke" mirrors-item="Slit-Mask"
-    item "dust-veil" ability="throw-net" mirrors-item="Cutters' Dust Veil"
+    item "cutters-dust-veil" ability="throw-net" mirrors-item="Cutters' Dust Veil"
 }

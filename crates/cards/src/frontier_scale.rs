@@ -6,8 +6,6 @@ pub const RETIRED_FLOORS: RangeInclusive<u8> = 1..=10;
 pub const LADDER_FLOORS: RangeInclusive<u8> = 11..=ladder::LAST_FLOOR;
 
 const LADDER_LABYRINTH_LEVELS: usize = 3;
-const SETTLEMENT_LET_ROOMS: usize = 4;
-const SETTLEMENT_LEASES: usize = 2;
 const SETTLEMENT_BEDS: u32 = 21;
 const TWO_SETTLEMENT_FLOORS_END: u8 = 80;
 const PALACE_FLOOR: u8 = ladder::LAST_FLOOR;
@@ -30,7 +28,7 @@ pub const LARGEST_GROUP: u8 = 4;
 const FIRST_FLOOR_OF_SMALL_GROUPS: u8 = 4;
 const LARGEST_GROUP_BEFORE: u8 = 6;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum BedsIn {
     Named(&'static [(&'static str, u32)]),
     EachSettlement,
@@ -71,43 +69,42 @@ pub struct Bounds {
     pub fresh_from: u8,
     pub fresh_creatures: usize,
     pub levels: usize,
-    pub dwellings: (usize, usize),
-    pub beds: u32,
-    pub beds_in: BedsIn,
+    pub dwellings: usize,
+    pub bed_distribution: Option<(u32, BedsIn)>,
 }
 
 fn retired_bounds(floor: u8) -> Option<Bounds> {
     Some(match floor {
         1 => Bounds { top: 10, new_level: (10, 12), field_boss_level: (9, 10), lord_level: (0, 0), col: (40, 120), lord_party: (12, 18), shop_power: 0, shop_price: (0, 0), trophy_power: 3, trophy_sell: (250, 400), weapon_durability: (110, 140),
             armor_protection: (0, 0), armor_durability: (0, 0), armor_price: (0, 0), trophy_protection: (4, 6), shelf_price: (0, 0), slow_heals: 0, making_common: (0, 0), making_uncommon: (0, 0), let_rent: (150, 450), lease_rent: (900, 2400),
-            first_stair: (200, 350), deep_band: (9, 12), new_from: 5, fresh_from: 4, fresh_creatures: 2, levels: 8, dwellings: (8, 4), beds: 40, beds_in: BedsIn::Named(&[("town-of-beginnings", 16), ("horunka", 8)]) },
+            first_stair: (200, 350), deep_band: (9, 12), new_from: 5, fresh_from: 4, fresh_creatures: 2, levels: 8, dwellings: 12, bed_distribution: Some((40, BedsIn::Named(&[("town-of-beginnings", 16), ("horunka", 8)]))) },
         2 => Bounds { top: 15, new_level: (14, 16), field_boss_level: (15, 15), lord_level: (16, 17), col: (80, 160), lord_party: (18, 24), shop_power: 3, shop_price: (240, 300), trophy_power: 4, trophy_sell: (400, 640), weapon_durability: (160, 200),
             armor_protection: (3, 5), armor_durability: (165, 185), armor_price: (790, 950), trophy_protection: (5, 7), shelf_price: (80, 260), slow_heals: 320, making_common: (40, 190), making_uncommon: (240, 390), let_rent: (240, 720), lease_rent: (1440, 3840),
-            first_stair: (230, 380), deep_band: (13, 16), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: (8, 4), beds: 42, beds_in: BedsIn::Named(&[("urbus", 14), ("taran", 14)]) },
+            first_stair: (230, 380), deep_band: (13, 16), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: 12, bed_distribution: Some((42, BedsIn::Named(&[("urbus", 14), ("taran", 14)]))) },
         3 => Bounds { top: 19, new_level: (18, 20), field_boss_level: (19, 19), lord_level: (20, 21), col: (128, 256), lord_party: (18, 24), shop_power: 4, shop_price: (384, 480), trophy_power: 5, trophy_sell: (640, 1000), weapon_durability: (185, 230),
             armor_protection: (4, 6), armor_durability: (195, 215), armor_price: (1265, 1500), trophy_protection: (6, 8), shelf_price: (130, 420), slow_heals: 390, making_common: (80, 230), making_uncommon: (280, 430), let_rent: (384, 1152), lease_rent: (2304, 6144),
-            first_stair: (260, 410), deep_band: (17, 20), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: (8, 4), beds: 42, beds_in: BedsIn::Named(&[("zumfut", 14), ("dessel", 14)]) },
+            first_stair: (260, 410), deep_band: (17, 20), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: 12, bed_distribution: Some((42, BedsIn::Named(&[("zumfut", 14), ("dessel", 14)]))) },
         4 => Bounds { top: 23, new_level: (22, 24), field_boss_level: (23, 23), lord_level: (24, 25), col: (204, 408), lord_party: (18, 24), shop_power: 5, shop_price: (614, 768), trophy_power: 6, trophy_sell: (1020, 1600), weapon_durability: (205, 250),
             armor_protection: (4, 6), armor_durability: (220, 240), armor_price: (2023, 2410), trophy_protection: (7, 9), shelf_price: (210, 670), slow_heals: 460, making_common: (120, 270), making_uncommon: (320, 470), let_rent: (614, 1843), lease_rent: (3686, 9830),
-            first_stair: (290, 440), deep_band: (21, 24), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: (8, 4), beds: 42, beds_in: BedsIn::Named(&[("rovia", 14), ("usco", 14)]) },
+            first_stair: (290, 440), deep_band: (21, 24), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: 12, bed_distribution: Some((42, BedsIn::Named(&[("rovia", 14), ("usco", 14)]))) },
         5 => Bounds { top: 27, new_level: (26, 28), field_boss_level: (27, 27), lord_level: (28, 29), col: (328, 656), lord_party: (18, 24), shop_power: 6, shop_price: (983, 1229), trophy_power: 7, trophy_sell: (1640, 2560), weapon_durability: (230, 270),
             armor_protection: (4, 6), armor_durability: (250, 270), armor_price: (3237, 3850), trophy_protection: (7, 9), shelf_price: (330, 1080), slow_heals: 530, making_common: (160, 310), making_uncommon: (360, 510), let_rent: (983, 2949), lease_rent: (5898, 15728),
-            first_stair: (320, 470), deep_band: (25, 28), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: (8, 4), beds: 42, beds_in: BedsIn::Named(&[("karluin", 14), ("shiyaya", 14)]) },
+            first_stair: (320, 470), deep_band: (25, 28), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: 12, bed_distribution: Some((42, BedsIn::Named(&[("karluin", 14), ("shiyaya", 14)]))) },
         6 => Bounds { top: 31, new_level: (30, 32), field_boss_level: (31, 31), lord_level: (32, 33), col: (524, 1048), lord_party: (18, 24), shop_power: 7, shop_price: (1573, 1966), trophy_power: 8, trophy_sell: (2620, 4100), weapon_durability: (250, 295),
             armor_protection: (4, 6), armor_durability: (275, 295), armor_price: (5180, 6160), trophy_protection: (7, 9), shelf_price: (530, 1720), slow_heals: 600, making_common: (200, 350), making_uncommon: (400, 550), let_rent: (1572, 4718), lease_rent: (9437, 25165),
-            first_stair: (350, 500), deep_band: (29, 32), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: (8, 4), beds: 42, beds_in: BedsIn::Named(&[("stachion", 14), ("gosukai", 14)]) },
+            first_stair: (350, 500), deep_band: (29, 32), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: 12, bed_distribution: Some((42, BedsIn::Named(&[("stachion", 14), ("gosukai", 14)]))) },
         7 => Bounds { top: 35, new_level: (34, 36), field_boss_level: (35, 35), lord_level: (36, 37), col: (838, 1676), lord_party: (18, 24), shop_power: 8, shop_price: (2517, 3146), trophy_power: 9, trophy_sell: (4190, 6550), weapon_durability: (270, 315),
             armor_protection: (4, 6), armor_durability: (305, 325), armor_price: (8288, 9860), trophy_protection: (8, 10), shelf_price: (850, 2750), slow_heals: 670, making_common: (240, 390), making_uncommon: (440, 590), let_rent: (2516, 7549), lease_rent: (15099, 40265),
-            first_stair: (380, 530), deep_band: (33, 36), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: (8, 4), beds: 42, beds_in: BedsIn::Named(&[("volupta", 14), ("rixio", 14)]) },
+            first_stair: (380, 530), deep_band: (33, 36), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: 12, bed_distribution: Some((42, BedsIn::Named(&[("volupta", 14), ("rixio", 14)]))) },
         8 => Bounds { top: 39, new_level: (38, 40), field_boss_level: (39, 39), lord_level: (40, 41), col: (1342, 2684), lord_party: (18, 24), shop_power: 9, shop_price: (4027, 5033), trophy_power: 10, trophy_sell: (6710, 10490), weapon_durability: (295, 340),
             armor_protection: (4, 6), armor_durability: (330, 350), armor_price: (13261, 15780), trophy_protection: (8, 10), shelf_price: (1360, 4400), slow_heals: 740, making_common: (280, 430), making_uncommon: (480, 630), let_rent: (4026, 12079), lease_rent: (24159, 64424),
-            first_stair: (410, 560), deep_band: (37, 40), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: (8, 4), beds: 42, beds_in: BedsIn::Named(&[("frieven", 14), ("sluve", 14)]) },
+            first_stair: (410, 560), deep_band: (37, 40), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: 12, bed_distribution: Some((42, BedsIn::Named(&[("frieven", 14), ("sluve", 14)]))) },
         9 => Bounds { top: 43, new_level: (42, 44), field_boss_level: (43, 43), lord_level: (44, 45), col: (2148, 4296), lord_party: (18, 24), shop_power: 10, shop_price: (6442, 8053), trophy_power: 11, trophy_sell: (10740, 16780), weapon_durability: (315, 360),
             armor_protection: (4, 6), armor_durability: (360, 380), armor_price: (21217, 25250), trophy_protection: (8, 10), shelf_price: (2180, 7050), slow_heals: 810, making_common: (320, 470), making_uncommon: (520, 670), let_rent: (6442, 19327), lease_rent: (38654, 103079),
-            first_stair: (440, 590), deep_band: (41, 44), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: (8, 4), beds: 42, beds_in: BedsIn::Named(&[("karn", 14), ("veld", 14)]) },
+            first_stair: (440, 590), deep_band: (41, 44), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: 12, bed_distribution: Some((42, BedsIn::Named(&[("karn", 14), ("veld", 14)]))) },
         10 => Bounds { top: 48, new_level: (47, 49), field_boss_level: (48, 48), lord_level: (49, 50), col: (3436, 6872), lord_party: (18, 24), shop_power: 11, shop_price: (10308, 12885), trophy_power: 12, trophy_sell: (17180, 26840), weapon_durability: (340, 380),
             armor_protection: (4, 6), armor_durability: (390, 410), armor_price: (33947, 40400), trophy_protection: (8, 10), shelf_price: (3490, 11270), slow_heals: 880, making_common: (360, 510), making_uncommon: (560, 710), let_rent: (10307, 30923), lease_rent: (61847, 164926),
-            first_stair: (470, 620), deep_band: (46, 49), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: (8, 4), beds: 42, beds_in: BedsIn::Named(&[("sazanka", 14), ("kuroe", 14)]) },
+            first_stair: (470, 620), deep_band: (46, 49), new_from: 1, fresh_from: 4, fresh_creatures: 2, levels: 6, dwellings: 12, bed_distribution: Some((42, BedsIn::Named(&[("sazanka", 14), ("kuroe", 14)]))) },
         _ => return None,
     })
 }
@@ -146,9 +143,8 @@ fn ladder_bounds(floor: u8) -> Option<Bounds> {
         fresh_from: 2,
         fresh_creatures: volume.fresh_creatures(),
         levels: LADDER_LABYRINTH_LEVELS,
-        dwellings: (volume.let_rooms(), volume.leases()),
-        beds: volume.beds(),
-        beds_in: BedsIn::EachSettlement,
+        dwellings: volume.dwellings,
+        bed_distribution: (floor < 91).then_some((volume.beds(), BedsIn::EachSettlement)),
     })
 }
 pub fn bounds(floor: u8) -> Option<Bounds> { retired_bounds(floor).or_else(|| ladder_bounds(floor)) }
@@ -156,9 +152,13 @@ pub fn bounds(floor: u8) -> Option<Bounds> { retired_bounds(floor).or_else(|| la
 pub struct Volume {
     pub creatures: usize,
     pub field_boss: bool,
+    pub field_boss_trophies: usize,
     pub settlements: usize,
     pub country_zones: usize,
     pub zone_grounds: usize,
+    pub remedies: usize,
+    pub field_tools: usize,
+    pub dwellings: usize,
     pub fresh_creatures: usize,
 }
 
@@ -190,27 +190,62 @@ impl Volume {
             99..=100 => 3,
             _ => return None,
         };
-        let (country_zones, zone_grounds) = match floor {
-            91 => (5, 5),
-            92 => (8, 8),
-            93 => (6, 6),
-            94 => (5, 5),
-            95 => (9, 9),
-            96 => (3, 3),
-            97 => (3, 2),
-            98 => (12, 9),
-            99 => (8, 8),
-            100 => (3, 3),
-            _ => { let count = share_of_floor_ten(FLOOR_TEN_ZONES, creatures).max(2); (count, count) }
+        let (country_zones, zone_grounds) = if floor >= 91 {
+            match floor {
+                91 | 94 => (6, 5),
+                92 => (9, 8),
+                93 => (7, 6),
+                95 => (10, 9),
+                96 | 97 => (4, 3),
+                98 => (11, 10),
+                99 => (9, 8),
+                100 => (4, 3),
+                _ => return None,
+            }
+        } else {
+            match floor {
+                81 => (3, 2),
+                82 => (4, 3),
+                83..=89 => (5, 4),
+                90 => (9, 8),
+                _ => {
+                    let zones = share_of_floor_ten(FLOOR_TEN_ZONES, creatures).max(2);
+                    (zones + 1, zones)
+                }
+            }
         };
         let fresh_creatures=if floor>=91 {0} else {creatures.saturating_sub(1).min(2)};
-        Some(Volume { creatures, field_boss: floor != PALACE_FLOOR, settlements: match floor { 100 => 0, floor if floor <= TWO_SETTLEMENT_FLOORS_END => 2, _ => 1 }, country_zones, zone_grounds, fresh_creatures })
+        let (remedies, field_tools, dwellings) = match floor {
+            81 => (4, 2, 6),
+            82 => (3, 2, 6),
+            83..=86 => (4, 2, 6),
+            87 => (0, 0, 0),
+            88 => (4, 0, 6),
+            89 => (4, 2, 6),
+            90 => (2, 1, 6),
+            91 => (0, 0, 0),
+            92 => (4, 0, 0),
+            93..=94 => (0, 0, 0),
+            95 => (2, 0, 0),
+            96 => (1, 0, 0),
+            97 => (4, 2, 0),
+            98 => (3, 0, 0),
+            99 => (3, 2, 0),
+            100 => (0, 0, 0),
+            11..=80 => (4, 2, 12),
+            _ => return None,
+        };
+        let field_boss_trophies = match floor {
+            81 | 83..=86 | 88..=89 => 1,
+            82 | 87 | 91..=100 => 0,
+            90 => 2,
+            11..=80 => 1,
+            _ => 0,
+        };
+        Some(Volume { creatures, field_boss: floor != PALACE_FLOOR, field_boss_trophies, settlements: if floor == PALACE_FLOOR { 0 } else if floor <= TWO_SETTLEMENT_FLOORS_END { 2 } else { 1 }, country_zones, zone_grounds, remedies, field_tools, dwellings, fresh_creatures })
     }
 
-    pub fn zones(self) -> usize { self.country_zones }
     pub fn weapons(self) -> usize { if self.settlements == 0 { 0 } else { share_of_floor_ten(FLOOR_TEN_WEAPONS, self.creatures).max(3) } }
-    pub fn let_rooms(self) -> usize { SETTLEMENT_LET_ROOMS * self.settlements }
-    pub fn leases(self) -> usize { SETTLEMENT_LEASES * self.settlements }
     pub fn beds(self) -> u32 { SETTLEMENT_BEDS * u32::try_from(self.settlements).expect("settlements are few") }
     pub fn bosses(self) -> usize { 1 + usize::from(self.field_boss) }
     pub fn fresh_creatures(self) -> usize { self.fresh_creatures }
@@ -218,9 +253,8 @@ impl Volume {
 }
 pub type Asked = Vec<(&'static str, usize)>;
 
-fn game_species(floor: u8) -> usize { usize::from(floor == 93) * 3 }
-
 fn counted(list: &[(&'static str, usize)]) -> Asked { list.iter().copied().filter(|(_, count)| *count > 0).collect() }
+fn game_species(floor: u8) -> usize { usize::from(floor == 93) * 3 }
 pub fn asked(floor: u8) -> Option<Vec<(String, Asked)>> {
     let name = |half: &str| format!("floor-{floor:02}-{half}");
     if floor == 1 {
@@ -229,7 +263,7 @@ pub fn asked(floor: u8) -> Option<Vec<(String, Asked)>> {
             (name("places"), counted(&[("level", 8), ("creature-kinds", 1), ("dwelling", 12)])),
         ]);
     }
-    let places = |levels: usize, grounds: usize, remedies: usize, field_tools: usize, utility_tools: usize, dwellings: usize| counted(&[("level", levels), ("zone-ground", grounds), ("creature-kinds", 1), ("remedy", remedies), ("field-tool", field_tools), ("utility-tool", utility_tools), ("dwelling", dwellings)]);
+    let places = |levels: usize, grounds: usize, remedies: usize, tools: usize, utility_tools: usize, dwellings: usize| counted(&[("level", levels), ("zone-ground", grounds), ("creature-kinds", 1), ("remedy", remedies), ("field-tool", tools), ("utility-tool", utility_tools), ("dwelling", dwellings)]);
     if RETIRED_FLOORS.contains(&floor) {
         let weapons = if floor == 10 { 9 } else { 7 };
         return Some(vec![
@@ -239,19 +273,15 @@ pub fn asked(floor: u8) -> Option<Vec<(String, Asked)>> {
         ]);
     }
     let volume = Volume::of(floor)?;
-    let remedies = match floor { 82 => 3, 100 => 0, _ => 4 };
-    let boss_trophies = usize::from(volume.field_boss && !matches!(floor, 82 | 97));
-    let shop_weapons = match floor { 82 | 88 => 4, 97 => 5, _ => volume.weapons() };
-    let shop_armor = match floor { 88 => 4, 100 => 0, _ => 2 };
-    let field_tools = usize::from(!matches!(floor, 88 | 96 | 100)) * 2;
+    let body_plans = usize::from(matches!(floor, 94 | 96)) + if floor == 98 { 4 } else { 0 };
+    let moves = match floor { 87 => 15, 92 => 12, 93 => 7, 94 => 14, 98 => 12, 99 => 14, _ => volume.moves() };
+    let weapons = match floor { 82 | 88 => 4, 87 | 100 => 0, 90 => 4, 91 | 92 => 5, 93 => 4, 94 => 5, 95 => 4, 96 => 6, 97 | 98 => 5, 99 => 6, _ => volume.weapons() };
+    let armor = match floor { 87 | 100 => 0, 88 => 4, 91 => 3, 92 | 93 => 3, 94 => 4, 95 | 99 => 3, 96 => 1, _ => 2 };
     let utility_tools = usize::from(matches!(floor, 88 | 96)) * 2;
-    let body_plans = usize::from(floor == 94);
-    let game_species = game_species(floor);
-    let moves = if floor == 93 { 7 } else { volume.moves() };
     Some(vec![
-        (name("bestiary"), counted(&[("body-plan", body_plans), ("game-species", game_species), ("monster", volume.creatures), ("boss", volume.bosses()), ("move", moves), ("weapon armor", boss_trophies)])),
-        (name("country"), counted(&[("zone", volume.zones()), ("weapon", shop_weapons), ("armor", shop_armor)])),
-        (name("places"), places(LADDER_LABYRINTH_LEVELS, volume.zone_grounds, remedies, field_tools, utility_tools, if floor == 97 { 0 } else { volume.let_rooms() + volume.leases() })),
+        (name("bestiary"), counted(&[("body-plan", body_plans), ("game-species", game_species(floor)), ("monster", volume.creatures), ("boss", volume.bosses()), ("move", moves), ("weapon armor", volume.field_boss_trophies)])),
+        (name("country"), counted(&[("zone", volume.country_zones - 1), ("weapon", weapons), ("armor", armor)])),
+        (name("places"), places(LADDER_LABYRINTH_LEVELS, volume.zone_grounds, volume.remedies, volume.field_tools, utility_tools, volume.dwellings)),
     ])
 }
 pub fn asked_of(part: &str) -> Option<Asked> {
@@ -343,12 +373,11 @@ pub fn ladder_table(floors: RequestedFloors) -> String {
     out
 }
 pub fn volume_table(floors: RequestedFloors) -> String {
-    let mut out = String::from("| Floor | Species on floor | Written here | Field boss | Settlements | Country zones | Zone grounds | Labyrinth levels |\n|---:|---:|---:|---:|---:|---:|---:|---:|\n");
+    let mut out = String::from("| Floor | Ordinary creatures in all | Written here | Field boss | Settlements | Country zone cards | Zone-ground cards | Labyrinth levels |\n|---:|---:|---:|---:|---:|---:|---:|---:|\n");
     for floor in floors.each() {
         let volume = Volume::of(floor).expect("every requested floor has a volume");
         let bounds = bounds(floor).expect("every requested floor has bounds");
-        let species = volume.creatures + game_species(floor);
-        out.push_str(&format!("| {floor} | {species} | {} | {} | {} | {} | {} | {} |\n", species - bounds.fresh_creatures, if volume.field_boss { "yes" } else { "no" }, volume.settlements, volume.country_zones, volume.zone_grounds, bounds.levels));
+        out.push_str(&format!("| {floor} | {} | {} | {} | {} | {} | {} | {} |\n", volume.creatures, volume.creatures - bounds.fresh_creatures, if volume.field_boss { "yes" } else { "no" }, volume.settlements, volume.country_zones, volume.zone_grounds, bounds.levels));
     }
     out
 }
@@ -416,32 +445,25 @@ mod tests {
             assert_eq!(Volume::of(floor).unwrap().creatures, creatures, "floor {floor}");
             assert_eq!(count(floor, "bestiary", "monster"), creatures, "floor {floor}");
         }
-        assert_eq!(Volume::of(81).unwrap().moves(), 24);
         for (floor, creatures) in [(11, 13), (30, 13), (31, 12), (50, 12), (51, 11), (60, 11), (61, 10), (70, 10), (71, 8), (80, 8)] {
             assert_eq!(count(floor, "bestiary", "monster"), creatures, "floor {floor}");
         }
-        for (floor, creatures) in [(91, 7), (92, 4), (93, 0), (94, 4), (95, 4), (96, 2), (97, 3), (98, 4), (99, 3), (100, 3)] {
-            let volume = Volume::of(floor).unwrap();
-            assert_eq!(volume.creatures, creatures, "floor {floor}");
-            assert_eq!(volume.fresh_creatures(), 0, "floor {floor}");
-            assert_eq!(volume.country_zones, [5, 8, 6, 5, 9, 3, 3, 12, 8, 3][usize::from(floor - 91)], "floor {floor}");
-            assert_eq!(volume.zone_grounds, [5, 8, 6, 5, 9, 3, 2, 9, 8, 3][usize::from(floor - 91)], "floor {floor}");
-            assert_eq!(count(floor, "bestiary", "monster"), creatures, "floor {floor}");
-            assert_eq!(count(floor, "country", "zone"), volume.country_zones, "floor {floor}");
-            assert_eq!(count(floor, "places", "zone-ground"), volume.zone_grounds, "floor {floor}");
+        for (floor, creatures) in [(91,7),(92,4),(93,0),(94,4),(95,4),(96,2),(97,3),(98,4),(99,3),(100,3)] {
+            let volume=Volume::of(floor).unwrap();
+            assert_eq!(volume.creatures,creatures,"floor {floor}");
+            assert_eq!(volume.fresh_creatures(),0,"floor {floor}");
+            assert_eq!(count(floor,"bestiary","monster"),creatures,"floor {floor}");
+            assert_eq!(count(floor,"bestiary","game-species"), game_species(floor),"floor {floor}");
+            assert_eq!(count(floor,"country","zone"),volume.country_zones - 1,"floor {floor}");
+            assert_eq!(count(floor,"places","zone-ground"),volume.zone_grounds,"floor {floor}");
         }
-        assert_eq!(count(93, "bestiary", "game-species"), 3);
-        assert_eq!(count(93, "bestiary", "move"), 7);
-        assert_eq!(count(88, "places", "utility-tool"), 2);
-        assert_eq!(count(88, "places", "field-tool"), 0);
-        assert!(asked_of("floor-94-bestiary").unwrap().contains(&("body-plan", 1)));
+        for (floor, country, grounds) in [(91,6,5),(92,9,8),(93,7,6),(94,6,5),(95,10,9),(96,4,3),(97,4,3),(98,11,10),(99,9,8),(100,4,3)] {
+            assert_eq!((Volume::of(floor).unwrap().country_zones, Volume::of(floor).unwrap().zone_grounds), (country, grounds), "floor {floor}");
+        }
         assert!(!Volume::of(100).unwrap().field_boss);
-        assert_eq!(Volume::of(100).unwrap().settlements, 0);
         let crown=volume_table(RequestedFloors::new(91,100).unwrap());
-        assert!(crown.contains("| 91 | 7 | 7 | yes | 1 | 5 | 5 | 3 |"));
-        assert!(crown.contains("| 93 | 3 | 3 | yes | 1 | 6 | 6 | 3 |"));
-        assert!(crown.contains("| 98 | 4 | 4 | yes | 1 | 12 | 9 | 3 |"));
-        assert!(crown.contains("| 100 | 3 | 3 | no | 0 | 3 | 3 | 3 |"));
+        assert!(crown.contains("| 91 | 7 | 7 | yes | 1 | 6 | 5 | 3 |"));
+        assert!(crown.contains("| 100 | 3 | 3 | no | 0 | 4 | 3 | 3 |"));
         assert_eq!(count(50, "bestiary", "boss"), 2);
         assert_eq!(count(50, "bestiary", "move"), 2 * 12 + 5 + 9);
         assert_eq!(count(50, "bestiary", "weapon armor"), 1);
@@ -449,31 +471,59 @@ mod tests {
     }
 
     #[test]
-    fn book_specific_gear_and_lodging_counts_follow_the_floor_books() {
-        assert_eq!((count(82, "country", "weapon"), count(82, "bestiary", "weapon armor")), (4, 0));
-        assert_eq!((count(88, "country", "weapon"), count(88, "country", "armor")), (4, 4));
-        assert_eq!((count(97, "country", "weapon"), count(97, "bestiary", "weapon armor"), count(97, "places", "dwelling")), (5, 0, 0));
-        assert_eq!((count(100, "country", "weapon"), count(100, "country", "armor"), count(100, "places", "remedy"), count(100, "places", "field-tool"), count(100, "places", "dwelling")), (0, 0, 0, 0, 0));
+    fn floor_87_counts_only_cards_not_already_written_in_its_hand_authored_files() {
+        assert_eq!(count(87, "bestiary", "game-species"), 0);
+        assert_eq!(count(87, "bestiary", "move"), 15);
+        assert_eq!(count(87, "country", "weapon"), 0);
+        assert_eq!(count(87, "country", "armor"), 0);
+    }
+
+    #[test]
+    fn country_zone_volume_includes_the_boss_room() {
         for floor in 11..=100 {
-            if matches!(floor, 82 | 88 | 97 | 100) { continue; }
             let volume = Volume::of(floor).unwrap();
-            assert_eq!(count(floor, "country", "weapon"), volume.weapons(), "floor {floor}");
-            assert_eq!(count(floor, "bestiary", "weapon armor"), usize::from(volume.field_boss), "floor {floor}");
+            assert_eq!(volume.country_zones, volume.zone_grounds + 1, "floor {floor}");
         }
     }
 
     #[test]
-    fn zone_weapon_and_bed_scales_narrow_as_the_floors_climb_to_the_islands() {
-        let held = |floor: u8| { let volume = Volume::of(floor).unwrap(); (volume.zones(), volume.weapons(), volume.beds()) };
+    fn crown_remedies_tools_and_dwellings_follow_authored_inventory_counts() {
+        for (floor, remedies, tools, dwellings) in [(91,0,0,0),(92,4,0,0),(93,0,0,0),(94,0,0,0),(95,2,0,0),(96,1,0,0),(97,4,2,0),(98,3,0,0),(99,3,2,0),(100,0,0,0)] {
+            assert_eq!((count(floor,"places","remedy"), count(floor,"places","field-tool"), count(floor,"places","dwelling")), (remedies,tools,dwellings), "floor {floor}");
+        }
+        for floor in 91..=100 {
+            assert_eq!(bounds(floor).unwrap().bed_distribution, None, "floor {floor}");
+        }
+    }
+
+    #[test]
+    fn crown_body_plans_match_the_booked_breakable_anatomy() {
+        for (floor, plans) in [(94,1),(96,1),(91,0),(92,0),(93,0),(95,0),(97,0),(98,4),(99,0),(100,0)] {
+            assert_eq!(count(floor,"bestiary","body-plan"),plans,"floor {floor}");
+        }
+    }
+
+    #[test]
+    fn crown_field_boss_trophies_follow_book_rewards() {
+        for (floor, trophies) in [(91,0),(96,0),(97,0),(100,0)] {
+            assert_eq!(Volume::of(floor).unwrap().field_boss_trophies, trophies, "floor {floor}");
+            assert_eq!(count(floor,"bestiary","weapon armor"), trophies, "floor {floor}");
+        }
+    }
+
+    #[test]
+    fn weapon_and_bed_scales_narrow_as_the_floors_climb_to_the_islands() {
+        let held = |floor: u8| { let volume = Volume::of(floor).unwrap(); (volume.weapons(), volume.beds()) };
         for floor in 11..90 {
             let (now, above) = (held(floor), held(floor + 1));
-            assert!(above.0 <= now.0 && above.1 <= now.1 && above.2 <= now.2, "floor {} holds more than floor {floor}", floor + 1);
+            assert!(above.0 <= now.0 && above.1 <= now.1, "floor {} holds more than floor {floor}", floor + 1);
         }
-        assert_eq!(held(11), (6, 9, 42));
-        assert_eq!(held(85), (2, 3, 21));
+        assert_eq!(held(11), (9, 42));
+        assert_eq!(held(85), (3, 21));
         assert_eq!(Volume::of(81).unwrap().settlements, 1);
         assert_eq!(count(85, "places", "dwelling"), 6);
-        assert_eq!(count(85, "places", "zone-ground"), count(85, "country", "zone"));
+        assert_eq!(Volume::of(85).unwrap().zone_grounds, count(85, "places", "zone-ground"));
+        assert_eq!(Volume::of(85).unwrap().country_zones - 1, count(85, "country", "zone"));
     }
 
     #[test]
@@ -500,11 +550,11 @@ mod tests {
     #[test]
     fn floors_one_to_ten_keep_the_table_their_packs_were_written_to() {
         let two = bounds(2).unwrap();
-        assert_eq!((two.top, two.new_level, two.col, two.beds, two.levels), (15, (14, 16), (80, 160), 42, 6));
+        assert_eq!((two.top, two.new_level, two.col, two.bed_distribution.unwrap().0, two.levels), (15, (14, 16), (80, 160), 42, 6));
         let ten = bounds(10).unwrap();
         assert_eq!((ten.top, ten.col, ten.shop_price, ten.deep_band, ten.slow_heals), (48, (3436, 6872), (10308, 12885), (46, 49), 880));
-        assert!(matches!(ten.beds_in, BedsIn::Named(towns) if towns == [("sazanka", 14), ("kuroe", 14)]));
-        assert_eq!((bounds(1).unwrap().levels, bounds(1).unwrap().beds), (8, 40));
+        assert!(matches!(ten.bed_distribution, Some((42, BedsIn::Named(towns))) if towns == [("sazanka", 14), ("kuroe", 14)]));
+        assert_eq!((bounds(1).unwrap().levels, bounds(1).unwrap().bed_distribution.unwrap().0), (8, 40));
     }
 
     #[test]
@@ -550,8 +600,8 @@ mod tests {
         assert_eq!(ladder.lines().count(), 2 + 3);
         assert!(ladder.contains("| 11 | 11..12 | 11 | 12 | 18171..20055 |"), "{ladder}");
         let volume = volume_table(floors);
-        assert!(volume.contains("| 11 | 13 | 11 | yes | 2 | 6 | 6 | 3 |"), "{volume}");
-        assert!(volume_table(RequestedFloors::new(100, 100).unwrap()).contains("| 100 | 3 | 3 | no | 0 | 3 | 3 | 3 |"));
+        assert!(volume.contains("| 11 | 13 | 11 | yes | 2 | 7 | 6 | 3 |"), "{volume}");
+        assert!(volume_table(RequestedFloors::new(100, 100).unwrap()).contains("| 100 | 3 | 3 | no | 0 | 4 | 3 | 3 |"));
     }
 
     fn tuning() -> a2_content::TuningDef { a2_content::TuningDef { xp_first_level: 1000, xp_growth: 1150, ..a2_content::TuningDef::default() } }

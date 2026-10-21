@@ -63,14 +63,15 @@ pub(crate) enum Way {
     Door,
     /// The way on from the level of this order, counted from 1: to the next level, or from the last to the boss room.
     Stair,
+    External,
 }
 
 /// What the way between two zones is to a labyrinth of these levels, if it touches one.
-pub(crate) fn way(levels: &[&LevelCard], a: &str, b: &str) -> Option<Way> {
+pub(crate) fn way(levels: &[&LevelCard], a: &str, b: &str, barred: bool) -> Option<Way> {
     let at = |id: &str| levels.iter().position(|level| level.id == id);
     match (at(a), at(b)) {
         (Some(_), Some(_)) => Some(Way::Stair),
-        (Some(level), None) | (None, Some(level)) => Some(if level == 0 { Way::Door } else { Way::Stair }),
+        (Some(level), None) | (None, Some(level)) => Some(if barred { Way::External } else if level == 0 { Way::Door } else { Way::Stair }),
         (None, None) => None,
     }
 }
@@ -105,6 +106,7 @@ fn ability(kind: &str) -> Option<&'static str> {
 /// often than larger ones of the same creature, and a group a card makes larger than the
 /// world meets is met at the world's largest.
 pub(crate) fn groups(out: &mut String, name: &str, encounters: &[Encounter], called: impl Fn(&str) -> String, notes: &mut Vec<String>) {
+    if encounters.is_empty() { return; }
     let _ = writeln!(out, "encounter-table {name:?} {{");
     for encounter in encounters {
         let largest = crate::frontier_scale::LARGEST_GROUP;
@@ -166,11 +168,8 @@ fn labyrinth<'a>(writer: &mut Writer<'a, '_>, rewrites: &Rewrites<'a>, number: u
             None => writer.importer.notes.push(format!("floor {number}: no way the tree declares leads into {first_name}; the labyrinth names a door that has to be written")),
         }
         for level in levels.iter().filter(|level| whole || !known(&level.id)) {
-            let wild = !level.encounters.is_empty();
-            let (pool,respawn) = if wild {(24,6)} else {(0,0)};
-            let _ = writeln!(out, "// {}\nlocation {:?} {{\n    kind \"labyrinth\"\n    safe #false\n    level-min {}\n    level-max {}\n    inn-price 0\n    encounters-per-hour {}\n    spawn-pool {pool}\n    respawn-per-hour {respawn}", level.describe, level.name, level.level_min, level.level_max, level.encounters_per_hour);
-            if wild {let _ = writeln!(out, "    encounter-table {:?}", level.name);}
-            let _ = writeln!(out, "}}\n");
+            let spawn = if level.encounters.is_empty() { "    spawn-pool 0\n    respawn-per-hour 0\n".to_owned() } else { format!("    spawn-pool 24\n    respawn-per-hour 6\n    encounter-table {:?}\n", level.name) };
+            let _ = writeln!(out, "// {}\nlocation {:?} {{\n    kind \"labyrinth\"\n    safe #false\n    level-min {}\n    level-max {}\n    inn-price 0\n    encounters-per-hour {}\n{spawn}}}\n", level.describe, level.name, level.level_min, level.level_max, level.encounters_per_hour);
         }
         for (order, level) in levels.iter().enumerate() {
             let here = called(writer, &level.id);
@@ -369,6 +368,48 @@ mod tests {
         let making = preview.files.iter().find(|file| file.path == "floors/11/making.kdl").unwrap();
         assert!(making.text.contains("recipe \"test-remedy\""), "{}", making.text);
         let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+    }
+
+    #[test]
+    fn empty_encounters_do_not_write_an_empty_table() {
+        let mut out=String::new();let mut notes=Vec::new();
+        super::groups(&mut out,"quiet-level",&[],|id|id.to_owned(),&mut notes);
+        assert!(out.is_empty());
+        assert!(notes.is_empty());
+    }
+
+    #[test]
+    fn floor_98_import_writes_the_tiger_gate_on_the_winch_loft_route() {
+        let root = crate::import::tests::root();
+        let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&[root.join("content/cards/pack-98")]).unwrap() else { panic!("floor 98 is a frontier pack") };
+        let imported = crate::import::into(&root.join("content"), &parts, &frontier, &[], true).unwrap().0;
+        let world = imported.files.iter().find(|file| file.path == "floors/98/world.kdl").unwrap();
+        assert!(world.text.contains("    from \"Winch Loft\"\n    to \"Keeper's Gallery\"\n    minutes 30\n    hidden #false\n    encounter-rate 0\n    barred-by \"The Gallery Tiger\""), "{}", world.text);
+    }
+
+    #[test]
+    fn floor_90_import_keeps_the_tower_and_its_first_room_distinct() {
+        let root = crate::import::tests::root();
+        let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&[root.join("content/cards/pack-90")]).unwrap() else { panic!("floor 90 is a frontier pack") };
+        let imported = crate::import::into(&root.join("content"), &parts, &frontier, &[], true).unwrap().0;
+        let world = imported.files.iter().find(|file| file.path == "floors/90/world.kdl").unwrap();
+        let labyrinth = imported.files.iter().find(|file| file.path == "floors/90/labyrinth.kdl").unwrap();
+        assert!(world.text.contains("location \"The Last Ridge\""));
+        assert!(world.text.contains("edge \"floor-90-labyrinth-door\" {\n    from \"The Last Ridge\"\n    to \"The Whistling Hall\"\n    minutes 15"));
+        assert!(labyrinth.text.contains("labyrinth \"The Whistling Hall\""));
+        assert_eq!(labyrinth.text.matches("ground \"The Whistling Hall\"").count(), 1);
+    }
+
+    #[test]
+    fn floor_93_import_writes_card_equipment_to_gear() {
+        let root = crate::import::tests::root();
+        let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&[root.join("content/cards/pack-93")]).unwrap() else { panic!("floor 93 is a frontier pack") };
+        let imported = crate::import::into(&root.join("content"), &parts, &frontier, &[], true).unwrap().0;
+        let gear = imported.files.iter().find(|file| file.path == "floors/93/gear.kdl").unwrap();
+        assert!(gear.text.contains("item \"Pale-Bill\""));
+        assert!(gear.text.contains("equipment \"pale-bill\""));
+        assert!(!gear.text.contains("Steam Cress Soup"));
+        assert!(!imported.files.iter().any(|file| file.path == "floors/93/items.kdl"));
     }
 
     fn packs() -> (Vec<crate::cards::PackPart>, Vec<crate::frontier::Part>) {

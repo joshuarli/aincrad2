@@ -7,7 +7,6 @@ world {
         col-min 1267885
         col-max 1321000
         drop "Cage Leopard Fur" chance=580 quantity=1
-        drop "Cage Leopard's Claw" chance=300 quantity=1
     }
 }
 
@@ -51,7 +50,7 @@ battle {
     }
 
     // Count the hollows in a den's worn loop and watch the corner bar; a leopard strikes only when its pace brings it there. Breaking its foreclaws takes the rake away.
-    species "cage-leopard" body="tailed-quadruped" doctrine="harry" bulk=820 tags="beast quadruped tailed-quadruped skirmisher" mirrors-monster="Cage Leopard" {
+    species "cage-leopard" body="floor-98-cat" doctrine="harry" bulk=820 tags="beast quadruped floor-98-cat skirmisher" mirrors-monster="Cage Leopard" {
         attribute "might" 14
         attribute "agility" 18
         attribute "endurance" 13

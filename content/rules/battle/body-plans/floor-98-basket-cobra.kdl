@@ -1,0 +1,25 @@
+pack "battle"
+
+// Imported from content cards.
+
+// The cobra's hood is a breakable part set on its head.
+body-plan "floor-98-basket-cobra" engage=2 {
+    part "body" weight=45 integrity=140 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "neck" parent="body" weight=8 integrity=45 tags="limb" vital-share=700 {
+    }
+    part "head" source=0 parent="neck" weight=10 integrity=55 tags="vital head sense" severable=#true vital-share=1300 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "hood" parent="head" weight=5 integrity=28 tags="" severable=#true vital-share=100 {
+    }
+    part "tail" parent="body" weight=24 integrity=70 tags="tail limb" severable=#true vital-share=350 {
+        capacity "mobility" 1000
+        capacity "balance" 1000
+        slot "tail"
+    }
+}

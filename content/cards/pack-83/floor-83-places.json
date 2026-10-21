@@ -512,6 +512,24 @@
       "furnish_slots": 6,
       "describe": "A house with a front to the Bank Walk, where oil and skins are weighed out, a kitchen under a turf hood, a larder cut into the dry peat, a rack for curing skins and a counter in the inland window.",
       "drawback": "The room smells of rendered fat from the first cold week to the last, and the larder takes the smell of oil."
+    },
+    {
+      "note": "Steam hangs over the black water, and dense cabbage crowds the soft edge of the never-freezing pool.",
+      "zone": "warm-tarn",
+      "ground": [
+        "deep-water",
+        "loose-footing"
+      ],
+      "card": "zone-ground"
+    },
+    {
+      "note": "The cleft narrows behind the Wet Wall, with old bones underfoot and tussock growing over the oldest heaps.",
+      "zone": "bone-gully",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "card": "zone-ground"
     }
   ]
 }

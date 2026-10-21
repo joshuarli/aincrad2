@@ -7,9 +7,8 @@ shelf "mew-loft-apothecary" {
     stock "Stonecrop Burn Dressing" price=276020
     stock "Honey-Gauze" price=330225
     stock "Mustard Chest Plaster" price=276020
-    stock "Lead-Clear Steep" price=389504
-    stock "Swing-Cord" price=990675
-    stock "Cadge-Pole Tool" price=792540
+    stock "Swing-Cord" price=660450
+    stock "Cadge-Pole Tool" price=660450
 }
 
 shelf "mew-loft-armorer" {

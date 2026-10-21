@@ -98,7 +98,8 @@
         "boldness": 700,
         "retreat_below": 0,
         "focus": "threat",
-        "notes": "Leaves a party alone unless a hand reaches for a nest; then closes around that fighter and returns to the wall when the hand is withdrawn."
+        "notes": "Leaves a party alone unless a hand reaches for a nest; then closes around that fighter and returns to the wall when the hand is withdrawn.",
+        "trigger": "interaction"
       },
       "group_min": 1,
       "group_max": 1,
@@ -699,7 +700,8 @@
           "bell-frog-leap-to-the-ledge",
           "bell-frog-swell-and-call",
           "bell-frog-croak-at-the-wall",
-          "bell-frog-turning-jaw"
+          "bell-frog-turning-jaw",
+          "bell-frog-far-wall-return"
         ],
         "behavior": {
           "doctrine": "lurk",
@@ -760,7 +762,7 @@
         "phase": 2,
         "believed": "The Second Frog",
         "moves": [
-          "bell-frog-croak-at-the-wall"
+          "bell-frog-far-wall-return"
         ]
       },
       "reward": "bell-frog-s-bell",
@@ -955,7 +957,7 @@
         ],
         "level": 94,
         "role": "field-boss",
-        "body": "insect",
+        "body": "centipede",
         "bulk": 12000,
         "attributes": {
           "might": 19,
@@ -987,7 +989,8 @@
           "roof-centipede-reach-from-the-roof",
           "roof-centipede-descend-the-wall",
           "roof-centipede-hooked-fall",
-          "roof-centipede-forelegs-rake"
+          "roof-centipede-forelegs-rake",
+          "roof-centipede-flying-prey-swoop"
         ],
         "behavior": {
           "doctrine": "stalk",
@@ -1065,13 +1068,112 @@
         "phase": 2,
         "believed": "The Still Roof",
         "moves": [
-          "roof-centipede-hooked-fall",
-          "roof-centipede-forelegs-rake"
+          "roof-centipede-flying-prey-swoop"
         ]
       },
       "reward": "roof-centipede-s-hook",
       "recommended_party": 18,
       "recommended_level": 94
+    },
+    {
+      "card": "move",
+      "id": "bell-frog-far-wall-return",
+      "name": "the call returned from the far wall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 8,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bell-frog-throat-rises",
+          "looks_like": "the throat rising to the breadth of a bell",
+          "specificity": 2
+        },
+        {
+          "at": 9,
+          "cue": "bell-frog-low-note",
+          "looks_like": "a low note thrown into the Doline",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "bell-frog-swell-and-call",
+      "verbs": [
+        "struck",
+        "hit",
+        "caught"
+      ],
+      "description": "The far wall is mistaken for a second frog answering the bell, though the sound is the first call returning."
+    },
+    {
+      "card": "move",
+      "id": "roof-centipede-flying-prey-swoop",
+      "name": "the reach mistaken for a hunt of flying prey",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 8,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "roof-centipede-front-legs-release",
+          "looks_like": "the front legs letting go of the stone",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "roof-centipede-body-crawls-down",
+          "looks_like": "the length of its body crawling down after the climber",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "roof-centipede-descend-the-wall",
+      "verbs": [
+        "struck",
+        "hit",
+        "caught"
+      ],
+      "description": "The Wall reach down to a climber is told as a dive for flying prey, leaving the peg climber careless."
     }
   ]
 }

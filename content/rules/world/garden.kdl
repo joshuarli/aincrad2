@@ -48,11 +48,6 @@ soil "loam" {
     grade 1
     holds 1
 }
-soil "peat" {
-    yield 1100
-    grade 1
-    holds 2
-}
 soil "clay" {
     yield 1000
     grade 0
@@ -67,6 +62,11 @@ soil "stony" {
     yield 700
     grade -1
     holds 0
+}
+soil "peat" {
+    yield 1100
+    grade 1
+    holds 2
 }
 
 verb "garden" {

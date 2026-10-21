@@ -100,6 +100,12 @@ ground "The Stone Nests" {
     note "The side gallery behind the First Basin is lined with hard flowstone blisters where no living swiftlet nests."
 }
 
+ground "The Pearl Pools" {
+    is "narrow"
+    is "slick"
+    note "Rimstone steps descend across a ford between hand-deep basins; wet sand and growing stones fill each hollow."
+}
+
 ground "The Pegged Wall" {
     is "narrow"
     is "heights"

@@ -9,42 +9,8 @@ world {
     }
 
     remedy "Wax Hand Salve" {
-        kind "bandage"
-        condition "dressed"
-    }
-
-    item "Ice-House Broth" {
-        rarity "common"
-        kind "consumable"
-        buy-price 280000
-        sell-price 70000
-    }
-
-    remedy "Ice-House Broth" {
-        kind "slow-draught"
-        heals 4200
-    }
-
-    item "Pond Rush Antidote" {
-        rarity "common"
-        kind "consumable"
-        buy-price 300000
-        sell-price 75000
-    }
-
-    remedy "Pond Rush Antidote" {
-        kind "antidote"
-    }
-
-    item "Vault Moss Tonic" {
-        rarity "common"
-        kind "consumable"
-        buy-price 320000
-        sell-price 80000
-    }
-
-    remedy "Vault Moss Tonic" {
-        kind "tonic"
+        kind "salve"
+        condition "salved"
     }
 
     item "Ice-House Ice Hook" {
@@ -61,10 +27,4 @@ world {
         sell-price 70000
     }
 
-}
-battle {
-    item "wax-hand-salve" ability="bind-wound" mirrors-item="Wax Hand Salve"
-    item "ice-house-broth" ability="drink-slow-draught" mirrors-item="Ice-House Broth"
-    item "pond-rush-antidote" ability="drink-antidote" mirrors-item="Pond Rush Antidote"
-    item "vault-moss-tonic" ability="drink-tonic" mirrors-item="Vault Moss Tonic"
 }

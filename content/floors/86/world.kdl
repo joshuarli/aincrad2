@@ -40,6 +40,32 @@ location "The Hold" {
     respawn-per-hour 0
 }
 
+// At the Swell's foot beside the Cleft, a grike breathes cold even in the day's heat. The hamlet cut a hole in its wall to keep hares and fish there; the air carries the smell of wet stone.
+location "The Cold Grike" {
+    kind "field"
+    safe #false
+    level-min 93
+    level-max 94
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A fallen bristlecone lies in the Silver Ground with its heart against the stone and a white-rock plinth a thumb above the pavement. The first Reader counted its rings; later Readers measure every fallen trunk against it.
+location "The Master Trunk" {
+    kind "field"
+    safe #false
+    level-min 93
+    level-max 94
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
 edge "floor-86-route-0" {
     from "The Silver Ground"
     to "The Wet Rim"
@@ -57,6 +83,14 @@ edge "floor-86-route-1" {
 }
 
 edge "floor-86-route-2" {
+    from "The Cold Grike"
+    to "The Wet Rim"
+    minutes 25
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-86-route-3" {
     from "Drywood"
     to "The Silver Ground"
     minutes 30
@@ -72,13 +106,19 @@ edge "floor-86-labyrinth-door" {
     encounter-rate 0
 }
 
+edge "floor-86-route-4" {
+    from "The Master Trunk"
+    to "The Silver Ground"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
 encounter-table "The Wet Rim" {
-    group "Grike Root" count=1 weight=55
-    group "Cache Raven" count=1 weight=45
+    group "Grike Root" count=1 weight=100
 }
 
 encounter-table "The Silver Ground" {
-    group "Grike Root" count=1 weight=46
-    group "Cache Raven" count=1 weight=54
+    group "Cache Raven" count=1 weight=100
 }
 

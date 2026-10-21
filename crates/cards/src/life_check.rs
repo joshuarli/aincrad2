@@ -1418,7 +1418,7 @@ mod tests {
             ("\"rent_weekly\": 420", "\"rent_weekly\": 4200", "floor-01 / dwelling the-dairy-loft: rent 4200 is outside 150..=450 for a let room of its floor"),
             ("\"rent_weekly\": 160", "\"rent_weekly\": 16", "floor-01: 4 let rooms nearly free, under the scale of rents where the request asks 1"),
             ("\"price\": 140, \"named\": false", "\"price\": 70000, \"named\": false", "price 70000 is more than 65535, the most the world holds a thing's price to be"),
-            ("\"id\": \"hollow-root-cache\", \"floor\": 1, \"zone\": \"hidden-hollow\"", "\"id\": \"hollow-root-cache\", \"floor\": 1, \"zone\": \"tolbana\"", "floor-01 / chest hollow-root-cache: zone `tolbana` is not a labyrinth or a hidden place"),
+            ("\"id\": \"hollow-root-cache\", \"floor\": 1, \"zone\": \"hidden-hollow\"", "\"id\": \"hollow-root-cache\", \"floor\": 1, \"zone\": \"tolbana\"", "floor-01 / chest hollow-root-cache: zone `tolbana` is not a labyrinth, field or hidden place"),
             ("\"house_dish\": \"sardines-on-toast\"", "\"house_dish\": \"black-bread\"", "floor-01 / town town-of-beginnings: house dish `black-bread` is no dish of this floor with a tavern's price"),
             ("\"named\": true, \"strength\": 620", "\"named\": true, \"strength\": 900", "strength 900 is outside 550..650 for a named fish of its floor"),
             ("\"reward\": {\"book\": null, \"ingredient\": \"cream\"", "\"reward\": {\"book\": null, \"ingredient\": \"flour\"", "rewards `flour`, which a grocer of the floor sells"),

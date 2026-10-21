@@ -666,7 +666,7 @@ fn poisonous_lookalikes_have_no_cooked_dish_and_cannot_enter_food_recipes() {
     assert!(pack.validate_countryside().unwrap_err().contains("cannot be used in a food or drink recipe"));
     let recipe_id=pack.recipes.iter().find(|recipe|recipe.name=="wet-cap-fritters").unwrap().id;
     pack.recipes[recipe_id.index()].ingredients[0].0=IngredientNeed::AnyOf(a2_content::FoodGroup::Mushroom);
-    pack.validate_countryside().unwrap();
+    assert!(pack.validate_countryside().unwrap_err().contains("cannot be used in a food or drink recipe"));
     assert!(!pack.sound_in(recipe_id,double));
     pack.recipes.retain(|recipe|recipe.name!="wet-cap-fritters");
     pack.validate_countryside().unwrap();

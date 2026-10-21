@@ -24,6 +24,10 @@
         {
           "to": "surge-cave",
           "minutes": 35
+        },
+        {
+          "to": "warm-tarn",
+          "minutes": 25
         }
       ],
       "encounters": [
@@ -58,6 +62,10 @@
         {
           "to": "the-tussock-bank",
           "minutes": 50
+        },
+        {
+          "to": "bone-gully",
+          "minutes": 30
         }
       ],
       "encounters": [
@@ -218,6 +226,48 @@
         }
       ],
       "flavor": "Mittens of sealskin worked with seal oil until they shed the wet, laced to the elbow, that a sealer wears to hold a flensing knife in the cold and to put a hand into the wrack."
+    },
+    {
+      "card": "zone",
+      "id": "warm-tarn",
+      "floor": 83,
+      "name": "The Warm Tarn",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 91,
+      "level_max": 92,
+      "description": "A black pool sits in the deepest wallow hollow. It never freezes, and Wallow Cabbage grows around it too thick for a goose to cross; a thin skin of steam rises at dawn.",
+      "inn_price": null,
+      "encounters_per_hour": 0,
+      "encounters": [],
+      "connects": [
+        {
+          "to": "the-tussock-bank",
+          "minutes": 25
+        }
+      ]
+    },
+    {
+      "card": "zone",
+      "id": "bone-gully",
+      "floor": 83,
+      "name": "The Bone Gully",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 91,
+      "level_max": 92,
+      "description": "A cleft behind the Wet Wall holds the old bulls that have gone there to die for longer than the hamlet remembers. In the cold weeks sealers gather oil from the newest dead and ribs from the oldest; tussock grows over the oldest heaps.",
+      "inn_price": null,
+      "encounters_per_hour": 0,
+      "encounters": [],
+      "connects": [
+        {
+          "to": "the-leopard-pool",
+          "minutes": 30
+        }
+      ]
     }
   ]
 }

@@ -7,7 +7,6 @@ world {
         col-min 1280000
         col-max 1348000
         drop "Lamp Handler's Copper Wick" chance=600 quantity=1
-        drop "Lamp Handler's Hood" chance=300 quantity=1
     }
 }
 
@@ -47,7 +46,7 @@ battle {
     }
 
     // The lamp's hood tilts toward the person he means to strike, and the patch of glow follows it. Break the lamp from its pole and the glow goes out.
-    species "lamp-handler" body="humanoid" doctrine="skilled" bulk=1050 tags="lizard humanoid skirmisher" mirrors-monster="Lamp Handler" {
+    species "lamp-handler" body="floor-98-lamp-handler" doctrine="skilled" bulk=1050 tags="humanoid lizard floor-98-lamp-handler skirmisher" mirrors-monster="Lamp Handler" {
         attribute "might" 13
         attribute "agility" 13
         attribute "endurance" 15
@@ -57,9 +56,7 @@ battle {
         gauges "blood" "stamina" "shock" "poise"
         natural "lamp-handler-pole"
         natural "lamp-handler-hide"
-        natural "fists"
         ability "advance"
-        ability "guard"
     }
 }
 

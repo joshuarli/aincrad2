@@ -159,6 +159,7 @@ battle {
         pattern "The Capped Drive" tag="the-capped-drive"
         pattern "Bare Tusks" tag="bare-tusks"
         pattern "The Iron Caps" tag="the-iron-caps"
+        drop part="head" item="The Pen Boar's Capped Tusk"
     }
 }
 

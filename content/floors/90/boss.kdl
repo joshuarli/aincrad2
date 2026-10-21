@@ -15,7 +15,7 @@ world {
         location "The Rolling Stair"
         sentinel "Crest Glider"
         reward "Rolling Stair Spur Helm"
-        recommended-power 5760
+        recommended-power 38400
         xp 168830850
         col 5709430
         raid-min-level 96
@@ -63,7 +63,7 @@ battle {
         phases startup=18 resolve=2 recovery=30
         cost stamina=18
         selector "enemy"
-        effect "damage" scale=2200 channel="blunt"
+        effect "damage" scale=1800 channel="blunt"
         telegraph at=0 cue="clay-wright-ball-at-head" specificity=1
         telegraph at=12 cue="clay-wright-ball-niche" specificity=3
         interrupt by="stagger"
@@ -76,7 +76,7 @@ battle {
         phases startup=22 resolve=3 recovery=38
         cost stamina=24
         selector "enemy" shape="row(front)"
-        effect "damage" scale=2400 channel="blunt" {
+        effect "damage" scale=1500 channel="blunt" {
             on-hit {
                 effect "apply-status" "downed" ticks=33
             }
@@ -117,7 +117,7 @@ battle {
         phases startup=20 resolve=3 recovery=38
         cost stamina=24
         selector "enemy" shape="row(front)"
-        effect "damage" scale=2100 channel="blunt" {
+        effect "damage" scale=1500 channel="blunt" {
             on-hit {
                 effect "apply-status" "downed" ticks=27
             }
@@ -226,8 +226,8 @@ battle {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="clay-wright-roll-the-stair" target="highest(threat)"
         rule do="clay-wright-turn-the-ball" target="highest(threat)"
-        rule do="clay-wright-ball-wall"
         rule do="clay-wright-niche-roll" target="highest(threat)"
+        rule do="clay-wright-ball-wall"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000

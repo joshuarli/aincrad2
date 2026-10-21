@@ -9,7 +9,7 @@ location "The Whistling Hall" {
     kind "labyrinth"
     safe #false
     level-min 95
-    level-max 95
+    level-max 96
     inn-price 0
     encounters-per-hour 2
     spawn-pool 24
@@ -22,7 +22,7 @@ location "The Passing Niches" {
     kind "labyrinth"
     safe #false
     level-min 95
-    level-max 95
+    level-max 96
     inn-price 0
     encounters-per-hour 2
     spawn-pool 24
@@ -68,8 +68,7 @@ edge "floor-90-level-3-stair" {
 }
 
 encounter-table "The Whistling Hall" {
-    group "Pellet Beetle" count=1 weight=66
-    group "Pellet Beetle" count=2 weight=33
+    group "Pellet Beetle" count=1 weight=100
 }
 
 encounter-table "The Passing Niches" {
@@ -84,15 +83,15 @@ encounter-table "The Straw Gallery" {
 
 labyrinth "The Whistling Hall" {
     entrance "floor-90-labyrinth-door"
-    level "The Whistling Hall" stair="floor-90-level-1-stair" difficulty=700 barred-by="The Ridge Worm" {
+    level "The Whistling Hall" stair="floor-90-level-1-stair" difficulty=550 barred-by="The Ridge Worm" {
         describe "The lowest round hall has five slits in its wall. Four whistle thin notes in the draught, and one hums low as a jug blown across; the stair climbs behind that slit."
         holds "The only slit that hums low as a jug blown across hides the stair behind it."
     }
-    level "The Passing Niches" stair="floor-90-level-2-stair" difficulty=740 {
+    level "The Passing Niches" stair="floor-90-level-2-stair" difficulty=590 {
         describe "A long flight passes a niche at every twelfth step. In three branches the stone edges are sharp; in the fourth the niche is worn to a bowl at hip height, where porters have stood aside for one another."
         holds "The worn niche, rounded at the height of a hip by passing loads, marks the branch that goes on."
     }
-    level "The Straw Gallery" stair="floor-90-level-3-stair" difficulty=780 {
+    level "The Straw Gallery" stair="floor-90-level-3-stair" difficulty=630 {
         describe "The gallery forks four ways. Draught runs down each, but wisps of hay in the floor dust all point down one branch and were carried from the fork at its head; the Rolling Stair begins beyond it."
         holds "The wisps of hay point downwind; the way on is the branch they came from."
     }
@@ -126,6 +125,18 @@ ground "The Three Ridges" {
 ground "The Last Ridge" {
     is "broken"
     note "Pink dust drifts in the lee of the Last Ridge and runs through the hand-cut stair's slits whenever the wind turns."
+}
+
+ground "The Reed Cut" {
+    is "narrow"
+    is "broken"
+    note "Two-person-high reed layers spring back at a touch; galleries in the ridge open between the black seams."
+}
+
+ground "The Dry Basin" {
+    is "open"
+    is "broken"
+    note "A bare crust basin lies in the ridge's lee, beyond the run and without plant cover."
 }
 
 ground "The Whistling Hall" {

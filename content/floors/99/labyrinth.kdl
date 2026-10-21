@@ -9,7 +9,7 @@ location "The Perch Hall" {
     kind "labyrinth"
     safe #false
     level-min 99
-    level-max 99
+    level-max 100
     inn-price 0
     encounters-per-hour 2
     spawn-pool 24
@@ -24,23 +24,21 @@ location "The Cadge Room" {
     level-min 99
     level-max 100
     inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Cadge Room"
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
 }
 
 // The narrow stair in the Mews gable, climbed in the dark. A red lantern hangs on the wall above the hatch to the Nest Leads, where the air comes down cold and clean.
 location "The Leads Stair" {
     kind "labyrinth"
     safe #false
-    level-min 100
+    level-min 99
     level-max 100
     inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Leads Stair"
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
 }
 
 edge "floor-99-level-1-stair" {
@@ -68,17 +66,7 @@ edge "floor-99-level-3-stair" {
 }
 
 encounter-table "The Perch Hall" {
-    group "Lure Falcon" count=1 weight=55
-    group "Roof Tortoise" count=1 weight=45
-}
-
-encounter-table "The Cadge Room" {
-    group "Lure Falcon" count=1 weight=55
-    group "Perch Gull" count=1 weight=45
-}
-
-encounter-table "The Leads Stair" {
-    group "Perch Gull" count=1 weight=100
+    group "Lure Falcon" count=1 weight=100
 }
 
 labyrinth "The Perch Hall" {

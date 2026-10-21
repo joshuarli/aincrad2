@@ -40,6 +40,32 @@ location "The Harem Sand" {
     respawn-per-hour 0
 }
 
+// A black pool sits in the deepest wallow hollow. It never freezes, and Wallow Cabbage grows around it too thick for a goose to cross; a thin skin of steam rises at dawn.
+location "The Warm Tarn" {
+    kind "field"
+    safe #false
+    level-min 91
+    level-max 92
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A cleft behind the Wet Wall holds the old bulls that have gone there to die for longer than the hamlet remembers. In the cold weeks sealers gather oil from the newest dead and ribs from the oldest; tussock grows over the oldest heaps.
+location "The Bone Gully" {
+    kind "field"
+    safe #false
+    level-min 91
+    level-max 92
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
 edge "floor-83-route-0" {
     from "Haulout"
     to "The Tussock Bank"
@@ -61,6 +87,22 @@ edge "floor-83-labyrinth-door" {
     to "The Tussock Bank"
     minutes 35
     hidden #false
+    encounter-rate 0
+}
+
+edge "floor-83-route-2" {
+    from "The Tussock Bank"
+    to "The Warm Tarn"
+    minutes 25
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-83-route-3" {
+    from "The Bone Gully"
+    to "The Leopard Pool"
+    minutes 30
+    hidden #true
     encounter-rate 0
 }
 

@@ -7,7 +7,7 @@ location "The Weathering Ground" {
     kind "field"
     safe #false
     level-min 99
-    level-max 99
+    level-max 100
     inn-price 0
     encounters-per-hour 2
     spawn-pool 60
@@ -48,10 +48,9 @@ location "The Roof Ridge" {
     level-min 99
     level-max 100
     inn-price 0
-    encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
-    encounter-table "The Roof Ridge"
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
 }
 
 // A stone wall a man's height across the rim end of the Ridge, built to break the gusts on the walk. The perch rail passes its outer face, and feathers collect in its lee.
@@ -61,10 +60,9 @@ location "The Weather Wall" {
     level-min 99
     level-max 99
     inn-price 0
-    encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
-    encounter-table "The Weather Wall"
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
 }
 
 // Flags and a low wall make a court at the south lip. Water falls through the spouts into the Pool below, and the gulls line the rail where a standing person can be seen.
@@ -88,10 +86,9 @@ location "The Feather Drift" {
     level-max 99
     hidden #true
     inn-price 0
-    encounters-per-hour 1
-    spawn-pool 60
-    respawn-per-hour 15
-    encounter-table "The Feather Drift"
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
 }
 
 // Between the Loft and the Weather Wall, the one bay the sun never reaches is white with lead bloom to the thickness of a coin and slick as soap.
@@ -102,10 +99,9 @@ location "The Shaded Bay" {
     level-max 99
     hidden #true
     inn-price 0
-    encounters-per-hour 1
-    spawn-pool 60
-    respawn-per-hour 15
-    encounter-table "The Shaded Bay"
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
 }
 
 // The Mews roof at the head of the Leads Stair, open to the gusts above the roof. The Roof Albatross nests here.
@@ -137,6 +133,14 @@ edge "floor-99-route-1" {
 }
 
 edge "floor-99-route-2" {
+    from "The Shaded Bay"
+    to "The Weathering Ground"
+    minutes 15
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-99-route-3" {
     from "The Cote Leads"
     to "The Hutch Court"
     minutes 25
@@ -144,7 +148,7 @@ edge "floor-99-route-2" {
     encounter-rate 0
 }
 
-edge "floor-99-route-3" {
+edge "floor-99-route-4" {
     from "The Cote Leads"
     to "The Roof Ridge"
     minutes 35
@@ -152,7 +156,7 @@ edge "floor-99-route-3" {
     encounter-rate 0
 }
 
-edge "floor-99-route-4" {
+edge "floor-99-route-5" {
     from "The Roof Ridge"
     to "The Weather Wall"
     minutes 45
@@ -160,7 +164,7 @@ edge "floor-99-route-4" {
     encounter-rate 0
 }
 
-edge "floor-99-route-5" {
+edge "floor-99-route-6" {
     from "The Roof Ridge"
     to "The Spout Court"
     minutes 50
@@ -168,7 +172,7 @@ edge "floor-99-route-5" {
     encounter-rate 0
 }
 
-edge "floor-99-route-6" {
+edge "floor-99-route-7" {
     from "The Mew Loft"
     to "The Roof Ridge"
     minutes 20
@@ -184,7 +188,7 @@ edge "floor-99-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-99-route-7" {
+edge "floor-99-route-8" {
     from "The Spout Court"
     to "The Weather Wall"
     minutes 30
@@ -192,7 +196,7 @@ edge "floor-99-route-7" {
     encounter-rate 0
 }
 
-edge "floor-99-route-8" {
+edge "floor-99-route-9" {
     from "The Feather Drift"
     to "The Weather Wall"
     minutes 10
@@ -200,19 +204,11 @@ edge "floor-99-route-8" {
     encounter-rate 0
 }
 
-edge "floor-99-route-9" {
+edge "floor-99-route-10" {
     from "The Perch Rail"
     to "The Spout Court"
     minutes 5
     hidden #false
-    encounter-rate 0
-}
-
-edge "floor-99-route-10" {
-    from "The Shaded Bay"
-    to "The Weathering Ground"
-    minutes 15
-    hidden #true
     encounter-rate 0
 }
 
@@ -230,32 +226,10 @@ encounter-table "The Cote Leads" {
     group "Lure Falcon" count=2 weight=33
 }
 
-encounter-table "The Roof Ridge" {
-    group "Perch Gull" count=1 weight=26
-    group "Perch Gull" count=2 weight=19
-    group "Perch Gull" count=3 weight=13
-    group "Perch Gull" count=4 weight=6
-}
-
-encounter-table "The Weather Wall" {
-    group "Perch Gull" count=1 weight=40
-    group "Perch Gull" count=2 weight=30
-    group "Perch Gull" count=3 weight=20
-    group "Perch Gull" count=4 weight=10
-}
-
 encounter-table "The Spout Court" {
     group "Perch Gull" count=1 weight=40
     group "Perch Gull" count=2 weight=30
     group "Perch Gull" count=3 weight=20
     group "Perch Gull" count=4 weight=10
-}
-
-encounter-table "The Feather Drift" {
-    group "Lure Falcon" count=1 weight=100
-}
-
-encounter-table "The Shaded Bay" {
-    group "Roof Tortoise" count=1 weight=100
 }
 

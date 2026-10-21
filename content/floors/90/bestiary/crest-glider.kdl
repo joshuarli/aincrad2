@@ -4,9 +4,9 @@
 world {
     monster "Crest Glider" {
         level 95
-        col-min 820000
-        col-max 860000
-        drop "Crest Glider Wing-Rib" chance=300 quantity=1
+        col-min 858150
+        col-max 900000
+        drop "Crest Glider Wing-Rib" chance=500 quantity=1
     }
 }
 

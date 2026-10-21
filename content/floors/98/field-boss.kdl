@@ -15,7 +15,7 @@ world {
         location "Key Yard"
         sentinel "Lamp Handler"
         reward "Coated Ape's Key Ring"
-        recommended-power 1980
+        recommended-power 12000
         xp 295286200
         col 3374190
         raid-min-level 99
@@ -30,8 +30,6 @@ battle {
     cue "coated-ape-hand-finds-bolt"
     cue "coated-ape-ring-lifts"
     cue "coated-ape-keys-rattle"
-    cue "coated-ape-arms-fold-forward"
-    cue "coated-ape-arm-swings-wide"
     cue "coated-ape-empty-cord-shakes"
 
     // The ape works a cage bolt by hand and releases the leopard inside.
@@ -60,39 +58,8 @@ battle {
         cooldown 180
     }
 
-    // It catches a fighter through the loose front of the coat and wrenches them off balance.
-    ability "coated-ape-coat-grab" tags="melee skill blunt natural the-round-the-coated-ape" {
-        intent "damage" "single"
-        phases startup=13 resolve=2 recovery=25
-        cost stamina=14
-        selector "enemy"
-        effect "damage" scale=1350 accuracy=3 channel="blunt" {
-            on-hit {
-                effect "apply-status" "off-balance" ticks=14
-            }
-        }
-        telegraph at=0 cue="coated-ape-coat-opens-at-throat" specificity=1
-        telegraph at=9 cue="coated-ape-arms-fold-forward" specificity=3
-        interrupt by="stagger"
-        cooldown 50
-        aimable
-    }
-
-    // The ape sweeps its ring hand across the Key Yard in a wide blow.
-    ability "coated-ape-ring-sweep" tags="melee heavy blunt area natural the-round-the-coated-ape" {
-        intent "damage" "area"
-        phases startup=27 resolve=2 recovery=34
-        cost stamina=16
-        selector "enemy" shape="row(front)"
-        effect "damage" scale=2600 accuracy=2 channel="blunt"
-        telegraph at=0 cue="coated-ape-ring-lifts" specificity=1
-        telegraph at=18 cue="coated-ape-arm-swings-wide" specificity=3
-        interrupt by="stagger"
-        cooldown 155
-    }
-
     // With the ring gone, the ape strikes with the empty cord and hand; no cage answers.
-    ability "coated-ape-broken-keys" tags="melee skill blunt natural the-rattle the-keys" {
+    ability "coated-ape-broken-keys" tags="melee skill blunt natural the-keys" {
         intent "damage" "single"
         phases startup=15 resolve=2 recovery=24
         cost stamina=12
@@ -105,13 +72,11 @@ battle {
         aimable
     }
 
-    equipment "coated-ape-fists" slot="jaws" natural=#true {
+    equipment "the-coated-ape-fists" slot="jaws" natural=#true {
         weapon family="ape-fists" power=6 channel="blunt" penetration=160 hands=0
         modifier stat="accuracy" kind="flat" amount=-48
         grants "coated-ape-cage-latch"
         grants "coated-ape-key-rattle"
-        grants "coated-ape-coat-grab"
-        grants "coated-ape-ring-sweep"
         grants "coated-ape-broken-keys"
     }
 
@@ -127,7 +92,7 @@ battle {
     }
 
     // The coat opens at the throat before the ape reaches a cage; the ring rises before the two handlers answer.
-    species "the-coated-ape" body="humanoid" doctrine="skilled" bulk=1450 tags="beast ape humanoid boss fieldboss" {
+    species "the-coated-ape" body="floor-98-coated-ape" doctrine="skilled" bulk=1800 tags="beast ape floor-98-coated-ape boss fieldboss" {
         attribute "might" 17
         attribute "agility" 15
         attribute "endurance" 16
@@ -139,19 +104,15 @@ battle {
         scale "blood" 837
         scale "shock" 558
         scale "poise" 558
-        natural "coated-ape-fists"
+        natural "the-coated-ape-fists"
         natural "the-coated-ape-hide"
-        natural "fists"
         ability "advance"
-        ability "guard"
     }
 
     // It walks the Short Cages and opens one leopard cage; the leopard joins the fight.
     doctrine "the-coated-ape-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="coated-ape-ring-sweep"
         rule do="coated-ape-cage-latch" target="highest(threat)"
-        rule do="coated-ape-coat-grab" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
@@ -161,7 +122,6 @@ battle {
     doctrine "the-coated-ape-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="coated-ape-key-rattle" target="highest(threat)"
-        rule do="coated-ape-broken-keys" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
@@ -185,14 +145,10 @@ text {
     term "cue" "coated-ape-hand-finds-bolt" "one hand finding the cage bolt"
     term "cue" "coated-ape-ring-lifts" "the ring lifting from the ape's coat"
     term "cue" "coated-ape-keys-rattle" "the keys rattling above its head"
-    term "cue" "coated-ape-arms-fold-forward" "the ape's arms folding in"
-    term "cue" "coated-ape-arm-swings-wide" "the arm swinging wide across the yard"
     term "cue" "coated-ape-empty-cord-shakes" "the empty cord shaking in its fist"
     term "ability" "coated-ape-cage-latch" "work the cage bolt"
     term "ability" "coated-ape-key-rattle" "shake the key ring"
-    term "ability" "coated-ape-coat-grab" "grab through the coat"
-    term "ability" "coated-ape-ring-sweep" "sweep with the ring"
     term "ability" "coated-ape-broken-keys" "rattle the broken keys"
-    term "equipment" "coated-ape-fists" "fists"
+    term "equipment" "the-coated-ape-fists" "fists"
     term "species" "the-coated-ape" "the coated ape" plural="coated apes"
 }

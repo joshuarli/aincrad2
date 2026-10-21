@@ -20,6 +20,10 @@
         {
           "to": "the-isle",
           "minutes": 60
+        },
+        {
+          "to": "the-crystal-room",
+          "minutes": 30
         }
       ],
       "encounters": [
@@ -56,6 +60,10 @@
         {
           "to": "the-salar-tower",
           "minutes": 30
+        },
+        {
+          "to": "the-dead-cushion",
+          "minutes": 25
         }
       ],
       "encounters": [
@@ -294,6 +302,48 @@
         }
       ],
       "flavor": "Pressed felt stretched over a bone hoop, stiffened in brine and held between the bearer and a blow."
+    },
+    {
+      "card": "zone",
+      "id": "the-crystal-room",
+      "floor": 88,
+      "name": "The Crystal Room",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 94,
+      "level_max": 95,
+      "description": "Under the Heave's tallest ridge, a crack enters a hollow roofed by one plate. Salt crystals grow from its floor and walls as long as an arm; walkers caught by the Low Cold shelter there, though the Market does not speak of it.",
+      "inn_price": null,
+      "encounters_per_hour": 0,
+      "encounters": [],
+      "connects": [
+        {
+          "to": "the-salt-fields",
+          "minutes": 30
+        }
+      ]
+    },
+    {
+      "card": "zone",
+      "id": "the-dead-cushion",
+      "floor": 88,
+      "name": "The Dead Cushion",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 94,
+      "level_max": 95,
+      "description": "A house-wide Isle Cushion grows on the Isle's leeward slope. Its middle has died grey while its rim stays green; the Camp does not point it out, and nobody has cut a block from it.",
+      "inn_price": null,
+      "encounters_per_hour": 0,
+      "encounters": [],
+      "connects": [
+        {
+          "to": "the-isle",
+          "minutes": 25
+        }
+      ]
     }
   ]
 }

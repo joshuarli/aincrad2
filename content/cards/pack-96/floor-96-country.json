@@ -265,7 +265,7 @@
       "floor": 96,
       "rarity": "common",
       "slot": "torso",
-      "class": "mail",
+      "class": "cloth",
       "protection": {
         "slash": 6,
         "pierce": 4,
@@ -283,34 +283,7 @@
           "from": "fitting-rail"
         }
       ],
-      "flavor": "A coat of mail sewn over felt and goose down, with the collar left bare so a fighter can turn his head. The lining keeps the cold from the ice-house stair."
-    },
-    {
-      "card": "armor",
-      "id": "lead-bound-skep-lid",
-      "name": "Lead-Bound Skep Lid",
-      "floor": 96,
-      "rarity": "common",
-      "slot": "shield",
-      "class": "mail",
-      "protection": {
-        "slash": 6,
-        "pierce": 6,
-        "blunt": 7,
-        "fire": 0
-      },
-      "coverage": 750,
-      "encumbrance": 5,
-      "durability": 400,
-      "buy_price": 2600000,
-      "sell_price": 866667,
-      "sources": [
-        {
-          "how": "shop",
-          "from": "fitting-rail"
-        }
-      ],
-      "flavor": "A thick lid from a straw skep, bound in lead and fitted with a leather handle for the off hand."
+      "flavor": "Felt quilted over goose down, with a mail collar from the Rack Walk. The lining keeps the cold from the ice-house stair."
     }
   ]
 }

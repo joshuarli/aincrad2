@@ -16,6 +16,10 @@
         {
           "to": "the-net-valley",
           "minutes": 90
+        },
+        {
+          "to": "the-keeping",
+          "minutes": 25
         }
       ],
       "encounters": [
@@ -52,6 +56,10 @@
         {
           "to": "the-pillar",
           "minutes": 75
+        },
+        {
+          "to": "the-sight",
+          "minutes": 30
         }
       ],
       "encounters": [
@@ -211,7 +219,49 @@
           "from": "the-grinder"
         }
       ],
-      "flavor": "A maul whose head is the Grinder\u2019s rasping plate, the ridged mouth set into a steel collar and carried on a bristlecone haft; it rings like a flag over rock when it strikes."
+      "flavor": "A maul whose head is the Grinder’s rasping plate, the ridged mouth set into a steel collar and carried on a bristlecone haft; it rings like a flag over rock when it strikes."
+    },
+    {
+      "card": "zone",
+      "id": "the-keeping",
+      "floor": 89,
+      "name": "The Keeping",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 94,
+      "level_max": 95,
+      "description": "Behind a fall of rock on the east wall of Face Valley, dry air preserves a ledge where the hamlet's dead are laid in felt with a stone from the Net. The place is not spoken of.",
+      "inn_price": null,
+      "encounters_per_hour": 0,
+      "encounters": [],
+      "connects": [
+        {
+          "to": "the-last-valley",
+          "minutes": 25
+        }
+      ]
+    },
+    {
+      "card": "zone",
+      "id": "the-sight",
+      "floor": 89,
+      "name": "The Sight",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 94,
+      "level_max": 95,
+      "description": "On a still day at low sun, clear black ice on the Lid shows the top of the brine below as a moving floor.",
+      "inn_price": null,
+      "encounters_per_hour": 0,
+      "encounters": [],
+      "connects": [
+        {
+          "to": "the-net-valley",
+          "minutes": 30
+        }
+      ]
     }
   ]
 }

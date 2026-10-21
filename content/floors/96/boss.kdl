@@ -49,7 +49,6 @@ battle {
         telegraph at=0 cue="quench-wyvern-wing-dipping" specificity=2
         interrupt by="stagger"
         cooldown 300
-        proficiency 200
     }
 
     // The wyvern turns its tail across the gallery after the low pass.
@@ -62,11 +61,10 @@ battle {
         telegraph at=0 cue="quench-wyvern-tail-turning" specificity=2
         interrupt by="stagger"
         cooldown 300
-        proficiency 200
     }
 
     // The wyvern dives into the trough and rises in a cloud of steam.
-    ability "quench-wyvern-trough-dive" tags="melee heavy blunt natural the-trough" {
+    ability "quench-wyvern-trough-dive" tags="melee heavy blunt natural the-trough the-brittle-blue" {
         intent "damage" "single"
         phases startup=20 resolve=2 recovery=30
         cost stamina=14
@@ -75,7 +73,6 @@ battle {
         telegraph at=0 cue="quench-wyvern-wing-dipping" specificity=2
         interrupt by="stagger"
         cooldown 300
-        proficiency 200
     }
 
     // The blue wyvern beats steam across the gallery with one slow wing.
@@ -88,7 +85,6 @@ battle {
         telegraph at=0 cue="quench-wyvern-steam-gathering" specificity=2
         interrupt by="stagger"
         cooldown 300
-        proficiency 200
     }
 
     // A short breath of forge heat washes across the yard.
@@ -101,11 +97,10 @@ battle {
         telegraph at=0 cue="quench-wyvern-flue-glowing" specificity=2
         interrupt by="stagger"
         cooldown 300
-        proficiency 200
     }
 
     // The finished scale carries the wyvern's claw through a guarded line.
-    ability "quench-wyvern-tempered-claw" tags="melee skill edged natural the-temper the-brittle-blue" {
+    ability "quench-wyvern-tempered-claw" tags="melee skill edged natural the-temper" {
         intent "damage" "single"
         phases startup=20 resolve=2 recovery=30
         cost stamina=14
@@ -114,7 +109,6 @@ battle {
         telegraph at=0 cue="quench-wyvern-crest-level" specificity=2
         interrupt by="stagger"
         cooldown 300
-        proficiency 200
     }
 
     // Its steel-blue crest hooks under the fighter's guard as it turns beside the trough.
@@ -127,7 +121,6 @@ battle {
         telegraph at=0 cue="quench-wyvern-crest-lowering" specificity=2
         interrupt by="stagger"
         cooldown 300
-        proficiency 200
     }
 
     // The wyvern beats its wings into the flue's draw and sends heat along the gallery.
@@ -140,7 +133,6 @@ battle {
         telegraph at=0 cue="quench-wyvern-wing-to-flue" specificity=2
         interrupt by="stagger"
         cooldown 300
-        proficiency 200
     }
 
     // The wyvern sweeps the iron gallery with its wing and tail together.
@@ -153,7 +145,6 @@ battle {
         telegraph at=0 cue="quench-wyvern-wing-and-tail" specificity=2
         interrupt by="stagger"
         cooldown 300
-        proficiency 200
     }
 
     equipment "quench-wyvern-jaws" slot="jaws" natural=#true {

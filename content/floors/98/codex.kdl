@@ -3,6 +3,7 @@ pack "codex"
 place "Receiving Yard" "A paved cart yard where the Mausoleum stair ends beside the Feeding House. A Receiving Cage stands in the north-east corner, empty, with its bolt drawn and straw clean behind the open door. The Feed Tower's shadow marks the hour for the cutter."
 place "Outer Way" "A ring of granite setts beyond the moats, with straw trodden into a skin that turns slick when wet. Bridge-head posts mark the moats' rise after rain above."
 place "Key Yard" "A cobbled court at the floor's core. Six Short Cages stand round it, with the Ape Walk and six walnut trees to the north, the Feed Tower to the west and the Pipe Pier to the east."
+place "Key Room" "A narrow cell behind a swinging rack of iron hooks. The household ledgers lie in a chest; names are cut beneath the hooks, and the Beastmaster's mark remains on one."
 place "Keeper's Gallery" "A thatched walk runs along the backs of the courts, with dens on its inner side and an iron rail above the cloud. The Morning Reach opens into a wider bay with a stone bench."
 place "Basking Court" "Warm slabs cover the flues from the Lamp Store. The Reptile House stands beyond the tallow shed, and its keeper once moved a hooded lamp over the paving."
 place "Goat Lawn" "Rye and clover grow close under the herd. The Warren opens into the moat's brick backing, the Hen Run lies beyond it, and a ramp climbs to the Gallery's hay racks."
@@ -12,7 +13,6 @@ place "Hook Hall" "The lowest round room of the Feed Tower has six iron rails ru
 place "Bin Floor" "Grain bins circle the hoist well. Bran Rat runs cross the gnawed lids and stop at the stair, where tallow leaves a hand-wide clean strip."
 place "Winch Loft" "A four-hand windlass stands beneath the roof. Six scored hatches send meat lines toward the courts; boot marks lead to the Winch Walk."
 place "The Long Hundred" "The Gallery Tiger's narrow hundred paces run from the Tiger Gate to the Aviary Stair. The den wall is on one side and the cloud beyond the iron rail on the other."
-place "The Key Room" "Behind the Key Yard's swinging rack is a stone cell with the household's ledgers in a chest. Most of the iron key hooks are empty; the Beastmaster's coat is on the ape."
 place "Dung Yard" "A walled yard of seven heaps holds the manure and bedding of every beast the court kept. The dungman turns each heap weekly and carries the trade out by the Outer Way."
 
 creature "Cage Leopard" {

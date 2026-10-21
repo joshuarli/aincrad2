@@ -84,12 +84,12 @@ battle {
     }
 
     // The frame shifts its cut toward the fighter who steps into the place it did not measure.
-    ability "pointing-frame-false-mark" tags="melee skill blunt natural the-pair the-measured-man" {
+    ability "pointing-frame-false-mark" tags="melee skill blunt natural the-measured-man" {
         intent "damage" "single"
         phases startup=15 resolve=2 recovery=26
         cost stamina=13
         selector "enemy"
-        effect "damage" scale=1200 channel="blunt"
+        effect "damage" scale=1300 channel="blunt"
         telegraph at=0 cue="pointing-frame-needles-lower-in-a-count" specificity=2
         interrupt by="stagger"
         cooldown 175
@@ -149,7 +149,6 @@ battle {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="pointing-frame-single-measure"
         rule do="pointing-frame-pair-count"
-        rule do="pointing-frame-false-mark" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000

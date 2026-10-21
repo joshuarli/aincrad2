@@ -8,9 +8,8 @@
       "plural": "Grike Roots",
       "floor": 86,
       "zones": [
-        "the-wet-rim",
-        "the-silver-ground",
-        "gorge-foot"
+        "gorge-foot",
+        "the-wet-rim"
       ],
       "level": 93,
       "role": "ambusher",
@@ -192,7 +191,6 @@
       "plural": "Cache Ravens",
       "floor": 86,
       "zones": [
-        "the-wet-rim",
         "the-silver-ground"
       ],
       "level": 93,
@@ -1510,6 +1508,50 @@
       "reward": "hold-root-maul",
       "recommended_party": 20,
       "recommended_level": 94
+    },
+    {
+      "card": "material-source",
+      "item": "midge-wing-gauze",
+      "floor": 86,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-wet-rim"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "pale-shrimp-shell",
+      "floor": 86,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-cold-grike"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "midge-brood-pearl",
+      "floor": 86,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-wet-rim"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "cleft-tail-spine",
+      "floor": 86,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-cold-grike"
+        }
+      ]
     }
   ]
 }

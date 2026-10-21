@@ -6,11 +6,11 @@
       "id": "the-whistling-hall",
       "name": "The Whistling Hall",
       "floor": 90,
-      "labyrinth": "the-last-ridge",
+      "labyrinth": "the-whistling-hall",
       "order": 1,
       "level_min": 95,
-      "level_max": 95,
-      "stair_difficulty": 700,
+      "level_max": 96,
+      "stair_difficulty": 550,
       "barred_by": "the-ridge-worm",
       "describe": "The lowest round hall has five slits in its wall. Four whistle thin notes in the draught, and one hums low as a jug blown across; the stair climbs behind that slit.",
       "ground": [
@@ -20,7 +20,7 @@
         {
           "monster": "pellet-beetle",
           "count_min": 1,
-          "count_max": 2,
+          "count_max": 1,
           "weight": 100
         }
       ],
@@ -33,11 +33,11 @@
       "id": "the-passing-niches",
       "name": "The Passing Niches",
       "floor": 90,
-      "labyrinth": "the-last-ridge",
+      "labyrinth": "the-whistling-hall",
       "order": 2,
       "level_min": 95,
-      "level_max": 95,
-      "stair_difficulty": 740,
+      "level_max": 96,
+      "stair_difficulty": 590,
       "barred_by": null,
       "describe": "A long flight passes a niche at every twelfth step. In three branches the stone edges are sharp; in the fourth the niche is worn to a bowl at hip height, where porters have stood aside for one another.",
       "ground": [
@@ -67,11 +67,11 @@
       "id": "the-straw-gallery",
       "name": "The Straw Gallery",
       "floor": 90,
-      "labyrinth": "the-last-ridge",
+      "labyrinth": "the-whistling-hall",
       "order": 3,
       "level_min": 95,
       "level_max": 96,
-      "stair_difficulty": 780,
+      "stair_difficulty": 630,
       "barred_by": null,
       "describe": "The gallery forks four ways. Draught runs down each, but wisps of hay in the floor dust all point down one branch and were carried from the fork at its head; the Rolling Stair begins beyond it.",
       "ground": [
@@ -257,7 +257,7 @@
       "describe": "A felt veil weighted along its edge with fired pellets. In the pools of the Weep it is dipped to catch toothcarp and loach; in a fight the same weighted mesh tangles a fighter's legs for a short while.",
       "puts": "netted",
       "lasts_ticks": 220,
-      "price": 174000,
+      "price": 230000,
       "sold_by": [
         "claypit-general"
       ],
@@ -284,9 +284,9 @@
       "floor": 90,
       "zone": "claypit",
       "rung": "let-room",
-      "rent_weekly": 420000,
+      "rent_weekly": 900000,
       "price": null,
-      "beds": 2,
+      "beds": 4,
       "comfort": 2,
       "features": [],
       "furnish_slots": 3,
@@ -302,7 +302,7 @@
       "rung": "let-room",
       "rent_weekly": 580000,
       "price": null,
-      "beds": 2,
+      "beds": 1,
       "comfort": 3,
       "features": [
         "view"
@@ -320,7 +320,7 @@
       "rung": "let-room",
       "rent_weekly": 620000,
       "price": null,
-      "beds": 3,
+      "beds": 2,
       "comfort": 3,
       "features": [
         "bench"
@@ -354,14 +354,15 @@
       "floor": 90,
       "zone": "claypit",
       "rung": "lease",
-      "rent_weekly": 2920000,
+      "rent_weekly": 3200000,
       "price": null,
-      "beds": 5,
+      "beds": 6,
       "comfort": 3,
       "features": [
         "kitchen",
         "larder",
-        "bench"
+        "bench",
+        "cellar"
       ],
       "furnish_slots": 6,
       "describe": "A wide hollow above the Brick Floor, with a kitchen under a clay hood, a larder cut cool into the ridge and a bench for a household that casts and fires its year's pots.",
@@ -369,7 +370,7 @@
     },
     {
       "card": "dwelling",
-      "id": "old-ridge-house",
+      "id": "claypit-old-ridge-house",
       "name": "Old Ridge House",
       "floor": 90,
       "zone": "claypit",
@@ -387,6 +388,24 @@
       "furnish_slots": 8,
       "describe": "A broad hollow in the lee of the Old Ridge, with a cellar cut down through its year-layers, a kitchen and a potter's bench. The door has a long line of household marks pressed into its bristlecone edge.",
       "drawback": "A slab falling anywhere in the hollowed Old Ridge sends a ringing shudder through the back wall."
+    },
+    {
+      "note": "Two-person-high reed layers spring back at a touch; galleries in the ridge open between the black seams.",
+      "zone": "the-reed-cut",
+      "ground": [
+        "narrow",
+        "broken"
+      ],
+      "card": "zone-ground"
+    },
+    {
+      "note": "A bare crust basin lies in the ridge's lee, beyond the run and without plant cover.",
+      "zone": "the-dry-basin",
+      "ground": [
+        "open",
+        "broken"
+      ],
+      "card": "zone-ground"
     }
   ]
 }

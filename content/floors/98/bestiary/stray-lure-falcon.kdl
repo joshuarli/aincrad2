@@ -7,7 +7,6 @@ world {
         col-min 1320000
         col-max 1399323
         drop "Lure Falcon Feather" chance=600 quantity=1
-        drop "Lure Falcon's Pinion" chance=300 quantity=1
     }
 }
 
@@ -33,7 +32,7 @@ battle {
         aimable
     }
 
-    equipment "lure-falcon-talons" slot="jaws" natural=#true {
+    equipment "stray-lure-falcon-talons" slot="jaws" natural=#true {
         weapon family="saker-talons" power=5 channel="pierce" penetration=220 hands=0
         modifier stat="accuracy" kind="flat" amount=-45
         grants "lure-falcon-running-stoop"
@@ -58,7 +57,7 @@ battle {
         attribute "experience" 20
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        natural "lure-falcon-talons"
+        natural "stray-lure-falcon-talons"
         natural "stray-lure-falcon-hide"
         ability "advance"
     }
@@ -68,6 +67,6 @@ text {
     term "cue" "lure-falcon-whistle-in-rafter" "a thin whistle above the stair"
     term "cue" "lure-falcon-shadow-crosses-stair" "a shadow crossing the stair"
     term "ability" "lure-falcon-running-stoop" "stoop at the runner"
-    term "equipment" "lure-falcon-talons" "talons"
+    term "equipment" "stray-lure-falcon-talons" "talons"
     term "species" "stray-lure-falcon" "stray lure falcon" plural="stray lure falcons"
 }

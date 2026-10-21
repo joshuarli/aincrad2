@@ -6,8 +6,8 @@ pack "world"
 shelf "potting-shed-general" {
     stock "Woodward's Apron" price=2100000
     stock "Woodward's Gaiters" price=2045039
-    stock "Woodward's Hat" price=900000
-    stock "Seed-Sieve Shield" price=1100000
+    stock "Woodward's Hat" price=2400000
+    stock "Seed-Sieve Shield" price=2500000
 }
 
 shelf "potting-shed-smith" {

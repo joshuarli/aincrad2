@@ -8,8 +8,7 @@
       "plural": "Sluice Crocodiles",
       "floor": 91,
       "zones": [
-        "outer-bank",
-        "windlass-room"
+        "outer-bank"
       ],
       "level": 95,
       "role": "ambusher",
@@ -759,7 +758,7 @@
       "group_max": 1,
       "resists": [],
       "weak_to": [],
-      "breakable": [{"part": "right-hand", "drop": "pruner-hob-hook-blade", "disables": []}],
+      "breakable": [],
       "drops": [],
       "col_min": 901055,
       "col_max": 927000,
@@ -838,7 +837,13 @@
         "group_max": 1,
         "resists": [],
         "weak_to": [],
-        "breakable": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "the-pen-boar-s-capped-tusk",
+            "disables": []
+          }
+        ],
         "drops": [],
         "col_min": 0,
         "col_max": 0,
@@ -956,7 +961,13 @@
         "group_max": 1,
         "resists": [],
         "weak_to": [],
-        "breakable": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "the-head-drover-s-keys",
+            "disables": []
+          }
+        ],
         "drops": [],
         "col_min": 0,
         "col_max": 0,

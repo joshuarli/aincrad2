@@ -7,7 +7,6 @@ world {
         col-min 1291000
         col-max 1372000
         drop "Basket Cobra's Shed Skin" chance=600 quantity=1
-        drop "Basket Cobra's Hood Scale" chance=300 quantity=1
     }
 }
 
@@ -50,7 +49,7 @@ battle {
     }
 
     // A spread hood turns toward the loudest speaker. Blowing the reed pipe gives the cobra a louder voice to follow; silence leaves it resting in its basket.
-    species "basket-cobra" body="serpent" doctrine="lurk" bulk=210 tags="beast serpent ambusher" mirrors-monster="Basket Cobra" {
+    species "basket-cobra" body="floor-98-basket-cobra" doctrine="lurk" bulk=210 tags="beast serpent floor-98-basket-cobra ambusher" mirrors-monster="Basket Cobra" {
         attribute "might" 12
         attribute "agility" 18
         attribute "endurance" 10

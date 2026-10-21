@@ -116,6 +116,18 @@ ground "The Silver Ground" {
     note "The trunks stand silver and split on bare white stone with no cover but their own width, and the flakes of frost-split limestone rock under a boot with a grike beside every one, so that a step taken blind goes down to the ankle."
 }
 
+ground "The Cold Grike" {
+    is "narrow"
+    is "dark"
+    note "The grike's cut wall holds a cold storage hole; its unseen depth breathes damp air across the entrance."
+}
+
+ground "The Master Trunk" {
+    is "wooded"
+    is "loose-footing"
+    note "The fallen bristlecone and raised stone plinth stand among the Silver Ground's trunks and frost-split stone."
+}
+
 ground "The Gorge Foot" {
     is "narrow"
     is "dark"

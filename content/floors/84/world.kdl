@@ -22,7 +22,7 @@ location "The Fields" {
     level-min 92
     level-max 93
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "The Fields"
@@ -34,6 +34,32 @@ location "The Loft" {
     safe #false
     level-min 93
     level-max 93
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The lee of the second dune from the west is a bowl in its horn. The wind misses it and the fog thins above it; shells of dead Fog Beetles drift to the knee, and larks nest there while the households leave the place alone.
+location "The Bone Lee" {
+    kind "field"
+    safe #false
+    level-min 92
+    level-max 93
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The bowl in the east Gravel catches the Cold Slip before it spills. Frost coats its lichen in the cold weeks, and on frosted mornings hares sit in rows where the lichen stays wet.
+location "The Rime Hollow" {
+    kind "field"
+    safe #false
+    level-min 92
+    level-max 93
+    hidden #true
     inn-price 0
     encounters-per-hour 0
     spawn-pool 0
@@ -64,6 +90,22 @@ edge "floor-84-labyrinth-door" {
     encounter-rate 0
 }
 
+edge "floor-84-route-2" {
+    from "The Bone Lee"
+    to "The Dunes"
+    minutes 25
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-84-route-3" {
+    from "The Rime Hollow"
+    to "The Fields"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
 encounter-table "The Dunes" {
     group "Sidewinder" count=1 weight=36
     group "Sidewinder" count=2 weight=18
@@ -71,8 +113,6 @@ encounter-table "The Dunes" {
 }
 
 encounter-table "The Fields" {
-    group "Sidewinder" count=1 weight=36
-    group "Sidewinder" count=2 weight=18
-    group "Dune Scorpion" count=1 weight=45
+    group "Sidewinder" count=1 weight=100
 }
 

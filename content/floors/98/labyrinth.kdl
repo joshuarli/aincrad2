@@ -9,12 +9,11 @@ location "Hook Hall" {
     kind "labyrinth"
     safe #false
     level-min 99
-    level-max 99
+    level-max 100
     inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Hook Hall"
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
 }
 
 // Grain bins ring the hoist well. Bran Rats have gnawed every lid and run everywhere but the stair, whose treads are rubbed with tallow and clean up the middle.
@@ -24,17 +23,16 @@ location "Bin Floor" {
     level-min 99
     level-max 100
     inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Bin Floor"
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
 }
 
 // The great four-hand windlass stands under the roof. Six scored hatches send meat lines to the courts, and the boots have worn a separate path to the door of the Winch Walk.
 location "Winch Loft" {
     kind "labyrinth"
     safe #false
-    level-min 100
+    level-min 99
     level-max 100
     inn-price 0
     encounters-per-hour 2
@@ -67,19 +65,8 @@ edge "floor-98-level-3-stair" {
     encounter-rate 0
 }
 
-encounter-table "Hook Hall" {
-    group "Stray Lure Falcon" count=1 weight=100
-}
-
-encounter-table "Bin Floor" {
-    group "Basket Cobra" count=1 weight=46
-    group "Basket Cobra" count=2 weight=23
-    group "Stray Lure Falcon" count=1 weight=30
-}
-
 encounter-table "Winch Loft" {
-    group "Stray Lure Falcon" count=1 weight=66
-    group "Stray Lure Falcon" count=2 weight=33
+    group "Stray Lure Falcon" count=1 weight=100
 }
 
 labyrinth "Hook Hall" {
@@ -131,11 +118,6 @@ ground "Snake House" {
     note "The brick floor is bare between rows of wicker baskets. The lids lie open beside them, and the reed pipe hangs by the door."
 }
 
-ground "Dung Yard" {
-    is "broken"
-    note "Seven heaps crusted over and hollow beneath stand inside the yard's wall; the dungman forks them over each week."
-}
-
 ground "Receiving Yard" {
     is "loose-footing"
     is "open"
@@ -146,6 +128,17 @@ ground "Drop Vault" {
     is "dark"
     is "narrow"
     note "The service stair descends beside the Ring Drain to three iron grates, with warm water and animal breath rising from below."
+}
+
+ground "Dung Yard" {
+    is "loose-footing"
+    note "The walled yard holds seven heaps of manure and bedding. Their crusts are hollow underfoot and steam in the cold half of the year."
+}
+
+ground "Key Room" {
+    is "dark"
+    is "narrow"
+    note "The swinging rack hides a narrow stone cell with a ledger chest; the hooks bear names, and one carries the Beastmaster’s mark."
 }
 
 ground "Hook Hall" {

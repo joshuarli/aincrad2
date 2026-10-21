@@ -65,7 +65,7 @@ vendor "streamfoot-grocer" {
 
 vendor "whet-bench" {
     location "Streamfoot"
-    smith #false
+    smith #true
     stock "Notch Wall Hook" price=528000
 }
 

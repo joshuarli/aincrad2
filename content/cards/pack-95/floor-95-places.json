@@ -188,20 +188,26 @@
           "kinds": [
             "insect"
           ]
+        },
+        {
+          "creature": "rack-kobold",
+          "kinds": [
+            "humanoid"
+          ]
         }
       ]
     },
     {
       "card": "remedy",
-      "id": "louvre-hinge-propolis-salve",
-      "name": "Propolis for a Sting",
+      "id": "louvre-propolis-sting-salve",
+      "name": "Louvre Propolis Salve",
       "floor": 95,
       "rarity": "common",
       "kind": "salve",
       "describe": "Propolis scraped from the louvre hinges and spread on a sting.",
       "heals": null,
       "over_ticks": null,
-      "treats": "poisoned",
+      "treats": "sting",
       "gives": null,
       "lasts_ticks": null,
       "price": 310000,
@@ -233,9 +239,9 @@
       "describe": "Honey spread on a burn.",
       "heals": null,
       "over_ticks": null,
-      "treats": null,
-      "gives": "braced",
-      "lasts_ticks": 300,
+      "treats": "burn",
+      "gives": null,
+      "lasts_ticks": null,
       "price": 340000,
       "making": {
         "craft": "mixing",

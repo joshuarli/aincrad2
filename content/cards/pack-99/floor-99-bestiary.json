@@ -8,8 +8,9 @@
       "plural": "Lure Falcons",
       "floor": 99,
       "zones": [
-        "the-roof-ridge",
-        "the-weather-wall"
+        "the-cote-leads",
+        "the-hutch-court",
+        "the-mews"
       ],
       "level": 99,
       "role": "ambusher",
@@ -97,8 +98,7 @@
       "plural": "Perch Gulls",
       "floor": 99,
       "zones": [
-        "the-spout-court",
-        "the-perch-rail"
+        "the-spout-court"
       ],
       "level": 99,
       "role": "pack-hunter",
@@ -186,8 +186,7 @@
       "plural": "Roof Tortoises",
       "floor": 99,
       "zones": [
-        "the-weathering-ground",
-        "the-shaded-bay"
+        "the-weathering-ground"
       ],
       "level": 100,
       "role": "bruiser",
@@ -242,16 +241,6 @@
         },
         {
           "part": "head",
-          "drop": null,
-          "disables": []
-        },
-        {
-          "part": "left-leg",
-          "drop": null,
-          "disables": []
-        },
-        {
-          "part": "right-leg",
           "drop": null,
           "disables": []
         }
@@ -598,7 +587,7 @@
         "col_min": 0,
         "col_max": 0,
         "world": {
-          "hp": 21600,
+          "hp": 18000,
           "attack": 0,
           "defense": 0
         },
@@ -642,7 +631,7 @@
       },
       "reward": "ridge-spur-maul",
       "recommended_party": 8,
-      "recommended_level": 99
+      "recommended_level": 100
     },
     {
       "card": "boss",
@@ -753,13 +742,13 @@
       ],
       "rumor": {
         "phase": 1,
-        "believed": "The Calm",
+        "believed": "The Grounded Calm",
         "moves": [
           "roof-albatross-false-calm-rise"
         ]
       },
       "reward": "wing-quill-hood",
-      "recommended_party": 8,
+      "recommended_party": 18,
       "recommended_level": 100
     },
     {
@@ -926,17 +915,17 @@
         {
           "at": 0,
           "cue": "roof-runner-head-rises",
-          "looks_like": "It kicks forward while beginning its run, the false account of the bird.",
+          "looks_like": "It runs down the Ridge and kicks backward at whoever follows.",
           "specificity": 3
         }
       ],
-      "lookalike_of": null,
+      "lookalike_of": "roof-runner-backward-kick",
       "verbs": [
         "false front kick",
         "struck with false front kick",
         "came down in false front kick"
       ],
-      "description": "It kicks forward while beginning its run, the false account of the bird.."
+      "description": "It runs down the Ridge and kicks backward at whoever follows, the false account of the bird."
     },
     {
       "card": "move",
@@ -1101,18 +1090,29 @@
       "tells": [
         {
           "at": 0,
-          "cue": "roof-albatross-wings-mantled",
-          "looks_like": "It rises in a calm with its wings mantled, the false account of the bird.",
+          "cue": "roof-albatross-head-high",
+          "looks_like": "It rides the gust across the Nest Leads and sweeps the front rank.",
           "specificity": 3
         }
       ],
-      "lookalike_of": null,
+      "lookalike_of": "roof-albatross-gust-sweep",
       "verbs": [
         "false calm rise",
         "struck with false calm rise",
         "came down in false calm rise"
       ],
-      "description": "It rises in a calm with its wings mantled, the false account of the bird.."
+      "description": "Its mantle opens, and the bird seems to lift from the lead in a still breath."
+    },
+    {
+      "card": "material-source",
+      "item": "hutch-rabbit-hide",
+      "floor": 99,
+      "sources": [
+        {
+          "how": "game",
+          "from": "hutch-rabbit"
+        }
+      ]
     }
   ]
 }

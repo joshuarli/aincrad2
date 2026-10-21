@@ -6,7 +6,6 @@ world {
         level 98
         col-min 1150006
         col-max 1269224
-        drop "Mail Hound's Coat Ring" chance=600 quantity=1
     }
 }
 
@@ -24,7 +23,6 @@ battle {
         telegraph at=0 cue="mail-hound-throat-open" specificity=3
         interrupt by="stagger"
         cooldown 100
-        proficiency 200
         aimable
     }
 
@@ -42,7 +40,6 @@ battle {
         telegraph at=0 cue="mail-hound-mate-closing" specificity=2
         interrupt by="stagger"
         cooldown 110
-        proficiency 250
     }
 
     equipment "mail-hound-jaws" slot="jaws" natural=#true {

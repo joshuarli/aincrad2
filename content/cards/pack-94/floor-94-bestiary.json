@@ -687,7 +687,10 @@
           "parent": null,
           "weight": 40,
           "integrity": 180,
-          "tags": ["vital", "torso"],
+          "tags": [
+            "vital",
+            "torso"
+          ],
           "vital_share": 1000,
           "severable": false
         },
@@ -696,7 +699,9 @@
           "parent": "stock",
           "weight": 10,
           "integrity": 100,
-          "tags": ["torso"],
+          "tags": [
+            "torso"
+          ],
           "vital_share": 0,
           "severable": false
         },
@@ -705,7 +710,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         },
@@ -714,7 +721,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         },
@@ -723,7 +732,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         },
@@ -732,7 +743,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         },
@@ -741,7 +754,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         },
@@ -750,7 +765,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         },
@@ -759,7 +776,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         },
@@ -768,7 +787,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         },
@@ -777,7 +798,9 @@
           "parent": "collar",
           "weight": 6,
           "integrity": 80,
-          "tags": ["limb"],
+          "tags": [
+            "limb"
+          ],
           "vital_share": 0,
           "severable": true
         }
@@ -1338,6 +1361,17 @@
       "reward": "scion-collar",
       "recommended_party": 18,
       "recommended_level": 98
+    },
+    {
+      "card": "material-source",
+      "item": "walk-windfall",
+      "floor": 94,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "walk-of-nine-woods"
+        }
+      ]
     }
   ]
 }

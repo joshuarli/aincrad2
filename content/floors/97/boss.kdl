@@ -18,7 +18,7 @@ world {
         location "Warden's Chamber"
         sentinel "Heir Dead"
         reward "Tomb-Warden Key"
-        recommended-power 5940
+        recommended-power 1980
         xp 256770600
         col 8033760
         raid-min-level 99
@@ -37,7 +37,6 @@ battle {
     cue "the-tomb-warden-heir-steps-from-bronze"
     cue "the-tomb-warden-lamp-sets-on-the-stone"
     cue "the-tomb-warden-staff-shows-at-the-lamp-edge"
-    cue "the-tomb-warden-door-opens-behind-him"
     cue "the-tomb-warden-staff-rises-at-the-end-of-a-name"
 
     // The Warden strikes down the narrow doorway from the Last Door.
@@ -78,7 +77,7 @@ battle {
         aimable
     }
 
-    // The staff rises at the end of a name. A niche opens and an heir steps into the room.
+    // The Warden calls through the bronze niches, and the buried answer by stepping into the room.
     ability "the-tomb-warden-call-the-roll" tags="melee area blunt natural the-roll-the-tomb-warden" {
         intent "damage" "area"
         phases startup=18 resolve=2 recovery=25
@@ -91,7 +90,7 @@ battle {
         }
         telegraph at=0 cue="the-tomb-warden-staff-lifts-at-a-name" specificity=2
         interrupt by="stagger"
-        cooldown 190
+        cooldown 200
     }
 
     // An heir leaves the open niche and cuts across the space before it.
@@ -137,13 +136,13 @@ battle {
     }
 
     // The Warden holds the doorway while the Last Door opens behind his back.
-    ability "the-tomb-warden-open-door" tags="melee heavy blunt natural the-lamp the-open-door" {
+    ability "the-tomb-warden-open-door" tags="melee heavy blunt natural the-open-door" {
         intent "damage" "single"
         phases startup=29 resolve=2 recovery=39
         cost stamina=18
         selector "enemy"
         effect "damage" scale=2850 channel="blunt"
-        telegraph at=0 cue="the-tomb-warden-door-opens-behind-him" specificity=2
+        telegraph at=0 cue="the-tomb-warden-staff-levels-in-the-door" specificity=2
         interrupt by="stagger"
         cooldown 260
     }
@@ -186,7 +185,7 @@ battle {
     }
 
     // When the staff lifts at the end of a name, a niche opens and an heir stands. The keys are the part that calls the roll.
-    species "the-tomb-warden" body="skeletal-humanoid" doctrine="warden" bulk=1800 tags="undead skeletal-humanoid boss guardian" {
+    species "the-tomb-warden" body="skeletal-humanoid" doctrine="warden" bulk=9000 tags="undead skeletal-humanoid boss fieldboss" {
         attribute "might" 18
         attribute "agility" 9
         attribute "endurance" 19
@@ -228,7 +227,6 @@ battle {
     // He sets down the hooded lamp. The chamber dims around its small pool of light.
     doctrine "the-tomb-warden-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="the-tomb-warden-open-door" target="highest(threat)"
         rule do="the-tomb-warden-dark-staff" target="highest(threat)"
         rule do="the-tomb-warden-lamp-down"
         rule do="tag:basic" target="highest(threat)"
@@ -260,7 +258,6 @@ text {
     term "cue" "the-tomb-warden-heir-steps-from-bronze" "an heir stepping from a bronze niche"
     term "cue" "the-tomb-warden-lamp-sets-on-the-stone" "the lamp settling on stone"
     term "cue" "the-tomb-warden-staff-shows-at-the-lamp-edge" "the staff appearing at the edge of light"
-    term "cue" "the-tomb-warden-door-opens-behind-him" "the Last Door opening behind him"
     term "cue" "the-tomb-warden-staff-rises-at-the-end-of-a-name" "the staff rising after a name"
     term "ability" "the-tomb-warden-doorway-staff" "doorway staff"
     term "ability" "the-tomb-warden-door-sweep" "door sweep"

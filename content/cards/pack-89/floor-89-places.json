@@ -93,14 +93,6 @@
       "note": "Cracks divide the stone and pink grit fills them; at the Faces, green bands and pale ends of trenches show where a thin skin has been left over a grub."
     },
     {
-      "card": "zone-ground",
-      "zone": "the-paved-room",
-      "ground": [
-        "broken"
-      ],
-      "note": "The Grinder opens pits under the dark flags, leaving their thin skins over its galleries while the pale flags ring on solid rock."
-    },
-    {
       "card": "creature-kinds",
       "floor": 89,
       "of": [
@@ -403,7 +395,7 @@
       "rung": "lease",
       "rent_weekly": 3500000,
       "price": null,
-      "beds": 5,
+      "beds": 4,
       "comfort": 3,
       "features": [
         "kitchen",
@@ -423,7 +415,7 @@
       "rung": "lease",
       "rent_weekly": 3260000,
       "price": null,
-      "beds": 5,
+      "beds": 6,
       "comfort": 3,
       "features": [
         "kitchen",
@@ -453,6 +445,32 @@
       "furnish_slots": 8,
       "describe": "A broad house against the Pillar's black dolerite, with a cellar cut into the warm foot of the rock and a window over the Collar where the stair comes up from below.",
       "drawback": "The dry draught from the Shaft reaches the hearth even when both valley winds have gone still."
+    },
+    {
+      "note": "A hidden ledge behind a rock fall stays dry; felt-wrapped dead and their stones lie against the east wall.",
+      "zone": "the-keeping",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "card": "zone-ground"
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-last-valley",
+      "ground": [
+        "open"
+      ],
+      "note": "The straight-walled valley runs exposed from the basin to the sunlit rim."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-sight",
+      "ground": [
+        "slick",
+        "overlooked"
+      ],
+      "note": "Clear black ice hides the brine beneath and reflects it as a moving floor at low sun."
     }
   ]
 }

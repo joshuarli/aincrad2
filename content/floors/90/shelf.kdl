@@ -27,8 +27,8 @@ world {
     item "Weep Net Veil" {
         rarity "common"
         kind "consumable"
-        buy-price 174000
-        sell-price 43500
+        buy-price 230000
+        sell-price 57500
     }
 
     remedy "Weep Net Veil" {

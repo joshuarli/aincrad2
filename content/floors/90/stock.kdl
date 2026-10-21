@@ -9,18 +9,18 @@ shelf "claypit-apothecary" {
 }
 
 shelf "claypit-armorer" {
-    stock "Felt and Reed Coat" price=468000
-    stock "Felt-Loop Shield" price=512000
+    stock "Felt and Reed Coat" price=2016608
+    stock "Felt-Loop Shield" price=2016608
 }
 
 shelf "claypit-general" {
-    stock "Weep Net Veil" price=174000
+    stock "Weep Net Veil" price=230000
 }
 
 shelf "claypit-smith" {
-    stock "Claypit Cutter's Spade" price=536000
-    stock "Weep Wire Saw" price=489000
-    stock "Reed-Bound Paddle Staff" price=446000
-    stock "Ridge-Clay Sling" price=392000
+    stock "Claypit Cutter's Spade" price=574736
+    stock "Weep Wire Saw" price=574737
+    stock "Reed-Bound Paddle Staff" price=574738
+    stock "Ridge-Clay Sling" price=574739
 }
 

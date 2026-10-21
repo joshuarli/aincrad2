@@ -64,7 +64,7 @@ battle {
     }
 
     // With the bell struck, it croaks without the swelling call or its returned note.
-    ability "bell-frog-croak-at-the-wall" tags="melee area blunt natural calling the-second-frog" {
+    ability "bell-frog-croak-at-the-wall" tags="melee area blunt natural calling" {
         intent "control" "area"
         phases startup=11 resolve=2 recovery=26
         cost stamina=8
@@ -88,6 +88,19 @@ battle {
         cooldown 110
     }
 
+    // The far wall is mistaken for a second frog answering the bell, though the sound is the first call returning.
+    ability "bell-frog-far-wall-return" tags="melee area blunt natural the-second-frog" {
+        intent "control" "area"
+        phases startup=16 resolve=2 recovery=32
+        cost stamina=8
+        selector "enemy" shape="row(front)"
+        effect "apply-status" "dazed" ticks=56
+        telegraph at=0 cue="bell-frog-throat-rises" specificity=2
+        telegraph at=9 cue="bell-frog-low-note" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
     equipment "the-bell-frog-tongue" slot="jaws" natural=#true {
         weapon family="tongue" power=6 channel="blunt" penetration=100 hands=0
         modifier stat="accuracy" kind="flat" amount=-49
@@ -95,6 +108,7 @@ battle {
         grants "bell-frog-swell-and-call"
         grants "bell-frog-croak-at-the-wall"
         grants "bell-frog-turning-jaw"
+        grants "bell-frog-far-wall-return"
     }
 
     equipment "the-bell-frog-body-slam" slot="natural" natural=#true {
@@ -174,6 +188,7 @@ text {
     term "ability" "bell-frog-swell-and-call" "swell and call"
     term "ability" "bell-frog-croak-at-the-wall" "croak at the wall"
     term "ability" "bell-frog-turning-jaw" "turning jaw"
+    term "ability" "bell-frog-far-wall-return" "the call returned from the far wall"
     term "equipment" "the-bell-frog-tongue" "tongue and jaw"
     term "equipment" "the-bell-frog-body-slam" "body"
     term "species" "the-bell-frog" "the bell frog" plural="the bell frogs"

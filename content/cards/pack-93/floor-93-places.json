@@ -140,6 +140,12 @@
             "beast",
             "ox"
           ]
+        },
+        {
+          "creature": "seed-ape",
+          "kinds": [
+            "beast"
+          ]
         }
       ]
     }

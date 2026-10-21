@@ -96,10 +96,9 @@ encounter-table "The Middle Court" {
 }
 
 encounter-table "The Mausoleum and Vault" {
-    group "Heir Dead" count=1 weight=30
-    group "Heir Dead" count=2 weight=22
-    group "Heir Dead" count=3 weight=15
-    group "Heir Dead" count=4 weight=7
-    group "Basket Cobra" count=1 weight=25
+    group "Heir Dead" count=1 weight=40
+    group "Heir Dead" count=2 weight=30
+    group "Heir Dead" count=3 weight=20
+    group "Heir Dead" count=4 weight=10
 }
 

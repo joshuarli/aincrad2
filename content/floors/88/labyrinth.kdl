@@ -92,6 +92,18 @@ ground "The Isle" {
     note "The Eye rings are rotten crust that gives underfoot, while the surrounding open crust offers no cover from glare."
 }
 
+ground "The Crystal Room" {
+    is "dark"
+    is "narrow"
+    note "A crack opens into a salt-crystal hollow beneath the tallest ridge."
+}
+
+ground "The Dead Cushion" {
+    is "loose-footing"
+    is "open"
+    note "A broad cushion of dead and living salt grass lies on a leeward slope."
+}
+
 ground "The Hollows" {
     is "dark"
     is "loose-footing"

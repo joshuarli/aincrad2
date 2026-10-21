@@ -10,7 +10,7 @@
       "safe": false,
       "hidden": false,
       "level_min": 99,
-      "level_max": 99,
+      "level_max": 100,
       "description": "A paved yard behind the Mew Loft, lined with block perches and padded rings. Lead troughs of silt hold stonecrop and mustard; at the yard's edge the tortoises sit on the last warm bays.",
       "connects": [
         {
@@ -20,6 +20,10 @@
         {
           "to": "the-cote-leads",
           "minutes": 20
+        },
+        {
+          "to": "the-shaded-bay",
+          "minutes": 15
         }
       ],
       "encounters": [
@@ -130,19 +134,12 @@
           "minutes": 20
         },
         {
-          "to": "mews-perch-hall",
+          "to": "the-mews",
           "minutes": 30
         }
       ],
-      "encounters": [
-        {
-          "monster": "perch-gull",
-          "count_min": 1,
-          "count_max": 4,
-          "weight": 65
-        }
-      ],
-      "encounters_per_hour": 2,
+      "encounters": [],
+      "encounters_per_hour": 0,
       "inn_price": null
     },
     {
@@ -170,15 +167,8 @@
           "minutes": 10
         }
       ],
-      "encounters": [
-        {
-          "monster": "perch-gull",
-          "count_min": 1,
-          "count_max": 4,
-          "weight": 100
-        }
-      ],
-      "encounters_per_hour": 2,
+      "encounters": [],
+      "encounters_per_hour": 0,
       "inn_price": null
     },
     {
@@ -234,15 +224,8 @@
           "minutes": 10
         }
       ],
-      "encounters": [
-        {
-          "monster": "lure-falcon",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 100
-        }
-      ],
-      "encounters_per_hour": 1,
+      "encounters": [],
+      "encounters_per_hour": 0,
       "inn_price": null
     },
     {
@@ -262,15 +245,8 @@
           "minutes": 15
         }
       ],
-      "encounters": [
-        {
-          "monster": "roof-tortoise",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 100
-        }
-      ],
-      "encounters_per_hour": 1,
+      "encounters": [],
+      "encounters_per_hour": 0,
       "inn_price": null
     },
     {
@@ -343,12 +319,12 @@
       "name": "Roofer's Lead Mallet",
       "type": "hammer",
       "floor": 99,
-      "rarity": "uncommon",
+      "rarity": "common",
       "power": 11,
       "channel": "blunt",
       "accuracy": 0,
       "penetration": 210,
-      "durability": 390,
+      "durability": 350,
       "encumbrance": 7,
       "upgrade_cap": 5,
       "buy_price": 891600,
@@ -367,7 +343,7 @@
       "name": "Fowling Bow",
       "type": "bow",
       "floor": 99,
-      "rarity": "uncommon",
+      "rarity": "common",
       "power": 11,
       "channel": "pierce",
       "accuracy": 4,
@@ -420,7 +396,7 @@
       "channel": "blunt",
       "accuracy": 0,
       "penetration": 240,
-      "durability": 420,
+      "durability": 380,
       "encumbrance": 9,
       "upgrade_cap": 5,
       "buy_price": null,
@@ -449,7 +425,7 @@
       },
       "coverage": 800,
       "encumbrance": 5,
-      "durability": 460,
+      "durability": 400,
       "buy_price": 2610046,
       "sell_price": 870015,
       "sources": [
@@ -474,9 +450,9 @@
         "blunt": 5,
         "fire": 1
       },
-      "coverage": 650,
+      "coverage": 750,
       "encumbrance": 4,
-      "durability": 430,
+      "durability": 400,
       "buy_price": 3895040,
       "sell_price": 1298346,
       "sources": [

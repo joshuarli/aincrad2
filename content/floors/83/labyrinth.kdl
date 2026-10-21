@@ -114,6 +114,18 @@ ground "The Leopard Pool" {
     note "The shelf of rock above the Pool is narrow and weed-slick wherever the Lift has been over it, with the wet sand below it and the colony's paths of bare peat behind, and the kelp creaking under every other sound."
 }
 
+ground "The Warm Tarn" {
+    is "deep-water"
+    is "loose-footing"
+    note "Steam hangs over the black water, and dense cabbage crowds the soft edge of the never-freezing pool."
+}
+
+ground "The Bone Gully" {
+    is "narrow"
+    is "loose-footing"
+    note "The cleft narrows behind the Wet Wall, with old bones underfoot and tussock growing over the oldest heaps."
+}
+
 ground "The Surge Cave" {
     is "dark"
     is "loose-footing"

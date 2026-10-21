@@ -21,8 +21,10 @@ what stayed is the use. A creature on these floors does exactly the one thing it
 is not there, and it does it better than its cousin below, because nothing has ever asked it for anything else.
 
 Nothing here is new in lineage. Every lineage on these floors has a cousin below, and every combat body plan,
-status, zone state and doctrine the creatures need is one a sketch of floors 11 to 90 has already asked for.
-Floor 94 uses one dedicated `scion-tree` body plan for its single grafted tree. The Crown adds a finish and not
+status, zone state and doctrine the creatures need is one a sketch of floors 11 to 90 has already asked for,
+except six floor-specific body plans: Floor 94's grafted `scion-tree`, Floor 96's coat-bearing `straw-bear`,
+and Floor 98's cat, lamp-handler, basket-cobra and coated-ape plans. These plans represent the breakable parts
+the book names. The Crown adds a finish and not
 a species, and the finish is always one made thing the household put into the animal: a bell on a
 post, a goad, a yoke, a hurdle, a cord belt, a pruning knife, a label, a lamp on a pole, a mail coat, an unfinished
 block. A veteran carries the cousin's body up the stair and has it right. The habit is what is partly wrong, and the
@@ -575,8 +577,8 @@ chords I, IV, I, V under a melody of 3, 4, 3, 2 that ends on the fifth and is no
 
 **Shared additions: two body plans.** The Crown is finished, not new: it adds no weapon type, natural weapon, status, zone state or
 doctrine, and every other shared piece it needs exists in `content/` or in a sketch of floors 11 to 90. The `roughed-statue`
-and `yoked-pair` cards are in `content/cards/crown/shared.json` and imported; Floor 94 separately adds the `scion-tree`
-plan for its grafted tree. The check of the shared part alone passes. A floor's cards check with
+and `yoked-pair` cards are in `content/cards/crown/shared.json` and imported. Floors 94 and 96 add `scion-tree` and
+`straw-bear` in their bestiary parts. Floor 98 adds four plans in its bestiary part. The check of the shared part alone passes. A floor's cards check with
 `a2-cards check-cards content/cards/marches content/cards/lakes content/cards/deep-woods content/cards/old-works
 content/cards/iron-and-ice content/cards/bloom content/cards/crown content/cards/pack-<n> --world content --battle content`.
 The Crown's shared part names nothing from the other strata, but its floors do: the plain weapon families below come from
@@ -600,9 +602,10 @@ fixed (`lurk`, `tongue`, `amphibian`):
 - Zone states: `narrow` (the gallery of 98), `high` (the Ruby Stair), `dim` (the tomb chamber) and `mist` (the quench steam of
   96, the brook's steam of 93), which is the Last Charted's, floor 78, and is not in `rules.kdl` yet (Blockers, 1). No zone
   state is new here.
-- Body plans: ox, quadruped, tusker, giant, bird, runner, serpent, turtle, lizard (the Lamp Handler is a humanoid
-  carrying a lizard's rule), humanoid, skeletal-humanoid, plant, insect, spider, bat, fungus, mantis, crawler, swarm, dragon,
-  statue, the sketches' tailed-quadruped, and Floor 94's `scion-tree`.
+- Body plans: ox, quadruped, tusker, giant, bird, runner, serpent, turtle, lizard, humanoid,
+  skeletal-humanoid, plant, insect, spider, bat, fungus, mantis, crawler, swarm, dragon,
+  statue, the sketches' tailed-quadruped, Floor 94's `scion-tree`, Floor 96's `straw-bear`, and Floor 98's
+  `floor-98-cat`, `floor-98-lamp-handler`, `floor-98-basket-cobra` and `floor-98-coated-ape`.
 - Doctrines: bold, cautious, opportunist, wolf-pack, kobold-guard, captain, support, duelist, mob, honorable, skilled,
   and the sketches' `herd`, `warden`, `harry`, `lurk`, `stalk` and `unafraid`.
 
@@ -632,7 +635,7 @@ creatures share 27 existing families and none has a family of its own. The bosse
 `claw`, `bite`, `slam`, `tail`, `beak`, `wing`, `horn`, `hoof`, `lash`, `mandible` and `thrown-stone` families, which carry
 heavy and area moves and cost a phase doctrine nothing; the Usher rides them too.
 
-### Body plans (2, written)
+### Shared body plans (2, written)
 
 | Plan | Used by | What it does and why |
 |---|---|---|
@@ -642,11 +645,20 @@ heavy and area moves and cost a phase doctrine nothing; the Usher rides them too
 The yoke-bar is the creature's one `head`, so the importer marks it the clock controller; a pair whose bar is struck away is
 whatever the engine does with a severed controller, which `statue` already meets with its head.
 
-Reused, and chosen among by the floors' cards: `quadruped` (hounds, the Cage Leopard), `ox`, `tusker` (the Pen Boar's plan), `giant`,
+Reused, and chosen among by the floors' cards: `quadruped` (hounds), `ox`, `tusker` (the Pen Boar's plan), `giant`,
 `humanoid` (the drovers, the Granary Keeper, the Hurdle and Rack Kobolds, the Pruner and Larder Hobs, the Lamp Handler), `serpent`,
 `turtle`, `bird`, `bat`, `spider`, `fungus`, `plant`, `insect`, `mantis`, `swarm`, `crawler`, `skeletal-humanoid`, `statue`
 (the Door, Stair and Hall Guard and the Usher), `dragon`, `lizard` and `tailed-quadruped` (the Brook Otter). The Roof Runner's
 `runner` is the Last Charted's, floor 79 (Blockers, 1).
+
+### Floor 98 body plans (4, written)
+
+| Plan | Used by | Book-named part |
+|---|---|---|
+| floor-98-cat | Cage Leopard, Gallery Tiger | The severable foreclaws and the Gallery Tiger's near forepaw |
+| floor-98-lamp-handler | Lamp Handler | The hooded lamp carried in the right hand |
+| floor-98-basket-cobra | Basket Cobra | The cobra's severable hood |
+| floor-98-coated-ape | Coated Ape | The household key ring carried on its cord |
 
 ### Not written
 
@@ -679,8 +691,8 @@ The Hurdle Kobold's shove is `carter-push`; the Bay Hound's bay is the `sentinel
    which is a concurrent lane. Floors 93 and 96 wait for `mist` and floor 99 for `runner` before they check; this lane writes
    neither, so that two lanes do not define one id.
 2. **Locks.** The four id locks (`content/battle.ids.lock`, `content/ids.lock`, `content/text.ids.lock`,
-   `tests/battle/content/ids.lock`) follow source order. The two plans renumber the body plans after `mantis` in
-   `content/battle.ids.lock`; the integrator regenerates all four after merging, with the full import recipe and then
+   `tests/battle/content/ids.lock`) follow source order. The two shared and four floor-specific plans renumber
+   six body plans after `mantis` in `content/battle.ids.lock`. The integrator regenerates all four after merging, with the full import recipe and then
    `a2-cardinal build-battle content --with tests/battle/content`.
 3. **A creature picks its man by one property of him.** The grammar has `lowest(q)` and `highest(q)` over a gauge, a stat, a
    distance or a threat, and a status read on another fighter returns 0 (the Bloom's blocker 3). So the Pruner Hob (the longest

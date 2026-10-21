@@ -1,738 +1,738 @@
 {
- "part": "floor-23-places",
- "cards": [
-  {
-   "card": "level",
-   "id": "the-fish-stair",
-   "name": "The Fish Stair",
-   "floor": 23,
-   "labyrinth": "the-fish-stair",
-   "order": 1,
-   "level_min": 25,
-   "level_max": 26,
-   "stair_difficulty": 520,
-   "barred_by": "the-old-stand-bear",
-   "describe": "A stair cut into the black wall at the Stand, beside a fish ladder of seven pools, one above the next, with pearl mussels lining the pools in rows like slates set on end and the water falling from one to the next in a sheet; six of the pools hold water and the seventh is dry, and the stair climbs on past it into the dark.",
-   "ground": [
-    "narrow",
-    "loose-footing"
-   ],
-   "encounters": [
+  "part": "floor-23-places",
+  "cards": [
     {
-     "monster": "pearl-mussel",
-     "count_min": 2,
-     "count_max": 4,
-     "weight": 35
+      "card": "level",
+      "id": "the-fish-stair",
+      "name": "The Fish Stair",
+      "floor": 23,
+      "labyrinth": "the-fish-stair",
+      "order": 1,
+      "level_min": 25,
+      "level_max": 26,
+      "stair_difficulty": 520,
+      "barred_by": "the-old-stand-bear",
+      "describe": "A stair cut into the black wall at the Stand, beside a fish ladder of seven pools, one above the next, with pearl mussels lining the pools in rows like slates set on end and the water falling from one to the next in a sheet; six of the pools hold water and the seventh is dry, and the stair climbs on past it into the dark.",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "pearl-mussel",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "weir-crayfish",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "weir-lamprey",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "fish-stair-dry-pool-cache"
+      ],
+      "holds": "The way on is the seventh pool, which has no water, and the wall behind it is the door."
     },
     {
-     "monster": "weir-crayfish",
-     "count_min": 1,
-     "count_max": 2,
-     "weight": 30
+      "card": "level",
+      "id": "the-gauge-gallery",
+      "name": "The Gauge Gallery",
+      "floor": 23,
+      "labyrinth": "the-fish-stair",
+      "order": 2,
+      "level_min": 25,
+      "level_max": 26,
+      "stair_difficulty": 560,
+      "barred_by": null,
+      "describe": "A gallery along the cliff above the gorge, open on the river side to the roar, with the end wall notched for every flood the river people marked and the highest cut twice; the notches are footholds as well as a tally, and the landings between them are ledges that a long dark animal can lie along.",
+      "ground": [
+        "heights",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "gorge-fisher",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "creel-otter",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "gaff-hand",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "gauge-gallery-notch-box"
+      ],
+      "holds": "The way on is above the highest notch, the one that is cut twice."
     },
     {
-     "monster": "weir-lamprey",
-     "count_min": 1,
-     "count_max": 2,
-     "weight": 35
+      "card": "level",
+      "id": "the-hull-hall",
+      "name": "The Hull Hall",
+      "floor": 23,
+      "labyrinth": "the-fish-stair",
+      "order": 3,
+      "level_min": 25,
+      "level_max": 26,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "A long hall flooded to the ankle, floored with reed mats rotted to felt and strewn with broken boat hulls, which lie with their bows to the wall the water comes in by; the mats lie on the stair into the hall as well as in it, woven and not drift, and a lake's worth of still water seeps in under the far wall. A frog the size of a dog sits in the shallows holding to the wall by its tongue.",
+      "ground": [
+        "loose-footing",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "sluice-warden",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "gaff-hand",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "weir-lamprey",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the low arch at the end of the hall, where the stair up begins."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-lip",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The benches are thin soil on rock and the wind comes down the gorge from the Head with nothing to stop it; at the rail the ground ends, and a fighter knocked back along it goes on over the rim."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-pool",
+      "ground": [
+        "open",
+        "deep-water"
+      ],
+      "note": "The banks are stone fences and bare shingle running down into water that is deeper than a person is tall a pace from the edge, and a fighter who goes in is cold before he is out."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-stand",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "note": "The ledge is a pace wide and wet with spray, the weir top behind it is pinned baulks as slick as soap, and the race a pace below takes whoever the ledge does not keep."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "cracked-helve",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "Cobble the size of loaves lies under green weed between the roof and the weir top, and an ankle turns on it at a walk; the racks of dried salmon give the only cover and the bears know them."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-head",
+      "ground": [
+        "wooded",
+        "overlooked"
+      ],
+      "note": "The cedars stand so wide that a cart could be hidden in a trunk and the moss hangs from their limbs in strings longer than a man, so that anything in a crown has the benches under it and the mist hides the rest."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "firstword",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "The slot is a few paces of wet black gravel between walls that close overhead, and the water in it is the river's own seep, so that a fighter has a wall at each shoulder and the roar turned aside for the length of the slot."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 23,
+      "of": [
+        {
+          "creature": "rack-bear",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "cub-sow",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "creel-otter",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "gorge-fisher",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "gaff-hand",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "race-harpooner",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "sluice-warden",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "gorge-eagle",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "weir-crayfish",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "gorge-terrapin",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "weir-lamprey",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "run-salmon",
+          "kinds": [
+            "fish"
+          ]
+        },
+        {
+          "creature": "pearl-mussel",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "the-old-stand-bear",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "sillgate-the-weir-lord",
+          "kinds": [
+            "humanoid"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "salmon-fat-dressing",
+      "name": "Salmon-Fat Dressing",
+      "floor": 23,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Strips of nettle cloth bound over a cut with salmon fat and a leaf of seep cabbage pressed into the fat, the way the keepers dress a gaff-slip on the weir tops. It stops bleeding but does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 7155,
+      "sold_by": [
+        "holdweir-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 372,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 3
+          },
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "nettle-broth",
+      "name": "Nettle Broth",
+      "floor": 23,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Gorge nettle boiled to a green broth with a little dried fish, ladled out in the smokehouses to whoever has come in off a weir top wet through. It mends a body slowly after a fall on the stones, and leaves venom and open cuts to other remedies.",
+      "heals": 1790,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 6830,
+      "sold_by": [
+        "holdweir-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 410,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "cabbage-vinegar-antidote",
+      "name": "Cabbage Vinegar Antidote",
+      "floor": 23,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "The leaf of the seep cabbage cooked down in vinegar until the acrid crystals are broken, drunk against a spoiled fish or a wrong mushroom. It ends the poisoning; it will not close a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 13000,
+      "sold_by": [
+        "holdweir-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 440,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "cedar-tip-tonic",
+      "name": "Cedar-Tip Tonic",
+      "floor": 23,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "The new green tips of the red cedar steeped hot with a pinch of pepper, the cup the keepers drink coming off the weirs in the cold hours. It clears the gasping from a fighter who has been thrown into the race and plants his feet, and it will not heal him.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 15975,
+      "sold_by": [
+        "holdweir-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 480,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "lamp-oil-flask",
+      "name": "Lamp-Oil Flask",
+      "floor": 23,
+      "rarity": "common",
+      "kind": "fire-flask",
+      "describe": "A clay flask of lamp oil with a wick of nettle cord, the oil the post lamps burn at each end of a weir at night; thrown, it breaks in a sheet of flame that sticks to what it hits and burns on a wet back as it burns on a lamp.",
+      "puts": "burning",
+      "lasts_ticks": 120,
+      "price": 6970,
+      "sold_by": [
+        "holdweir-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 395,
+        "minutes": 55,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "cooking-oil",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 3
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "dip-net",
+      "name": "Dip Net",
+      "floor": 23,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net of gorge nettle cord on a hoop of split cedar, as the keepers on the stands use to lift fish out of the race; thrown over a fighter or a beast it ties up both legs and does not let go quickly.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 7990,
+      "sold_by": [
+        "holdweir-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "holdweir-pile-room",
+      "name": "Pile Room",
+      "floor": 23,
+      "zone": "holdweir",
+      "rung": "let-room",
+      "rent_weekly": 22900,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room in a plank house on piles over Holdweir Pond, with the pond under the floor and a back door that opens on the water; split salmon dry on a rack over the front step.",
+      "drawback": "The pond breathes up through the boards, and the blanket is never quite dry."
+    },
+    {
+      "card": "dwelling",
+      "id": "holdweir-rack-loft-room",
+      "name": "Rack Loft Room",
+      "floor": 23,
+      "zone": "holdweir",
+      "rung": "let-room",
+      "rent_weekly": 27700,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A loft room under the roof of a drying rack, floored in rack-reed and open on two sides to the draught of the gorge, which runs up it by day and down it by night.",
+      "drawback": "The bears come to the racks at night and the planks carry every step of the one at the rail below."
+    },
+    {
+      "card": "dwelling",
+      "id": "holdweir-smokehouse-wall-room",
+      "name": "Smokehouse Wall Room",
+      "floor": 23,
+      "zone": "holdweir",
+      "rung": "let-room",
+      "rent_weekly": 37100,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "curing-rack"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room against the back wall of a smokehouse, warm through the planks all winter, with a pole under the rafters for whatever will not fit in the house below.",
+      "drawback": "The alder smoke comes through every joint of the wall, and a lodger leaves smelling of it."
+    },
+    {
+      "card": "dwelling",
+      "id": "holdweir-pond-back-room",
+      "name": "Pond Back Room",
+      "floor": 23,
+      "zone": "holdweir",
+      "rung": "let-room",
+      "rent_weekly": 44600,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the pond end of the street with its window over Holdweir Pond and the Third Weir beyond it, where the sill with its six cut fish can be seen from the bed.",
+      "drawback": "The weir roars at the window all day, and a shutter shuts out the light but not the sound."
+    },
+    {
+      "card": "dwelling",
+      "id": "holdweir-keepers-house",
+      "name": "Keeper's House",
+      "floor": 23,
+      "zone": "holdweir",
+      "rung": "lease",
+      "rent_weekly": 199000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a weir-keeper's whole household, on piles at the pond's edge: a cook-fire laid on river stone, a cellar in the rock behind and a bench on the water side where the nets are mended.",
+      "drawback": "The gate boards are stored in the loft over the kitchen, and the keeper comes for them in the dark when a mat of reed is on the screens."
+    },
+    {
+      "card": "dwelling",
+      "id": "holdweir-smokehouse-yard",
+      "name": "Smokehouse Yard",
+      "floor": 23,
+      "zone": "holdweir",
+      "rung": "lease",
+      "rent_weekly": 229000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "A shop on the street with a smokehouse behind it: long tables where split salmon are salted, hooks under the rafters where they hang to dry, and a larder cut into the rock for the finished fish.",
+      "drawback": "Salt is dear and kept under a lock, and the fire may not go out between the first split fish of a batch and the last."
+    },
+    {
+      "card": "dwelling",
+      "id": "lastfish-cedar-hut-room",
+      "name": "Cedar Hut Room",
+      "floor": 23,
+      "zone": "lastfish",
+      "rung": "let-room",
+      "rent_weekly": 21500,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room in a hut at the foot of a great cedar at the Head, walled in split cedar and roofed in rack-reed, with the mist of the plunge basin on the door every morning.",
+      "drawback": "The mist gets into the thatch, and a drip on the bed is part of the rent."
+    },
+    {
+      "card": "dwelling",
+      "id": "lastfish-bear-fence-room",
+      "name": "Bear Fence Room",
+      "floor": 23,
+      "zone": "lastfish",
+      "rung": "let-room",
+      "rent_weekly": 26300,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room against the inside of the camp's fence of cedar stakes, which the bears have leaned on for as long as the camp has stood, with a lamp on a post at the door.",
+      "drawback": "A bear leans on the fence in the dark, and the stakes creak all night."
+    },
+    {
+      "card": "dwelling",
+      "id": "lastfish-spray-room",
+      "name": "Spray Room",
+      "floor": 23,
+      "zone": "lastfish",
+      "rung": "let-room",
+      "rent_weekly": 33900,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room on a bench above the plunge basin with its window on the fall, so that the spray drifts across the sill in sheets and the room smells of wet stone.",
+      "drawback": "The bed nearest the fall wakes damp where the spray reaches the window."
+    },
+    {
+      "card": "dwelling",
+      "id": "lastfish-tenth-stone-room",
+      "name": "Tenth Stone Room",
+      "floor": 23,
+      "zone": "lastfish",
+      "rung": "let-room",
+      "rent_weekly": 41700,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the edge of the water beside the Tenth Stone, with a bench under the window for gutting and a hook on the wall for the roe-bag, and a view of the stone from the pillow.",
+      "drawback": "Whenever the camp counts at the stone, the whole of the count comes through the wall."
+    },
+    {
+      "card": "dwelling",
+      "id": "lastfish-fishers-house",
+      "name": "Fisher's House",
+      "floor": 23,
+      "zone": "lastfish",
+      "rung": "lease",
+      "rent_weekly": 190000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of a camp household under the biggest cedar, with a kitchen built to an earth oven, a cellar dug below the roots and a long table under the south window where the fish are split.",
+      "drawback": "The roots of the cedar run through the cellar and the bears have dug at its wall."
+    },
+    {
+      "card": "dwelling",
+      "id": "lastfish-roe-hut-house",
+      "name": "Roe Hut House",
+      "floor": 23,
+      "zone": "lastfish",
+      "rung": "lease",
+      "rent_weekly": 214000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "curing-rack",
+        "stable",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house of two huts joined under one roof, with a kitchen in the first, a rack for the roe in the second and a stall at the back for the beast that hauls the dried fish to Holdweir.",
+      "drawback": "The stall is the bears' first call at night, and the hut's door is barred from the inside."
     }
-   ],
-   "encounters_per_hour": 2,
-   "chests": [
-    "fish-stair-dry-pool-cache"
-   ],
-   "holds": "The way on is the seventh pool, which has no water, and the wall behind it is the door."
-  },
-  {
-   "card": "level",
-   "id": "the-gauge-gallery",
-   "name": "The Gauge Gallery",
-   "floor": 23,
-   "labyrinth": "the-fish-stair",
-   "order": 2,
-   "level_min": 25,
-   "level_max": 26,
-   "stair_difficulty": 560,
-   "barred_by": null,
-   "describe": "A gallery along the cliff above the gorge, open on the river side to the roar, with the end wall notched for every flood the river people marked and the highest cut twice; the notches are footholds as well as a tally, and the landings between them are ledges that a long dark animal can lie along.",
-   "ground": [
-    "heights",
-    "overlooked"
-   ],
-   "encounters": [
-    {
-     "monster": "gorge-fisher",
-     "count_min": 1,
-     "count_max": 1,
-     "weight": 40
-    },
-    {
-     "monster": "creel-otter",
-     "count_min": 2,
-     "count_max": 2,
-     "weight": 30
-    },
-    {
-     "monster": "gaff-hand",
-     "count_min": 1,
-     "count_max": 2,
-     "weight": 30
-    }
-   ],
-   "encounters_per_hour": 2,
-   "chests": [
-    "gauge-gallery-notch-box"
-   ],
-   "holds": "The way on is above the highest notch, the one that is cut twice."
-  },
-  {
-   "card": "level",
-   "id": "the-hull-hall",
-   "name": "The Hull Hall",
-   "floor": 23,
-   "labyrinth": "the-fish-stair",
-   "order": 3,
-   "level_min": 25,
-   "level_max": 26,
-   "stair_difficulty": 600,
-   "barred_by": null,
-   "describe": "A long hall flooded to the ankle, floored with reed mats rotted to felt and strewn with broken boat hulls, which lie with their bows to the wall the water comes in by; the mats lie on the stair into the hall as well as in it, woven and not drift, and a lake's worth of still water seeps in under the far wall. A frog the size of a dog sits in the shallows holding to the wall by its tongue.",
-   "ground": [
-    "loose-footing",
-    "dark"
-   ],
-   "encounters": [
-    {
-     "monster": "sluice-warden",
-     "count_min": 1,
-     "count_max": 1,
-     "weight": 30
-    },
-    {
-     "monster": "gaff-hand",
-     "count_min": 1,
-     "count_max": 2,
-     "weight": 35
-    },
-    {
-     "monster": "weir-lamprey",
-     "count_min": 1,
-     "count_max": 2,
-     "weight": 35
-    }
-   ],
-   "encounters_per_hour": 2,
-   "chests": [],
-   "holds": "The way on is the low arch at the end of the hall, where the stair up begins."
-  },
-  {
-   "card": "zone-ground",
-   "zone": "the-lip",
-   "ground": [
-    "open",
-    "heights"
-   ],
-   "note": "The benches are thin soil on rock and the wind comes down the gorge from the Head with nothing to stop it; at the rail the ground ends, and a fighter knocked back along it goes on over the rim."
-  },
-  {
-   "card": "zone-ground",
-   "zone": "the-pool",
-   "ground": [
-    "open",
-    "deep-water"
-   ],
-   "note": "The banks are stone fences and bare shingle running down into water that is deeper than a person is tall a pace from the edge, and a fighter who goes in is cold before he is out."
-  },
-  {
-   "card": "zone-ground",
-   "zone": "the-stand",
-   "ground": [
-    "narrow",
-    "loose-footing"
-   ],
-   "note": "The ledge is a pace wide and wet with spray, the weir top behind it is pinned baulks as slick as soap, and the race a pace below takes whoever the ledge does not keep."
-  },
-  {
-   "card": "zone-ground",
-   "zone": "cracked-helve",
-   "ground": [
-    "open",
-    "loose-footing"
-   ],
-   "note": "Cobble the size of loaves lies under green weed between the roof and the weir top, and an ankle turns on it at a walk; the racks of dried salmon give the only cover and the bears know them."
-  },
-  {
-   "card": "zone-ground",
-   "zone": "the-head",
-   "ground": [
-    "wooded",
-    "overlooked"
-   ],
-   "note": "The cedars stand so wide that a cart could be hidden in a trunk and the moss hangs from their limbs in strings longer than a man, so that anything in a crown has the benches under it and the mist hides the rest."
-  },
-  {
-   "card": "zone-ground",
-   "zone": "firstword",
-   "ground": [
-    "dark",
-    "narrow"
-   ],
-   "note": "The slot is a few paces of wet black gravel between walls that close overhead, and the water in it is the river's own seep, so that a fighter has a wall at each shoulder and the roar turned aside for the length of the slot."
-  },
-  {
-   "card": "creature-kinds",
-   "floor": 23,
-   "of": [
-    {
-     "creature": "rack-bear",
-     "kinds": [
-      "beast"
-     ]
-    },
-    {
-     "creature": "cub-sow",
-     "kinds": [
-      "beast"
-     ]
-    },
-    {
-     "creature": "creel-otter",
-     "kinds": [
-      "beast"
-     ]
-    },
-    {
-     "creature": "gorge-fisher",
-     "kinds": [
-      "beast"
-     ]
-    },
-    {
-     "creature": "gaff-hand",
-     "kinds": [
-      "humanoid"
-     ]
-    },
-    {
-     "creature": "race-harpooner",
-     "kinds": [
-      "humanoid"
-     ]
-    },
-    {
-     "creature": "sluice-warden",
-     "kinds": [
-      "humanoid"
-     ]
-    },
-    {
-     "creature": "gorge-eagle",
-     "kinds": [
-      "bird"
-     ]
-    },
-    {
-     "creature": "weir-crayfish",
-     "kinds": [
-      "turtle"
-     ]
-    },
-    {
-     "creature": "gorge-terrapin",
-     "kinds": [
-      "turtle"
-     ]
-    },
-    {
-     "creature": "weir-lamprey",
-     "kinds": [
-      "serpent"
-     ]
-    },
-    {
-     "creature": "run-salmon",
-     "kinds": [
-      "fish"
-     ]
-    },
-    {
-     "creature": "pearl-mussel",
-     "kinds": [
-      "turtle"
-     ]
-    },
-    {
-     "creature": "the-old-stand-bear",
-     "kinds": [
-      "beast"
-     ]
-    },
-    {
-     "creature": "sillgate-the-weir-lord",
-     "kinds": [
-      "humanoid"
-     ]
-    }
-   ]
-  },
-  {
-   "card": "remedy",
-   "id": "salmon-fat-dressing",
-   "name": "Salmon-Fat Dressing",
-   "floor": 23,
-   "rarity": "common",
-   "kind": "bandage",
-   "describe": "Strips of nettle cloth bound over a cut with salmon fat and a leaf of seep cabbage pressed into the fat, the way the keepers dress a gaff-slip on the weir tops. It stops bleeding but does nothing for venom or for a break.",
-   "heals": null,
-   "over_ticks": null,
-   "treats": "bleeding",
-   "gives": null,
-   "lasts_ticks": null,
-   "price": 7155,
-   "sold_by": [
-    "holdweir-apothecary"
-   ],
-   "making": {
-    "craft": "tailoring",
-    "station": "loom",
-    "difficulty": 372,
-    "minutes": 50,
-    "makes_qty": 2,
-    "ingredients": [
-     {
-      "id": null,
-      "group": "greens",
-      "qty": 1
-     }
-    ],
-    "fuel": [
-     {
-      "stock": "wood",
-      "amount": 3
-     },
-     {
-      "stock": "fibre",
-      "amount": 4
-     }
-    ],
-    "parts": []
-   }
-  },
-  {
-   "card": "remedy",
-   "id": "nettle-broth",
-   "name": "Nettle Broth",
-   "floor": 23,
-   "rarity": "common",
-   "kind": "slow-draught",
-   "describe": "Gorge nettle boiled to a green broth with a little dried fish, ladled out in the smokehouses to whoever has come in off a weir top wet through. It mends a body slowly after a fall on the stones, and leaves venom and open cuts to other remedies.",
-   "heals": 1790,
-   "over_ticks": 2400,
-   "treats": null,
-   "gives": null,
-   "lasts_ticks": null,
-   "price": 6830,
-   "sold_by": [
-    "holdweir-apothecary"
-   ],
-   "making": {
-    "craft": "mixing",
-    "station": "kitchen",
-    "difficulty": 410,
-    "minutes": 90,
-    "makes_qty": 2,
-    "ingredients": [
-     {
-      "id": null,
-      "group": "greens",
-      "qty": 2
-     }
-    ],
-    "fuel": [
-     {
-      "stock": "wood",
-      "amount": 1
-     }
-    ],
-    "parts": []
-   }
-  },
-  {
-   "card": "remedy",
-   "id": "cabbage-vinegar-antidote",
-   "name": "Cabbage Vinegar Antidote",
-   "floor": 23,
-   "rarity": "common",
-   "kind": "antidote",
-   "describe": "The leaf of the seep cabbage cooked down in vinegar until the acrid crystals are broken, drunk against a spoiled fish or a wrong mushroom. It ends the poisoning; it will not close a wound.",
-   "heals": null,
-   "over_ticks": null,
-   "treats": "poisoned",
-   "gives": null,
-   "lasts_ticks": 600,
-   "price": 13000,
-   "sold_by": [
-    "holdweir-apothecary"
-   ],
-   "making": {
-    "craft": "mixing",
-    "station": "still",
-    "difficulty": 440,
-    "minutes": 65,
-    "makes_qty": 2,
-    "ingredients": [
-     {
-      "id": "vinegar",
-      "group": null,
-      "qty": 1
-     },
-     {
-      "id": null,
-      "group": "greens",
-      "qty": 2
-     }
-    ],
-    "fuel": [
-     {
-      "stock": "wood",
-      "amount": 1
-     }
-    ],
-    "parts": []
-   }
-  },
-  {
-   "card": "remedy",
-   "id": "cedar-tip-tonic",
-   "name": "Cedar-Tip Tonic",
-   "floor": 23,
-   "rarity": "common",
-   "kind": "tonic",
-   "describe": "The new green tips of the red cedar steeped hot with a pinch of pepper, the cup the keepers drink coming off the weirs in the cold hours. It clears the gasping from a fighter who has been thrown into the race and plants his feet, and it will not heal him.",
-   "heals": null,
-   "over_ticks": null,
-   "treats": "winded",
-   "gives": "braced",
-   "lasts_ticks": 600,
-   "price": 15975,
-   "sold_by": [
-    "holdweir-apothecary"
-   ],
-   "making": {
-    "craft": "mixing",
-    "station": "kitchen",
-    "difficulty": 480,
-    "minutes": 70,
-    "makes_qty": 2,
-    "ingredients": [
-     {
-      "id": null,
-      "group": "greens",
-      "qty": 1
-     },
-     {
-      "id": null,
-      "group": "spice",
-      "qty": 1
-     }
-    ],
-    "fuel": [
-     {
-      "stock": "wood",
-      "amount": 1
-     }
-    ],
-    "parts": []
-   }
-  },
-  {
-   "card": "field-tool",
-   "id": "lamp-oil-flask",
-   "name": "Lamp-Oil Flask",
-   "floor": 23,
-   "rarity": "common",
-   "kind": "fire-flask",
-   "describe": "A clay flask of lamp oil with a wick of nettle cord, the oil the post lamps burn at each end of a weir at night; thrown, it breaks in a sheet of flame that sticks to what it hits and burns on a wet back as it burns on a lamp.",
-   "puts": "burning",
-   "lasts_ticks": 120,
-   "price": 6970,
-   "sold_by": [
-    "holdweir-apothecary"
-   ],
-   "making": {
-    "craft": "mixing",
-    "station": "still",
-    "difficulty": 395,
-    "minutes": 55,
-    "makes_qty": 2,
-    "ingredients": [
-     {
-      "id": "cooking-oil",
-      "group": null,
-      "qty": 1
-     }
-    ],
-    "fuel": [
-     {
-      "stock": "fibre",
-      "amount": 3
-     }
-    ],
-    "parts": [
-     {
-      "id": "pot",
-      "qty": 1
-     }
-    ]
-   }
-  },
-  {
-   "card": "field-tool",
-   "id": "dip-net",
-   "name": "Dip Net",
-   "floor": 23,
-   "rarity": "common",
-   "kind": "net",
-   "describe": "A net of gorge nettle cord on a hoop of split cedar, as the keepers on the stands use to lift fish out of the race; thrown over a fighter or a beast it ties up both legs and does not let go quickly.",
-   "puts": "netted",
-   "lasts_ticks": 220,
-   "price": 7990,
-   "sold_by": [
-    "holdweir-apothecary"
-   ],
-   "making": {
-    "craft": "tailoring",
-    "station": "loom",
-    "difficulty": 400,
-    "minutes": 60,
-    "makes_qty": 1,
-    "ingredients": [],
-    "fuel": [
-     {
-      "stock": "fibre",
-      "amount": 10
-     }
-    ],
-    "parts": []
-   }
-  },
-  {
-   "card": "dwelling",
-   "id": "holdweir-pile-room",
-   "name": "Pile Room",
-   "floor": 23,
-   "zone": "holdweir",
-   "rung": "let-room",
-   "rent_weekly": 22900,
-   "price": null,
-   "beds": 2,
-   "comfort": 3,
-   "features": [],
-   "furnish_slots": 4,
-   "describe": "A room in a plank house on piles over Holdweir Pond, with the pond under the floor and a back door that opens on the water; split salmon dry on a rack over the front step.",
-   "drawback": "The pond breathes up through the boards, and the blanket is never quite dry."
-  },
-  {
-   "card": "dwelling",
-   "id": "holdweir-rack-loft-room",
-   "name": "Rack Loft Room",
-   "floor": 23,
-   "zone": "holdweir",
-   "rung": "let-room",
-   "rent_weekly": 27700,
-   "price": null,
-   "beds": 2,
-   "comfort": 2,
-   "features": [],
-   "furnish_slots": 3,
-   "describe": "A loft room under the roof of a drying rack, floored in rack-reed and open on two sides to the draught of the gorge, which runs up it by day and down it by night.",
-   "drawback": "The bears come to the racks at night and the planks carry every step of the one at the rail below."
-  },
-  {
-   "card": "dwelling",
-   "id": "holdweir-smokehouse-wall-room",
-   "name": "Smokehouse Wall Room",
-   "floor": 23,
-   "zone": "holdweir",
-   "rung": "let-room",
-   "rent_weekly": 37100,
-   "price": null,
-   "beds": 3,
-   "comfort": 3,
-   "features": [
-    "curing-rack"
-   ],
-   "furnish_slots": 5,
-   "describe": "A room against the back wall of a smokehouse, warm through the planks all winter, with a pole under the rafters for whatever will not fit in the house below.",
-   "drawback": "The alder smoke comes through every joint of the wall, and a lodger leaves smelling of it."
-  },
-  {
-   "card": "dwelling",
-   "id": "holdweir-pond-back-room",
-   "name": "Pond Back Room",
-   "floor": 23,
-   "zone": "holdweir",
-   "rung": "let-room",
-   "rent_weekly": 44600,
-   "price": null,
-   "beds": 3,
-   "comfort": 4,
-   "features": [
-    "view"
-   ],
-   "furnish_slots": 5,
-   "describe": "A room at the pond end of the street with its window over Holdweir Pond and the Third Weir beyond it, where the sill with its six cut fish can be seen from the bed.",
-   "drawback": "The weir roars at the window all day, and a shutter shuts out the light but not the sound."
-  },
-  {
-   "card": "dwelling",
-   "id": "holdweir-keepers-house",
-   "name": "Keeper's House",
-   "floor": 23,
-   "zone": "holdweir",
-   "rung": "lease",
-   "rent_weekly": 199000,
-   "price": null,
-   "beds": 6,
-   "comfort": 3,
-   "features": [
-    "kitchen",
-    "cellar",
-    "bench"
-   ],
-   "furnish_slots": 7,
-   "describe": "The house of a weir-keeper's whole household, on piles at the pond's edge: a cook-fire laid on river stone, a cellar in the rock behind and a bench on the water side where the nets are mended.",
-   "drawback": "The gate boards are stored in the loft over the kitchen, and the keeper comes for them in the dark when a mat of reed is on the screens."
-  },
-  {
-   "card": "dwelling",
-   "id": "holdweir-smokehouse-yard",
-   "name": "Smokehouse Yard",
-   "floor": 23,
-   "zone": "holdweir",
-   "rung": "lease",
-   "rent_weekly": 229000,
-   "price": null,
-   "beds": 5,
-   "comfort": 3,
-   "features": [
-    "kitchen",
-    "larder",
-    "curing-rack",
-    "shopfront"
-   ],
-   "furnish_slots": 7,
-   "describe": "A shop on the street with a smokehouse behind it: long tables where split salmon are salted, hooks under the rafters where they hang to dry, and a larder cut into the rock for the finished fish.",
-   "drawback": "Salt is dear and kept under a lock, and the fire may not go out between the first split fish of a batch and the last."
-  },
-  {
-   "card": "dwelling",
-   "id": "lastfish-cedar-hut-room",
-   "name": "Cedar Hut Room",
-   "floor": 23,
-   "zone": "lastfish",
-   "rung": "let-room",
-   "rent_weekly": 21500,
-   "price": null,
-   "beds": 2,
-   "comfort": 2,
-   "features": [],
-   "furnish_slots": 3,
-   "describe": "A room in a hut at the foot of a great cedar at the Head, walled in split cedar and roofed in rack-reed, with the mist of the plunge basin on the door every morning.",
-   "drawback": "The mist gets into the thatch, and a drip on the bed is part of the rent."
-  },
-  {
-   "card": "dwelling",
-   "id": "lastfish-bear-fence-room",
-   "name": "Bear Fence Room",
-   "floor": 23,
-   "zone": "lastfish",
-   "rung": "let-room",
-   "rent_weekly": 26300,
-   "price": null,
-   "beds": 2,
-   "comfort": 3,
-   "features": [],
-   "furnish_slots": 4,
-   "describe": "A room against the inside of the camp's fence of cedar stakes, which the bears have leaned on for as long as the camp has stood, with a lamp on a post at the door.",
-   "drawback": "A bear leans on the fence in the dark, and the stakes creak all night."
-  },
-  {
-   "card": "dwelling",
-   "id": "lastfish-spray-room",
-   "name": "Spray Room",
-   "floor": 23,
-   "zone": "lastfish",
-   "rung": "let-room",
-   "rent_weekly": 33900,
-   "price": null,
-   "beds": 3,
-   "comfort": 3,
-   "features": [
-    "view"
-   ],
-   "furnish_slots": 5,
-   "describe": "A room on a bench above the plunge basin with its window on the fall, so that the spray drifts across the sill in sheets and the room smells of wet stone.",
-   "drawback": "The shutter has to stay closed against the spray, and the room is dim with it shut."
-  },
-  {
-   "card": "dwelling",
-   "id": "lastfish-tenth-stone-room",
-   "name": "Tenth Stone Room",
-   "floor": 23,
-   "zone": "lastfish",
-   "rung": "let-room",
-   "rent_weekly": 41700,
-   "price": null,
-   "beds": 3,
-   "comfort": 4,
-   "features": [
-    "bench"
-   ],
-   "furnish_slots": 5,
-   "describe": "A room at the edge of the water beside the Tenth Stone, with a bench under the window for gutting and a hook on the wall for the roe-bag, and a view of the stone from the pillow.",
-   "drawback": "Whenever the camp counts at the stone, the whole of the count comes through the wall."
-  },
-  {
-   "card": "dwelling",
-   "id": "lastfish-fishers-house",
-   "name": "Fisher's House",
-   "floor": 23,
-   "zone": "lastfish",
-   "rung": "lease",
-   "rent_weekly": 190000,
-   "price": null,
-   "beds": 6,
-   "comfort": 3,
-   "features": [
-    "kitchen",
-    "cellar",
-    "bench"
-   ],
-   "furnish_slots": 7,
-   "describe": "The house of a camp household under the biggest cedar, with a kitchen built to an earth oven, a cellar dug below the roots and a long table under the south window where the fish are split.",
-   "drawback": "The roots of the cedar run through the cellar and the bears have dug at its wall."
-  },
-  {
-   "card": "dwelling",
-   "id": "lastfish-roe-hut-house",
-   "name": "Roe Hut House",
-   "floor": 23,
-   "zone": "lastfish",
-   "rung": "lease",
-   "rent_weekly": 214000,
-   "price": null,
-   "beds": 5,
-   "comfort": 3,
-   "features": [
-    "kitchen",
-    "curing-rack",
-    "stable",
-    "bench"
-   ],
-   "furnish_slots": 7,
-   "describe": "A house of two huts joined under one roof, with a kitchen in the first, a rack for the roe in the second and a stall at the back for the beast that hauls the dried fish to Holdweir.",
-   "drawback": "The stall is the bears' first call at night, and the hut's door is barred from the inside."
-  }
- ]
+  ]
 }

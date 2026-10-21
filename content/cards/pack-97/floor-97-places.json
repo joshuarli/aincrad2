@@ -17,15 +17,8 @@
         "dark",
         "narrow"
       ],
-      "encounters": [
-        {
-          "monster": "heir-dead",
-          "count_min": 1,
-          "count_max": 4,
-          "weight": 100
-        }
-      ],
-      "encounters_per_hour": 2,
+      "encounters": [],
+      "encounters_per_hour": 0,
       "chests": [],
       "holds": "The unfinished jamb still carries the point marks, and its door is the only leaf left ajar."
     },
@@ -45,15 +38,8 @@
         "dark",
         "narrow"
       ],
-      "encounters": [
-        {
-          "monster": "heir-dead",
-          "count_min": 1,
-          "count_max": 4,
-          "weight": 100
-        }
-      ],
-      "encounters_per_hour": 2,
+      "encounters": [],
+      "encounters_per_hour": 0,
       "chests": [],
       "holds": "The figures on the way upward have their eyes open and look toward the stair."
     },
@@ -75,16 +61,10 @@
       ],
       "encounters": [
         {
-          "monster": "heir-dead",
-          "count_min": 1,
-          "count_max": 4,
-          "weight": 80
-        },
-        {
           "monster": "basket-cobra",
           "count_min": 1,
           "count_max": 1,
-          "weight": 20
+          "weight": 100
         }
       ],
       "encounters_per_hour": 2,
@@ -167,13 +147,13 @@
       "floor": 97,
       "rarity": "common",
       "kind": "bandage",
-      "describe": "Yard acanthus crushed into a cool leaf dressing for a burn or bruise.",
+      "describe": "Crushed Yard acanthus cools a burn or bruise.",
       "heals": null,
       "over_ticks": null,
-      "treats": "burned",
-      "gives": "braced",
-      "lasts_ticks": 300,
-      "price": 120000,
+      "treats": "burning",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 350000,
       "sold_by": [
         "sculptors-lodge-apothecary"
       ],
@@ -206,7 +186,7 @@
       "treats": "nauseated",
       "gives": null,
       "lasts_ticks": null,
-      "price": 95000,
+      "price": 300000,
       "sold_by": [
         "sculptors-lodge-apothecary"
       ],
@@ -239,7 +219,7 @@
       "treats": "slowed",
       "gives": null,
       "lasts_ticks": null,
-      "price": 90000,
+      "price": 280000,
       "sold_by": [
         "sculptors-lodge-apothecary"
       ],
@@ -272,7 +252,7 @@
       "treats": "winded",
       "gives": null,
       "lasts_ticks": null,
-      "price": 100000,
+      "price": 400000,
       "sold_by": [
         "sculptors-lodge-apothecary"
       ],
@@ -302,7 +282,7 @@
       "describe": "The slit-mask shades the eyes from the Yard’s reflected glare.",
       "puts": "smoke-blind",
       "lasts_ticks": 300,
-      "price": 80000,
+      "price": 400000,
       "sold_by": [
         "sculptors-lodge-apothecary"
       ],
@@ -324,7 +304,7 @@
     },
     {
       "card": "field-tool",
-      "id": "dust-veil",
+      "id": "cutters-dust-veil",
       "name": "Cutters' Dust Veil",
       "floor": 97,
       "rarity": "common",
@@ -332,7 +312,7 @@
       "describe": "A close-woven veil keeps the Yard’s marble dust from a cutter’s face.",
       "puts": "netted",
       "lasts_ticks": 150,
-      "price": 80000,
+      "price": 420000,
       "sold_by": [
         "sculptors-lodge-apothecary"
       ],

@@ -11,7 +11,8 @@
         "windward-rim",
         "outer-ring",
         "ridge-field",
-        "the-last-ridge"
+        "the-last-ridge",
+        "the-whistling-hall"
       ],
       "level": 95,
       "role": "skirmisher",
@@ -68,12 +69,12 @@
       "drops": [
         {
           "item": "crest-glider-wing-rib",
-          "chance": 300,
+          "chance": 500,
           "quantity": 1
         }
       ],
-      "col_min": 820000,
-      "col_max": 860000,
+      "col_min": 858150,
+      "col_max": 900000,
       "world": {
         "hp": 4560,
         "attack": 0,
@@ -95,7 +96,8 @@
       "floor": 90,
       "zones": [
         "ridge-field",
-        "three-ridges"
+        "three-ridges",
+        "the-whistling-hall"
       ],
       "level": 95,
       "role": "ambusher",
@@ -152,12 +154,12 @@
       "drops": [
         {
           "item": "ridge-burrower-mouth-plate",
-          "chance": 350,
+          "chance": 500,
           "quantity": 1
         }
       ],
-      "col_min": 840000,
-      "col_max": 880000,
+      "col_min": 900000,
+      "col_max": 947112,
       "world": {
         "hp": 4560,
         "attack": 0,
@@ -178,7 +180,8 @@
       "plural": "Pellet Beetles",
       "floor": 90,
       "zones": [
-        "clay-wash"
+        "clay-wash",
+        "the-whistling-hall"
       ],
       "level": 95,
       "role": "skirmisher",
@@ -235,7 +238,7 @@
       "drops": [
         {
           "item": "pellet-beetle-hind-spur",
-          "chance": 350,
+          "chance": 500,
           "quantity": 1
         }
       ],
@@ -354,7 +357,7 @@
       "user": "natural",
       "kind": "area",
       "channel": "blunt",
-      "damage": 2600,
+      "damage": 1500,
       "accuracy": 0,
       "startup": 20,
       "active": 3,
@@ -411,13 +414,13 @@
       "user": "natural",
       "kind": "heavy",
       "channel": "pierce",
-      "damage": 2300,
+      "damage": 2400,
       "accuracy": 1,
       "startup": 16,
       "active": 2,
       "recovery": 28,
       "stamina": 12,
-      "cooldown": 180,
+      "cooldown": 200,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -461,7 +464,7 @@
       "user": "natural",
       "kind": "heavy",
       "channel": "blunt",
-      "damage": 1800,
+      "damage": 2400,
       "accuracy": 0,
       "startup": 18,
       "active": 2,
@@ -537,7 +540,7 @@
           "specificity": 3
         }
       ],
-      "lookalike_of": "pellet-beetle-wet-pellet",
+      "lookalike_of": null,
       "verbs": [
         "burst against",
         "struck the shins of",
@@ -553,7 +556,7 @@
       "user": "natural",
       "kind": "area",
       "channel": "blunt",
-      "damage": 3200,
+      "damage": 1500,
       "accuracy": 0,
       "startup": 24,
       "active": 3,
@@ -660,7 +663,7 @@
       "user": "natural",
       "kind": "area",
       "channel": "blunt",
-      "damage": 3100,
+      "damage": 1500,
       "accuracy": 0,
       "startup": 24,
       "active": 3,
@@ -782,7 +785,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "ridge-worm-old-ridge-stillness",
+          "cue": "ridge-worm-crest-dust",
           "looks_like": "a hard ridge face holding its line without a grain falling",
           "specificity": 2
         },
@@ -859,7 +862,7 @@
       "user": "natural",
       "kind": "skill",
       "channel": "blunt",
-      "damage": 2200,
+      "damage": 1800,
       "accuracy": 0,
       "startup": 18,
       "active": 2,
@@ -901,7 +904,7 @@
       "user": "natural",
       "kind": "area",
       "channel": "blunt",
-      "damage": 2400,
+      "damage": 1500,
       "accuracy": 0,
       "startup": 22,
       "active": 3,
@@ -1035,7 +1038,7 @@
       "user": "natural",
       "kind": "area",
       "channel": "blunt",
-      "damage": 2100,
+      "damage": 1500,
       "accuracy": 0,
       "startup": 20,
       "active": 3,
@@ -1225,14 +1228,14 @@
       "name": "Old Ridge Belt Maul",
       "type": "maul",
       "floor": 90,
-      "rarity": "unique",
+      "rarity": "rare",
       "power": 12,
       "channel": "blunt",
       "accuracy": 0,
       "penetration": 210,
-      "durability": 430,
+      "durability": 360,
       "encumbrance": 10,
-      "upgrade_cap": 6,
+      "upgrade_cap": 5,
       "buy_price": null,
       "sell_price": 716000,
       "sources": [
@@ -1248,14 +1251,14 @@
       "id": "rolling-stair-spur-helm",
       "name": "Rolling Stair Spur Helm",
       "floor": 90,
-      "rarity": "unique",
+      "rarity": "rare",
       "slot": "head",
       "class": "scale",
       "protection": {
         "slash": 9,
         "pierce": 8,
         "blunt": 8,
-        "fire": 0
+        "fire": 8
       },
       "coverage": 820,
       "encumbrance": 5,
@@ -1287,7 +1290,7 @@
         "level": 95,
         "role": "field-boss",
         "body": "burrower",
-        "bulk": 9000,
+        "bulk": 5500,
         "attributes": {
           "might": 20,
           "agility": 7,
@@ -1352,7 +1355,7 @@
         "col_min": 0,
         "col_max": 0,
         "world": {
-          "hp": 33200,
+          "hp": 18000,
           "attack": 0,
           "defense": 0
         },
@@ -1396,8 +1399,8 @@
         ]
       },
       "reward": "old-ridge-belt-maul",
-      "recommended_party": 1,
-      "recommended_level": 95
+      "recommended_party": 8,
+      "recommended_level": 96
     },
     {
       "card": "boss",
@@ -1533,8 +1536,52 @@
         ]
       },
       "reward": "rolling-stair-spur-helm",
-      "recommended_party": 3,
+      "recommended_party": 20,
       "recommended_level": 96
+    },
+    {
+      "card": "material-source",
+      "item": "ridge-worm-belt",
+      "floor": 90,
+      "sources": [
+        {
+          "how": "boss-part",
+          "from": "the-ridge-worm"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "clay-wright-comb-spur",
+      "floor": 90,
+      "sources": [
+        {
+          "how": "boss-part",
+          "from": "the-clay-wright"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "ridge-jerboa-pelt",
+      "floor": 90,
+      "sources": [
+        {
+          "how": "game",
+          "from": "ridge-jerboa"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "clay-partridge-feather",
+      "floor": 90,
+      "sources": [
+        {
+          "how": "game",
+          "from": "clay-partridge"
+        }
+      ]
     }
   ]
 }

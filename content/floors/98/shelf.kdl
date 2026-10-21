@@ -10,7 +10,7 @@ world {
 
     remedy "Keeper's Claw-Rake Salve" {
         kind "slow-draught"
-        heals 5600
+        heals 7040
     }
 
     item "Sacking Bandage" {

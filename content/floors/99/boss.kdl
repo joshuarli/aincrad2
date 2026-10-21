@@ -8,14 +8,14 @@ world {
     pattern "The Calm" {
     }
 
-    pattern "The Calm (The Roof Albatross)" {
+    pattern "The Grounded Calm" {
     }
 
     boss "The Roof Albatross" {
         location "The Nest Leads"
         sentinel "Lure Falcon"
         reward "Wing-Quill Hood"
-        recommended-power 16000
+        recommended-power 36000
         xp 295286200
         col 8857250
         raid-min-level 100
@@ -77,8 +77,8 @@ battle {
         cooldown 300
     }
 
-    // It rises in a calm with its wings mantled, the false account of the bird..
-    ability "roof-albatross-false-calm-rise" tags="melee heavy blunt natural the-calm-the-roof-albatross" {
+    // Its mantle opens, and the bird seems to lift from the lead in a still breath.
+    ability "roof-albatross-false-calm-rise" tags="melee heavy blunt natural the-grounded-calm" {
         intent "damage" "single"
         phases startup=23 resolve=2 recovery=36
         cost stamina=16
@@ -88,7 +88,7 @@ battle {
                 effect "apply-status" "disarmed" ticks=65
             }
         }
-        telegraph at=0 cue="roof-albatross-wings-mantled" specificity=3
+        telegraph at=0 cue="roof-albatross-head-high" specificity=3
         interrupt by="stagger"
         cooldown 300
     }
@@ -157,7 +157,7 @@ battle {
         }
         pattern "The Wind" tag="the-wind"
         pattern "The Calm" tag="the-calm"
-        pattern "The Calm (The Roof Albatross)" tag="the-calm-the-roof-albatross"
+        pattern "The Grounded Calm" tag="the-grounded-calm"
         drop part="left-wing" item="Roof Albatross's Wing-Quill"
     }
 }

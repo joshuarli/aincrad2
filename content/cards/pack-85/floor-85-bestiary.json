@@ -9,7 +9,6 @@
       "floor": 85,
       "zones": [
         "the-blades",
-        "the-neck",
         "blowhole-foot"
       ],
       "level": 92,
@@ -1363,6 +1362,72 @@
         }
       ],
       "flavor": "A breastplate laced of plates split from the dome of a dead tortoise, grey with lichen on the face and lined with felt against the cold of the Draw, that turns a blow the way the dome of the Old Grazer turns a blade."
+    },
+    {
+      "card": "material-source",
+      "item": "snail-shell-chip",
+      "floor": 85,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-blades"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "turf-beetle-wing-case",
+      "floor": 85,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-neck"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "midge-pit-film",
+      "floor": 85,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-under-flat"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "snail-whorl-core",
+      "floor": 85,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-blades"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "beetle-dung-horn",
+      "floor": 85,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-neck"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "midge-weed-bead",
+      "floor": 85,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-under-flat"
+        }
+      ]
     }
   ]
 }

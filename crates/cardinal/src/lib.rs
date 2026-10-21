@@ -1295,6 +1295,27 @@ mod tests {
         assert!(compile_legacy(&fixture.dir).unwrap_err().to_string().contains("reference to retired skill smithing"));
     }
 
+    #[test]
+    fn a_labyrinth_level_with_no_encounters_has_no_spawn_pool_or_table() {
+        let fixture=Fixture::new();
+        let path=fixture.file("floors/1/world.kdl");
+        let source=std::fs::read_to_string(&path).unwrap();
+        let active="    encounters-per-hour 2\n    spawn-pool 70\n    respawn-per-hour 3\n    encounter-table \"Town Watch Beat\"\n";
+        let quiet="    encounters-per-hour 0\n    spawn-pool 0\n    respawn-per-hour 0\n";
+        assert!(source.contains(active));
+        std::fs::write(&path,source.replacen(active,quiet,1)).unwrap();
+        let pack=compile(&fixture.dir).unwrap();
+        let location=pack.locations.iter().find(|location|location.name=="Town Watch Beat").unwrap();
+        assert_eq!((location.encounters_per_hour,location.spawn_pool,location.respawn_per_hour,location.encounter_table),(0,0,0,None));
+
+        let fixture=Fixture::new();
+        let path=fixture.file("floors/1/world.kdl");
+        let source=std::fs::read_to_string(&path).unwrap();
+        assert!(source.contains(active));
+        std::fs::write(&path,source.replacen(active,"    encounters-per-hour 0\n    spawn-pool 1\n    respawn-per-hour 0\n",1)).unwrap();
+        assert!(compile(&fixture.dir).unwrap_err().to_string().contains("or no spawn settings at all"));
+    }
+
     /// A second floor small enough to read: a boss room up a stair from the first lord's, its
     /// lord, and one thing only that floor sells.
     const SECOND_FLOOR:&str="location \"Taurus Throne\" {\n    kind \"boss\"\n    safe #false\n    level-min 0\n    level-max 0\n    inn-price 0\n    encounters-per-hour 0\n    spawn-pool 0\n    respawn-per-hour 0\n}\nedge \"floor-2-stair\" {\n    from \"Illfang's Chamber\"\n    to \"Taurus Throne\"\n    minutes 30\n    hidden #false\n    encounter-rate 0\n}\npattern \"Hammer\" {\n}\nboss \"Asterius the Taurus King\" {\n    location \"Taurus Throne\"\n    sentinel \"Ruin Kobold Sentinel\"\n    reward \"Coat of Midnight\"\n    recommended-power 2400\n    xp 2000\n    col 4000\n    raid-min-level 13\n    raid-min-size 3\n    phase 1 below-hp=1000 pattern=\"Hammer\" hp=3000\n}\n";

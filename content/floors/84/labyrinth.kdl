@@ -24,10 +24,9 @@ location "The Pink Stair" {
     level-min 92
     level-max 93
     inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Pink Stair"
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
 }
 
 // The third storey, a gallery along the west wall open to the fog in a row of arches, its floor drifted sand to the ankle with coral needles in it by the thousand, stuck point-up where the draught from above has blown them in.
@@ -37,10 +36,9 @@ location "The Sand Gallery" {
     level-min 92
     level-max 93
     inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Sand Gallery"
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
 }
 
 edge "floor-84-level-1-stair" {
@@ -68,19 +66,8 @@ edge "floor-84-level-3-stair" {
 }
 
 encounter-table "The Net Floor" {
-    group "Sidewinder" count=1 weight=38
-    group "Sidewinder" count=2 weight=19
-    group "Dune Scorpion" count=1 weight=42
-}
-
-encounter-table "The Pink Stair" {
-    group "Dune Scorpion" count=1 weight=70
-    group "Dune Scorpion" count=2 weight=30
-}
-
-encounter-table "The Sand Gallery" {
-    group "Sidewinder" count=1 weight=50
-    group "Sidewinder" count=2 weight=50
+    group "Sidewinder" count=1 weight=66
+    group "Sidewinder" count=2 weight=33
 }
 
 labyrinth "The Net Floor" {
@@ -109,6 +96,18 @@ ground "The Fields" {
     is "loose-footing"
     is "open"
     note "The gravel rolls underfoot and the stones tick together, lichen on top of it is crisp at noon and a slick film in the fog, and there is nothing to stand behind but the next net-pole."
+}
+
+ground "The Bone Lee" {
+    is "overlooked"
+    is "loose-footing"
+    note "A dune horn hides the bowl from the wind; loose beetle shells cover the sand where larks nest."
+}
+
+ground "The Rime Hollow" {
+    is "slick"
+    is "loose-footing"
+    note "The Cold Slip pools in the gravel bowl, where frost and wet lichen make the ground slick beneath the resting hares."
 }
 
 ground "The Net Floor" {

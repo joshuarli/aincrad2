@@ -1,20 +1,20 @@
 # Ascent content: floors 11 to 100
 
-Status: **active 2026-10-20** (preflight 2026-10-16, base commit `2d6b25b2`). The campaign writes
+Status: **active 2026-10-21** (preflight 2026-10-16, base commit `2d6b25b2`). The campaign writes
 the content of floors 11 to 100 from [CASTLE.md](CASTLE.md), by the process of [CONTENT.md §2](CONTENT.md#2-how-a-floor-is-made),
 and ends by delivering the prompts that ask for their icons and for a full album soundtrack of the whole game. The simulation does not read it: floors stay out of `pack.kdl`
 (`floors 1 … 10`).
 
-## Current integration handoff (2026-10-20)
+## Current integration handoff (2026-10-21)
 
-The active branch is `ascent-content` at `26e21a68`; local `main` is at `e3d5a73f`. The older pause notes below are historical and do not describe the current checkout. Preserve the shared integration edits; the tree contains authored and generated work that has not been committed yet.
+The active branch is `ascent-content` at `083e2592`; local `main` is at `e3d5a73f`. The branch is in a merge with `2b1d3e69` whose conflicts have been resolved in the worktree but are not staged. Keep the user-owned `AGENTS.md` edit and `tools/protocol-export/target/` untracked output out of campaign changes. The older pause notes below are historical.
 
-- The stale futures-lite patch is fixed in `a463146c`; `Cargo.toml` points to `../h12tiny/crates/laputa-hyper-futures-lite`, whose package name matches. `FoodGroup::Nut` is now appended to the enum, added to both life and frontier card checks, and bumps `PACK_FORMAT` to 92; its focused content test passes.
-- Floor 98 now has the book's `Dung Yard` country zone and ground card. Crown requests follow the cards: country zones are 5, 8, 6, 5, 9, 3, 3, 12, 8 and 3; zone grounds are 5, 8, 6, 5, 9, 3, 2, 9, 8 and 3. Labyrinth ground is carried by its level cards. The exact bestiary request now counts the Pruner Hob and Lure Falcon tower strays on Floors 91 and 98; the Crown has 34 monster cards and three noncombat game-species cards on Floor 93.
-- The full trial import reaches Floor 99 `dungeon.kdl:27` and stops at an unsupported `item` field on its two chests. They hold named materials required elsewhere on the floor. The owner decision to extend chest rewards and bump `PACK_FORMAT` is pending; the trial has left `content/` untouched.
-- The Floor 97 ground fix is in the shared edits: `slick` is now a world ground, appended to the enum, and the unsupported `close` and battle-only `dim` values were removed from its world-ground cards. The content round-trip and frontier-card tests pass; its pack-format bump was 91.
-- The soundtrack has all ten CSV files. `a2-cards ost-prompt --require-all` assembled 848 tracks to `.work/ost/OST-MEGA-PROMPT.md` (663,480 characters). Icon prompts exist under `.work/icons/` for Marches through Islands (floors 11–90); Crown is waiting for the import-generated Floor 91 location `The Home Ground`. Lowlands is outside the icon-prompt deliverable, which begins at floor 11.
-- Next: resolve the Floor 99 chest reward contract, complete the held-pack import, write generated floor KDL, finish Crown icon prompts, run each floor check and the remaining review/doc passes, then run `make test` and `make determinism` before the local closeout. No push is authorized.
+- The futures-lite patch points to `../h12tiny/crates/laputa-hyper-futures-lite`, whose package name matches; the focused cards test compiles with that patch. The Floor 99 chest rewards, material bait, quiet field chests, `nut` group, `slick`/`dim`/`broken` ground, world-only utility tools, game species, material-source origins, Crown body plans, interaction-triggered creatures, and other approved schema changes are integrated. Decisions D139–D189 record the contract and content calls.
+- The full card import completed: 2,062 files written, 4,178 notes, and 170 hand-maintained files retained. Floor 100 `--all-held` built and bridged the floors and reported `0 unsaid`; the import includes Floor 98's Key Room as its second hidden country place.
+- Card validation passes against the all-held tree: 299 parts, 8,626 cards, 0 problems, 1 allowed, and 95 superseded. The legacy level-id rule now recognizes matching compiled labyrinth locations, and Floor 98's country card includes both hidden places.
+- Icon prompts exist for all nine delivered strata: 118 board files total, with no placeholders. The OST prompt has 848 tracks and 663,480 characters; its `###` count is 848. Both artifacts live under `.work/`.
+- The first requested workspace test run failed because the new `scion-tree` plan and modified `statue` body plan lacked current semantic-review rows. Those rows are now recorded, and the focused `reviewed_production_contracts_match_their_fields_and_acceptance_fixtures` test passes. The focused frontier checker suite also passes all 65 tests. The full workspace test and `make determinism` remain pending.
+- Remaining work: complete the content review and owner reading list, run `scripts/floor-check.sh` for floors 11–100 and the final 1–100 build/bridge/codex checks, run `make test` and `make determinism`, then stage the resolved merge and merge locally after the gates pass. Never push.
 
 ## Previous handoff (paused 2026-10-18)
 
@@ -198,14 +198,14 @@ None. The content is read by nothing yet. The one measured item is the widening'
 | Deliverable | Proof |
 |---|---|
 | 1 | `cargo test -p a2-content -p a2-cardinal -p a2-cards -p a2-release`; `a2-cardinal build content` and `check-bridge` pass; the DECISIONS entry exists; pack and binary sizes before and after are in the report |
-| 2 | `a2-cards check-cards` on the old packs still gives the 36-problem baseline set, and on a new floor's cards gives none; `scripts/floor-check.sh 11` exits 0, and non-zero when a required file is removed |
+| 2 | `a2-cards check-cards` reports no problems on the old packs after recognizing compiled labyrinth locations, and on a new floor's cards; `scripts/floor-check.sh 11` exits 0, and non-zero when a required file is removed |
 | 3 | `rg` finds a row for every floor 11 to 100 with every column filled; `mdtool check --untracked docs/floors/SPINE.md` is clean |
 | 4 | For each floor f: `scripts/floor-check.sh f` exits 0; its cards pass `check-cards`; REV-f lists no failed gate (each failure fixed and re-reviewed); `make quick` passes at each CLOSE-n; `git diff main -- content/floors/1 … content/floors/10` shows no value change |
 | 6 | The OST-3 tests pass; `.work/ost/OST-MEGA-PROMPT.md` exists, holds 8 tracks for each of floors 1 to 100 plus the global set, every id unique, every prompt at most 900 characters, no denied name (the command's own checks), and `rg -c '^### '` equals the report's track count |
 | pass | The three HRD-1 layers report with every finding fixed or logged; `scripts/floor-check.sh N` exits 0 for every N from 11 to 100; a copy of the tree listing floors 1 to 100 builds, bridges and has `0 unsaid`; the duplicate-name build check passes |
 | 5 | The ICN-1 tests pass; `.work/icons/` holds a prompt set per stratum and `rg -l '\{\{' .work/icons` finds none |
 
-Owner decisions remain listed in the handoff.
+Open content-review findings and their owner reading list belong in the current handoff; schema decisions belong in `docs/DECISIONS.md`.
 
 ## Gates for every floor (REV-f applies these)
 
@@ -221,7 +221,13 @@ Owner decisions remain listed in the handoff.
 ## Execution boundary
 
 Authorized: local commits and merges to `main` as in the Charter; builds into `.work/`; web reads for facts. Forbidden: pushing; effects outside the repo; changing floors 1 to 10 values; listing floors; dependencies; CI; formatters.
-**Contract changes this campaign makes, for the owner at the close:** the `u32` money fields of the content schema and release format; the ladder source and `a2-cards` bounds; new shared arsenal types, statuses and doctrines per stratum; new lineages in CASTLE §5; the `Commons` garden plot holder and garden-crop look-alike metadata; poisonous non-edible look-alike outcomes; `Preparation::CookThrough`; `Ground::Broken` and `Ground::Slick`; errand needs for named `kind "material"` items without bulk-stock mappings; four shop weapons and four shop armors on Floor 88; the `a2-cards` game-species and utility-tool cards; species-specific boss reinforcements; the `a2-cards icon-prompts` and `a2-cards ost-prompt` commands.
+**Contract changes this campaign makes, for the owner at the close:**
+
+- Content data uses `u32` money fields and one ladder source. `a2-cards` checks those bounds.
+- Food and trade support the `nut` group, `Preparation::CookThrough`, poisonous non-edible look-alikes, non-edible fish key catches, counted chest rewards, named material errand needs and material fishing bait.
+- Frontier cards support torso, outer-torso and shield armor, quiet book-authored zones, boss-gated connections, game species, material sources and world-only utility tools. They also mark interaction-triggered creatures and species-specific boss reinforcements.
+- World and battle authoring support `Ground::Broken`, `Ground::Slick`, `dim` phase ground, new body plans and the lineage rules in `CASTLE.md` §5.
+- `a2-cards` provides `icon-prompts` and `ost-prompt` commands.
 
 ## Non-goals
 
@@ -267,6 +273,9 @@ town.kdl dwellings.kdl lodgings.kdl workshop.kdl making.kdl shelf.kdl waters.kdl
 - 2026-10-20: Floor 88's Wool Camp beds grow Fringe Aconite among Frost Potatoes; the content model links the garden crop to its poisonous stray without making it a forage source or assigning it a small food effect.
 - 2026-10-20: owner approved `broken` as a world ground value for the split pavement and undermined flags on Floors 89 and 90. It remains distinct from the battle phase's ground value.
 - 2026-10-20: owner approved errands that require named material items without bulk-stock mappings; Floor 89's grit and whetstones use this item path while gathering and bulk trade remain unmapped.
+- 2026-10-21: Floor 98 connects the Keeper's Gallery to the Winch Loft through a Tiger-Gated country route. The Gallery Tiger opens the shortcut after defeat; the normal tower path remains the route to the boss room (D184).
+- 2026-10-21: the Crown adds four Floor 98 body plans for book-named breakable parts; frontier recipes may use ingredients from lower floors; Floor 98 cards now include the quiet hidden Key Room; and the checker recognizes matching compiled labyrinth locations as legacy level rewrites (D185–D188).
+- 2026-10-21: Floor 99's Weathering Ground now spans levels 99–100 to hold the Roof Tortoise the book places there (D189).
 - 2026-10-20: owner approved a fourth Floor 88 shop weapon, the book's Wool-Sling. The country-card target now follows the four shop weapons the book names.
 - 2026-10-20: owner approved torso and shield armor cards for Floor 88's felt coat and bone-hoop shield, raising its shop armor count from two to four.
 - 2026-10-20: Floor 97's frontier request follows its book: five shop weapons, no trophy gear, and no dwelling offers where the book gives no rent or lease terms (D155).

@@ -11,14 +11,9 @@ shelf "fitting-rail" {
     stock "Burnished Pike" price=800000
     stock "Burnished Quarterstaff" price=684624
     stock "Straw-Quilted Arming Coat" price=2600000
-    stock "Lead-Bound Skep Lid" price=2600000
 }
 
 shelf "ice-counter" {
-    stock "Wax Hand Salve" price=250000
-    stock "Ice-House Broth" price=280000
-    stock "Pond Rush Antidote" price=300000
-    stock "Vault Moss Tonic" price=320000
     stock "Ice-House Ice Hook" price=260000
     stock "Ice-Cutting Chisel" price=280000
 }

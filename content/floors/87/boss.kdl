@@ -72,7 +72,7 @@ battle {
     }
 
     // It drops its weight onto the shelf under its still-fastened hooks.
-    ability "roof-centipede-hooked-fall" tags="melee skill blunt natural the-roof-the-roof-centipede the-shelf the-still-roof" {
+    ability "roof-centipede-hooked-fall" tags="melee skill blunt natural the-roof-the-roof-centipede the-shelf" {
         intent "damage" "single"
         phases startup=13 resolve=2 recovery=24
         cost stamina=8
@@ -84,7 +84,7 @@ battle {
     }
 
     // The front legs rake across the narrow shelf.
-    ability "roof-centipede-forelegs-rake" tags="melee area edged natural the-wall-the-roof-centipede the-shelf the-still-roof" {
+    ability "roof-centipede-forelegs-rake" tags="melee area edged natural the-wall-the-roof-centipede the-shelf" {
         intent "damage" "area"
         phases startup=12 resolve=2 recovery=24
         cost stamina=8
@@ -95,6 +95,23 @@ battle {
         cooldown 200
     }
 
+    // The Wall reach down to a climber is told as a dive for flying prey, leaving the peg climber careless.
+    ability "roof-centipede-flying-prey-swoop" tags="melee heavy edged natural the-still-roof" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=36
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=2600 channel="slash" {
+            on-hit {
+                effect "apply-status" "downed" ticks=39
+            }
+        }
+        telegraph at=0 cue="roof-centipede-front-legs-release" specificity=2
+        telegraph at=14 cue="roof-centipede-body-crawls-down" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
     equipment "the-roof-centipede-mandibles" slot="jaws" natural=#true {
         weapon family="mandible" power=6 channel="pierce" penetration=180 hands=0
         modifier stat="accuracy" kind="flat" amount=-48
@@ -102,6 +119,7 @@ battle {
         grants "roof-centipede-descend-the-wall"
         grants "roof-centipede-hooked-fall"
         grants "roof-centipede-forelegs-rake"
+        grants "roof-centipede-flying-prey-swoop"
     }
 
     equipment "the-roof-centipede-hide" slot="hide" natural=#true {
@@ -115,7 +133,7 @@ battle {
     }
 
     // The birds bend around its roof; it takes a climber despite the Wall story that anything on a peg is safe.
-    species "the-roof-centipede" body="insect" doctrine="stalk" bulk=12000 tags="insect boss fieldboss" {
+    species "the-roof-centipede" body="centipede" doctrine="stalk" bulk=12000 tags="insect centipede boss fieldboss" {
         attribute "might" 19
         attribute "agility" 13
         attribute "endurance" 19
@@ -188,6 +206,7 @@ text {
     term "ability" "roof-centipede-descend-the-wall" "descend the wall"
     term "ability" "roof-centipede-hooked-fall" "hooked fall"
     term "ability" "roof-centipede-forelegs-rake" "forelegs rake"
+    term "ability" "roof-centipede-flying-prey-swoop" "the reach mistaken for a hunt of flying prey"
     term "equipment" "the-roof-centipede-mandibles" "mandibles"
     term "species" "the-roof-centipede" "the roof centipede" plural="the roof centipedes"
 }

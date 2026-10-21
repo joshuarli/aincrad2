@@ -30,18 +30,6 @@ location "Outer Way" {
     encounter-table "Outer Way"
 }
 
-// A walled yard of seven heaps holds the manure and bedding of every beast the court has kept. The dungman forks it over each week and carries it out in baskets by the Outer Way.
-location "Dung Yard" {
-    kind "field"
-    safe #false
-    level-min 99
-    level-max 100
-    inn-price 0
-    encounters-per-hour 0
-    spawn-pool 0
-    respawn-per-hour 0
-}
-
 // A cobbled court at the core, with six small cages and a lawn beneath old walnut and medlar trees. The Feed Tower stands on the west; on the east the Pipe Pier carries the roof's water down to the Basin.
 location "Key Yard" {
     kind "field"
@@ -94,6 +82,18 @@ location "Goat Lawn" {
     encounter-table "Goat Lawn"
 }
 
+// A walled yard of seven heaps, the manure and bedding of every beast the court held. The dungman forks the heaps each week, then carries the trade out by the Outer Way.
+location "Dung Yard" {
+    kind "field"
+    safe #false
+    level-min 99
+    level-max 100
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
 // Forty wicker baskets stand in rows beneath high east windows. Their lids lie rim-up on the floor, and the keeper's reed pipe hangs by the door.
 location "Snake House" {
     kind "field"
@@ -132,6 +132,19 @@ location "The Long Hundred" {
     respawn-per-hour 0
 }
 
+// Behind the swinging rack of iron hooks, a narrow stone cell holds the household ledgers in a chest. Most hooks are empty, and one bears the Beastmaster’s mark.
+location "Key Room" {
+    kind "field"
+    safe #false
+    level-min 99
+    level-max 100
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
 edge "floor-98-route-0" {
     from "Outer Way"
     to "Receiving Yard"
@@ -149,14 +162,6 @@ edge "floor-98-route-1" {
 }
 
 edge "floor-98-route-2" {
-    from "Dung Yard"
-    to "Outer Way"
-    minutes 14
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-98-route-3" {
     from "Key Yard"
     to "Outer Way"
     minutes 15
@@ -164,7 +169,7 @@ edge "floor-98-route-3" {
     encounter-rate 0
 }
 
-edge "floor-98-route-4" {
+edge "floor-98-route-3" {
     from "Keeper's Gallery"
     to "Outer Way"
     minutes 18
@@ -172,7 +177,7 @@ edge "floor-98-route-4" {
     encounter-rate 0
 }
 
-edge "floor-98-route-5" {
+edge "floor-98-route-4" {
     from "Basking Court"
     to "Outer Way"
     minutes 10
@@ -180,7 +185,7 @@ edge "floor-98-route-5" {
     encounter-rate 0
 }
 
-edge "floor-98-route-6" {
+edge "floor-98-route-5" {
     from "Goat Lawn"
     to "Outer Way"
     minutes 10
@@ -188,10 +193,18 @@ edge "floor-98-route-6" {
     encounter-rate 0
 }
 
-edge "floor-98-route-7" {
+edge "floor-98-route-6" {
     from "Outer Way"
     to "Snake House"
     minutes 11
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-98-route-7" {
+    from "Dung Yard"
+    to "Outer Way"
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -213,14 +226,23 @@ edge "floor-98-route-8" {
 }
 
 edge "floor-98-route-9" {
-    from "Hook Hall"
-    to "Keeper's Gallery"
-    minutes 20
-    hidden #false
+    from "Key Room"
+    to "Key Yard"
+    minutes 3
+    hidden #true
     encounter-rate 0
 }
 
 edge "floor-98-route-10" {
+    from "Winch Loft"
+    to "Keeper's Gallery"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+    barred-by "The Gallery Tiger"
+}
+
+edge "floor-98-route-11" {
     from "Basking Court"
     to "Goat Lawn"
     minutes 12
@@ -228,7 +250,7 @@ edge "floor-98-route-10" {
     encounter-rate 0
 }
 
-edge "floor-98-route-11" {
+edge "floor-98-route-12" {
     from "Basking Court"
     to "Snake House"
     minutes 9
@@ -236,9 +258,9 @@ edge "floor-98-route-11" {
     encounter-rate 0
 }
 
-edge "floor-98-route-12" {
-    from "Drop Vault"
-    to "Outer Way"
+edge "floor-98-route-13" {
+    from "Basking Court"
+    to "Drop Vault"
     minutes 16
     hidden #true
     encounter-rate 0
@@ -260,10 +282,8 @@ encounter-table "Key Yard" {
 }
 
 encounter-table "Keeper's Gallery" {
-    group "Stray Lure Falcon" count=1 weight=44
-    group "Stray Lure Falcon" count=2 weight=22
-    group "Cage Leopard" count=1 weight=22
-    group "Cage Leopard" count=2 weight=11
+    group "Cage Leopard" count=1 weight=66
+    group "Cage Leopard" count=2 weight=33
 }
 
 encounter-table "Basking Court" {

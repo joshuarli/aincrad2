@@ -530,7 +530,7 @@
       "user": "natural",
       "kind": "heavy",
       "channel": "blunt",
-      "damage": 2100,
+      "damage": 2400,
       "accuracy": 1,
       "startup": 24,
       "active": 2,

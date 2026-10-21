@@ -140,7 +140,7 @@ battle {
     }
 
     equipment "waxed-still-room-apron" slot="torso" integrity=400 encumbrance=4 mirrors-item="Waxed Still-Room Apron" {
-        armor layer=1 {
+        armor layer=2 {
             covers "torso" 450
             protection "slash" 4
             protection "pierce" 3

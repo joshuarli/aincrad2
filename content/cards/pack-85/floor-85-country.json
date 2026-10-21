@@ -20,6 +20,10 @@
         {
           "to": "the-neck",
           "minutes": 40
+        },
+        {
+          "to": "shell-field",
+          "minutes": 25
         }
       ],
       "encounters": [
@@ -58,17 +62,14 @@
         {
           "to": "blowhole-foot",
           "minutes": 25
-        }
-      ],
-      "encounters": [
+        },
         {
-          "monster": "coconut-crab",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 100
+          "to": "the-under-flat",
+          "minutes": 35
         }
       ],
-      "encounters_per_hour": 3,
+      "encounters": [],
+      "encounters_per_hour": 0,
       "inn_price": null
     },
     {
@@ -212,6 +213,48 @@
         }
       ],
       "flavor": "Second soles of brown monitor hide cut to lace over a boot, thick enough to stand a day on the Blades, that Drinkwater sells up the stair by the pair and the Bowl Bench cuts to the foot."
+    },
+    {
+      "card": "zone",
+      "id": "shell-field",
+      "floor": 85,
+      "name": "The Shell Field",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 92,
+      "level_max": 93,
+      "description": "A hollow in the Blades is covered with bleached tortoise shells, upturned and nested where old tortoises go to die. The hamlet takes nothing from it, does not speak of it, and tells children it is a pit.",
+      "inn_price": null,
+      "encounters_per_hour": 0,
+      "encounters": [],
+      "connects": [
+        {
+          "to": "the-blades",
+          "minutes": 25
+        }
+      ]
+    },
+    {
+      "card": "zone",
+      "id": "the-under-flat",
+      "floor": 85,
+      "name": "The Under-Flat",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 92,
+      "level_max": 93,
+      "description": "A rope descends from the deepest Old Pit to a ledge beside open water under the Flat. The hall is dark, warm and clear; when the Blowhole thuds, the lens rises a hand up its wall and falls.",
+      "inn_price": null,
+      "encounters_per_hour": 0,
+      "encounters": [],
+      "connects": [
+        {
+          "to": "the-neck",
+          "minutes": 35
+        }
+      ]
     }
   ]
 }

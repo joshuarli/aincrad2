@@ -190,7 +190,7 @@
       "lasts_ticks": null,
       "price": 300000,
       "sold_by": ["still-room-apothecary"],
-      "making": {"craft": "mixing", "station": "kitchen", "difficulty": 480, "minutes": 65, "makes_qty": 1, "ingredients": [{"id": "lemon-pane-honey", "group": null, "qty": 1}], "fuel": [{"stock": "fibre", "amount": 8}], "parts": []}
+      "making": {"craft": "mixing", "station": "kitchen", "difficulty": 480, "minutes": 65, "makes_qty": 1, "ingredients": [{"id": null, "group": "sweet", "qty": 1}], "fuel": [{"stock": "fibre", "amount": 8}], "parts": []}
     }
   ]
 }

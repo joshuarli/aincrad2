@@ -425,6 +425,15 @@
       "furnish_slots": 7,
       "describe": "A room above the Carriers' Loft, with a narrow window toward the Stair Cleft.",
       "drawback": "Carriers pass with their loads before dawn and after dusk."
+    },
+    {
+      "note": "The crack opens behind the Loft into a stacked store of sealed gourds, with room for one person to pass between the jars.",
+      "zone": "the-reserve",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "card": "zone-ground"
     }
   ]
 }

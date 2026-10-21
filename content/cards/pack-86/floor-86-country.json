@@ -20,6 +20,10 @@
         {
           "to": "drywood",
           "minutes": 150
+        },
+        {
+          "to": "the-cold-grike",
+          "minutes": 25
         }
       ],
       "encounters": [
@@ -27,13 +31,7 @@
           "monster": "grike-root",
           "count_min": 1,
           "count_max": 1,
-          "weight": 55
-        },
-        {
-          "monster": "cache-raven",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 45
+          "weight": 100
         }
       ],
       "encounters_per_hour": 3,
@@ -62,20 +60,18 @@
         {
           "to": "gorge-foot",
           "minutes": 35
+        },
+        {
+          "to": "the-master-trunk",
+          "minutes": 30
         }
       ],
       "encounters": [
         {
-          "monster": "grike-root",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 46
-        },
-        {
           "monster": "cache-raven",
           "count_min": 1,
           "count_max": 1,
-          "weight": 54
+          "weight": 100
         }
       ],
       "encounters_per_hour": 3,
@@ -222,6 +218,48 @@
         }
       ],
       "flavor": "Gaiters of deer hide lined with the felt of Lipside and strapped under the knee over a second pair of boot-soles, for a walker who crosses the clints and the planks every day."
+    },
+    {
+      "card": "zone",
+      "id": "the-cold-grike",
+      "floor": 86,
+      "name": "The Cold Grike",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 93,
+      "level_max": 94,
+      "description": "At the Swell's foot beside the Cleft, a grike breathes cold even in the day's heat. The hamlet cut a hole in its wall to keep hares and fish there; the air carries the smell of wet stone.",
+      "inn_price": null,
+      "encounters_per_hour": 0,
+      "encounters": [],
+      "connects": [
+        {
+          "to": "the-wet-rim",
+          "minutes": 25
+        }
+      ]
+    },
+    {
+      "card": "zone",
+      "id": "the-master-trunk",
+      "floor": 86,
+      "name": "The Master Trunk",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 93,
+      "level_max": 94,
+      "description": "A fallen bristlecone lies in the Silver Ground with its heart against the stone and a white-rock plinth a thumb above the pavement. The first Reader counted its rings; later Readers measure every fallen trunk against it.",
+      "inn_price": null,
+      "encounters_per_hour": 0,
+      "encounters": [],
+      "connects": [
+        {
+          "to": "the-silver-ground",
+          "minutes": 30
+        }
+      ]
     }
   ]
 }

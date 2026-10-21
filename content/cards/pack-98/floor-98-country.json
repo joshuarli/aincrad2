@@ -43,10 +43,6 @@
           "minutes": 8
         },
         {
-          "to": "dung-yard",
-          "minutes": 14
-        },
-        {
           "to": "key-yard",
           "minutes": 15
         },
@@ -65,6 +61,10 @@
         {
           "to": "snake-house",
           "minutes": 11
+        },
+        {
+          "to": "dung-yard",
+          "minutes": 10
         }
       ],
       "encounters": [
@@ -72,37 +72,16 @@
           "monster": "cage-leopard",
           "count_min": 1,
           "count_max": 3,
-          "weight": 67
+          "weight": 66
         },
         {
           "monster": "basket-cobra",
           "count_min": 1,
           "count_max": 2,
-          "weight": 33
+          "weight": 34
         }
       ],
       "encounters_per_hour": 3,
-      "inn_price": null
-    },
-    {
-      "card": "zone",
-      "id": "dung-yard",
-      "floor": 98,
-      "name": "Dung Yard",
-      "kind": "field",
-      "safe": false,
-      "hidden": false,
-      "level_min": 99,
-      "level_max": 100,
-      "description": "A walled yard of seven heaps holds the manure and bedding of every beast the court has kept. The dungman forks it over each week and carries it out in baskets by the Outer Way.",
-      "connects": [
-        {
-          "to": "outer-way",
-          "minutes": 14
-        }
-      ],
-      "encounters": [],
-      "encounters_per_hour": 0,
       "inn_price": null
     },
     {
@@ -132,6 +111,10 @@
         {
           "to": "basking-court",
           "minutes": 12
+        },
+        {
+          "to": "key-room",
+          "minutes": 3
         }
       ],
       "encounters": [
@@ -168,22 +151,17 @@
           "minutes": 18
         },
         {
-          "to": "feed-tower",
-          "minutes": 20
+          "to": "feed-tower-level-3",
+          "minutes": 30,
+          "barred_by": "the-gallery-tiger"
         }
       ],
       "encounters": [
         {
-          "monster": "stray-lure-falcon",
-          "count_min": 1,
-          "count_max": 2,
-          "weight": 67
-        },
-        {
           "monster": "cage-leopard",
           "count_min": 1,
           "count_max": 2,
-          "weight": 33
+          "weight": 100
         }
       ],
       "encounters_per_hour": 2,
@@ -216,6 +194,10 @@
         {
           "to": "snake-house",
           "minutes": 9
+        },
+        {
+          "to": "drop-vault",
+          "minutes": 16
         }
       ],
       "encounters": [
@@ -275,6 +257,27 @@
     },
     {
       "card": "zone",
+      "id": "dung-yard",
+      "floor": 98,
+      "name": "Dung Yard",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 99,
+      "level_max": 100,
+      "description": "A walled yard of seven heaps, the manure and bedding of every beast the court held. The dungman forks the heaps each week, then carries the trade out by the Outer Way.",
+      "connects": [
+        {
+          "to": "outer-way",
+          "minutes": 10
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
       "id": "snake-house",
       "floor": 98,
       "name": "Snake House",
@@ -324,114 +327,12 @@
       "description": "A service stair from the Basking Court descends beside the Ring Drain to three grates where warm water falls toward the court below. The air rises smelling of wet straw and animal.",
       "connects": [
         {
-          "to": "outer-way",
+          "to": "basking-court",
           "minutes": 16
         }
       ],
       "encounters": [],
       "encounters_per_hour": 0,
-      "inn_price": null
-    },
-    {
-      "card": "zone",
-      "id": "feed-tower",
-      "floor": 98,
-      "name": "Hook Hall",
-      "kind": "labyrinth",
-      "safe": false,
-      "hidden": false,
-      "level_min": 99,
-      "level_max": 99,
-      "description": "The lowest round hall of the Feed Tower. Iron rails run from a central drum to six doors, five ending at dull carcass hooks; the sixth reaches the stair, whose bottom tread is worn hollow by sacks.",
-      "connects": [
-        {
-          "to": "feed-tower-level-2",
-          "minutes": 25
-        },
-        {
-          "to": "key-yard",
-          "minutes": 3
-        }
-      ],
-      "encounters": [
-        {
-          "monster": "stray-lure-falcon",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 100
-        }
-      ],
-      "encounters_per_hour": 2,
-      "inn_price": null
-    },
-    {
-      "card": "zone",
-      "id": "feed-tower-level-2",
-      "floor": 98,
-      "name": "Bin Floor",
-      "kind": "labyrinth",
-      "safe": false,
-      "hidden": false,
-      "level_min": 99,
-      "level_max": 100,
-      "description": "Grain bins ring the hoist well. Bran Rats cross every gnawed lid and run except the stair, whose treads are rubbed with tallow and clean up the middle.",
-      "connects": [
-        {
-          "to": "feed-tower-level-3",
-          "minutes": 30
-        },
-        {
-          "to": "feed-tower",
-          "minutes": 25
-        }
-      ],
-      "encounters": [
-        {
-          "monster": "basket-cobra",
-          "count_min": 1,
-          "count_max": 2,
-          "weight": 70
-        },
-        {
-          "monster": "stray-lure-falcon",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 30
-        }
-      ],
-      "encounters_per_hour": 2,
-      "inn_price": null
-    },
-    {
-      "card": "zone",
-      "id": "feed-tower-level-3",
-      "floor": 98,
-      "name": "Winch Loft",
-      "kind": "labyrinth",
-      "safe": false,
-      "hidden": false,
-      "level_min": 100,
-      "level_max": 100,
-      "description": "A great four-hand windlass stands under the roof. Six scored hatches let meat lines run taut to court posts; a boot-scuffed door opens onto the Winch Walk inside the Tiger Gate.",
-      "connects": [
-        {
-          "to": "feed-tower-level-2",
-          "minutes": 30
-        },
-        {
-          "to": "keeper-gallery",
-          "minutes": 18
-        }
-      ],
-      "encounters": [
-        {
-          "monster": "stray-lure-falcon",
-          "count_min": 1,
-          "count_max": 2,
-          "weight": 100
-        }
-      ],
-      "encounters_per_hour": 2,
       "inn_price": null
     },
     {
@@ -461,11 +362,11 @@
       "channel": "blunt",
       "accuracy": 2,
       "penetration": 100,
-      "durability": 490,
+      "durability": 340,
       "encumbrance": 8,
-      "upgrade_cap": 6,
+      "upgrade_cap": 5,
       "buy_price": 800000,
-      "sell_price": 200000,
+      "sell_price": 266667,
       "sources": [
         {
           "how": "shop",
@@ -485,11 +386,11 @@
       "channel": "pierce",
       "accuracy": 1,
       "penetration": 160,
-      "durability": 475,
+      "durability": 350,
       "encumbrance": 8,
-      "upgrade_cap": 6,
+      "upgrade_cap": 5,
       "buy_price": 810000,
-      "sell_price": 202500,
+      "sell_price": 270000,
       "sources": [
         {
           "how": "shop",
@@ -509,11 +410,11 @@
       "channel": "blunt",
       "accuracy": 1,
       "penetration": 100,
-      "durability": 480,
+      "durability": 360,
       "encumbrance": 7,
-      "upgrade_cap": 6,
+      "upgrade_cap": 5,
       "buy_price": 820000,
-      "sell_price": 205000,
+      "sell_price": 273333,
       "sources": [
         {
           "how": "shop",
@@ -533,11 +434,11 @@
       "channel": "slash",
       "accuracy": 0,
       "penetration": 220,
-      "durability": 462,
+      "durability": 370,
       "encumbrance": 8,
-      "upgrade_cap": 6,
+      "upgrade_cap": 5,
       "buy_price": 830000,
-      "sell_price": 207500,
+      "sell_price": 276667,
       "sources": [
         {
           "how": "shop",
@@ -552,16 +453,16 @@
       "name": "Keeper's Hay-Fork",
       "type": "spear",
       "floor": 98,
-      "rarity": "uncommon",
+      "rarity": "common",
       "power": 11,
       "channel": "pierce",
       "accuracy": 0,
       "penetration": 140,
-      "durability": 488,
+      "durability": 380,
       "encumbrance": 9,
-      "upgrade_cap": 9,
+      "upgrade_cap": 5,
       "buy_price": 900000,
-      "sell_price": 225000,
+      "sell_price": 300000,
       "sources": [
         {
           "how": "shop",
@@ -579,16 +480,16 @@
       "slot": "shield",
       "class": "leather",
       "protection": {
-        "slash": 3,
-        "pierce": 2,
-        "blunt": 2,
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 4,
         "fire": 1
       },
-      "coverage": 420,
+      "coverage": 700,
       "encumbrance": 5,
-      "durability": 442,
+      "durability": 400,
       "buy_price": 2600000,
-      "sell_price": 650000,
+      "sell_price": 866667,
       "sources": [
         {
           "how": "shop",
@@ -607,15 +508,15 @@
       "class": "leather",
       "protection": {
         "slash": 4,
-        "pierce": 3,
-        "blunt": 2,
+        "pierce": 4,
+        "blunt": 4,
         "fire": 1
       },
-      "coverage": 650,
+      "coverage": 750,
       "encumbrance": 3,
-      "durability": 472,
+      "durability": 400,
       "buy_price": 2650000,
-      "sell_price": 662500,
+      "sell_price": 883333,
       "sources": [
         {
           "how": "shop",
@@ -623,6 +524,27 @@
         }
       ],
       "flavor": "Thick gloves of goat hide, made for a keeper's hand at a cage latch or a rope."
+    },
+    {
+      "card": "zone",
+      "id": "key-room",
+      "floor": 98,
+      "name": "Key Room",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 99,
+      "level_max": 100,
+      "description": "Behind the swinging rack of iron hooks, a narrow stone cell holds the household ledgers in a chest. Most hooks are empty, and one bears the Beastmaster’s mark.",
+      "connects": [
+        {
+          "to": "key-yard",
+          "minutes": 3
+        }
+      ],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
     }
   ]
 }

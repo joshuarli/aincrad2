@@ -31,20 +31,20 @@ world {
 
     // A roofer's ash haft and a lead head shaped to tap a seam flat without splitting the sheet below it.
     item "Roofer's Lead Mallet" {
-        rarity "uncommon"
+        rarity "common"
         kind "weapon"
         weapon-type "hammer"
         attack 102
         per-plus 4
         max-plus 5
-        durability 390
+        durability 350
         buy-price 891600
         sell-price 297200
     }
 
     // A short yew bow kept for birds that cross the open court, with a narrow stave that clears the roof door and the Mews's low bays.
     item "Fowling Bow" {
-        rarity "uncommon"
+        rarity "common"
         kind "weapon"
         weapon-type "bow"
         attack 102
@@ -76,7 +76,7 @@ world {
         attack 110
         per-plus 4
         max-plus 5
-        durability 420
+        durability 380
         buy-price 0
         sell-price 1981350
     }
@@ -87,7 +87,7 @@ world {
         kind "armor"
         armor-slot "torso"
         defense 18
-        durability 460
+        durability 400
         buy-price 2610046
         sell-price 870015
     }
@@ -98,7 +98,7 @@ world {
         kind "armor"
         armor-slot "shield"
         defense 18
-        durability 430
+        durability 400
         buy-price 3895040
         sell-price 1298346
     }
@@ -127,7 +127,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "roofers-lead-mallet" slot="main-hand" integrity=390 encumbrance=7 tags="able-to-parry" mirrors-item="Roofer's Lead Mallet" {
+    equipment "roofers-lead-mallet" slot="main-hand" integrity=350 encumbrance=7 tags="able-to-parry" mirrors-item="Roofer's Lead Mallet" {
         weapon family="hammer" power=31 channel="blunt" penetration=210 reach=0 hands=1 block=7
     }
 
@@ -141,11 +141,11 @@ battle {
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "ridge-spur-maul" slot="main-hand" integrity=420 encumbrance=9 mirrors-item="Ridge-Spur Maul" {
+    equipment "ridge-spur-maul" slot="main-hand" integrity=380 encumbrance=9 mirrors-item="Ridge-Spur Maul" {
         weapon family="maul" power=35 channel="blunt" penetration=240 reach=0 hands=2 block=4
     }
 
-    equipment "feather-quilted-hide-coat" slot="torso" integrity=460 encumbrance=5 mirrors-item="Feather-Quilted Hide Coat" {
+    equipment "feather-quilted-hide-coat" slot="torso" integrity=400 encumbrance=5 mirrors-item="Feather-Quilted Hide Coat" {
         armor layer=1 {
             covers "torso" 800
             protection "slash" 6
@@ -155,10 +155,10 @@ battle {
         }
     }
 
-    equipment "ash-hoop-shield" slot="off-hand" integrity=430 encumbrance=4 mirrors-item="Ash Hoop Shield" {
+    equipment "ash-hoop-shield" slot="off-hand" integrity=400 encumbrance=4 mirrors-item="Ash Hoop Shield" {
         armor layer=1 {
-            covers "arm" 325
-            covers "torso" 260
+            covers "arm" 375
+            covers "torso" 300
             protection "slash" 6
             protection "pierce" 5
             protection "blunt" 5

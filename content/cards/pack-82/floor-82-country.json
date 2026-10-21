@@ -24,6 +24,10 @@
         {
           "to": "the-chine",
           "minutes": 40
+        },
+        {
+          "to": "the-reserve",
+          "minutes": 20
         }
       ],
       "encounters": [
@@ -248,6 +252,27 @@
         }
       ],
       "flavor": "Bindings plaited from palm fibre and sold as protection for the leg."
+    },
+    {
+      "card": "zone",
+      "id": "the-reserve",
+      "floor": 82,
+      "name": "The Reserve",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 91,
+      "level_max": 92,
+      "description": "A crack behind the Loft stores gourds of Cup water, stopped with skin and sealed with monitor fat. The houses have opened the reserve twice and keep its place quiet.",
+      "inn_price": null,
+      "encounters_per_hour": 0,
+      "encounters": [],
+      "connects": [
+        {
+          "to": "the-brown",
+          "minutes": 20
+        }
+      ]
     }
   ]
 }

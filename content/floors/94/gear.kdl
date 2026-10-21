@@ -95,10 +95,10 @@ world {
         rarity "common"
         kind "armor"
         armor-slot "head"
-        defense 3
-        durability 300
-        buy-price 900000
-        sell-price 300000
+        defense 9
+        durability 400
+        buy-price 2400000
+        sell-price 800000
     }
 
     // A hoop of cedar stretched with wire mesh, made to sift seed and held as a shield.
@@ -107,9 +107,9 @@ world {
         kind "armor"
         armor-slot "shield"
         defense 15
-        durability 320
-        buy-price 1100000
-        sell-price 366666
+        durability 400
+        buy-price 2500000
+        sell-price 833333
     }
 
 }
@@ -157,22 +157,22 @@ battle {
         }
     }
 
-    equipment "woodward-hat" slot="head" integrity=300 encumbrance=1 mirrors-item="Woodward's Hat" {
+    equipment "woodward-hat" slot="head" integrity=400 encumbrance=2 mirrors-item="Woodward's Hat" {
         armor layer=1 {
             covers "head" 700
-            protection "slash" 1
-            protection "pierce" 1
-            protection "blunt" 1
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
         }
     }
 
-    equipment "seed-sieve-shield" slot="off-hand" integrity=320 encumbrance=3 mirrors-item="Seed-Sieve Shield" {
+    equipment "seed-sieve-shield" slot="off-hand" integrity=400 encumbrance=3 mirrors-item="Seed-Sieve Shield" {
         armor layer=1 {
-            covers "arm" 250
-            covers "torso" 200
+            covers "arm" 350
+            covers "torso" 280
             protection "slash" 4
             protection "pierce" 5
-            protection "blunt" 3
+            protection "blunt" 4
         }
     }
 }

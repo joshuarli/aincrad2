@@ -144,6 +144,7 @@ pub struct TavernSession {
 pub struct Connection {
     pub to: String,
     pub minutes: u16,
+    pub barred_by: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -211,11 +212,11 @@ pub struct WeaponCard {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum ArmorSlot { Head, Torso, Arms, Legs, Shield, Cloak }
+pub enum ArmorSlot { Head, Torso, OuterTorso, Arms, Legs, Shield, Cloak }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum ArmorClass { Cloth, Leather, Hide, Mail, Scale, Plate }
+pub enum ArmorClass { Cloth, Leather, Hide, Mail, Scale, Plate, Wood }
 
 /// How much of a blow of each kind a piece stops, 0 to 12: cloth 1 to 2, leather and
 /// hide 3 to 4, mail 5 to 8 against edges and half that against points and weight, plate 8 to 11.
@@ -413,6 +414,10 @@ pub struct NaturalWeapon {
 #[serde(rename_all = "kebab-case")]
 pub enum Focus { Nearest, Weakest, Threat }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum BehaviorTrigger { Interaction }
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Behavior {
@@ -423,6 +428,8 @@ pub struct Behavior {
     /// Share of vitality below which it breaks off, permille; 0 fights to the death.
     pub retreat_below: u16,
     pub focus: Focus,
+    #[serde(default)]
+    pub trigger: Option<BehaviorTrigger>,
     /// What it does that the doctrine does not say, in plain words.
     pub notes: String,
 }
@@ -1112,7 +1119,7 @@ pub fn check(parts: &[PackPart], have: &Inventory) -> Vec<String> {
                     let own = (Kind::Zone, card.id.as_str());
                     if card.level_min > card.level_max { wrong(own.0, own.1, "level_min is above level_max".to_owned()); }
                     if card.safe && !card.encounters.is_empty() { wrong(own.0, own.1, "a safe zone has no encounters".to_owned()); }
-                    if !card.safe && card.kind != ZoneKind::BossRoom && card.encounters.is_empty() { wrong(own.0, own.1, "an unsafe zone needs encounters".to_owned()); }
+                    if !card.safe && card.kind != ZoneKind::BossRoom && card.encounters.is_empty() != (card.encounters_per_hour == 0) { wrong(own.0, own.1, "an unsafe zone has encounters exactly when its hourly rate is positive".to_owned()); }
                     if card.connects.is_empty() { wrong(own.0, own.1, "connects to nothing".to_owned()); }
                     for connection in &card.connects { refer!(own, &connection.to, "connection", Kind::Zone); if connection.minutes == 0 { wrong(own.0, own.1, format!("the way to {} takes no time", connection.to)); } }
                     for encounter in &card.encounters {
@@ -1221,7 +1228,7 @@ pub fn check(parts: &[PackPart], have: &Inventory) -> Vec<String> {
                     if usize::from(card.rumor.phase) == 0 || usize::from(card.rumor.phase) > card.phases.len() { wrong(own.0, own.1, "the rumor is about a phase the boss does not have".to_owned()); }
                     if card.phases.iter().any(|phase| phase.pattern == card.rumor.believed) { wrong(own.0, own.1, "the rumor names a pattern the boss really uses; it should be one it never does".to_owned()); }
                     for id in &card.rumor.moves { refer!(own, id, "move", Kind::Move); }
-                    within!(own, card.recommended_party, 2..=48, "recommended_party");
+                    within!(own, card.recommended_party, 1..=48, "recommended_party");
                 }
                 Card::Item(card) => {
                     let own = (Kind::Item, card.id.as_str());
@@ -1372,6 +1379,12 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn unsafe_zones_can_have_no_encounters_at_zero_rate() {
+        let parts = sample(&[("\"encounters\": [{ \"monster\": \"trembling-elk\", \"count_min\": 1, \"count_max\": 2, \"weight\": 3 }], \"encounters_per_hour\": 3", "\"encounters\": [], \"encounters_per_hour\": 0")]);
+        assert!(check(&parts, first_floor()).is_empty());
+    }
+
+    #[test]
     fn every_kind_of_mistake_is_named_where_it_is() {
         for (find, replace, expected) in [
             // Defining again what exists, by id.
@@ -1391,7 +1404,7 @@ pub(crate) mod tests {
             ("{ \"at\": 7, \"cue\": \"estoc-glow\"", "{ \"at\": 40, \"cue\": \"estoc-glow\"", "cue estoc-glow at tick 40 is out of order or after the technique lands"),
             ("\"might\": 14", "\"might\": 0", "attributes run from 1 to 20"),
             // Shapes that cannot be.
-            ("\"kind\": \"town\", \"safe\": true", "\"kind\": \"town\", \"safe\": false", "floor-02 / zone urbus: an unsafe zone needs encounters"),
+            ("\"encounters\": [{ \"monster\": \"trembling-elk\", \"count_min\": 1, \"count_max\": 2, \"weight\": 3 }], \"encounters_per_hour\": 3", "\"encounters\": [], \"encounters_per_hour\": 3", "an unsafe zone has encounters exactly when its hourly rate is positive"),
             ("{ \"below\": 500, \"pattern\": \"The Rush\"", "{ \"below\": 1000, \"pattern\": \"The Rush\"", "phases start at 1000 and each begins lower than the one before"),
             ("\"believed\": \"The Bellow\"", "\"believed\": \"The Rush\"", "the rumor names a pattern the boss really uses"),
             ("\"id\": \"antlers\", \"parent\": \"head\"", "\"id\": \"antlers\", \"parent\": \"tail\"", "part antlers hangs from `tail`, which does not come before it"),
@@ -1555,8 +1568,8 @@ pub(crate) mod tests {
             ("how", words!(SourceKind: Shop, Drop, Quest, BossReward, Craft, Chest, Starting, Forage, Game, Garden)),
             ("battle ground", words!(BattleGround: Soft, Dim)),
             ("zone kind", words!(ZoneKind: Town, Village, Field, Forest, Cave, Ruin, Swamp, Mountain, Water, Dungeon, Labyrinth, BossRoom, Hidden)),
-            ("reach", words!(Reach: Short, Medium, Long)), ("slot", words!(ArmorSlot: Head, Torso, Arms, Legs, Shield, Cloak)),
-            ("class", words!(ArmorClass: Cloth, Leather, Hide, Mail, Scale, Plate)),
+            ("reach", words!(Reach: Short, Medium, Long)), ("slot", words!(ArmorSlot: Head, Torso, OuterTorso, Arms, Legs, Shield, Cloak)),
+            ("class", words!(ArmorClass: Cloth, Leather, Hide, Mail, Scale, Plate, Wood)),
             ("move kind", words!(MoveKind: Basic, Skill, Heavy, Area, Defensive, Mobility, Utility, Ultimate)),
             ("modifier kind", words!(ModifierKind: Flat, Permille, Stage)),
             ("role", words!(Role: Fodder, Skirmisher, Bruiser, PackHunter, Ambusher, Guardian, Caster, Swarm, Elite, FieldBoss)),
@@ -1594,10 +1607,10 @@ pub(crate) mod tests {
         let text = prompt(TEMPLATE, first_floor(), &sample_examples(), floors(11, 13)).unwrap();
         assert!(text.starts_with("# Content pack request: Aincrad, floors 11 to 13\n") && !text.contains("{{"));
         assert!(text.contains("| 11 | 11..12 | 11 | 12 | 18171..20055 |") && text.contains("| 13 | 13..14 | 13 | 14 | 20036..22113 |") && !text.contains("| 14 | 14..15"), "{text}");
-        assert!(text.contains("| 11 | 13 | 11 | yes | 2 | 6 | 3 |"));
+        assert!(text.contains("| 11 | 13 | 11 | yes | 2 | 7 | 6 | 3 |"));
         assert!(text.contains("`\"part\": \"floor-11\"` to `\"floor-13\"`"), "the floor parts are named from the request");
         let last = prompt(TEMPLATE, first_floor(), &sample_examples(), floors(100, 100)).unwrap();
-        assert!(last.contains("| 100 | 100..101 | 100 | 101 |") && last.contains("| 100 | 3 | 3 | no | 1 | 3 | 3 |"), "{last}");
+        assert!(last.contains("| 100 | 100..101 | 100 | 101 |") && last.contains("| 100 | 3 | 3 | no | 0 | 4 | 3 | 3 |"), "{last}");
         assert_eq!(text, prompt(TEMPLATE, first_floor(), &sample_examples(), floors(11, 13)).unwrap());
     }
 

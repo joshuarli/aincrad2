@@ -40,6 +40,32 @@ location "The Paved Room" {
     respawn-per-hour 0
 }
 
+// Behind a fall of rock on the east wall of Face Valley, dry air preserves a ledge where the hamlet's dead are laid in felt with a stone from the Net. The place is not spoken of.
+location "The Keeping" {
+    kind "field"
+    safe #false
+    level-min 94
+    level-max 95
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// On a still day at low sun, clear black ice on the Lid shows the top of the brine below as a moving floor.
+location "The Sight" {
+    kind "field"
+    safe #false
+    level-min 94
+    level-max 95
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
 edge "floor-89-route-0" {
     from "The Last Valley"
     to "The Net Valley"
@@ -49,6 +75,14 @@ edge "floor-89-route-0" {
 }
 
 edge "floor-89-route-1" {
+    from "The Keeping"
+    to "The Last Valley"
+    minutes 25
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-89-route-2" {
     from "Streamfoot"
     to "The Net Valley"
     minutes 35
@@ -61,6 +95,14 @@ edge "floor-89-labyrinth-door" {
     to "The Lattice"
     minutes 75
     hidden #false
+    encounter-rate 0
+}
+
+edge "floor-89-route-3" {
+    from "The Net Valley"
+    to "The Sight"
+    minutes 30
+    hidden #true
     encounter-rate 0
 }
 

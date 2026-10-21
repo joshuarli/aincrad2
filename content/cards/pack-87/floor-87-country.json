@@ -45,6 +45,10 @@
         {
           "to": "the-chimney-labyrinth",
           "minutes": 70
+        },
+        {
+          "to": "the-pearl-pools",
+          "minutes": 35
         }
       ],
       "encounters": [
@@ -107,6 +111,27 @@
       "encounters": [],
       "encounters_per_hour": 0,
       "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-pearl-pools",
+      "floor": 87,
+      "name": "The Pearl Pools",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 93,
+      "level_max": 94,
+      "description": "Across a ford south of the Hall, rimstone basins descend like steps. Drips fall onto sand and grow round white stones from the size of peas to eggs; children keep them in bags while the hamlet pretends not to know.",
+      "inn_price": null,
+      "encounters_per_hour": 0,
+      "encounters": [],
+      "connects": [
+        {
+          "to": "the-nest-hall",
+          "minutes": 35
+        }
+      ]
     }
   ]
 }

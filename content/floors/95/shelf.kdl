@@ -1,14 +1,14 @@
 // Imported from content cards.
 
 world {
-    item "Propolis for a Sting" {
+    item "Louvre Propolis Salve" {
         rarity "common"
         kind "consumable"
         buy-price 310000
         sell-price 77500
     }
 
-    remedy "Propolis for a Sting" {
+    remedy "Louvre Propolis Salve" {
         kind "salve"
         condition "salved"
     }

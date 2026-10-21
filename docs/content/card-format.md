@@ -41,6 +41,25 @@ A catalog identity for a noncombat species. It creates neither a monster nor a h
 - `name` (string)
 - `floor` (u8)
 
+## Frontier `material-source` card
+
+Records where a floor material comes from when no combat creature drops it. The card does not create a world item or change the compiled pack.
+
+- `item` (string): id of a material on this floor.
+- `floor` (u8)
+- `sources` (list of one or more MaterialOrigin): the material's sources on this floor or a lower floor.
+
+Each MaterialOrigin is an object with `how` and, except for `garden`, `from`:
+
+- `shop`: `from` is a vendor id that sells the material.
+- `trade`: `from` is a vendor that supplies the material to this floor.
+- `forage`: `from` is a field, labyrinth, or labyrinth level id where the material is gathered.
+- `game`: `from` is a game animal id in the floor's game inventory.
+- `boss-part`: `from` is a boss id whose broken part has a reward.
+- `garden`: the material is a crop's yield; it has no `from` field.
+
+The checker rejects duplicate sources and checks each source against the world content. Put combat drops on the monster or boss card instead.
+
 ## Frontier `utility-tool` card
 
 A world-only utility tool. Import creates an ordinary tool item, recipe and shop stock without a battle item or a game action.
@@ -141,8 +160,8 @@ A kind of weapon: what it is to fight with one, and the techniques it gives.
 - `name` (string)
 - `floor` (u8)
 - `rarity` (Rarity)
-- `slot` (one of `head`, `torso`, `arms`, `legs`, `shield`, `cloak`)
-- `class` (one of `cloth`, `leather`, `hide`, `mail`, `scale`, `plate`)
+- `slot` (one of `head`, `torso`, `outer-torso`, `arms`, `legs`, `shield`, `cloak`)
+- `class` (one of `cloth`, `leather`, `hide`, `mail`, `scale`, `plate`, `wood`)
 - `protection` (Protection)
 - `coverage` (u16): share of blows to the covered part that meet the armor, permille.
 - `encumbrance` (u8)
@@ -152,8 +171,12 @@ A kind of weapon: what it is to fight with one, and the techniques it gives.
 - `sources` (list of Source)
 - `flavor` (string)
 
-Frontier floors request plain shop armor for arms and legs. Floor 88 requests one
-piece for each of arms, legs, torso and shield to match its floor book.
+Frontier floors request plain shop armor for arms and legs. Floors 88 and 91
+request shop armor for torso and shield to match their floor books. `outer-torso`
+is a distinct torso layer worn over torso armor; it imports as torso armor on
+battle layer 2 and covers only the torso. Its coverage scale starts at 400.
+Head armor has an encumbrance scale of 2 to 7; other plain armor has a scale of
+3 to 7.
 
 ## `move` card
 
@@ -214,7 +237,7 @@ A technique, of a weapon type or of a creature's own body.
 - `body` (string): body plan id.
 - `bulk` (u32): mass against a grown person's, permille: a boar 900, an ogre 4000.
 - `attributes` (Attributes)
-- `natural_weapons` (list of NaturalWeapon)
+- `natural_weapons` (list of NaturalWeapon): 0 to 2; an ability-only creature may have no physical natural weapon, but it still needs moves.
 - `wears` (list of strings): armor ids it wears.
 - `hide` (Protection or null): its own hide, if it wears nothing.
 - `moves` (list of strings): move ids.
@@ -224,7 +247,7 @@ A technique, of a weapon type or of a creature's own body.
 - `resists` (list of ChannelShare): `[]` on a floor above the tenth. The battle pack has no field for what a creature resists, so the import refuses a creature of a floor above the tenth that fills it; what a creature stops is its `hide` or its armor.
 - `weak_to` (list of ChannelShare): `[]` on a floor above the tenth, for the same reason. A creature is weak to a kind of harm by having no `hide` against it.
 - `breakable` (list of Breakable)
-- `drops` (list of Drop)
+- `drops` (list of Drop): a creature may have no material drops; each material item it does list must be available on its floor.
 - `col_min` (u32)
 - `col_max` (u32)
 - `world` (WorldStats)
@@ -303,6 +326,7 @@ Each is an object with exactly these fields.
 
 - `to` (string): zone id.
 - `minutes` (u16): travel time.
+- `barred_by` (optional string): boss id that opens a country route to a later labyrinth level. Omit it for an open route.
 
 ### Encounter
 
@@ -435,6 +459,7 @@ The six attributes, each 1 to 20. A new adventurer has 6 or 7 in each.
 - `boldness` (u16): 0 (never commits) to 1000 (never holds back).
 - `retreat_below` (u16): share of vitality below which it breaks off, permille; 0 fights to the death.
 - `focus` (one of `nearest`, `weakest`, `threat`)
+- `trigger` (optional; `interaction`): a book-authored interaction provokes the creature's move, and it does not appear in wandering encounters.
 - `notes` (string): what it does that the doctrine does not say, in plain words.
 
 ### ChannelShare

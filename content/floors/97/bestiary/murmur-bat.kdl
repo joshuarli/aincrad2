@@ -27,7 +27,7 @@ battle {
         }
         telegraph at=0 cue="murmur-bat-statues-take-one-note" specificity=2
         interrupt by="stagger"
-        cooldown 180
+        cooldown 200
     }
 
     // The colony pours from one statue mouth and closes around the fighter who struck it.

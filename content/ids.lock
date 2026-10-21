@@ -4672,10 +4672,10 @@ recipe "make-iron-bound-chest" 868
 item "Mantel Shelf" 1734
 recipe "make-mantel-shelf" 869
 soil "loam" 0
-soil "peat" 1
-soil "clay" 2
-soil "sand" 3
-soil "stony" 4
+soil "clay" 1
+soil "sand" 2
+soil "stony" 3
+soil "peat" 4
 verb "garden" 23
 chronicle "crop-harvested" 240
 chronicle "crop-lost" 241

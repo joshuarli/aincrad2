@@ -130,6 +130,15 @@
           ]
         }
       ]
+    },
+    {
+      "note": "Rimstone steps descend across a ford between hand-deep basins; wet sand and growing stones fill each hollow.",
+      "zone": "the-pearl-pools",
+      "ground": [
+        "narrow",
+        "slick"
+      ],
+      "card": "zone-ground"
     }
   ]
 }

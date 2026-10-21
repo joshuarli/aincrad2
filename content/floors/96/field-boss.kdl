@@ -33,7 +33,7 @@ battle {
     cue "straw-bear-foreleg-turning"
 
     // The bear shakes loose straw into a thick cloud that blinds the fighters beside the heap.
-    ability "straw-bear-straw-cloud" tags="melee area blunt natural from-the-straw" {
+    ability "straw-bear-straw-cloud" tags="melee area blunt natural from-the-straw the-winter-sleep" {
         intent "damage" "single"
         phases startup=20 resolve=2 recovery=30
         cost stamina=14
@@ -42,7 +42,6 @@ battle {
         telegraph at=0 cue="straw-bear-skirted-straw-falling" specificity=2
         interrupt by="stagger"
         cooldown 300
-        proficiency 200
     }
 
     // A claw reaches through the straw cloud at the nearest fighter.
@@ -55,7 +54,6 @@ battle {
         telegraph at=0 cue="straw-bear-claw-through-straw" specificity=2
         interrupt by="stagger"
         cooldown 300
-        proficiency 200
     }
 
     // The bear comes out of the pond behind a crust of ice and drives its shoulder into the nearest fighter.
@@ -68,11 +66,10 @@ battle {
         telegraph at=0 cue="straw-bear-ice-coat-rising" specificity=2
         interrupt by="stagger"
         cooldown 300
-        proficiency 200
     }
 
     // The weight of the ice coat drops with the bear's forepaw and chills the ground around it.
-    ability "straw-bear-heavy-step" tags="melee heavy blunt natural from-the-pond the-winter-sleep" {
+    ability "straw-bear-heavy-step" tags="melee heavy blunt natural from-the-pond" {
         intent "damage" "single"
         phases startup=20 resolve=2 recovery=30
         cost stamina=14
@@ -81,7 +78,6 @@ battle {
         telegraph at=0 cue="straw-bear-paw-raised" specificity=2
         interrupt by="stagger"
         cooldown 300
-        proficiency 200
     }
 
     // The ice-bound foreleg sweeps low across the pond's quay.
@@ -94,7 +90,6 @@ battle {
         telegraph at=0 cue="straw-bear-foreleg-turning" specificity=2
         interrupt by="stagger"
         cooldown 300
-        proficiency 200
     }
 
     equipment "straw-bear-claws" slot="jaws" natural=#true {
@@ -118,7 +113,7 @@ battle {
     }
 
     // A thin skein of straw drifts from the heap before the bear stands; after it goes to the pond, the ice coat makes its blows heavy and slow.
-    species "straw-bear" body="quadruped" doctrine="warden" bulk=3800 tags="beast quadruped boss fieldboss" {
+    species "straw-bear" body="straw-bear" doctrine="warden" bulk=3800 tags="beast straw-bear boss fieldboss" {
         attribute "might" 19
         attribute "agility" 7
         attribute "endurance" 19

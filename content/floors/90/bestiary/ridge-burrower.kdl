@@ -4,9 +4,9 @@
 world {
     monster "Ridge Burrower" {
         level 95
-        col-min 840000
-        col-max 880000
-        drop "Ridge Burrower Mouth Plate" chance=350 quantity=1
+        col-min 900000
+        col-max 947112
+        drop "Ridge Burrower Mouth Plate" chance=500 quantity=1
     }
 }
 
@@ -22,7 +22,7 @@ battle {
         phases startup=20 resolve=3 recovery=36
         cost stamina=18
         selector "enemy" shape="row(front)"
-        effect "damage" scale=2600 channel="blunt" {
+        effect "damage" scale=1500 channel="blunt" {
             on-hit {
                 effect "apply-status" "downed" ticks=32
                 effect "apply-status" "dust-choked" ticks=40
@@ -40,7 +40,7 @@ battle {
         phases startup=16 resolve=2 recovery=28
         cost stamina=12
         selector "enemy"
-        effect "damage" scale=2300 accuracy=1 channel="pierce" {
+        effect "damage" scale=2400 accuracy=1 channel="pierce" {
             on-hit {
                 effect "apply-status" "bleeding" ticks=24
             }
@@ -48,7 +48,7 @@ battle {
         telegraph at=0 cue="ridge-burrower-cut-face-opens" specificity=2
         telegraph at=10 cue="ridge-burrower-mouth-plate" specificity=3
         interrupt by="stagger"
-        cooldown 180
+        cooldown 200
     }
 
     equipment "ridge-burrower-maw" slot="jaws" natural=#true {

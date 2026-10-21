@@ -489,6 +489,24 @@
       "furnish_slots": 6,
       "describe": "A frame house with its front to the first row, where the Tappers' nests are counted in and sold as they come, a kitchen under a bark hood, a larder cut into the edge of the Slab and a counter in the front window.",
       "drawback": "Nests are stacked to the ridge-beam in the season, and the house smells of resin from the first stack to the last."
+    },
+    {
+      "note": "The grike's cut wall holds a cold storage hole; its unseen depth breathes damp air across the entrance.",
+      "zone": "the-cold-grike",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "card": "zone-ground"
+    },
+    {
+      "note": "The fallen bristlecone and raised stone plinth stand among the Silver Ground's trunks and frost-split stone.",
+      "zone": "the-master-trunk",
+      "ground": [
+        "wooded",
+        "loose-footing"
+      ],
+      "card": "zone-ground"
     }
   ]
 }

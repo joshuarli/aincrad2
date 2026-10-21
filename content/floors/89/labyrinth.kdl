@@ -100,9 +100,21 @@ ground "The Net Valley" {
     note "Cracks divide the stone and pink grit fills them; at the Faces, green bands and pale ends of trenches show where a thin skin has been left over a grub."
 }
 
-ground "The Paved Room" {
-    is "broken"
-    note "The Grinder opens pits under the dark flags, leaving their thin skins over its galleries while the pale flags ring on solid rock."
+ground "The Keeping" {
+    is "narrow"
+    is "dark"
+    note "A hidden ledge behind a rock fall stays dry; felt-wrapped dead and their stones lie against the east wall."
+}
+
+ground "The Last Valley" {
+    is "open"
+    note "The straight-walled valley runs exposed from the basin to the sunlit rim."
+}
+
+ground "The Sight" {
+    is "slick"
+    is "overlooked"
+    note "Clear black ice hides the brine beneath and reflects it as a moving floor at low sun."
 }
 
 ground "The Lattice" {

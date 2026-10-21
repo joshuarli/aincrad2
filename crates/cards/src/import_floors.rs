@@ -82,13 +82,13 @@ pub(crate) fn stock_power(kind: &WeaponTypeCard, moves: &[&MoveCard]) -> u32 {
 /// Every way between two of a floor's zones once, as the import writes it: each pair of
 /// ids in order, with the minutes of whichever zone names it first, in the order the
 /// zones and their ways are written.
-pub(crate) fn ways<'a>(zones: &[&'a ZoneCard]) -> Vec<((&'a str, &'a str), u16)> {
+pub(crate) fn ways<'a>(zones: &[&'a ZoneCard]) -> Vec<((&'a str, &'a str), u16, Option<&'a str>)> {
     let mut seen: BTreeSet<(&str, &str)> = BTreeSet::new();
     let mut out = Vec::new();
     for zone in zones {
         for way in &zone.connects {
             let pair = if zone.id.as_str() <= way.to.as_str() { (zone.id.as_str(), way.to.as_str()) } else { (way.to.as_str(), zone.id.as_str()) };
-            if seen.insert(pair) { out.push((pair, way.minutes)); }
+            if seen.insert(pair) { out.push((pair, way.minutes, way.barred_by.as_deref())); }
         }
     }
     out
@@ -361,24 +361,29 @@ impl<'a> Writer<'a, '_> {
         }
         let mut route = 0;
         let mut entrance_written = false;
-        for (pair, minutes) in ways(&floor.zones) {
+        for (pair, minutes, barred_by) in ways(&floor.zones) {
             let hidden = floor.zones.iter().any(|other| (other.id == pair.0 || other.id == pair.1) && other.hidden);
             let from = self.names.of(&[Kind::Zone], pair.0);
             let to = self.names.of(&[Kind::Zone], pair.1);
             let existing = prior_ways.iter().find(|(_, known_from, known_to)| (known_from == &from && known_to == &to) || (known_from == &to && known_to == &from)).map(|(name, _, _)| name.clone());
-            let (name, hidden) = match crate::import_frontier::way(levels, pair.0, pair.1) {
+            let (name, hidden) = match crate::import_frontier::way(levels, pair.0, pair.1, barred_by.is_some()) {
                 Some(crate::import_frontier::Way::Door) => match existing {
                     Some(name) => { entrance_written = true; (name, hidden) }
                     None if !entrance_written => { entrance_written = true; (crate::import_frontier::door(number), hidden) }
                     None => { route += 1; (format!("floor-{number}-route-{}", route - 1), hidden) }
                 },
                 Some(crate::import_frontier::Way::Stair) => continue,
+                Some(crate::import_frontier::Way::External) => match existing {
+                    Some(name) => (name, hidden),
+                    None => { route += 1; (format!("floor-{number}-route-{}", route - 1), hidden) }
+                },
                 None => match existing {
                     Some(name) => (name, hidden),
                     None => { route += 1; (format!("floor-{number}-route-{}", route - 1), hidden) }
                 }
             };
-            let _ = writeln!(out, "edge {name:?} {{\n    from {from:?}\n    to {to:?}\n    minutes {minutes}\n    hidden #{hidden}\n    encounter-rate 0\n}}\n");
+            let barred = barred_by.map(|boss| format!("    barred-by {:?}\n", self.names.of(&[Kind::Boss], boss))).unwrap_or_default();
+            let _ = writeln!(out, "edge {name:?} {{\n    from {from:?}\n    to {to:?}\n    minutes {minutes}\n    hidden #{hidden}\n    encounter-rate 0\n{barred}}}\n");
         }
         if let (Some(below), Some(town)) = (below, floor.card.and_then(|card| card.towns.first())) {
             let _ = writeln!(out, "edge \"floor-{number}-stair\" {{\n    from {below:?}\n    to {:?}\n    minutes 30\n    hidden #false\n    encounter-rate 0\n}}\n", self.names.of(&[Kind::Zone], town));
@@ -399,6 +404,10 @@ impl<'a> Writer<'a, '_> {
     /// What can be owned: the world's item, and for what is carried into a fight, the
     /// piece it is there and what it is called.
     fn gear(&mut self, number: u8, floor: &Floor<'a>, alone: bool) -> Written {
+        if number > 10 && !alone {
+            let equipment = Floor { weapons: floor.weapons.clone(), armor: floor.armor.clone(), ..Floor::default() };
+            return self.owned(&equipment, format!("floors/{number}/gear.kdl"), &format!("The weapons and armor of floor {number}: the world's items, and for what is carried into a\n// fight, the piece it is there and what it is called."));
+        }
         let (file, what) = if alone { ("gear", format!("The weapons and armor of floor {number}")) } else { ("items", format!("What can be owned on floor {number}")) };
         self.owned(floor, format!("floors/{number}/{file}.kdl"), &format!("{what}: the world's items, and for what is carried into a\n// fight, the piece it is there and what it is called."))
     }
@@ -434,11 +443,11 @@ impl<'a> Writer<'a, '_> {
         for armor in &floor.armor {
             let best = [armor.protection.slash, armor.protection.pierce, armor.protection.blunt].into_iter().max().unwrap_or(0);
             let (slot, covers): (&str, &[(&str, u16)]) = match armor.slot {
-                ArmorSlot::Head => ("head", &[("head", 1000)]), ArmorSlot::Torso => ("torso", &[("torso", 1000)]), ArmorSlot::Arms => ("arms", &[("arm", 1000)]),
+                ArmorSlot::Head => ("head", &[("head", 1000)]), ArmorSlot::Torso | ArmorSlot::OuterTorso => ("torso", &[("torso", 1000)]), ArmorSlot::Arms => ("arms", &[("arm", 1000)]),
                 ArmorSlot::Legs => ("legs", &[("leg", 1000)]), ArmorSlot::Shield => ("off-hand", &[("arm", 500), ("torso", 400)]), ArmorSlot::Cloak => ("torso", &[("torso", 700), ("arm", 400)]),
             };
             let _ = writeln!(world, "    // {}\n    item {:?} {{\n        rarity {:?}\n        kind \"armor\"\n        armor-slot {:?}\n        defense {}\n        durability {}\n        buy-price {}\n        sell-price {}\n    }}\n", armor.flavor, armor.name, rarity(armor.rarity), if slot=="off-hand" {"shield"}else{slot}, 3 * u32::from(best), armor.durability, armor.buy_price.unwrap_or(0), armor.sell_price);
-            let layer = match armor.class { ArmorClass::Cloth | ArmorClass::Leather | ArmorClass::Hide => 1, ArmorClass::Mail | ArmorClass::Scale => 2, ArmorClass::Plate => 3 };
+            let layer = if armor.slot == ArmorSlot::OuterTorso { 2 } else { match armor.class { ArmorClass::Cloth | ArmorClass::Leather | ArmorClass::Hide | ArmorClass::Wood => 1, ArmorClass::Mail | ArmorClass::Scale => 2, ArmorClass::Plate => 3 } };
             let _ = write!(battle, "\n    equipment {:?} slot={slot:?} integrity={} encumbrance={} mirrors-item={:?} {{\n        armor layer={layer} {{\n", armor.id, armor.durability.max(1), armor.encumbrance, armor.name);
             for (tag, share) in covers { let _ = writeln!(battle, "            covers {tag:?} {}", u32::from(*share) * u32::from(armor.coverage) / 1000); }
             protection(&mut battle, "            ", &armor.protection);
@@ -537,12 +546,14 @@ mod tests {
         let empty=BTreeSet::new();
         let mut writer=Writer {importer:&mut importer,names:Names {names:BTreeMap::new(),have:&have},types:&[],plans:&[],owned:&empty,shared:&empty,written:BTreeSet::new(),kinds:HashMap::new(),tuning:None};
         let mut expected=Vec::new();
-        for (index,(slot,world_slot)) in [(ArmorSlot::Head,a2_content::ArmorSlot::Head),(ArmorSlot::Torso,a2_content::ArmorSlot::Torso),(ArmorSlot::Arms,a2_content::ArmorSlot::Arms),(ArmorSlot::Legs,a2_content::ArmorSlot::Legs),(ArmorSlot::Shield,a2_content::ArmorSlot::Shield),(ArmorSlot::Cloak,a2_content::ArmorSlot::Torso)].into_iter().enumerate() {
-            let card=ArmorCard {id:format!("imported-floor-{index}"),name:format!("Imported floor {index}"),floor:1,rarity:Rarity::Common,slot,class:ArmorClass::Mail,protection:Protection {slash:6,pierce:3,blunt:3,fire:1},coverage:800,encumbrance:1,durability:100,buy_price:None,sell_price:0,sources:Vec::new(),flavor:String::new()};
+        for (index,(slot,world_slot)) in [(ArmorSlot::Head,a2_content::ArmorSlot::Head),(ArmorSlot::Torso,a2_content::ArmorSlot::Torso),(ArmorSlot::OuterTorso,a2_content::ArmorSlot::Torso),(ArmorSlot::Arms,a2_content::ArmorSlot::Arms),(ArmorSlot::Legs,a2_content::ArmorSlot::Legs),(ArmorSlot::Shield,a2_content::ArmorSlot::Shield),(ArmorSlot::Cloak,a2_content::ArmorSlot::Torso)].into_iter().enumerate() {
+            let class = if slot == ArmorSlot::OuterTorso { ArmorClass::Cloth } else { ArmorClass::Mail };
+            let card=ArmorCard {id:format!("imported-floor-{index}"),name:format!("Imported floor {index}"),floor:1,rarity:Rarity::Common,slot,class,protection:Protection {slash:6,pierce:3,blunt:3,fire:1},coverage:800,encumbrance:1,durability:100,buy_price:None,sell_price:0,sources:Vec::new(),flavor:String::new()};
             expected.push((card.name.clone(),world_slot));cards.push(card);
         }
         let floor=Floor {armor:cards.iter().collect(),..Floor::default()};
         let file=writer.owned(&floor,"unused.kdl".into(),"Imported armor");
+        assert!(file.text.contains("equipment \"imported-floor-2\" slot=\"torso\" integrity=100 encumbrance=1 mirrors-item=\"Imported floor 2\" {\n        armor layer=2 {\n            covers \"torso\" 800"));
         crate::import::tests::check_imported_armor_slots("floor-armor-slots",file,&expected);
     }
 
@@ -778,7 +789,7 @@ mod tests {
         let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&["content/cards/pack-01", "docs/content/prompt-example", "content/cards/pack-04/corrected", "content/cards/pack-05/corrected"].map(|name| root.join(name))).unwrap() else { panic!("the shipped packs and the example floor are an arsenal pack") };
         let (imported, _) = crate::import::into(&dir, &parts, &frontier, &[], true).unwrap();
         let paths: Vec<&str> = imported.files.iter().map(|file| file.path.as_str()).filter(|path| path.starts_with("floors/11/")).collect();
-        assert_eq!(paths, ["floors/11/bestiary/trembling-elk.kdl", "floors/11/boss.kdl", "floors/11/items.kdl", "floors/11/quests.kdl", "floors/11/world.kdl"]);
+        assert_eq!(paths, ["floors/11/bestiary/trembling-elk.kdl", "floors/11/boss.kdl", "floors/11/gear.kdl", "floors/11/quests.kdl", "floors/11/world.kdl"]);
         let lord = imported.files.iter().find(|file| file.path == "floors/11/boss.kdl").unwrap();
         assert!(lord.text.lines().any(|line| line.trim() == "raid-min-level 12"), "{}", lord.text);
         let _ = std::fs::remove_dir_all(dir.parent().unwrap());

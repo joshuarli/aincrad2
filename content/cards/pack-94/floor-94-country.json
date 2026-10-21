@@ -380,16 +380,16 @@
       "slot": "head",
       "class": "cloth",
       "protection": {
-        "slash": 1,
-        "pierce": 1,
-        "blunt": 1,
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
         "fire": 0
       },
       "coverage": 700,
-      "encumbrance": 1,
-      "durability": 300,
-      "buy_price": 900000,
-      "sell_price": 300000,
+      "encumbrance": 2,
+      "durability": 400,
+      "buy_price": 2400000,
+      "sell_price": 800000,
       "sources": [
         {
           "how": "shop",
@@ -409,14 +409,14 @@
       "protection": {
         "slash": 4,
         "pierce": 5,
-        "blunt": 3,
+        "blunt": 4,
         "fire": 0
       },
-      "coverage": 500,
+      "coverage": 700,
       "encumbrance": 3,
-      "durability": 320,
-      "buy_price": 1100000,
-      "sell_price": 366666,
+      "durability": 400,
+      "buy_price": 2500000,
+      "sell_price": 833333,
       "sources": [
         {
           "how": "shop",

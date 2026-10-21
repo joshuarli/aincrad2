@@ -54,7 +54,7 @@ recipe "slit-mask" {
     fuel "wood" 2
 }
 
-recipe "dust-veil" {
+recipe "cutters-dust-veil" {
     craft "smithing"
     station "forge"
     tier "common"

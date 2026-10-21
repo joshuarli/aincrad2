@@ -1573,6 +1573,50 @@
         }
       ],
       "flavor": "A cap of oiled sealskin over deer hide with a row of the Tide Leopard's small teeth set along the brow in a ridge of seal fat and left to harden, so that a blow glances off the forehead the way a penguin's bill glances off the wet rock of the Pool."
+    },
+    {
+      "card": "material-source",
+      "item": "midge-wing-film",
+      "floor": 83,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-tussock-bank"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "shrimp-shell-husk",
+      "floor": 83,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-leopard-pool"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "midge-brood-bead",
+      "floor": 83,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-tussock-bank"
+        }
+      ]
+    },
+    {
+      "card": "material-source",
+      "item": "shrimp-tail-fan",
+      "floor": 83,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "the-leopard-pool"
+        }
+      ]
     }
   ]
 }

@@ -90,6 +90,17 @@ world {
         sell-price 800000
     }
 
+    // Ash boards bound with bog iron make a broad shield for the farm's work yards.
+    item "Ash Board Shield" {
+        rarity "common"
+        kind "armor"
+        armor-slot "shield"
+        defense 15
+        durability 400
+        buy-price 2250000
+        sell-price 750000
+    }
+
 }
 
 battle {
@@ -135,6 +146,16 @@ battle {
             protection "blunt" 4
         }
     }
+
+    equipment "ash-board-shield" slot="off-hand" integrity=400 encumbrance=4 mirrors-item="Ash Board Shield" {
+        armor layer=1 {
+            covers "arm" 390
+            covers "torso" 312
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
 }
 
 text {
@@ -145,4 +166,5 @@ text {
     term "equipment" "headland-scythe" "Headland Scythe"
     term "equipment" "farm-hide-jerkin" "Farm-Hide Jerkin"
     term "equipment" "farm-hobnailed-boots" "Farm Hobnailed Boots"
+    term "equipment" "ash-board-shield" "Ash Board Shield"
 }

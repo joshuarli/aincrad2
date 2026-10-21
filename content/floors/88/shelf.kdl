@@ -45,7 +45,7 @@ world {
 
     remedy "Hot Brine Chilblain Soak" {
         kind "slow-draught"
-        heals 4000
+        heals 6340
     }
 
     item "Felt Eye Veil" {

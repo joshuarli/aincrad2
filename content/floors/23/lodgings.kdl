@@ -110,7 +110,7 @@ dwelling "Spray Room" {
     feature "view"
     furnish-slots 5
     describe "A room on a bench above the plunge basin with its window on the fall, so that the spray drifts across the sill in sheets and the room smells of wet stone."
-    drawback "The shutter has to stay closed against the spray, and the room is dim with it shut."
+    drawback "The bed nearest the fall wakes damp where the spray reaches the window."
 }
 
 dwelling "Tenth Stone Room" {

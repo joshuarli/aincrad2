@@ -20,11 +20,11 @@ world {
     item "Lifting Bar" {
         rarity "common"
         kind "weapon"
-        weapon-type "mace"
-        attack 94
+        weapon-type "staff"
+        attack 102
         per-plus 4
         max-plus 5
-        durability 420
+        durability 360
         buy-price 765000
         sell-price 255000
     }
@@ -60,10 +60,10 @@ world {
         rarity "common"
         kind "weapon"
         weapon-type "hammer"
-        attack 110
+        attack 102
         per-plus 4
         max-plus 5
-        durability 390
+        durability 360
         buy-price 810000
         sell-price 270000
     }
@@ -72,7 +72,7 @@ world {
     item "Felt Arming Coat" {
         rarity "common"
         kind "armor"
-        armor-slot "arms"
+        armor-slot "torso"
         defense 12
         durability 400
         buy-price 2600000
@@ -97,8 +97,8 @@ battle {
         weapon family="mace" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=4
     }
 
-    equipment "lifting-bar" slot="main-hand" integrity=420 encumbrance=9 tags="able-to-parry" mirrors-item="Lifting Bar" {
-        weapon family="mace" power=29 channel="blunt" penetration=100 reach=0 hands=1 block=4
+    equipment "lifting-bar" slot="main-hand" integrity=360 encumbrance=9 tags="able-to-parry" mirrors-item="Lifting Bar" {
+        weapon family="staff" power=31 channel="blunt" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-1
     }
 
@@ -112,26 +112,26 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "stone-hammer" slot="main-hand" integrity=390 encumbrance=10 tags="able-to-parry" mirrors-item="Stone Hammer" {
-        weapon family="hammer" power=33 channel="blunt" penetration=130 reach=0 hands=1 block=7
+    equipment "stone-hammer" slot="main-hand" integrity=360 encumbrance=10 tags="able-to-parry" mirrors-item="Stone Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=130 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=-1
     }
 
-    equipment "felt-arming-coat" slot="arms" integrity=400 encumbrance=4 mirrors-item="Felt Arming Coat" {
+    equipment "felt-arming-coat" slot="torso" integrity=400 encumbrance=4 mirrors-item="Felt Arming Coat" {
         armor layer=1 {
-            covers "arm" 650
+            covers "torso" 700
             protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 3
+            protection "pierce" 4
+            protection "blunt" 4
         }
     }
 
-    equipment "leather-slit-mask" slot="head" integrity=400 encumbrance=1 mirrors-item="Leather Slit-Mask" {
+    equipment "leather-slit-mask" slot="head" integrity=400 encumbrance=2 mirrors-item="Leather Slit-Mask" {
         armor layer=1 {
-            covers "head" 650
+            covers "head" 700
             protection "slash" 4
             protection "pierce" 3
-            protection "blunt" 2
+            protection "blunt" 3
         }
     }
 }

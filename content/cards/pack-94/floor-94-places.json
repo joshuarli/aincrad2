@@ -108,6 +108,12 @@
             "spider"
           ]
         },
+      {
+        "creature": "pane-bee",
+        "kinds": [
+          "insect"
+        ]
+      },
         {
           "creature": "treetop-ape",
           "kinds": [

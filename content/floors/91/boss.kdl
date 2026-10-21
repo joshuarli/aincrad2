@@ -222,6 +222,7 @@ battle {
         pattern "The Headland" tag="the-headland"
         pattern "The Gate" tag="the-gate"
         pattern "The Dropped Goad" tag="the-dropped-goad"
+        drop part="head" item="The Head Drover's Keys"
     }
 }
 

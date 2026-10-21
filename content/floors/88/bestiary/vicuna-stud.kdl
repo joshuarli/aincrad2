@@ -20,7 +20,7 @@ battle {
         phases startup=24 resolve=2 recovery=34
         cost stamina=14
         selector "enemy"
-        effect "damage" scale=2100 accuracy=1 channel="blunt" {
+        effect "damage" scale=2400 accuracy=1 channel="blunt" {
             on-hit {
                 effect "apply-status" "off-balance" ticks=44
             }

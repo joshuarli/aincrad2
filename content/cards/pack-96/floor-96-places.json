@@ -134,17 +134,15 @@
       "name": "Wax Hand Salve",
       "floor": 96,
       "rarity": "common",
-      "kind": "bandage",
+      "kind": "salve",
       "describe": "Wax warmed with a spoon of honey and rubbed across a cracked hand, then covered with felt. It seals the split skin against cold and steel.",
       "heals": null,
       "over_ticks": null,
-      "treats": "bleeding",
+      "treats": "cracked-hand",
       "gives": null,
       "lasts_ticks": null,
       "price": 250000,
-      "sold_by": [
-        "ice-counter"
-      ],
+      "sold_by": [],
       "making": {
         "craft": "mixing",
         "station": "kitchen",
@@ -156,123 +154,6 @@
             "id": null,
             "group": "sweet",
             "qty": 1
-          }
-        ],
-        "fuel": [
-          {
-            "stock": "wood",
-            "amount": 1
-          }
-        ],
-        "parts": []
-      }
-    },
-    {
-      "card": "remedy",
-      "id": "ice-house-broth",
-      "name": "Ice-House Broth",
-      "floor": 96,
-      "rarity": "common",
-      "kind": "slow-draught",
-      "describe": "A thin rye broth carried hot from the Shed stove and held against the cold after a long watch by the vault door.",
-      "heals": 4200,
-      "over_ticks": 1800,
-      "treats": null,
-      "gives": null,
-      "lasts_ticks": null,
-      "price": 280000,
-      "sold_by": [
-        "ice-counter"
-      ],
-      "making": {
-        "craft": "mixing",
-        "station": "kitchen",
-        "difficulty": 510,
-        "minutes": 70,
-        "makes_qty": 2,
-        "ingredients": [
-          {
-            "id": null,
-            "group": "grain",
-            "qty": 1
-          }
-        ],
-        "fuel": [
-          {
-            "stock": "wood",
-            "amount": 2
-          }
-        ],
-        "parts": []
-      }
-    },
-    {
-      "card": "remedy",
-      "id": "pond-rush-antidote",
-      "name": "Pond Rush Antidote",
-      "floor": 96,
-      "rarity": "common",
-      "kind": "antidote",
-      "describe": "Pond Rush steeped with a pinch of salt in hot water. The bitter cup clears poisoning and leaves a clean warmth in the mouth.",
-      "heals": null,
-      "over_ticks": null,
-      "treats": "poisoned",
-      "gives": null,
-      "lasts_ticks": 500,
-      "price": 300000,
-      "sold_by": [
-        "ice-counter"
-      ],
-      "making": {
-        "craft": "mixing",
-        "station": "kitchen",
-        "difficulty": 510,
-        "minutes": 60,
-        "makes_qty": 2,
-        "ingredients": [
-          {
-            "id": null,
-            "group": "greens",
-            "qty": 1
-          }
-        ],
-        "fuel": [
-          {
-            "stock": "wood",
-            "amount": 1
-          }
-        ],
-        "parts": []
-      }
-    },
-    {
-      "card": "remedy",
-      "id": "vault-moss-tonic",
-      "name": "Vault Moss Tonic",
-      "floor": 96,
-      "rarity": "common",
-      "kind": "tonic",
-      "describe": "Pale Vault Moss pounded with cold water from the Stair Basin and strained through felt. It steadies a winded fighter and braces the limbs.",
-      "heals": null,
-      "over_ticks": null,
-      "treats": "winded",
-      "gives": "braced",
-      "lasts_ticks": 600,
-      "price": 320000,
-      "sold_by": [
-        "ice-counter"
-      ],
-      "making": {
-        "craft": "mixing",
-        "station": "kitchen",
-        "difficulty": 510,
-        "minutes": 60,
-        "makes_qty": 2,
-        "ingredients": [
-          {
-            "id": null,
-            "group": "greens",
-            "qty": 2
           }
         ],
         "fuel": [
@@ -310,7 +191,7 @@
           }
         ]
       },
-      "describe": "A yew-shafted hook with an iron head, used to draw a cut block along the channel to the Slide.",
+      "describe": "A yew-shafted hook with an iron head, used to draw a cut block along the channel to the Slide. In a fight its point can pull a fighter off balance.",
       "sold_by": [
         "ice-counter"
       ],
@@ -335,14 +216,9 @@
             "amount": 2
           }
         ],
-        "parts": [
-          {
-            "id": "grip",
-            "qty": 1
-          }
-        ]
+        "parts": []
       },
-      "describe": "A short iron chisel for scoring the pond into squares before the saw enters the ice.",
+      "describe": "A short iron chisel for scoring the pond into squares before the saw enters the ice. The same edge can cut a leather tie or open a frozen seam.",
       "sold_by": [
         "ice-counter"
       ],

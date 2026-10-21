@@ -3,13 +3,13 @@
   "cards": [
     {
       "card": "level",
-      "id": "mews-perch-hall",
+      "id": "the-mews",
       "name": "The Perch Hall",
       "floor": 99,
       "labyrinth": "the-mews",
       "order": 1,
       "level_min": 99,
-      "level_max": 99,
+      "level_max": 100,
       "stair_difficulty": 590,
       "barred_by": "the-roof-runner",
       "describe": "The long ground floor of the Mews, with perches down both walls and a hood on a peg beneath each. Four aisles have white floors under the perches; the fifth is clean where cold air comes down from the stair.",
@@ -22,13 +22,7 @@
           "monster": "lure-falcon",
           "count_min": 1,
           "count_max": 1,
-          "weight": 55
-        },
-        {
-          "monster": "roof-tortoise",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 45
+          "weight": 100
         }
       ],
       "encounters_per_hour": 2,
@@ -51,21 +45,8 @@
         "narrow",
         "overlooked"
       ],
-      "encounters": [
-        {
-          "monster": "lure-falcon",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 55
-        },
-        {
-          "monster": "perch-gull",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 45
-        }
-      ],
-      "encounters_per_hour": 2,
+      "encounters": [],
+      "encounters_per_hour": 0,
       "chests": [],
       "holds": "The bright bell flight gives four small strokes and then nothing, again and again; it is the flight that climbs."
     },
@@ -76,7 +57,7 @@
       "floor": 99,
       "labyrinth": "the-mews",
       "order": 3,
-      "level_min": 100,
+      "level_min": 99,
       "level_max": 100,
       "stair_difficulty": 670,
       "barred_by": null,
@@ -85,15 +66,8 @@
         "narrow",
         "dark"
       ],
-      "encounters": [
-        {
-          "monster": "perch-gull",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 100
-        }
-      ],
-      "encounters_per_hour": 2,
+      "encounters": [],
+      "encounters_per_hour": 0,
       "chests": [],
       "holds": "The red lantern hangs above the hatch at the head of the stair."
     },
@@ -208,7 +182,7 @@
       "describe": "Roof Stonecrop bruised into a cool green dressing and bound over a burn. It soothes the hand burned on a tortoise shell.",
       "heals": null,
       "over_ticks": null,
-      "treats": "bleeding",
+      "treats": "burning",
       "gives": null,
       "lasts_ticks": null,
       "price": 276020,
@@ -218,7 +192,7 @@
       "making": {
         "craft": "mixing",
         "station": "kitchen",
-        "difficulty": 620,
+        "difficulty": 480,
         "minutes": 35,
         "makes_qty": 2,
         "ingredients": [
@@ -230,8 +204,8 @@
         ],
         "fuel": [
           {
-            "stock": "greens",
-            "amount": 2
+            "stock": "wood",
+            "amount": 1
           }
         ],
         "parts": []
@@ -245,7 +219,7 @@
       "rarity": "common",
       "kind": "slow-draught",
       "describe": "Honey from the Stove-House spread on clean gauze and laid over a scrape, where it holds the skin closed while the wound mends slowly.",
-      "heals": 8010,
+      "heals": 7110,
       "over_ticks": 1800,
       "treats": null,
       "gives": null,
@@ -257,7 +231,7 @@
       "making": {
         "craft": "mixing",
         "station": "kitchen",
-        "difficulty": 620,
+        "difficulty": 480,
         "minutes": 45,
         "makes_qty": 2,
         "ingredients": [
@@ -296,7 +270,7 @@
       "making": {
         "craft": "mixing",
         "station": "kitchen",
-        "difficulty": 600,
+        "difficulty": 480,
         "minutes": 30,
         "makes_qty": 2,
         "ingredients": [
@@ -316,39 +290,6 @@
       }
     },
     {
-      "card": "remedy",
-      "id": "lead-clear-steep",
-      "name": "Lead-Clear Steep",
-      "floor": 99,
-      "rarity": "common",
-      "kind": "antidote",
-      "describe": "A steep of clean herbs carried up from below, taken when lead bloom or Lead Spurge has been swallowed. It clears poisoning.",
-      "heals": null,
-      "over_ticks": null,
-      "treats": "poisoned",
-      "gives": null,
-      "lasts_ticks": null,
-      "price": 389504,
-      "sold_by": [
-        "mew-loft-apothecary"
-      ],
-      "making": {
-        "craft": "mixing",
-        "station": "kitchen",
-        "difficulty": 630,
-        "minutes": 50,
-        "makes_qty": 2,
-        "ingredients": [],
-        "fuel": [
-          {
-            "stock": "greens",
-            "amount": 3
-          }
-        ],
-        "parts": []
-      }
-    },
-    {
       "card": "field-tool",
       "id": "swing-cord",
       "name": "Swing-Cord",
@@ -358,14 +299,14 @@
       "describe": "A fathom and a half of hair rope with a leather pad stuffed with felt and dressed in moult feathers. Swinging it draws the Lure Falcon's stoop away from a runner.",
       "puts": "smoke-blind",
       "lasts_ticks": 400,
-      "price": 990675,
+      "price": 660450,
       "sold_by": [
         "mew-loft-apothecary"
       ],
       "making": {
         "craft": "tailoring",
         "station": "loom",
-        "difficulty": 620,
+        "difficulty": 480,
         "minutes": 50,
         "makes_qty": 1,
         "ingredients": [],
@@ -388,14 +329,14 @@
       "describe": "A cadge pole, long ash haft and forked iron head, useful for holding a bird at the far end of its reach.",
       "puts": "netted",
       "lasts_ticks": 200,
-      "price": 792540,
+      "price": 660450,
       "sold_by": [
         "mew-loft-apothecary"
       ],
       "making": {
         "craft": "carpentry",
-        "station": "workbench",
-        "difficulty": 590,
+        "station": "bench",
+        "difficulty": 480,
         "minutes": 55,
         "makes_qty": 1,
         "ingredients": [],

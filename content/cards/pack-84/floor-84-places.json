@@ -22,13 +22,7 @@
           "monster": "sidewinder",
           "count_min": 1,
           "count_max": 2,
-          "weight": 58
-        },
-        {
-          "monster": "dune-scorpion",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 42
+          "weight": 100
         }
       ],
       "encounters_per_hour": 2,
@@ -52,21 +46,8 @@
       "ground": [
         "narrow"
       ],
-      "encounters": [
-        {
-          "monster": "dune-scorpion",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 70
-        },
-        {
-          "monster": "dune-scorpion",
-          "count_min": 2,
-          "count_max": 2,
-          "weight": 30
-        }
-      ],
-      "encounters_per_hour": 2,
+      "encounters": [],
+      "encounters_per_hour": 0,
       "chests": [
         "pink-stair-tread-box"
       ],
@@ -88,21 +69,8 @@
         "loose-footing",
         "open"
       ],
-      "encounters": [
-        {
-          "monster": "sidewinder",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 50
-        },
-        {
-          "monster": "sidewinder",
-          "count_min": 2,
-          "count_max": 2,
-          "weight": 50
-        }
-      ],
-      "encounters_per_hour": 2,
+      "encounters": [],
+      "encounters_per_hour": 0,
       "chests": [
         "sand-gallery-groove-box"
       ],
@@ -472,6 +440,24 @@
       "furnish_slots": 6,
       "describe": "A long house of a household of net-minders, two shells joined at the ring with a kitchen under a smoke-hole, a cellar cut down beside the Tank's dry bay for the year's flour and a bench along the wall of dune-stone.",
       "drawback": "The house keeps the nets of three households' worth of poles on its walls, and a pole is carried in at every thick fog."
+    },
+    {
+      "note": "A dune horn hides the bowl from the wind; loose beetle shells cover the sand where larks nest.",
+      "zone": "bone-lee",
+      "ground": [
+        "overlooked",
+        "loose-footing"
+      ],
+      "card": "zone-ground"
+    },
+    {
+      "note": "The Cold Slip pools in the gravel bowl, where frost and wet lichen make the ground slick beneath the resting hares.",
+      "zone": "rime-hollow",
+      "ground": [
+        "slick",
+        "loose-footing"
+      ],
+      "card": "zone-ground"
     }
   ]
 }

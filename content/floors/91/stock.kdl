@@ -6,6 +6,7 @@ pack "world"
 shelf "byre-end-armorer" {
     stock "Farm-Hide Jerkin" price=2050000
     stock "Farm Hobnailed Boots" price=2400000
+    stock "Ash Board Shield" price=2250000
 }
 
 shelf "byre-end-smith" {

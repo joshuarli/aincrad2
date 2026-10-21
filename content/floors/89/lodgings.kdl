@@ -44,7 +44,7 @@ dwelling "Pillar-Lee House" {
     location "Streamfoot"
     rung "lease"
     rent-weekly 3500000
-    beds 5
+    beds 4
     comfort 3
     feature "kitchen"
     feature "larder"
@@ -58,7 +58,7 @@ dwelling "Collar Carriers' House" {
     location "Streamfoot"
     rung "lease"
     rent-weekly 3260000
-    beds 5
+    beds 6
     comfort 3
     feature "kitchen"
     feature "cellar"

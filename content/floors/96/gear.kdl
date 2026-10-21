@@ -81,23 +81,12 @@ world {
         sell-price 228208
     }
 
-    // A coat of mail sewn over felt and goose down, with the collar left bare so a fighter can turn his head. The lining keeps the cold from the ice-house stair.
+    // Felt quilted over goose down, with a mail collar from the Rack Walk. The lining keeps the cold from the ice-house stair.
     item "Straw-Quilted Arming Coat" {
         rarity "common"
         kind "armor"
         armor-slot "torso"
         defense 18
-        durability 400
-        buy-price 2600000
-        sell-price 866667
-    }
-
-    // A thick lid from a straw skep, bound in lead and fitted with a leather handle for the off hand.
-    item "Lead-Bound Skep Lid" {
-        rarity "common"
-        kind "armor"
-        armor-slot "shield"
-        defense 21
         durability 400
         buy-price 2600000
         sell-price 866667
@@ -135,22 +124,12 @@ battle {
     }
 
     equipment "straw-quilted-arming-coat" slot="torso" integrity=400 encumbrance=7 mirrors-item="Straw-Quilted Arming Coat" {
-        armor layer=2 {
+        armor layer=1 {
             covers "torso" 850
             protection "slash" 6
             protection "pierce" 4
             protection "blunt" 4
             protection "fire" 1
-        }
-    }
-
-    equipment "lead-bound-skep-lid" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Lead-Bound Skep Lid" {
-        armor layer=2 {
-            covers "arm" 375
-            covers "torso" 300
-            protection "slash" 6
-            protection "pierce" 6
-            protection "blunt" 7
         }
     }
 }
@@ -163,5 +142,4 @@ text {
     term "equipment" "burnished-pike" "Burnished Pike"
     term "equipment" "burnished-quarterstaff" "Burnished Quarterstaff"
     term "equipment" "straw-quilted-arming-coat" "Straw-Quilted Arming Coat"
-    term "equipment" "lead-bound-skep-lid" "Lead-Bound Skep Lid"
 }

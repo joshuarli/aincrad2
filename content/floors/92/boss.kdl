@@ -60,7 +60,19 @@ battle {
     }
 
     // The Larder Hob burns the raid's garlic on the brazier, and smoke spreads across the loft.
-    ability "larder-hob-garlic-smoke" tags="melee area blunt natural the-loft the-garlic" {
+    ability "larder-hob-garlic-smoke" tags="melee area blunt natural the-loft" {
+        intent "control" "area"
+        phases startup=36 resolve=3 recovery=26
+        cost stamina=30
+        selector "enemy" shape="row(front)"
+        effect "apply-status" "smoke-blind" ticks=240
+        telegraph at=0 cue="larder-hob-garlic-ropes-burn" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // A lane tale says a hob flees garlic; the Larder Hob burns the raid’s ropes, making a wall of smoke instead.
+    ability "larder-hob-garlic-ruse" tags="melee area blunt natural the-garlic" {
         intent "control" "area"
         phases startup=36 resolve=3 recovery=26
         cost stamina=30
@@ -77,6 +89,7 @@ battle {
         grants "larder-hob-plum-throw"
         grants "larder-hob-ham-drop"
         grants "larder-hob-garlic-smoke"
+        grants "larder-hob-garlic-ruse"
     }
 
     equipment "the-larder-hob-hide" slot="hide" natural=#true {
@@ -148,6 +161,7 @@ battle {
         pattern "The Racks" tag="the-racks"
         pattern "The Loft" tag="the-loft"
         pattern "The Garlic" tag="the-garlic"
+        drop part="torso" item="Store Hall Key"
     }
 }
 
@@ -158,6 +172,7 @@ text {
     term "ability" "larder-hob-plum-throw" "plum throw"
     term "ability" "larder-hob-ham-drop" "falling ham"
     term "ability" "larder-hob-garlic-smoke" "garlic smoke"
+    term "ability" "larder-hob-garlic-ruse" "the garlic ruse"
     term "equipment" "the-larder-hob-fists" "heavy hands"
     term "species" "the-larder-hob" "the larder hob" plural="larder hobs"
 }

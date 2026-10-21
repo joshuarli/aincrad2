@@ -6,7 +6,6 @@ world {
         level 98
         col-min 1150006
         col-max 1269224
-        drop "Rack Kobold's Hook" chance=600 quantity=1
     }
 }
 
@@ -28,7 +27,6 @@ battle {
         telegraph at=0 cue="rack-kobold-hook-drawn" specificity=2
         interrupt by="stagger"
         cooldown 90
-        proficiency 200
     }
 
     // The pole takes the loose weapon and lifts it into the nearest slot cut for its kind.
@@ -41,7 +39,6 @@ battle {
         telegraph at=0 cue="rack-kobold-pole-across-reach" specificity=2
         interrupt by="stagger"
         cooldown 80
-        proficiency 300
     }
 
     equipment "rack-kobold-crook" slot="jaws" natural=#true {

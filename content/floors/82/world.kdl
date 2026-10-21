@@ -41,6 +41,19 @@ location "The Nests" {
     respawn-per-hour 0
 }
 
+// A crack behind the Loft stores gourds of Cup water, stopped with skin and sealed with monitor fat. The houses have opened the reserve twice and keep its place quiet.
+location "The Reserve" {
+    kind "field"
+    safe #false
+    level-min 91
+    level-max 92
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
 edge "floor-82-route-0" {
     from "Drinkwater"
     to "The Brown"
@@ -62,6 +75,14 @@ edge "floor-82-labyrinth-door" {
     to "The Chine Foot"
     minutes 40
     hidden #false
+    encounter-rate 0
+}
+
+edge "floor-82-route-2" {
+    from "The Brown"
+    to "The Reserve"
+    minutes 20
+    hidden #true
     encounter-rate 0
 }
 

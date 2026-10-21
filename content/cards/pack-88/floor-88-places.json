@@ -190,7 +190,7 @@
       "describe": "Clean wet felt over the eyes relieves pain from salt glare.",
       "heals": null,
       "over_ticks": null,
-      "treats": "blinded",
+      "treats": "smoke-blind",
       "gives": null,
       "lasts_ticks": null,
       "price": 210000,
@@ -221,7 +221,7 @@
       "rarity": "common",
       "kind": "slow-draught",
       "describe": "A hot brine soak restores health gradually.",
-      "heals": 4000,
+      "heals": 6340,
       "over_ticks": 1800,
       "treats": null,
       "gives": null,
@@ -417,6 +417,24 @@
       "furnish_slots": 7,
       "describe": "A large salt-block house off the Market, with a cool cellar for flour and salt and a kitchen for buyers who stay through the cut.",
       "drawback": "The Market opens before first light during the salt cut."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-crystal-room",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "A crack opens into a salt-crystal hollow beneath the tallest ridge."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-dead-cushion",
+      "ground": [
+        "loose-footing",
+        "open"
+      ],
+      "note": "A broad cushion of dead and living salt grass lies on a leeward slope."
     }
   ]
 }

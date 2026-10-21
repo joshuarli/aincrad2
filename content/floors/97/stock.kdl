@@ -4,12 +4,12 @@ pack "world"
 // What the shops of floor 97 sell of the weapons, armor, remedies and tools the cards bring.
 
 shelf "sculptors-lodge-apothecary" {
-    stock "Acanthus Leaf Poultice" price=120000
-    stock "Basin Mint Water" price=95000
-    stock "Bay Cold Water" price=90000
-    stock "Flower Seed Pinch" price=100000
-    stock "Slit-Mask" price=80000
-    stock "Cutters' Dust Veil" price=80000
+    stock "Acanthus Leaf Poultice" price=350000
+    stock "Basin Mint Water" price=300000
+    stock "Bay Cold Water" price=280000
+    stock "Flower Seed Pinch" price=400000
+    stock "Slit-Mask" price=400000
+    stock "Cutters' Dust Veil" price=420000
 }
 
 shelf "sculptors-lodge-armorer" {

@@ -227,7 +227,9 @@ these kinds:
   above the tenth needs none: its frontier parts are a pack alone, over the files of its own that the
   tree holds ([A new floor](#a-new-floor-above-the-tenth)). The frontier-only `game-species` card
   records a noncombat species by id, name and floor. It is catalog metadata: import reports it and
-  does not create a combat creature or a harvestable game record. A `utility-tool` card imports an
+  does not create a combat creature or a harvestable game record. The `material-source` card records
+  a floor material's shop, trade, forage, game, boss-part or garden source when no combat creature drops it. It is
+  validation metadata and does not change the compiled pack. A `utility-tool` card imports an
   ordinary world tool item with its recipe and shop stock, without a battle item or a game action.
 
 | Command | Does |
@@ -284,7 +286,7 @@ Every step builds against the tree as it stands, so the order is the order below
 1. **The request.** `a2-cards pack-prompt --world W --battle W --template docs/content/pack-prompt.template.md --examples docs/content/prompt-example --floors 11-20`
    prints the ladder's levels, money and counts for those floors and everything the tree defines
    now. Its card format is the arsenal's; the kinds a frontier part adds (`level`, `zone-ground`,
-   `creature-kinds`, `game-species`, `remedy`, `field-tool`, `utility-tool`, `dwelling`) are in `crates/cards/src/frontier.rs`, and
+   `creature-kinds`, `game-species`, `material-source`, `remedy`, `field-tool`, `utility-tool`, `dwelling`) are in `crates/cards/src/frontier.rs`, and
    `tests/cards/alone/` has a floor of each part.
 2. **Shared pieces, by the stratum, before any floor of it.**
    - Cards in a directory of the stratum's own (`content/cards/<stratum>/shared.json`): weapon
@@ -341,21 +343,24 @@ Every step builds against the tree as it stands, so the order is the order below
    - *bestiary*: the floor's ordinary creatures (13 a floor from 11 to 30, fewer above, the
      [volume table](CAMPAIGN-ASCENT-CONTENT.md)), a floor boss and a field boss (floor 100 has
      no field boss), a `move` card for each move a creature or boss has (2 for a
-     creature, 5 for a field boss, 9 for a floor boss), and the field boss's trophy weapon or armor.
+     creature, 5 for a field boss, 9 for a floor boss), and a field-boss trophy weapon or armor when the book names one.
      The floor boss is the boss fought at the floor boss's level, the field boss the one a level
      below, as `a2_content::ladder` gives both. No creature says what it resists or is weak to
      (`resists` and `weak_to` are `[]`): the battle pack has no place for it, so the import refuses
      the card; the difference is the creature's `hide`. A creature is met in groups of four at most
      (`group_max` 1 to 4), and a part's `disables` is `[]` (the battle pack takes a technique away only with
      the equipment that grants it; see the card format's `breakable`). Key blocks may name a broken-part harvest from an ordinary creature or a boss.
-   - *country*: the open zones, the zone of the floor boss's room (`kind` `boss-room`, with no way
+   - *country*: the open and hidden country zones, the zone of the floor boss's room (`kind` `boss-room`, with no way
      written and not counted among the open zones: the stair from the last level reaches it), the
-     plain weapons its smith sells and plain armor. The ordinary request is two pieces for arms and legs; Floor 88 asks for four, including torso and shield. A way to a town the tree holds names the
+     plain weapons its smith sells and plain armor. Most floors ask for one piece for arms
+     and one for legs; book-backed floors may add head, torso or shield pieces. The checker
+     accepts head protection one point below the floor's usual minimum. A way to a town the
+     tree holds names the
      town's id; two zones of the pack write a way from both ends with the same minutes; one zone
      leads to the first level of the labyrinth.
    - *places*: the three levels of the labyrinth (the first takes the labyrinth's id and is barred by
-     the field boss), a `zone-ground` for each open non-labyrinth zone, one `creature-kinds` card, four remedies
-     of four different kinds, two field tools and the let rooms and leases with their beds. Floor 88 instead has two world-only utility tools for its veil and probe. A dwelling has no `garden`: its
+     the field boss), a `zone-ground` for each country zone except the boss room, one `creature-kinds`
+     card, and the remedies, field tools, world-only utility tools and dwellings the book's final inventory specifies. Floors 88 and 96 each have two world-only utility tools. A dwelling has no `garden`: its
      plot is a hand file that needs the dwelling, and the dwelling needs the plot, so take
      `lodgings.kdl` over by hand when a lane adds gardens.
    - Check: `a2-cards check-cards content/cards/<stratum> content/cards/pack-<n> --world W --battle W`.
@@ -363,6 +368,7 @@ Every step builds against the tree as it stands, so the order is the order below
      checked. Every problem is `part / kind id: what`. Floors above the tenth are held to the ladder
      (`crates/cards/src/frontier_scale.rs`), so a count or a price is the ladder's. A floor's bulk
      material comes from one of its creatures or its item card names a forage, game, or garden origin.
+     A named recipe ingredient must be an ingredient item from the same floor, a lower floor, or an unplaced staple.
 5. **Import every pack together.** `a2-cards import-cards content/cards/pack-01 content/cards/pack-04/corrected content/cards/pack-05/corrected <each shared directory> <each content/cards/pack-<n>> --into W`.
    An import writes the whole of its kind of pack, so a pack left out is removed from the tree: the
    three shipped packs are always listed, then every stratum's shared directory and every floor's. It is tried on a copy first, as the tree builds and with every
@@ -442,6 +448,8 @@ The files are the examples: `content/rules/world/` holds one file per category,
   day; `monument` marks the Monument of Life. An **edge** names `from`, `to`, `minutes`,
   `hidden` and `encounter-rate`, and may carry a `difficulty` and `barred-by` a boss until
   it falls. A **monster** has no XP field: XP comes from danger.
+- A frontier `Connection` with `barred_by` writes that boss gate on its world edge. The
+  import keeps it separate from the labyrinth entrance and the tower stairs.
 - A **labyrinth** (`labyrinth.kdl`) names its `entrance` edge and lists its `level`s in climbing
   order, each a location with the `stair` up from it and that stair's `difficulty`, which may not
   fall as the levels climb; `barred-by` on the first level shuts the entrance until the named field
@@ -778,8 +786,8 @@ places (`cast #true`; the extended cast only from `cast-extended-from` people).
 - An active relationship rule with `memory #true` has an active same-name memory kind.
 - The start location is safe; the location graph is connected from it; the boss room is reachable;
   every labyrinth tier is reachable only through the previous one.
-- Dangerous fields and labyrinth levels have encounters and a finite spawn pool, or explicitly
-  quiet locations have no encounter table and zero encounter, spawn and respawn values. Encounter
+- Dangerous locations have an encounter table, a positive hourly rate and finite spawn pool, or
+  are explicitly quiet with no encounter table and zero encounter, spawn and respawn values. Encounter
   tables have positive weights; weapons and armor have positive stats; a boss has phases with
   descending thresholds and a reachable room. Population distributions have valid ranges and every
   trait has one.

@@ -77,21 +77,8 @@
         "dark",
         "overlooked"
       ],
-      "encounters": [
-        {
-          "monster": "coconut-crab",
-          "count_min": 1,
-          "count_max": 1,
-          "weight": 57
-        },
-        {
-          "monster": "reef-tropicbird",
-          "count_min": 2,
-          "count_max": 2,
-          "weight": 43
-        }
-      ],
-      "encounters_per_hour": 2,
+      "encounters": [],
+      "encounters_per_hour": 0,
       "chests": [
         "the-dust-stair-amber-flue-box"
       ],
@@ -493,6 +480,24 @@
       "furnish_slots": 6,
       "describe": "A house on the yard side of the kilns with a shopfront on the lane, a kitchen with a pot rail over a warm wall, a larder in the rock and a curing rack on the roof for the hides and shells that come in.",
       "drawback": "The yard's smoke of burnt lime drifts through the shopfront on the days of a drawing, and the counter is white with it."
+    },
+    {
+      "note": "Bleached domes lie upturned and nested in the hollow, with no cover between the dead tortoise shells.",
+      "zone": "shell-field",
+      "ground": [
+        "broken",
+        "open"
+      ],
+      "card": "zone-ground"
+    },
+    {
+      "note": "A narrow ledge borders warm open water under the Flat; the lens rises and falls against the wall when the Blowhole thuds.",
+      "zone": "the-under-flat",
+      "ground": [
+        "deep-water",
+        "dark"
+      ],
+      "card": "zone-ground"
     }
   ]
 }

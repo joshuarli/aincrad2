@@ -56,6 +56,19 @@ location "The Chimney Head" {
     respawn-per-hour 0
 }
 
+// Across a ford south of the Hall, rimstone basins descend like steps. Drips fall onto sand and grow round white stones from the size of peas to eggs; children keep them in bags while the hamlet pretends not to know.
+location "The Pearl Pools" {
+    kind "field"
+    safe #false
+    level-min 93
+    level-max 94
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
 edge "floor-87-route-0" {
     from "Lampmouth"
     to "The Nest Hall"
@@ -77,6 +90,14 @@ edge "floor-87-labyrinth-door" {
     to "The Nest Hall"
     minutes 70
     hidden #false
+    encounter-rate 0
+}
+
+edge "floor-87-route-2" {
+    from "The Nest Hall"
+    to "The Pearl Pools"
+    minutes 35
+    hidden #true
     encounter-rate 0
 }
 

@@ -4,11 +4,11 @@ pack "world"
 // How the shelf tools and plain gear that floor 95 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
-recipe "louvre-hinge-propolis-salve" {
+recipe "louvre-propolis-sting-salve" {
     craft "mixing"
     station "kitchen"
     tier "common"
-    makes "Propolis for a Sting" qty=1
+    makes "Louvre Propolis Salve" qty=1
     difficulty 400
     minutes 25
     ingredient "Louvre Propolis" 1

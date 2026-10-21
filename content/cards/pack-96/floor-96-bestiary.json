@@ -8,8 +8,7 @@
       "plural": "Mail Hounds",
       "floor": 96,
       "zones": [
-        "armourers-butts",
-        "rack-walk"
+        "armourers-butts"
       ],
       "level": 98,
       "role": "guardian",
@@ -63,13 +62,7 @@
           "disables": []
         }
       ],
-      "drops": [
-        {
-          "item": "mail-hound-s-coat-ring",
-          "chance": 600,
-          "quantity": 1
-        }
-      ],
+      "drops": [],
       "col_min": 1150006,
       "col_max": 1269224,
       "world": {
@@ -147,13 +140,7 @@
           "disables": []
         }
       ],
-      "drops": [
-        {
-          "item": "rack-kobold-s-hook",
-          "chance": 600,
-          "quantity": 1
-        }
-      ],
+      "drops": [],
       "col_min": 1150006,
       "col_max": 1269224,
       "world": {
@@ -186,7 +173,7 @@
       "cooldown": 100,
       "aimable": true,
       "area": false,
-      "min_proficiency": 200,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [],
       "tells": [
@@ -222,7 +209,7 @@
       "cooldown": 110,
       "aimable": false,
       "area": false,
-      "min_proficiency": 250,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [
         {
@@ -264,7 +251,7 @@
       "cooldown": 90,
       "aimable": false,
       "area": false,
-      "min_proficiency": 200,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [
         {
@@ -308,7 +295,7 @@
       "cooldown": 80,
       "aimable": false,
       "area": false,
-      "min_proficiency": 300,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [],
       "tells": [
@@ -328,6 +315,98 @@
       "description": "The pole takes the loose weapon and lifts it into the nearest slot cut for its kind."
     },
     {
+      "card": "body-plan",
+      "id": "straw-bear",
+      "name": "Straw Bear",
+      "parts": [
+        {
+          "id": "body",
+          "parent": null,
+          "weight": 45,
+          "integrity": 180,
+          "tags": [
+            "vital",
+            "torso"
+          ],
+          "vital_share": 1000,
+          "severable": false
+        },
+        {
+          "id": "head",
+          "parent": "body",
+          "weight": 10,
+          "integrity": 55,
+          "tags": [
+            "vital",
+            "head",
+            "sense"
+          ],
+          "vital_share": 800,
+          "severable": false
+        },
+        {
+          "id": "left-foreleg",
+          "parent": "body",
+          "weight": 8,
+          "integrity": 60,
+          "tags": [
+            "limb",
+            "leg"
+          ],
+          "vital_share": 400,
+          "severable": true
+        },
+        {
+          "id": "right-foreleg",
+          "parent": "body",
+          "weight": 8,
+          "integrity": 60,
+          "tags": [
+            "limb",
+            "leg"
+          ],
+          "vital_share": 400,
+          "severable": true
+        },
+        {
+          "id": "left-hindleg",
+          "parent": "body",
+          "weight": 8,
+          "integrity": 65,
+          "tags": [
+            "limb",
+            "leg"
+          ],
+          "vital_share": 400,
+          "severable": true
+        },
+        {
+          "id": "right-hindleg",
+          "parent": "body",
+          "weight": 8,
+          "integrity": 65,
+          "tags": [
+            "limb",
+            "leg"
+          ],
+          "vital_share": 400,
+          "severable": true
+        },
+        {
+          "id": "ice-coat",
+          "parent": "body",
+          "weight": 18,
+          "integrity": 100,
+          "tags": [
+            "shell"
+          ],
+          "vital_share": 0,
+          "severable": true
+        }
+      ],
+      "notes": "A loose straw coat thickens into a severable ice shell when the bear returns from the pond."
+    },
+    {
       "card": "boss",
       "id": "straw-bear",
       "title": "The Straw Bear",
@@ -343,7 +422,7 @@
         ],
         "level": 98,
         "role": "field-boss",
-        "body": "quadruped",
+        "body": "straw-bear",
         "bulk": 3800,
         "attributes": {
           "might": 19,
@@ -443,7 +522,7 @@
         "phase": 1,
         "believed": "The Winter Sleep",
         "moves": [
-          "straw-bear-heavy-step",
+          "straw-bear-straw-cloud",
           "straw-bear-rake"
         ]
       },
@@ -586,7 +665,7 @@
         "believed": "The Brittle Blue",
         "moves": [
           "quench-wyvern-crest-strike",
-          "quench-wyvern-tempered-claw"
+          "quench-wyvern-trough-dive"
         ]
       },
       "reward": "quench-wyvern-s-steel-blue-plume",
@@ -610,7 +689,7 @@
       "cooldown": 300,
       "aimable": false,
       "area": false,
-      "min_proficiency": 200,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [],
       "tells": [
@@ -646,7 +725,7 @@
       "cooldown": 300,
       "aimable": false,
       "area": false,
-      "min_proficiency": 200,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [],
       "tells": [
@@ -682,7 +761,7 @@
       "cooldown": 300,
       "aimable": false,
       "area": false,
-      "min_proficiency": 200,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [],
       "tells": [
@@ -718,7 +797,7 @@
       "cooldown": 300,
       "aimable": false,
       "area": false,
-      "min_proficiency": 200,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [],
       "tells": [
@@ -754,7 +833,7 @@
       "cooldown": 300,
       "aimable": false,
       "area": false,
-      "min_proficiency": 200,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [],
       "tells": [
@@ -790,7 +869,7 @@
       "cooldown": 300,
       "aimable": false,
       "area": false,
-      "min_proficiency": 200,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [],
       "tells": [
@@ -826,7 +905,7 @@
       "cooldown": 300,
       "aimable": false,
       "area": false,
-      "min_proficiency": 200,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [],
       "tells": [
@@ -862,7 +941,7 @@
       "cooldown": 300,
       "aimable": false,
       "area": false,
-      "min_proficiency": 200,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [],
       "tells": [
@@ -898,7 +977,7 @@
       "cooldown": 300,
       "aimable": false,
       "area": false,
-      "min_proficiency": 200,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [],
       "tells": [
@@ -934,7 +1013,7 @@
       "cooldown": 300,
       "aimable": false,
       "area": false,
-      "min_proficiency": 200,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [],
       "tells": [
@@ -970,7 +1049,7 @@
       "cooldown": 300,
       "aimable": false,
       "area": false,
-      "min_proficiency": 200,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [],
       "tells": [
@@ -1006,7 +1085,7 @@
       "cooldown": 300,
       "aimable": false,
       "area": false,
-      "min_proficiency": 200,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [],
       "tells": [
@@ -1042,7 +1121,7 @@
       "cooldown": 300,
       "aimable": false,
       "area": false,
-      "min_proficiency": 200,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [],
       "tells": [
@@ -1078,7 +1157,7 @@
       "cooldown": 300,
       "aimable": false,
       "area": false,
-      "min_proficiency": 200,
+      "min_proficiency": 0,
       "interruptible": true,
       "effects": [],
       "tells": [
@@ -1096,6 +1175,17 @@
         "came down on"
       ],
       "description": "The wyvern sweeps the iron gallery with its wing and tail together."
+    },
+    {
+      "card": "material-source",
+      "item": "mound-yew",
+      "floor": 96,
+      "sources": [
+        {
+          "how": "forage",
+          "from": "armourers-butts"
+        }
+      ]
     }
   ]
 }
