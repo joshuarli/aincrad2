@@ -60,7 +60,7 @@
       "breakable": [
         {
           "part": "torso",
-          "drop": null,
+          "drop": "relief-guardian-s-back-stone",
           "disables": []
         }
       ],
@@ -148,7 +148,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "weigher-s-beam",
           "disables": []
         }
       ],
@@ -241,7 +241,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "yellow-scorpion-s-sting",
           "disables": []
         }
       ],
@@ -325,7 +325,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "rock-centipede-s-fang",
           "disables": []
         }
       ],
@@ -415,7 +415,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "front-agama-s-crest",
           "disables": []
         }
       ],
@@ -499,7 +499,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "plug-lizard-s-tail",
           "disables": []
         }
       ],
@@ -587,7 +587,7 @@
       "breakable": [
         {
           "part": "back",
-          "drop": null,
+          "drop": "slope-worm-s-ridge",
           "disables": []
         }
       ],
@@ -677,7 +677,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "tiger-beetle-s-wing-case",
           "disables": []
         }
       ],

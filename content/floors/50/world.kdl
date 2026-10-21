@@ -92,45 +92,6 @@ location "Counter Bay" {
     respawn-per-hour 0
 }
 
-// The cellar and ground floor of the Counting Tower, a ring of strong cells with iron doors, every one banded and numbered in the same hand, and the damp of the drains coming in at the grates in the floor. The doors stand open on empty rooms or are rusted shut, and the lamp of anyone who comes in shows the cell numbers running round the wall.
-location "Vault" {
-    kind "labyrinth"
-    safe #false
-    level-min 58
-    level-max 59
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Vault"
-}
-
-// A hall of shelves of rotted ledgers in bays the height of the room, every bay gnawed to ribbons and the floor deep in the paper of them, and a lamp shows a track worn through the shreds by many small feet. The rats have not left one bay unspoiled but one, and the draught that comes through the shelving smells of old ink.
-location "Ledger Floor" {
-    kind "labyrinth"
-    safe #false
-    level-min 58
-    level-max 59
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Ledger Floor"
-}
-
-// The hall at the top of the Tower under the old cote, a long room with a counter across the far end of it and a hundred balances hanging from the beams, every beam tilted by the damp, and the treads of the last flight patched with lumps of green-black slag. A crow sits on a beam, a kobold's basket stands on a landing, and the crane beam goes out through the wall over the lane.
-location "Weighing Room" {
-    kind "labyrinth"
-    safe #false
-    level-min 58
-    level-max 59
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Weighing Room"
-}
-
 edge "floor-50-route-0" {
     from "Algade"
     to "Kite Roof"
@@ -227,30 +188,6 @@ edge "floor-50-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-50-level-1-stair" {
-    from "Ledger Floor"
-    to "Vault"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-50-level-2-stair" {
-    from "Ledger Floor"
-    to "Weighing Room"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-50-level-3-stair" {
-    from "Counter Bay"
-    to "Weighing Room"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "Kite Roof" {
     group "Black Kite" count=1 weight=20
     group "Black Kite" count=2 weight=10
@@ -308,29 +245,5 @@ encounter-table "Cold Court" {
     group "Mad Dog" count=1 weight=20
     group "Fallen Kite" count=1 weight=20
     group "Fallen Kite" count=2 weight=10
-}
-
-encounter-table "Vault" {
-    group "Drain Tide" count=1 weight=26
-    group "Drain Tide" count=2 weight=13
-    group "Roof Rat" count=4 weight=30
-    group "House Crow" count=3 weight=20
-    group "House Crow" count=4 weight=10
-}
-
-encounter-table "Ledger Floor" {
-    group "Roof Rat" count=4 weight=35
-    group "Drain Tide" count=1 weight=20
-    group "Drain Tide" count=2 weight=10
-    group "Stair Kobold" count=1 weight=23
-    group "Stair Kobold" count=2 weight=11
-}
-
-encounter-table "Weighing Room" {
-    group "House Crow" count=3 weight=23
-    group "House Crow" count=4 weight=11
-    group "Stair Kobold" count=1 weight=20
-    group "Stair Kobold" count=2 weight=10
-    group "Cinder Boar" count=1 weight=35
 }
 

@@ -16,7 +16,7 @@ pub(crate) fn report(world:&World)->Value {
     if content.garden.plots.is_empty() {return json!({"status":"unobserved","reason":"the pack has no gardens"});}
     let hall=|dwelling:a2_base::ids::DwellingId|world.groups.iter().any(|group|group.guild.halls.contains(&dwelling));
     let since=world.time.0.saturating_sub(PLANTED_WITHIN_DAYS*DAY);
-    let (mut gardens,mut held,mut planted,mut standing,mut allotments,mut allotments_in_use)=(0u32,0u32,0u32,0u32,0u32,0u32);
+    let (mut gardens,mut held,mut planted,mut standing,mut allotments,mut allotments_in_use,mut commons,mut commons_in_use)=(0u32,0u32,0u32,0u32,0u32,0u32,0u32,0u32);
     for plot in &content.garden.plots {
         let state=&garden.plots[plot.id.index()];
         match plot.holder {
@@ -28,6 +28,7 @@ pub(crate) fn report(world:&World)->Value {
                 standing+=u32::from(state.crop.is_some());
             }
             PlotHolder::Town {..}=>{allotments+=1;allotments_in_use+=u32::from(state.crop.is_some());}
+            PlotHolder::Commons=>{commons+=1;commons_in_use+=u32::from(state.crop.is_some());}
         }
     }
     let tally=&garden.tally;
@@ -37,7 +38,7 @@ pub(crate) fn report(world:&World)->Value {
     json!({"status":"measured",
         "definition":"a garden of a dwelling someone lives in or a guild holds as its hall is planted when it was sown in the last thirty days; produce is followed from a harvest out of the pantry it went into, what is of no harvest leaving first",
         "numerator":planted,"denominator":held,"value_milli":if held>0 {Some(u64::from(planted)*1000/u64::from(held))} else {None},
-        "plots":{"dwelling_gardens":gardens,"held_gardens":held,"held_gardens_planted":planted,"held_gardens_standing":standing,"allotments":allotments,"allotments_in_use":allotments_in_use},
+        "plots":{"dwelling_gardens":gardens,"held_gardens":held,"held_gardens_planted":planted,"held_gardens_standing":standing,"allotments":allotments,"allotments_in_use":allotments_in_use,"commons":commons,"commons_in_use":commons_in_use},
         "crops":{"sown":tally.sown,"tended":tally.tended,"harvests":tally.harvests,"produce_brought_in":tally.produce,"seed_saved":tally.seed_saved,"lost":by_cause(&tally.lost),
             "brought_in_after_a_loss":by_cause(&tally.recovered),"blights_survived":tally.recovered[CropLoss::Blight as usize],"living_awaiting_a_harvest_after_blight":awaiting(CropLoss::Blight)},
         "strays":{"spotted":tally.strays_spotted,"taken_for_the_crop":tally.strays_taken,"kept_for_medicine":tally.strays_kept},

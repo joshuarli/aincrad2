@@ -184,8 +184,11 @@ battle {
     }
 
     boss mirrors-boss="The Gate Ram" species="the-gate-ram" sentinel="fold-dog" {
-        phase below=1000 doctrine="the-gate-ram-phase-1"
-        phase below=450 doctrine="the-gate-ram-phase-2" adds=2
+        phase below=1000 doctrine="the-gate-ram-phase-1" {
+        }
+        phase below=450 doctrine="the-gate-ram-phase-2" {
+            reinforcement species="fold-dog" count=2
+        }
         pattern "Gap" tag="gap"
         pattern "Run" tag="run"
         pattern "The Backward Step" tag="the-backward-step"

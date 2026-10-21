@@ -1810,7 +1810,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "hedger-hob-s-laying-hook",
           "disables": []
         }
       ],

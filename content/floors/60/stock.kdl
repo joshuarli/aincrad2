@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// What the shops of floor 60 sell of the weapons, armor, remedies and field tools the cards bring.
+// What the shops of floor 60 sell of the weapons, armor, remedies and tools the cards bring.
 
 shelf "bathers-basin-apothecary" {
     stock "Alum Felt Dressing" price=50400

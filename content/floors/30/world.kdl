@@ -92,45 +92,6 @@ location "White Court" {
     respawn-per-hour 0
 }
 
-// A low arch in the windward face of a tooth of black rock, with the drift filling the porch to the lintel and the stair's mouth shut by a frozen reindeer cached across it; beyond the cut a steep spiral climbs, drifted level on every landing with scraps cached by foxes under a skin of snow: bones, a boot, a mitten, a hank of wool.
-location "Cutthrough" {
-    kind "labyrinth"
-    safe #false
-    level-min 34
-    level-max 35
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Cutthrough"
-}
-
-// A round hall half filled by a drift that blew in through a shutter broken since before the tor was found, with the stair climbing under the drift; the weasels' runs honeycomb it, and a boot rings on the crust over a step and sinks over a run.
-location "Crust Hall" {
-    kind "labyrinth"
-    safe #false
-    level-min 34
-    level-max 35
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Crust Hall"
-}
-
-// A flight strewn with wet gravel and pale willow roots, with a trickle that crosses it from one wall to the other and is in a different place every hour; a landing is split by a root and the steps are loose with gravel.
-location "Gravel Stair" {
-    kind "labyrinth"
-    safe #false
-    level-min 34
-    level-max 35
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Gravel Stair"
-}
-
 edge "floor-30-route-0" {
     from "Sledgemark"
     to "The Fell Edge"
@@ -203,30 +164,6 @@ edge "floor-30-route-7" {
     encounter-rate 0
 }
 
-edge "floor-30-level-1-stair" {
-    from "Crust Hall"
-    to "Cutthrough"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-30-level-2-stair" {
-    from "Crust Hall"
-    to "Gravel Stair"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-30-level-3-stair" {
-    from "Gravel Stair"
-    to "White Court"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Fell Edge" {
     group "Fell Reindeer" count=1 weight=30
     group "Blue Fox" count=1 weight=20
@@ -283,31 +220,5 @@ encounter-table "Pole's Length" {
     group "Lemming Year" count=2 weight=6
     group "Lemming Buzzard" count=1 weight=13
     group "Lemming Buzzard" count=2 weight=6
-}
-
-encounter-table "Cutthrough" {
-    group "Blue Fox" count=1 weight=33
-    group "Blue Fox" count=2 weight=16
-    group "Snow Weasel" count=1 weight=33
-    group "Snow Weasel" count=2 weight=16
-}
-
-encounter-table "Crust Hall" {
-    group "Snow Weasel" count=2 weight=30
-    group "Snow Weasel" count=3 weight=15
-    group "Blue Fox" count=1 weight=20
-    group "Blue Fox" count=2 weight=10
-    group "Lemming Buzzard" count=1 weight=16
-    group "Lemming Buzzard" count=2 weight=8
-}
-
-encounter-table "Gravel Stair" {
-    group "Snow Weasel" count=1 weight=20
-    group "Snow Weasel" count=2 weight=10
-    group "Lemming Year" count=1 weight=20
-    group "Lemming Year" count=2 weight=10
-    group "Snowbank Lynx" count=1 weight=20
-    group "Blue Fox" count=1 weight=13
-    group "Blue Fox" count=2 weight=6
 }
 

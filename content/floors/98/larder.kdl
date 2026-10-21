@@ -72,7 +72,7 @@ recipe "copper-room-flat-cakes" {
     difficulty 455
     minutes 50
     ingredient "Flour" 3
-    ingredient "Honey" 1
+    ingredient "Lemon Pane Honey" 1
     servings 4
 }
 
@@ -87,7 +87,6 @@ recipe "beastmasters-mash" {
     ingredient "Flour" 2
     ingredient "Feed Goat Tallow" 1
     ingredient "Salt" 1
-    step "boil"
     servings 3
 }
 
@@ -99,7 +98,7 @@ item "Copper-Room Fowl and Orach" {
 }
 
 dish "Copper-Room Fowl and Orach" {
-    savour "white-meat"
+    savour "greens"
     price 277000
 }
 
@@ -125,7 +124,7 @@ item "Copper-Room Eggs" {
 }
 
 dish "Copper-Room Eggs" {
-    savour "white-meat"
+    savour "dairy"
     price 18200
 }
 
@@ -138,7 +137,6 @@ recipe "copper-room-eggs" {
     minutes 35
     ingredient "Eggs" 3
     ingredient "Salt" 1
-    step "boil"
     servings 3
 }
 
@@ -187,7 +185,7 @@ recipe "ham-and-salt-boar-bowl" {
     difficulty 485
     minutes 60
     ingredient "Ham Joint" 1
-    ingredient "Salt Boar" 1
+    ingredient "Ham-Loft Salt Boar" 1
     ingredient "Flour" 1
     servings 3
 }
@@ -200,6 +198,6 @@ recipe "copper-room-tea" {
     difficulty 440
     minutes 20
     ingredient "Tea Leaf" 1
-    ingredient "Honey" 1
+    ingredient "Lemon Pane Honey" 1
     ingredient "Milk" 1
 }

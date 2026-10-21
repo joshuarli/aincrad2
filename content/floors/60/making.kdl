@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 60 gained are made, and the
+// How the shelf tools and plain gear that floor 60 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "alum-felt-dressing" {
@@ -14,7 +14,6 @@ recipe "alum-felt-dressing" {
     ingredient-of "greens" 1
     fuel "fibre" 6
     fuel "hide" 2
-    in-book "Felt and Alum"
 }
 
 recipe "steamed-roe-broth" {
@@ -27,7 +26,6 @@ recipe "steamed-roe-broth" {
     ingredient-of "red-meat" 1
     ingredient-of "greens" 1
     fuel "bone" 2
-    in-book "Bilberry and Cut"
 }
 
 recipe "sulphur-bilberry-salve" {
@@ -39,7 +37,6 @@ recipe "sulphur-bilberry-salve" {
     minutes 60
     ingredient-of "fruit" 1
     fuel "bone" 1
-    in-book "Bilberry and Cut"
 }
 
 recipe "pine-nut-tonic" {
@@ -52,7 +49,6 @@ recipe "pine-nut-tonic" {
     ingredient-of "grain" 1
     ingredient-of "fruit" 1
     fuel "bone" 1
-    in-book "Bilberry and Cut"
 }
 
 recipe "sulphur-smoke-jar" {
@@ -64,7 +60,6 @@ recipe "sulphur-smoke-jar" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
-    in-book "Bilberry and Cut"
 }
 
 recipe "fulled-wool-net" {
@@ -75,152 +70,5 @@ recipe "fulled-wool-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
-    in-book "Felt and Alum"
-}
-
-recipe "make-turners-iron-shoed-staff" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Turner's Iron-Shoed Staff" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Rim Pine and Snag"
-}
-
-recipe "make-pool-hook" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Pool Hook" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Rim Pine and Snag"
-}
-
-recipe "make-cutters-maul" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Cutters' Maul" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Rim Pine and Snag"
-}
-
-recipe "make-wedge-hammer" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Whitecut Wedge Hammer" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Rim Pine and Snag"
-}
-
-recipe "make-snag-shafted-spear" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Snag-Shafted Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Rim Pine and Snag"
-}
-
-recipe "make-sulphur-diggers-pick" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Sulphur Digger's Pick" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Rim Pine and Snag"
-}
-
-recipe "make-vat-paddle" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Vat Paddle" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Rim Pine and Snag"
-}
-
-recipe "make-pool-felt-bracers" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Pool-Felt Bracers" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Felt and Alum"
-}
-
-recipe "make-felt-and-elk-leggings" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Felt and Elk Leggings" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Felt and Alum"
-}
-
-pages "Bilberry and Cut" {
-    teaches "steamed-roe-broth"
-    teaches "sulphur-bilberry-salve"
-    teaches "pine-nut-tonic"
-    teaches "sulphur-smoke-jar"
-}
-
-pages "Felt and Alum" {
-    teaches "alum-felt-dressing"
-    teaches "fulled-wool-net"
-    teaches "make-pool-felt-bracers"
-    teaches "make-felt-and-elk-leggings"
-}
-
-pages "Rim Pine and Snag" {
-    teaches "make-turners-iron-shoed-staff"
-    teaches "make-pool-hook"
-    teaches "make-cutters-maul"
-    teaches "make-wedge-hammer"
-    teaches "make-snag-shafted-spear"
-    teaches "make-sulphur-diggers-pick"
-    teaches "make-vat-paddle"
 }
 

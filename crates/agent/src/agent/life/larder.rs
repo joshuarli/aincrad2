@@ -105,7 +105,7 @@ fn safe_raw(view: &AgentView<'_>, content: &Content, kind: ItemKindId) -> bool {
 /// dish cooked of one, and they have been made ill by it or told so, and are sure enough to act on it.
 /// Having taken it for the harmless thing is not knowing otherwise.
 pub(in crate::agent) fn knows_harm(view: &AgentView<'_>, content: &Content, kind: ItemKindId) -> bool {
-    let Some(double) = content.countryside.finds.iter().filter_map(|find| find.lookalike.as_ref()).find(|double| double.item == kind || double.cooked_as == kind) else { return false; };
+    let Some(double) = content.countryside.finds.iter().filter_map(|find| find.lookalike.as_ref()).find(|double| double.item == kind || double.cooked_dish() == Some(kind)) else { return false; };
     super::super::belief(view, content, a2_content::runtime::FactName::IngredientHarm, u32::from(double.item.0), 0)
         .is_some_and(|held| held.value == 1 && held.confidence.get() >= content.tuning.assumption_confidence)
 }

@@ -178,8 +178,11 @@ battle {
     }
 
     boss mirrors-boss="The Heavy Gull" species="the-heavy-gull" sentinel="stack-skua" {
-        phase below=1000 doctrine="the-heavy-gull-phase-1"
-        phase below=450 doctrine="the-heavy-gull-phase-2" adds=2
+        phase below=1000 doctrine="the-heavy-gull-phase-1" {
+        }
+        phase below=450 doctrine="the-heavy-gull-phase-2" {
+            reinforcement species="stack-skua" count=2
+        }
         pattern "The Glide" tag="the-glide"
         pattern "On the Shelf" tag="on-the-shelf"
         pattern "The Grounded Wing" tag="the-grounded-wing"

@@ -12,8 +12,8 @@ floor-life "88" {
     tempering-key "Vicuña Stud's Hoof"
     tempering-key "Salt Puma's Haunch Sinew"
     tempering-key "Lip Condor's Wing Quill"
-    tempering-key "The Mirror Fish"
-    tempering-key "The Blue Eye"
+    tempering-key "Mirror Fish's Scale"
+    tempering-key "Blue Eye's Scale"
 }
 
 location "Lipside" {
@@ -84,13 +84,13 @@ vendor "lipside-apothecary" {
 }
 
 vista "Blue Ridges at Dawn" {
-    location "The Fields"
+    location "The Salt Fields"
     describe "Low morning light lays long blue shadows from each salt ridge across the white plates. The blue lines meet toward the Isle and draw apart as the sun climbs."
     best-at "dawn"
 }
 
 vista "The Cord in the White" {
-    location "The Fields"
+    location "The Salt Fields"
     describe "At noon the crust and cloud meet without a line beyond the Salt Lip. The hide Cord and its white stakes mark the edge where a veiled walker must stop."
     best-at "noon"
 }

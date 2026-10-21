@@ -1,0 +1,35 @@
+pack "world"
+
+// Imported from content cards.
+// How the shelf tools and plain gear that floor 90 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "wet-clay-burn-poultice" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Wet Clay Burn Poultice" qty=2
+    difficulty 420
+    minutes 50
+    fuel "fibre" 6
+}
+
+recipe "vinegar-eye-rinse" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Vinegar Eye Rinse" qty=2
+    difficulty 460
+    minutes 40
+    ingredient "Red Apples" 1
+}
+
+recipe "weep-net-veil" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Weep Net Veil" qty=1
+    difficulty 420
+    minutes 60
+    fuel "fibre" 10
+}

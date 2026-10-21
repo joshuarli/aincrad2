@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 37 gained are made, and the
+// How the shelf tools and plain gear that floor 37 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "lichen-pad" {
@@ -13,7 +13,6 @@ recipe "lichen-pad" {
     minutes 50
     ingredient-of "greens" 1
     fuel "fibre" 4
-    in-book "Limed Leather and Shell"
 }
 
 recipe "taro-duck-broth" {
@@ -26,7 +25,6 @@ recipe "taro-duck-broth" {
     ingredient-of "fowl" 1
     ingredient-of "greens" 1
     fuel "bone" 2
-    in-book "Loquat and Star"
 }
 
 recipe "heartleaf-juice" {
@@ -38,7 +36,6 @@ recipe "heartleaf-juice" {
     minutes 65
     ingredient-of "greens" 2
     fuel "bone" 1
-    in-book "Loquat and Star"
 }
 
 recipe "star-pod-tonic" {
@@ -51,7 +48,6 @@ recipe "star-pod-tonic" {
     ingredient-of "spice" 1
     ingredient-of "fruit" 1
     fuel "bone" 1
-    in-book "Loquat and Star"
 }
 
 recipe "hangmoss-smudge" {
@@ -63,7 +59,6 @@ recipe "hangmoss-smudge" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
-    in-book "Loquat and Star"
 }
 
 recipe "bamboo-fibre-net" {
@@ -74,151 +69,5 @@ recipe "bamboo-fibre-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
-    in-book "Limed Leather and Shell"
-}
-
-recipe "make-ledge-pick" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Ledge Pick" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "fibre" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Box and Bamboo Work"
-}
-
-recipe "make-peg-hammer" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Peg Hammer" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "fibre" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Box and Bamboo Work"
-}
-
-recipe "make-cane-knife" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Cane Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Box and Bamboo Work"
-}
-
-recipe "make-canecutters-hand-axe" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Cane-Cutter's Hand-Axe" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "fibre" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Box and Bamboo Work"
-}
-
-recipe "make-fibre-strung-bamboo-bow" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Fibre-Strung Bamboo Bow" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Box and Bamboo Work"
-}
-
-recipe "make-haulers-staff" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Hauler's Staff" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "fibre" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Box and Bamboo Work"
-}
-
-recipe "make-tufa-fish-harpoon" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Tufa Fish-Harpoon" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Box and Bamboo Work"
-}
-
-recipe "make-limed-muntjac-bracers" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Limed Muntjac Bracers" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Limed Leather and Shell"
-}
-
-recipe "make-camphor-tanned-leggings" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Camphor-Tanned Leggings" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Limed Leather and Shell"
-}
-
-pages "Box and Bamboo Work" {
-    teaches "make-ledge-pick"
-    teaches "make-peg-hammer"
-    teaches "make-cane-knife"
-    teaches "make-canecutters-hand-axe"
-    teaches "make-fibre-strung-bamboo-bow"
-    teaches "make-haulers-staff"
-    teaches "make-tufa-fish-harpoon"
-}
-
-pages "Limed Leather and Shell" {
-    teaches "lichen-pad"
-    teaches "bamboo-fibre-net"
-    teaches "make-limed-muntjac-bracers"
-    teaches "make-camphor-tanned-leggings"
-}
-
-pages "Loquat and Star" {
-    teaches "taro-duck-broth"
-    teaches "heartleaf-juice"
-    teaches "star-pod-tonic"
-    teaches "hangmoss-smudge"
 }
 

@@ -4,6 +4,90 @@ pack "world"
 // The labyrinth of floor 77 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// A round pool of brown water filling the root-chamber of the Fat Tree, reached from the Ledge by the Root Passage, with a walk round it and five stairs rising from the walk. Four of them begin dry.
+location "Root Cistern" {
+    kind "labyrinth"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Root Cistern"
+}
+
+// A spiral wound up the inside of the trunk's wall in three strands that part and rejoin at every turn, with knotholes that let the light in in coins.
+location "Trunk Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Trunk Stair"
+}
+
+// The open top of the hollow: a bowl of living wood twelve paces across with five limbs going out of its rim into the air, and the roof stone close above.
+location "Nest Bowl" {
+    kind "labyrinth"
+    safe #false
+    level-min 88
+    level-max 89
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Nest Bowl"
+}
+
+edge "floor-77-level-1-stair" {
+    from "Root Cistern"
+    to "Trunk Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-77-level-2-stair" {
+    from "Trunk Stair"
+    to "Nest Bowl"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-77-level-3-stair" {
+    from "Nest Bowl"
+    to "Crown Rim"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Root Cistern" {
+    group "Well Scorpion" count=1 weight=35
+    group "Dry Coil" count=1 weight=23
+    group "Dry Coil" count=2 weight=11
+    group "Thorn Spider" count=1 weight=30
+}
+
+encounter-table "Trunk Stair" {
+    group "Stair Billy" count=1 weight=40
+    group "Thorn Boa" count=1 weight=30
+    group "Spiny Chameleon" count=1 weight=20
+    group "Spiny Chameleon" count=2 weight=10
+}
+
+encounter-table "Nest Bowl" {
+    group "Reaching Hawk" count=1 weight=30
+    group "Reaching Hawk" count=2 weight=15
+    group "Thorn Boa" count=1 weight=30
+    group "Stair Billy" count=1 weight=25
+}
+
 labyrinth "Root Cistern" {
     entrance "floor-77-labyrinth-door"
     level "Root Cistern" stair="floor-77-level-1-stair" difficulty=540 barred-by="The Well Mother" {

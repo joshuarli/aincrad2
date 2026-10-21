@@ -66,45 +66,6 @@ location "Hypogeum Crown" {
     respawn-per-hour 0
 }
 
-// A curved gallery under the outer band of the sand, lit by iron gratings in the roof that lay bars of light on the floor, with a cell at every few paces, each a vault with a trough and a post. Over each cell door a tally is cut, a notch for each games a beast was let up from it, and the oldest lintels are cut to the edge.
-location "Cell Ring" {
-    kind "labyrinth"
-    safe #false
-    level-min 88
-    level-max 89
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Cell Ring"
-}
-
-// The upper storeys of the wall, a gallery round the lips of the wall cisterns, arch after arch opening on black water, with the drip of the roof and the run of the channels sounding in every arch. The Water Bearer stands on the steps of the nearest, and red-veined pitchers grow in the cracks of the stone.
-location "Cistern Galleries" {
-    kind "labyrinth"
-    safe #false
-    level-min 88
-    level-max 89
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Cistern Galleries"
-}
-
-// The top level, the vaults above the cisterns and under the roof, whose floors are strewn with the pale cast skins of centipedes, each a hollow husk with its head-plate on. A cold white mist lies in the passages with no draught to carry it, and the drip stands in puddles as black as ink.
-location "Husk Passages" {
-    kind "labyrinth"
-    safe #false
-    level-min 88
-    level-max 89
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Husk Passages"
-}
-
 edge "floor-75-route-0" {
     from "Barkam"
     to "The White Rim"
@@ -153,30 +114,6 @@ edge "floor-75-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-75-level-1-stair" {
-    from "Cell Ring"
-    to "Cistern Galleries"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-75-level-2-stair" {
-    from "Cistern Galleries"
-    to "Husk Passages"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-75-level-3-stair" {
-    from "Husk Passages"
-    to "Hypogeum Crown"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The White Rim" {
     group "Pit Hound" count=3 weight=36
     group "Pit Hound" count=4 weight=18
@@ -207,30 +144,5 @@ encounter-table "The Cistern Steps" {
     group "Husk Centipede" count=2 weight=11
     group "Pit Hound" count=1 weight=13
     group "Pit Hound" count=2 weight=6
-}
-
-encounter-table "Cell Ring" {
-    group "Arena Lion" count=1 weight=30
-    group "Husk Centipede" count=1 weight=26
-    group "Husk Centipede" count=2 weight=13
-    group "Pit Hound" count=2 weight=20
-    group "Pit Hound" count=3 weight=10
-}
-
-encounter-table "Cistern Galleries" {
-    group "Water Bearer" count=1 weight=35
-    group "Crack Pitcher" count=1 weight=16
-    group "Crack Pitcher" count=2 weight=8
-    group "Husk Centipede" count=1 weight=26
-    group "Husk Centipede" count=2 weight=13
-}
-
-encounter-table "Husk Passages" {
-    group "Husk Centipede" count=2 weight=30
-    group "Husk Centipede" count=3 weight=15
-    group "Crack Pitcher" count=1 weight=20
-    group "Crack Pitcher" count=2 weight=10
-    group "Pit Hound" count=1 weight=16
-    group "Pit Hound" count=2 weight=8
 }
 

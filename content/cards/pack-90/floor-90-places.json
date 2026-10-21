@@ -236,20 +236,21 @@
         "difficulty": 460,
         "minutes": 40,
         "makes_qty": 2,
-        "ingredients": [],
-        "fuel": [
+        "ingredients": [
           {
-            "stock": "water",
-            "amount": 2
+            "id": "red-apples",
+            "group": null,
+            "qty": 1
           }
         ],
+        "fuel": [],
         "parts": []
       }
     },
     {
       "card": "field-tool",
-      "id": "felt-veil",
-      "name": "Felt Veil",
+      "id": "weep-net-veil",
+      "name": "Weep Net Veil",
       "floor": 90,
       "rarity": "common",
       "kind": "net",

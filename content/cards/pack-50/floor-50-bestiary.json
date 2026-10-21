@@ -231,7 +231,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "lead-bitch-s-fang",
           "disables": []
         }
       ],
@@ -320,7 +320,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "chain-dog-s-chain",
           "disables": []
         }
       ],
@@ -409,7 +409,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "black-kite-s-flight-feather",
           "disables": []
         }
       ],
@@ -847,7 +847,7 @@
       "breakable": [
         {
           "part": "tail-horn",
-          "drop": null,
+          "drop": "fallen-kite-s-string",
           "disables": []
         }
       ],

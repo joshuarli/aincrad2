@@ -1,0 +1,73 @@
+// Imported from content cards.
+// Basket Cobra. A cobra kept in a wicker basket until the keeper's reed pipe was the only sound it answered. With its lid off it rises toward the loudest voice in the Snake House and strikes the mouth that made it.
+
+world {
+    monster "Basket Cobra" {
+        level 99
+        col-min 1291000
+        col-max 1372000
+        drop "Basket Cobra's Shed Skin" chance=600 quantity=1
+        drop "Basket Cobra's Hood Scale" chance=300 quantity=1
+    }
+}
+
+battle {
+    cue "basket-cobra-hood-faces-voice"
+    cue "basket-cobra-neck-draws-back"
+
+    // The cobra launches from its basket at the loudest voice in the room.
+    ability "basket-cobra-answering-strike" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=25
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=35
+            }
+        }
+        telegraph at=0 cue="basket-cobra-hood-faces-voice" specificity=2
+        telegraph at=8 cue="basket-cobra-neck-draws-back" specificity=3
+        interrupt by="stagger"
+        cooldown 60
+        aimable
+    }
+
+    equipment "basket-cobra-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=300 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "basket-cobra-answering-strike"
+    }
+
+    equipment "basket-cobra-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A spread hood turns toward the loudest speaker. Blowing the reed pipe gives the cobra a louder voice to follow; silence leaves it resting in its basket.
+    species "basket-cobra" body="serpent" doctrine="lurk" bulk=210 tags="beast serpent ambusher" mirrors-monster="Basket Cobra" {
+        attribute "might" 12
+        attribute "agility" 18
+        attribute "endurance" 10
+        attribute "perception" 18
+        attribute "experience" 19
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "basket-cobra-fangs"
+        natural "basket-cobra-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "basket-cobra-hood-faces-voice" "the spread hood turning toward a voice"
+    term "cue" "basket-cobra-neck-draws-back" "the cobra's neck drawing back from its basket"
+    term "ability" "basket-cobra-answering-strike" "strike at the loud voice"
+    term "equipment" "basket-cobra-fangs" "fangs"
+    term "species" "basket-cobra" "basket cobra" plural="basket cobras"
+}

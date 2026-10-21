@@ -14,7 +14,7 @@ use std::fmt::Write as _;
 use a2_content::{Content, ItemKind, ItemRarity, LocationKind, Made, Origin};
 
 use crate::cards::{hyphenated, Encounter, Kind, SourceKind};
-use crate::frontier::{self, FieldToolCard, LevelCard, Making, RemedyCard, STAIR_MINUTES};
+use crate::frontier::{self, FieldToolCard, LevelCard, Making, RemedyCard, STAIR_MINUTES, UtilityToolCard};
 use crate::import::{Written, MARK};
 use crate::import_floors::{Floor, Writer};
 use crate::life::Tenure;
@@ -24,8 +24,7 @@ pub struct Rewrites<'a> {
     pub floors: BTreeMap<u8, frontier::Floor<'a>>,
     /// The floors the tree keeps by hand whose field boss, creatures and levels are to be written all the same.
     pub deepen: BTreeSet<u8>,
-    /// The tree's world pack with every floor it holds built, which says how a floor's
-    /// plain things are made and what a kind of remedy does outside a fight.
+    /// The tree's world pack used to write floor gear and remedy recipes.
     pub world: Option<&'a Content>,
     /// The ways between places the tree declares: each one's name and the two places it joins.
     pub ways: Vec<(String, String, String)>,
@@ -47,6 +46,7 @@ impl<'a> Rewrites<'a> {
             names.extend(floor.armor.iter().map(|card| (Kind::Armor, card.id.as_str(), card.name.as_str())));
             names.extend(floor.remedies.iter().map(|card| (Kind::Item, card.id.as_str(), card.name.as_str())));
             names.extend(floor.tools.iter().map(|card| (Kind::Item, card.id.as_str(), card.name.as_str())));
+            names.extend(floor.utility_tools.iter().map(|card| (Kind::Item, card.id.as_str(), card.name.as_str())));
         }
         names
     }
@@ -62,15 +62,15 @@ pub(crate) enum Way {
     /// The way in from the country, to the first level.
     Door,
     /// The way on from the level of this order, counted from 1: to the next level, or from the last to the boss room.
-    Stair(usize),
+    Stair,
 }
 
 /// What the way between two zones is to a labyrinth of these levels, if it touches one.
 pub(crate) fn way(levels: &[&LevelCard], a: &str, b: &str) -> Option<Way> {
     let at = |id: &str| levels.iter().position(|level| level.id == id);
     match (at(a), at(b)) {
-        (Some(one), Some(other)) => Some(Way::Stair(one.min(other) + 1)),
-        (Some(level), None) | (None, Some(level)) => Some(if level == 0 { Way::Door } else { Way::Stair(level + 1) }),
+        (Some(_), Some(_)) => Some(Way::Stair),
+        (Some(level), None) | (None, Some(level)) => Some(if level == 0 { Way::Door } else { Way::Stair }),
         (None, None) => None,
     }
 }
@@ -111,11 +111,11 @@ pub(crate) fn groups(out: &mut String, name: &str, encounters: &[Encounter], cal
 
 /// Everything of one floor that only a frontier pack writes. `whole` says the floor's
 /// own files are the import's, rewritten with it; otherwise they are kept by hand.
-pub(crate) fn floor<'a>(writer: &mut Writer<'a, '_>, rewrites: &Rewrites<'a>, number: u8, more: &frontier::Floor<'a>, whole: bool, files: &mut Vec<Written>) {
+pub(crate) fn floor<'a>(writer: &mut Writer<'a, '_>, rewrites: &Rewrites<'a>, number: u8, more: &frontier::Floor<'a>, whole: bool, final_room: Option<String>, files: &mut Vec<Written>) {
     if !more.dwellings.is_empty() { files.push(lodgings(writer, number, more)); }
     if !whole {
         if !rewrites.deepen.contains(&number) {
-            let left = more.bosses.len() + more.monsters.len() + more.moves.len() + more.weapons.len() + more.armor.len() + more.levels.len();
+            let left = more.bosses.len() + more.monsters.len() + more.moves.len() + more.weapons.len() + more.armor.len() + more.levels.len() + more.remedies.len() + more.tools.len() + more.utility_tools.len();
             if left > 0 { writer.importer.notes.push(format!("floor {number}: its field boss, new creatures and levels ({left} cards) are not written, because the floor is kept by hand and is played as it is; --deepen {number} writes them")); }
             return;
         }
@@ -127,52 +127,62 @@ pub(crate) fn floor<'a>(writer: &mut Writer<'a, '_>, rewrites: &Rewrites<'a>, nu
             files.push(writer.owned(&trophies, format!("floors/{number}/trophy.kdl"), &format!("What the field boss of floor {number} leaves whoever strikes the last blow.")));
         }
     }
-    if !more.levels.is_empty() || !more.grounds.is_empty() { files.push(labyrinth(writer, rewrites, number, more, whole)); }
-    if !more.remedies.is_empty() || !more.tools.is_empty() { files.push(shelf(writer, rewrites, number, more)); }
+    if !more.levels.is_empty() || !more.grounds.is_empty() { files.push(labyrinth(writer, rewrites, number, more, whole, final_room)); }
+    if !more.remedies.is_empty() || !more.tools.is_empty() || !more.utility_tools.is_empty() { files.push(shelf(writer, rewrites, number, more)); }
     if whole && let Some(world) = rewrites.world { files.extend(making(writer, world, number, more)); }
 }
 
-/// The labyrinth as a chain of levels, and the ground of every place a card speaks of.
-fn labyrinth<'a>(writer: &mut Writer<'a, '_>, rewrites: &Rewrites<'a>, number: u8, more: &frontier::Floor<'a>, whole: bool) -> Written {
+fn labyrinth<'a>(writer: &mut Writer<'a, '_>, rewrites: &Rewrites<'a>, number: u8, more: &frontier::Floor<'a>, whole: bool, final_room: Option<String>) -> Written {
     let called = |writer: &Writer<'a, '_>, id: &str| writer.names.of(&[Kind::Zone], id);
     let mut out = String::new();
     let levels = &more.levels;
     let mut stairs: Vec<String> = (1..=levels.len()).map(|order| stair(number, order)).collect();
     let mut entrance = door(number);
-    if !whole && let Some(first) = levels.first() {
-        // The floor's places are kept by hand: a level the tree has is left as it is, with the
-        // way on from it; a level it lacks is written here, with its groups and its stair.
-        let known = |id: &str| writer.importer.have.zones.iter().any(|zone| zone.id == id);
-        let joining = |a: &str, b: &str| rewrites.ways.iter().find(|(_, from, to)| (from == a && to == b) || (from == b && to == a)).map(|(name, ..)| name.clone());
-        let room = rewrites.world.and_then(|world| world.floors.iter().find(|floor| floor.number == number).and_then(|floor| floor.locations.iter().map(|place| &world.locations[place.index()]).find(|place| place.kind == LocationKind::Boss))).map(|place| place.name.clone());
+    let known = |id: &str| writer.importer.have.zones.iter().any(|zone| zone.id == id);
+    let joining = |a: &str, b: &str| rewrites.ways.iter().find(|(_, from, to)| (from == a && to == b) || (from == b && to == a)).map(|(name, ..)| name.clone());
+    if let Some(first) = levels.first() {
+        let room = final_room.or_else(|| {
+            rewrites.world.and_then(|world| {
+                world.floors.iter().find(|floor| floor.number == number).and_then(|floor| {
+                    floor.locations.iter().map(|place| &world.locations[place.index()]).find(|place| place.kind == LocationKind::Boss)
+                })
+            }).map(|place| place.name.clone())
+        });
         let first_name = called(writer, &first.id);
         match rewrites.ways.iter().find(|(_, from, to)| (*from == first_name || *to == first_name) && !levels.iter().any(|level| { let name = called(writer, &level.id); name != first_name && (*from == name || *to == name) })) {
             Some((name, ..)) => entrance = name.clone(),
+            None if whole => {},
             None => writer.importer.notes.push(format!("floor {number}: no way the tree declares leads into {first_name}; the labyrinth names a door that has to be written")),
         }
-        for level in levels.iter().filter(|level| !known(&level.id)) {
-            let _ = writeln!(out, "// {}\nlocation {:?} {{\n    kind \"labyrinth\"\n    safe #false\n    level-min {}\n    level-max {}\n    inn-price 0\n    encounters-per-hour {}\n    spawn-pool 24\n    respawn-per-hour 6\n    encounter-table {:?}\n}}\n", level.describe, level.name, level.level_min, level.level_max, level.encounters_per_hour, level.name);
+        for level in levels.iter().filter(|level| whole || !known(&level.id)) {
+            let wild = !level.encounters.is_empty();
+            let (pool,respawn) = if wild {(24,6)} else {(0,0)};
+            let _ = writeln!(out, "// {}\nlocation {:?} {{\n    kind \"labyrinth\"\n    safe #false\n    level-min {}\n    level-max {}\n    inn-price 0\n    encounters-per-hour {}\n    spawn-pool {pool}\n    respawn-per-hour {respawn}", level.describe, level.name, level.level_min, level.level_max, level.encounters_per_hour);
+            if wild {let _ = writeln!(out, "    encounter-table {:?}", level.name);}
+            let _ = writeln!(out, "}}\n");
         }
         for (order, level) in levels.iter().enumerate() {
             let here = called(writer, &level.id);
             let Some(next) = levels.get(order + 1).map(|next| called(writer, &next.id)).or_else(|| room.clone()) else { continue; };
             match joining(&here, &next) {
-                Some(name) => stairs[order] = name,
+                Some(name) => {
+                    stairs[order] = name;
+                    if whole { let _ = writeln!(out, "edge {:?} {{\n    from {here:?}\n    to {next:?}\n    minutes {STAIR_MINUTES}\n    hidden #true\n    encounter-rate 0\n}}\n", stairs[order]); }
+                }
                 None => { let _ = writeln!(out, "edge {:?} {{\n    from {here:?}\n    to {next:?}\n    minutes {STAIR_MINUTES}\n    hidden #true\n    encounter-rate 0\n}}\n", stairs[order]); }
             }
         }
-        // A way the tree keeps by hand between two places of the climb that no longer follow
-        // one another (two levels it has, or its last level and the boss room) would let the
-        // levels written between them be walked past: each is taken out of the file that declares it.
-        let chain: Vec<String> = levels.iter().map(|level| called(writer, &level.id)).chain(room.clone()).collect();
-        for (at, from) in chain.iter().enumerate() {
-            for (later, to) in chain.iter().enumerate().skip(at + 2) {
-                let Some(stale) = joining(from, to) else { continue; };
-                writer.importer.notes.push(format!("floor {number}: the way {stale:?} from {from} to {to} is kept by hand and is taken out of the file that declares it: {} lie between them now", chain[at + 1..later].join(", ")));
-                writer.importer.removes.push(stale);
+        if !whole {
+            let chain: Vec<String> = levels.iter().map(|level| called(writer, &level.id)).chain(room.clone()).collect();
+            for (at, from) in chain.iter().enumerate() {
+                for (later, to) in chain.iter().enumerate().skip(at + 2) {
+                    let Some(stale) = joining(from, to) else { continue; };
+                    writer.importer.notes.push(format!("floor {number}: the way {stale:?} from {from} to {to} is kept by hand and is taken out of the file that declares it: {} lie between them now", chain[at + 1..later].join(", ")));
+                    writer.importer.removes.push(stale);
+                }
             }
         }
-        for level in levels.iter().filter(|level| !known(&level.id)) {
+        for level in levels.iter().filter(|level| (whole || !known(&level.id)) && !level.encounters.is_empty()) {
             let names = &writer.names;
             groups(&mut out, &level.name, &level.encounters, |id| names.of(&[Kind::Monster], id), &mut writer.importer.notes);
         }
@@ -196,8 +206,6 @@ fn labyrinth<'a>(writer: &mut Writer<'a, '_>, rewrites: &Rewrites<'a>, number: u
     Written { path: format!("floors/{number}/labyrinth.kdl"), text: format!("pack \"world\"\n\n{MARK}\n// The labyrinth of floor {number} as the chain of levels it is climbed by, and what the\n// ground of each of the floor's places is.\n\n{out}") }
 }
 
-/// The floor's remedies and field tools: each a thing of the world with what it is for,
-/// and the thing it is in a fight.
 fn shelf<'a>(writer: &mut Writer<'a, '_>, rewrites: &Rewrites<'a>, number: u8, more: &frontier::Floor<'a>) -> Written {
     let (mut world, mut battle) = (String::new(), String::new());
     // What a kind does outside a fight is the kind's, as the plain remedy of it already on the shelf has it.
@@ -215,19 +223,26 @@ fn shelf<'a>(writer: &mut Writer<'a, '_>, rewrites: &Rewrites<'a>, number: u8, m
     };
     for card in &more.remedies { thing(&card.id, &card.name, &card.rarity, &card.kind, card.price, card.heals); }
     for card in &more.tools { thing(&card.id, &card.name, &card.rarity, &card.kind, card.price, None); }
+    for card in &more.utility_tools { utility_thing(card, &mut world); }
     let timed = more.remedies.iter().filter(|card| card.over_ticks.is_some() || card.lasts_ticks.is_some() || card.gives.is_some()).count() + more.tools.len();
     if timed > 0 { writer.importer.notes.push(format!("floor {number}: {timed} remedies and field tools say how long they last or which status they give; in a fight a thing does what its kind does, so those numbers are not carried over")); }
-    Written { path: format!("floors/{number}/shelf.kdl"), text: format!("{MARK}\n// The shelf of floor {number}: its remedies and its field tools, each one thing in the\n// world and one thing in a fight.\n\nworld {{\n{world}}}\n\nbattle {{\n{battle}}}\n") }
+    let battle = if battle.is_empty() { String::new() } else { format!("\nbattle {{\n{battle}}}\n") };
+    Written { path: format!("floors/{number}/shelf.kdl"), text: format!("{MARK}\n\nworld {{\n{world}}}{battle}") }
+}
+
+fn utility_thing(card: &UtilityToolCard, out: &mut String) {
+    let _ = writeln!(out, "    item {:?} {{\n        rarity {:?}\n        kind \"tool\"\n        buy-price {}\n        sell-price {}\n    }}\n", card.name, card.rarity, card.price, card.price / 4);
 }
 
 /// How the floor's new things are made: its remedies and field tools as their cards
 /// say, and the plain gear its shops now sell as the floor's plain gear is made already.
 /// Each recipe goes into the floor's book of its craft, on pages added to that book.
 fn making<'a>(writer: &mut Writer<'a, '_>, world: &Content, number: u8, more: &frontier::Floor<'a>) -> Option<Written> {
-    let Some(floor) = world.floors.iter().find(|floor| floor.number == number) else { return None; };
+    let floor = world.floors.iter().find(|floor| floor.number == number);
     let title = |book: &a2_content::BookDef| world.items[book.item.index()].name.clone();
     // A recipe is taught by the floor's book of its craft: a shop's if the floor has one, else an errand's, else a chest's.
     let book_of = |craft: &str| {
+        let floor = floor?;
         let rank = |book: &&a2_content::BookDef| match book.from { Origin::Shop(_) => 0, Origin::Quest(_) => 1, _ => 2 };
         world.books.iter().filter(|book| floor.items.contains(&book.item) && book.craft.is_some_and(|skill| world.skills[skill.index()].name == craft)).min_by_key(rank).map(title)
     };
@@ -236,10 +251,10 @@ fn making<'a>(writer: &mut Writer<'a, '_>, world: &Content, number: u8, more: &f
     let taught = |pages: &mut BTreeMap<String, Vec<String>>, out: &mut String, recipe: &str, book: Option<String>, notes: &mut Vec<String>| {
         match book {
             Some(book) => { let _ = writeln!(out, "    in-book {book:?}\n}}\n"); pages.entry(book).or_default().push(recipe.to_owned()); }
-            None => { let _ = writeln!(out, "}}\n"); notes.push(format!("recipe {recipe}: floor {number} has no book of its craft, so nothing teaches it and it is only worked out")); }
+            None => { let _ = writeln!(out, "}}\n"); notes.push(format!("recipe {recipe}: no book of its craft is in the import context for floor {number}, so nothing teaches it and it is only worked out")); }
         }
     };
-    let shelf: Vec<(&str, &str, &str, &Making)> = more.remedies.iter().map(|card: &&RemedyCard| (card.id.as_str(), card.name.as_str(), card.rarity.as_str(), &card.making)).chain(more.tools.iter().map(|card: &&FieldToolCard| (card.id.as_str(), card.name.as_str(), card.rarity.as_str(), &card.making))).collect();
+    let shelf: Vec<(&str, &str, &str, &Making)> = more.remedies.iter().map(|card: &&RemedyCard| (card.id.as_str(), card.name.as_str(), card.rarity.as_str(), &card.making)).chain(more.tools.iter().map(|card: &&FieldToolCard| (card.id.as_str(), card.name.as_str(), card.rarity.as_str(), &card.making))).chain(more.utility_tools.iter().map(|card: &&UtilityToolCard| (card.id.as_str(), card.name.as_str(), card.rarity.as_str(), &card.making))).collect();
     for (id, name, rarity, how) in shelf {
         let _ = writeln!(out, "recipe {id:?} {{\n    craft {:?}\n    station {:?}\n    tier {rarity:?}\n    makes {name:?} qty={}\n    difficulty {}\n    minutes {}", how.craft, how.station, how.makes_qty, how.difficulty, how.minutes);
         for mix in &how.ingredients {
@@ -252,10 +267,10 @@ fn making<'a>(writer: &mut Writer<'a, '_>, world: &Content, number: u8, more: &f
     // A plain thing a shop sells is made as the floor's plain thing of its sort is made: a
     // weapon as the common shop weapon with or without a haft, as it has one; armor of
     // leather, hide or cloth as the common shop armor. It is taught by the same book.
-    let plain = |weapon: bool, hafted: bool| world.recipes.iter().filter(|recipe| recipe.tier == ItemRarity::Common).find(|recipe| match recipe.makes {
+    let plain = |weapon: bool, hafted: bool| floor.and_then(|floor| world.recipes.iter().filter(|recipe| recipe.tier == ItemRarity::Common).find(|recipe| match recipe.makes {
         Made::Item(item) if floor.items.contains(&item) => { let made = &world.items[item.index()]; if weapon { made.kind == ItemKind::Weapon && recipe.parts.iter().any(|(part, _)| part.name() == "haft") == hafted } else { made.kind == ItemKind::Armor } }
         _ => false,
-    });
+    }));
     let gear: Vec<(&str, &str, bool, bool)> = more.weapons.iter().filter(|card| card.buy_price.is_some()).map(|card| (card.id.as_str(), card.name.as_str(), true, HAFTED.contains(&card.weapon_type.as_str())))
         .chain(more.armor.iter().filter(|card| card.buy_price.is_some()).map(|card| (card.id.as_str(), card.name.as_str(), false, false))).collect();
     for (id, name, weapon, hafted) in gear {
@@ -275,7 +290,7 @@ fn making<'a>(writer: &mut Writer<'a, '_>, world: &Content, number: u8, more: &f
         for recipe in recipes { let _ = writeln!(out, "    teaches {recipe:?}"); }
         let _ = writeln!(out, "}}\n");
     }
-    Some(Written { path: format!("floors/{number}/making.kdl"), text: format!("pack \"world\"\n\n{MARK}\n// How the remedies, field tools and plain gear that floor {number} gained are made, and the\n// pages that put each recipe in the floor's book of its craft.\n\n{out}") })
+    Some(Written { path: format!("floors/{number}/making.kdl"), text: format!("pack \"world\"\n\n{MARK}\n// How the shelf tools and plain gear that floor {number} gained are made, and the\n// pages that put each recipe in the floor's book of its craft.\n\n{out}") })
 }
 
 pub(crate) fn stock<'a>(writer: &Writer<'a, '_>, number: u8, more: &frontier::Floor<'a>) -> Option<Written> {
@@ -285,6 +300,7 @@ pub(crate) fn stock<'a>(writer: &Writer<'a, '_>, number: u8, more: &frontier::Fl
     for card in &more.armor { for source in card.sources.iter().filter(|source| source.how == SourceKind::Shop) { if let (Some(vendor), Some(price)) = (&source.from, card.buy_price) { shelve(vendor, &card.name, price); } } }
     for card in &more.remedies { for vendor in &card.sold_by { shelve(vendor, &card.name, card.price); } }
     for card in &more.tools { for vendor in &card.sold_by { shelve(vendor, &card.name, card.price); } }
+    for card in &more.utility_tools { for vendor in &card.sold_by { shelve(vendor, &card.name, card.price); } }
     if counters.is_empty() { return None; }
     let mut out = String::new();
     for (vendor, goods) in &counters {
@@ -292,7 +308,7 @@ pub(crate) fn stock<'a>(writer: &Writer<'a, '_>, number: u8, more: &frontier::Fl
         for (name, price) in goods { let _ = writeln!(out, "    stock {name:?} price={price}"); }
         let _ = writeln!(out, "}}\n");
     }
-    Some(Written { path: format!("floors/{number}/stock.kdl"), text: format!("pack \"world\"\n\n{MARK}\n// What the shops of floor {number} sell of the weapons, armor, remedies and field tools the cards bring.\n\n{out}") })
+    Some(Written { path: format!("floors/{number}/stock.kdl"), text: format!("pack \"world\"\n\n{MARK}\n// What the shops of floor {number} sell of the weapons, armor, remedies and tools the cards bring.\n\n{out}") })
 }
 
 /// The floor's further places to live.
@@ -312,8 +328,29 @@ fn lodgings<'a>(writer: &mut Writer<'a, '_>, number: u8, more: &frontier::Floor<
 
 #[cfg(test)]
 mod tests {
+    use super::*;
     use crate::import::tests::{builds, root, tree};
     use a2_content::{Ground, RemedyKind};
+
+    #[test]
+    fn utility_tools_write_world_items_without_battle_items() {
+        let card = UtilityToolCard { id: "eye-ring-probe".into(), name: "Eye-Ring Probe".into(), floor: 88, rarity: "common".into(), describe: "Tests the crust over brine.".into(), price: 175_000, sold_by: vec!["lipside-apothecary".into()], making: Making { craft: "carpentry".into(), station: "bench".into(), difficulty: 500, minutes: 35, makes_qty: 1, ingredients: Vec::new(), fuel: vec![crate::life::Fuel { stock: "bone".into(), amount: 2 }], parts: Vec::new() } };
+        let mut world = String::new();
+        utility_thing(&card, &mut world);
+        assert!(world.contains("item \"Eye-Ring Probe\""));
+        assert!(world.contains("kind \"tool\""));
+        assert!(!world.contains("battle"));
+    }
+
+    #[test]
+    fn shelf_cards_write_making_without_their_floor_in_the_import_context() {
+        let (dir, parts, mut frontier) = crate::import::tests::alone("frontier-making-without-floor-context");
+        frontier.iter_mut().find(|part| part.part == "floor-11-places").unwrap().cards.push(serde_json::from_str(r#"{"card":"remedy","id":"test-remedy","name":"Test Remedy","floor":11,"rarity":"common","kind":"tonic","describe":"A test remedy.","heals":1,"over_ticks":null,"treats":null,"gives":null,"lasts_ticks":null,"price":10,"sold_by":[],"making":{"craft":"mixing","station":"kitchen","difficulty":1,"minutes":1,"makes_qty":1,"ingredients":[],"fuel":[],"parts":[]}}"#).unwrap());
+        let preview = crate::import::into(&dir, &parts, &frontier, &[], true).unwrap().0;
+        let making = preview.files.iter().find(|file| file.path == "floors/11/making.kdl").unwrap();
+        assert!(making.text.contains("recipe \"test-remedy\""), "{}", making.text);
+        let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+    }
 
     fn packs() -> (Vec<crate::cards::PackPart>, Vec<crate::frontier::Part>) {
         let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&["content/cards/pack-01", "content/cards/pack-04/corrected", "content/cards/pack-05/corrected"].map(|dir| root().join(dir))).unwrap() else { panic!("packs 01, 04 and 05 are an arsenal pack") };

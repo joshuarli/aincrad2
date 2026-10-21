@@ -262,9 +262,13 @@ battle {
     }
 
     boss mirrors-boss="The Old Adder" species="the-old-adder" sentinel="stone-adder" {
-        phase below=1000 doctrine="the-old-adder-phase-1"
-        phase below=650 doctrine="the-old-adder-phase-2" adds=1
-        phase below=300 doctrine="the-old-adder-phase-3" status="berserk"
+        phase below=1000 doctrine="the-old-adder-phase-1" {
+        }
+        phase below=650 doctrine="the-old-adder-phase-2" {
+            reinforcement species="stone-adder" count=1
+        }
+        phase below=300 doctrine="the-old-adder-phase-3" status="berserk" {
+        }
         pattern "The Sunward Hole" tag="the-sunward-hole"
         pattern "The Turn" tag="the-turn"
         pattern "The Pair on the Flags" tag="the-pair-on-the-flags"

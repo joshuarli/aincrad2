@@ -4,6 +4,99 @@ pack "world"
 // The labyrinth of floor 49 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// A long slatted room at the bottom of the old factory, hung to the rafters with trays on cords and black with old leaf, slick underfoot with a century of it. Every row of trays hangs still in the damp but one, which swings gently with nothing to move it.
+location "Withering Loft" {
+    kind "labyrinth"
+    safe #false
+    level-min 56
+    level-max 57
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Withering Loft"
+}
+
+// Sixty tables of slate with a rolling mat to each, every mat furred green but one, and dust on the floor between them with a trail through it: droppings, and scraps of paper gnawed small. The trail runs to the wall where the stair is, and the drains of the stair beside it are choked with soaked paper.
+location "Rolling Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 56
+    level-max 57
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Rolling Hall"
+}
+
+// The top of the factory, a long brick hall under the hood of twelve ovens with a pan on each, green with damp. Eleven ovens are cold and unmarked in the soot of the track along their fronts, and a pariah dog stands on the landing at the near end and barks.
+location "Firing Room" {
+    kind "labyrinth"
+    safe #false
+    level-min 56
+    level-max 57
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Firing Room"
+}
+
+edge "floor-49-level-1-stair" {
+    from "Withering Loft"
+    to "Rolling Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-49-level-2-stair" {
+    from "Rolling Hall"
+    to "Firing Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-49-level-3-stair" {
+    from "Firing Room"
+    to "The Twelfth Oven"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Withering Loft" {
+    group "Tea Looper" count=2 weight=20
+    group "Tea Looper" count=3 weight=10
+    group "Net-Caster" count=1 weight=25
+    group "Red Mite" count=1 weight=16
+    group "Red Mite" count=2 weight=8
+    group "Hill Pit Viper" count=1 weight=13
+    group "Hill Pit Viper" count=2 weight=6
+}
+
+encounter-table "Rolling Hall" {
+    group "Drain Rat" count=3 weight=23
+    group "Drain Rat" count=4 weight=11
+    group "Tea Tortrix" count=2 weight=16
+    group "Tea Tortrix" count=3 weight=8
+    group "Red Mite" count=1 weight=13
+    group "Red Mite" count=2 weight=6
+    group "Net-Caster" count=1 weight=20
+}
+
+encounter-table "Firing Room" {
+    group "Landing Dog" count=1 weight=30
+    group "Hood Cobra" count=1 weight=20
+    group "Hood Cobra" count=2 weight=10
+    group "Hill Pit Viper" count=1 weight=13
+    group "Hill Pit Viper" count=2 weight=6
+    group "Drain Rat" count=2 weight=13
+    group "Drain Rat" count=3 weight=6
+}
+
 labyrinth "Withering Loft" {
     entrance "floor-49-labyrinth-door"
     level "Withering Loft" stair="floor-49-level-1-stair" difficulty=520 barred-by="The Terrace Mother" {

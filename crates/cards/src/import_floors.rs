@@ -170,7 +170,7 @@ impl<'a> Writer<'a, '_> {
 
     /// A creature as the three packs hold it. A boss comes with the budget its life is
     /// scaled by, where an ordinary creature's is the engine's own.
-    fn creature(&mut self, card: &'a MonsterCard, floor: u8, budget: Option<BossBudget>, patterns: &BTreeMap<&str, Vec<String>>, world: &mut String, battle: &mut String, text: &mut String) {
+    fn creature(&mut self, card: &'a MonsterCard, floor: u8, budget: Option<BossBudget>, patterns: &BTreeMap<&str, Vec<String>>, mirror_monster: bool, world: &mut String, battle: &mut String, text: &mut String) {
         let boss = budget.is_some();
         // The world's view: its level, the Col it carries and what it leaves.
         if !boss {
@@ -194,7 +194,8 @@ impl<'a> Writer<'a, '_> {
         for tell in fresh.iter().flat_map(|known| &known.tells) {
             if self.importer.have.has(Kind::Cue, &tell.cue) || !self.importer.cues.insert(tell.cue.clone()) { continue; }
             let _ = writeln!(cues, "    cue {:?}", tell.cue);
-            let _ = writeln!(text, "    term \"cue\" {:?} {:?}", tell.cue, tell.looks_like);
+            let wording=self.importer.reviewed_word(&tell.cue,&tell.looks_like);
+            let _ = writeln!(text, "    term \"cue\" {:?} {:?}", tell.cue, wording);
         }
         if !cues.is_empty() { battle.push_str(&cues); battle.push('\n'); }
         // A technique of its own is thrown with whatever it fights with: a stand-in type says so.
@@ -243,7 +244,7 @@ impl<'a> Writer<'a, '_> {
         for id in &card.wears { if !carried.contains(id) { carried.push(id.clone()); } }
         let humanoid = matches!(card.body.as_str(), "humanoid" | "giant");
         let role = format!("{:?}", card.role).to_lowercase();
-        let mirrors = if boss { String::new() } else { format!(" mirrors-monster={:?}", card.name) };
+        let mirrors = if boss&&!mirror_monster { String::new() } else { format!(" mirrors-monster={:?}", card.name) };
         let _ = writeln!(battle, "    // {}", card.tell);
         // What it is to someone afraid of such things comes first, then what it is built like.
         let kinds: String = self.kinds.get(card.id.as_str()).into_iter().flat_map(|kinds| kinds.iter()).filter(|kind| **kind != card.body).map(|kind| format!("{kind} ")).collect();
@@ -264,12 +265,12 @@ impl<'a> Writer<'a, '_> {
         let _ = writeln!(battle, "    }}");
         let _ = writeln!(text, "    term \"species\" {:?} {:?} plural={:?}", card.id, card.name.to_lowercase(), card.plural.to_lowercase());
         if !card.resists.is_empty() || !card.weak_to.is_empty() { self.importer.notes.push(format!("creature {}: what it resists and is weak to is not carried over; give its hide or armor the difference", card.id)); }
-        for part in card.breakable.iter().filter(|part| part.drop.is_some() && !boss) { self.importer.notes.push(format!("creature {}: breaking its {} yields nothing in the world; only a boss's parts drop", card.id, part.part)); }
+        for part in card.breakable.iter().filter(|part| part.drop.is_some() && !boss) { self.importer.notes.push(format!("creature {}: its {} key needs a matching broken-part source in the floor's world content", card.id, part.part)); }
     }
 
     pub(crate) fn bestiary(&mut self, floor: u8, card: &'a MonsterCard) -> Written {
         let (mut world, mut battle, mut text) = (String::new(), String::new(), String::new());
-        self.creature(card, floor, None, &BTreeMap::new(), &mut world, &mut battle, &mut text);
+        self.creature(card, floor, None, &BTreeMap::new(), false, &mut world, &mut battle, &mut text);
         Written { path: format!("floors/{floor}/bestiary/{}.kdl", card.id), text: format!("{MARK}\n// {}. {}\n\nworld {{\n{world}}}\n\nbattle {{\n{battle}}}\n\ntext {{\n{text}}}\n", card.name, card.lore) }
     }
 
@@ -286,9 +287,12 @@ impl<'a> Writer<'a, '_> {
         let patterns: Vec<&str> = named.iter().map(String::as_str).collect();
         let mut seen = BTreeSet::new();
         for pattern in patterns.iter().filter(|pattern| seen.insert(**pattern)) { let _ = writeln!(world, "    pattern {pattern:?} {{\n    }}\n"); }
-        let sentinel = card.phases.iter().find_map(|phase| phase.adds.first().map(|adds| adds.monster.as_str())).or(fallback.map(|monster| monster.id.as_str()));
+        let sentinel = card.phases.iter().find_map(|phase| phase.adds.first().map(|adds| adds.monster.as_str())).or(fallback.map(|monster| monster.id.as_str())).or(Some(creature.id.as_str()));
+        let mirror_monster = fallback.is_none() && card.phases.iter().all(|phase| phase.adds.is_empty());
+        if mirror_monster { let _ = writeln!(world, "    monster {:?} {{\n        level {}\n        col-min 0\n        col-max 0\n    }}\n", creature.name, creature.level); }
         let _ = writeln!(world, "    boss {:?} {{\n        location {:?}", card.title, self.names.of(&[Kind::Zone], &card.room));
-        if let Some(sentinel) = sentinel { let _ = writeln!(world, "        sentinel {:?}", self.names.of(&[Kind::Monster], sentinel)); }
+        let sentinel_name=if mirror_monster {creature.name.clone()} else {self.names.of(&[Kind::Monster],sentinel.expect("a boss has a sentinel"))};
+        let _ = writeln!(world, "        sentinel {sentinel_name:?}");
         let power = u32::from(card.recommended_party) * u32::from(card.recommended_level) * 20;
         let pay = if crate::frontier_scale::LADDER_FLOORS.contains(&floor) { crate::frontier_scale::boss_pay(floor, lord, self.tuning.expect("a ladder floor's boss is paid over the tree's tuning")) } else { None };
         let (xp, col) = pay.map_or((UNTUNED_BOSS_XP, power * 4), |pay| (pay.xp, pay.col));
@@ -305,7 +309,7 @@ impl<'a> Writer<'a, '_> {
         for (moves, pattern) in phase_moves.zip(&patterns) {
             for id in moves { tagged.entry(id.as_str()).or_default().push(crate::cards::slug(pattern)); }
         }
-        self.creature(creature, floor, Some(budget), &tagged, &mut world, &mut battle, &mut text);
+        self.creature(creature, floor, Some(budget), &tagged, mirror_monster, &mut world, &mut battle, &mut text);
         // How it fights in each phase: its phase's techniques when it can, its plain blow when it cannot.
         for (index, phase) in card.phases.iter().enumerate() {
             let _ = write!(battle, "\n    // {}\n    doctrine \"{}-phase-{}\" {{\n        rule do=\"advance\" target=\"nearest\" when=\"not(in-range(engaged))\"\n", phase.behavior, card.id, index + 1);
@@ -317,11 +321,11 @@ impl<'a> Writer<'a, '_> {
             }
             let _ = write!(battle, "        rule do=\"tag:basic\" target=\"highest(threat)\"\n        utility damage=1000 defense={} mobility=300 idle=10\n        boldness 1000\n    }}\n", if index == 0 { 400 } else { 200 });
         }
-        let guard = sentinel.map(|id| format!(" sentinel={id:?}")).unwrap_or_default();
+        let guard = format!(" sentinel={:?}", sentinel.expect("a boss has a sentinel"));
         let _ = writeln!(battle, "\n    boss mirrors-boss={:?} species={:?}{guard} {{", card.title, creature.id);
         for (index, phase) in card.phases.iter().enumerate() {
             let status = phase.status.as_ref().map(|status| format!(" status={status:?}")).unwrap_or_default();
-            let ground = phase.ground.map(|ground| format!(" ground=\"{}\"", match ground { BattleGround::Soft => "soft" })).unwrap_or_default();
+            let ground = phase.ground.map(|ground| format!(" ground=\"{}\"", match ground { BattleGround::Soft => "soft", BattleGround::Dim => "dim" })).unwrap_or_default();
             let _ = writeln!(battle, "        phase below={} doctrine=\"{}-phase-{}\"{status}{ground} {{", phase.below, card.id, index + 1);
             for adds in &phase.adds {
                 let per = if adds.per_raiders > 0 { format!(" per={}", adds.per_raiders) } else { String::new() };
@@ -338,34 +342,44 @@ impl<'a> Writer<'a, '_> {
         Written { path: format!("floors/{floor}/{file}"), text: format!("{MARK}\n// {}, {what}. {}\n\nworld {{\n{world}}}\n\nbattle {{\n{battle}}}\n\ntext {{\n{text}}}\n", card.title, creature.lore) }
     }
 
-    /// Places, the ways between them, who sells what, and what is met where.
-    fn world(&mut self, number: u8, floor: &Floor<'a>, below: Option<String>, levels: &[&'a LevelCard]) -> Written {
+    fn world(&mut self, number: u8, floor: &Floor<'a>, below: Option<String>, levels: &[&'a LevelCard], prior_ways: &[(String, String, String)]) -> Written {
         let mut out = String::new();
         let level = |id: &str| levels.iter().position(|level| level.id == id);
-        for zone in &floor.zones {
+        for zone in floor.zones.iter().filter(|zone| level(&zone.id).is_none()) {
             let _ = writeln!(out, "// {}\nlocation {:?} {{\n    kind {:?}\n    safe #{}\n    level-min {}\n    level-max {}", zone.description, zone.name, place(zone.kind), zone.safe, zone.level_min, zone.level_max);
             if zone.hidden { let _ = writeln!(out, "    hidden #true"); }
             let wild = !zone.safe && !zone.encounters.is_empty();
-            // A level of a labyrinth holds what a tier of the first floor's does; the open country more.
             let (pool, respawn) = if !wild { (0, 0) } else if level(&zone.id).is_some() { (24, 6) } else { (60, 15) };
             let _ = writeln!(out, "    inn-price {}\n    encounters-per-hour {}\n    spawn-pool {pool}\n    respawn-per-hour {respawn}", zone.inn_price.unwrap_or(0), zone.encounters_per_hour);
-            if zone.safe && zone.inn_price.is_some() { let _ = writeln!(out, "    tavern-session 720 780\n    tavern-session 1140 1260\n    tavern-session 1260 1380"); }
+            match &zone.tavern_sessions {
+                Some(sessions) => for session in sessions { let _ = writeln!(out, "    tavern-session {} {}", session.opens_at, session.closes_at); },
+                None if zone.safe && zone.inn_price.is_some() => { let _ = writeln!(out, "    tavern-session 720 780\n    tavern-session 1140 1260\n    tavern-session 1260 1380"); }
+                None => {}
+            }
             if wild { let _ = writeln!(out, "    encounter-table {:?}", zone.name); }
             let _ = writeln!(out, "}}\n");
         }
         let mut route = 0;
+        let mut entrance_written = false;
         for (pair, minutes) in ways(&floor.zones) {
             let hidden = floor.zones.iter().any(|other| (other.id == pair.0 || other.id == pair.1) && other.hidden);
-            // A way that touches a level is the door into the first or the stair on from one: it has a name
-            // the labyrinth can say, and a stair has to be found.
+            let from = self.names.of(&[Kind::Zone], pair.0);
+            let to = self.names.of(&[Kind::Zone], pair.1);
+            let existing = prior_ways.iter().find(|(_, known_from, known_to)| (known_from == &from && known_to == &to) || (known_from == &to && known_to == &from)).map(|(name, _, _)| name.clone());
             let (name, hidden) = match crate::import_frontier::way(levels, pair.0, pair.1) {
-                Some(crate::import_frontier::Way::Door) => (crate::import_frontier::door(number), hidden),
-                Some(crate::import_frontier::Way::Stair(order)) => (crate::import_frontier::stair(number, order), true),
-                None => { route += 1; (format!("floor-{number}-route-{}", route - 1), hidden) }
+                Some(crate::import_frontier::Way::Door) => match existing {
+                    Some(name) => { entrance_written = true; (name, hidden) }
+                    None if !entrance_written => { entrance_written = true; (crate::import_frontier::door(number), hidden) }
+                    None => { route += 1; (format!("floor-{number}-route-{}", route - 1), hidden) }
+                },
+                Some(crate::import_frontier::Way::Stair) => continue,
+                None => match existing {
+                    Some(name) => (name, hidden),
+                    None => { route += 1; (format!("floor-{number}-route-{}", route - 1), hidden) }
+                }
             };
-            let _ = writeln!(out, "edge {name:?} {{\n    from {:?}\n    to {:?}\n    minutes {minutes}\n    hidden #{hidden}\n    encounter-rate 0\n}}\n", self.names.of(&[Kind::Zone], pair.0), self.names.of(&[Kind::Zone], pair.1));
+            let _ = writeln!(out, "edge {name:?} {{\n    from {from:?}\n    to {to:?}\n    minutes {minutes}\n    hidden #{hidden}\n    encounter-rate 0\n}}\n");
         }
-        // The stair up from the floor below: its boss's room opens onto this floor's first town.
         if let (Some(below), Some(town)) = (below, floor.card.and_then(|card| card.towns.first())) {
             let _ = writeln!(out, "edge \"floor-{number}-stair\" {{\n    from {below:?}\n    to {:?}\n    minutes 30\n    hidden #false\n    encounter-rate 0\n}}\n", self.names.of(&[Kind::Zone], town));
         }
@@ -374,7 +388,7 @@ impl<'a> Writer<'a, '_> {
             for stock in &vendor.stock { let _ = writeln!(out, "    stock {:?} price={}", self.names.of(&[Kind::Weapon, Kind::Armor, Kind::Item], &stock.sells), stock.price); }
             let _ = writeln!(out, "}}\n");
         }
-        for zone in floor.zones.iter().filter(|zone| !zone.safe && !zone.encounters.is_empty()) {
+        for zone in floor.zones.iter().filter(|zone| level(&zone.id).is_none() && !zone.safe && !zone.encounters.is_empty()) {
             let names = &self.names;
             crate::import_frontier::groups(&mut out, &zone.name, &zone.encounters, |id| names.of(&[Kind::Monster], id), &mut self.importer.notes);
         }
@@ -488,7 +502,7 @@ pub(crate) fn floors<'a>(parts: &'a [PackPart], frontier: &'a crate::import_fron
         }
         let more = frontier.floors.get(number);
         let levels: &[&LevelCard] = more.map_or(&[], |more| &more.levels[..]);
-        files.push(writer.world(*number, floor, below.take(), levels));
+        files.push(writer.world(*number, floor, below.take(), levels, &frontier.ways));
         files.push(writer.gear(*number, floor, alone));
         files.extend(writer.quests(*number, floor));
         for monster in &floor.monsters { files.push(writer.bestiary(*number, monster)); }
@@ -499,13 +513,15 @@ pub(crate) fn floors<'a>(parts: &'a [PackPart], frontier: &'a crate::import_fron
         for boss in &floor.bosses { files.push(writer.boss(*number, boss, fallback, lord(boss))); }
         below = floor.bosses.iter().copied().find(|boss| lord(boss)).map(|boss| writer.names.of(&[Kind::Zone], &boss.room));
         if let Some(more) = more {
-            crate::import_frontier::floor(&mut writer, frontier, *number, more, true, files);
+            let final_boss = floor.card.and_then(|card| floor.bosses.iter().find(|boss| boss.id == card.boss)).or_else(|| floor.bosses.iter().max_by_key(|boss| boss.creature.level));
+            let final_room = final_boss.map(|boss| writer.names.of(&[Kind::Zone], &boss.room));
+            crate::import_frontier::floor(&mut writer, frontier, *number, more, true, final_room, files);
             if alone { files.extend(crate::import_frontier::stock(&writer, *number, more)); }
         }
     }
     // A floor the tree keeps by hand gets what stands by itself, and the rest only when asked.
     for (number, more) in frontier.floors.iter().filter(|(number, _)| by_floor.get(number).is_none_or(|floor| floor.card.is_none()) && !crate::frontier::alone(**number, parts)) {
-        crate::import_frontier::floor(&mut writer, frontier, *number, more, false, files);
+        crate::import_frontier::floor(&mut writer, frontier, *number, more, false, None, files);
     }
 }
 
@@ -528,6 +544,28 @@ mod tests {
         let floor=Floor {armor:cards.iter().collect(),..Floor::default()};
         let file=writer.owned(&floor,"unused.kdl".into(),"Imported armor");
         crate::import::tests::check_imported_armor_slots("floor-armor-slots",file,&expected);
+    }
+
+    #[test]
+    fn imported_zone_cards_keep_custom_tavern_hours() {
+        let have = crate::cards::Inventory::default();
+        let engine = crate::import::Engine { slots: Vec::new(), bodies: Vec::new() };
+        let mut importer = Importer { have: &have, engine: &engine, moves: Vec::new(), statuses: Vec::new(), cues: BTreeSet::new(), notes: Vec::new(), removes: Vec::new() };
+        let empty = BTreeSet::new();
+        let zone = ZoneCard {
+            id: "the-still-room".into(), floor: 92, name: "The Still-Room".into(), kind: ZoneKind::Town, safe: true, hidden: false,
+            level_min: 96, level_max: 97, description: "The Court stands behind the Wall Door.".into(), connects: Vec::new(), encounters: Vec::new(),
+            encounters_per_hour: 0, inn_price: Some(900_000), tavern_sessions: Some(vec![
+                crate::cards::TavernSession { opens_at: 450, closes_at: 540 },
+                crate::cards::TavernSession { opens_at: 1050, closes_at: 1230 },
+            ]),
+        };
+        let floor = Floor { zones: vec![&zone], ..Floor::default() };
+        let mut writer = Writer { importer: &mut importer, names: Names { names: BTreeMap::new(), have: &have }, types: &[], plans: &[], owned: &empty, shared: &empty, written: BTreeSet::new(), kinds: HashMap::new(), tuning: None };
+        let text = writer.world(92, &floor, None, &[], &[]).text;
+        assert!(text.contains("tavern-session 450 540"), "{text}");
+        assert!(text.contains("tavern-session 1050 1230"), "{text}");
+        assert!(!text.contains("tavern-session 720 780"), "{text}");
     }
 
     fn boss_written(floor: u8, level: u8, recommended: u8, lord: bool) -> String { boss_written_with_hp(floor, level, recommended, lord, None) }
@@ -564,6 +602,22 @@ mod tests {
         let text=writer.boss(10,&boss,None,true).text;
         for monster in ["plough-team","bell-hound","hurdle-kobold"] {assert!(text.contains(&format!("reinforcement species=\"{monster}\" count=1")));}
         assert!(text.contains("sentinel=\"plough-team\""));
+    }
+
+    #[test]
+    fn imported_boss_phases_write_dim_ground() {
+        let text = std::fs::read_to_string(crate::import::tests::root().join("content/cards/pack-05/corrected/floor-10-bestiary.json")).unwrap();
+        let part: crate::frontier::Part = serde_json::from_str(&text).unwrap();
+        let Some(crate::frontier::Card::Boss(mut boss)) = part.cards.into_iter().find(|card| matches!(card, crate::frontier::Card::Boss(_))) else { panic!("floor 10 has a boss") };
+        boss.phases[0].ground = Some(BattleGround::Dim);
+        let have = crate::cards::Inventory::default();
+        let engine = crate::import::Engine { slots: Vec::new(), bodies: Vec::new() };
+        let mut importer = Importer { have: &have, engine: &engine, moves: Vec::new(), statuses: Vec::new(), cues: BTreeSet::new(), notes: Vec::new(), removes: Vec::new() };
+        let empty = BTreeSet::new();
+        let tuning = a2_content::TuningDef::default();
+        let mut writer = Writer { importer: &mut importer, names: Names { names: BTreeMap::new(), have: &have }, types: &[], plans: &[], owned: &empty, shared: &empty, written: BTreeSet::new(), kinds: HashMap::new(), tuning: Some(&tuning) };
+        let text = writer.boss(10, &boss, None, true).text;
+        assert!(text.contains("ground=\"dim\""), "{text}");
     }
 
     fn raid_min_level_written(floor: u8, level: u8, recommended: u8, lord: bool) -> String { line_written(&boss_written(floor, level, recommended, lord), "raid-min-level") }

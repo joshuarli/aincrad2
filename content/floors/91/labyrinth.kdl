@@ -1,0 +1,132 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 91 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The lowest ring of brick cells under the first tier of nest boxes. Four arched doorways end blind; at the one that continues, the lime has blown clear in a fan from the potence shaft.
+location "The Cote Floor" {
+    kind "labyrinth"
+    safe #false
+    level-min 95
+    level-max 95
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// Three galleries of nest boxes circle the potence shaft. Four ladder arms swing to them; the rungs of three arms are smooth ash, while the fourth has one rusted bog-iron rung let in where the ash broke.
+location "The Nesting Tiers" {
+    kind "labyrinth"
+    safe #false
+    level-min 95
+    level-max 96
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A plank spiral climbs beneath a louvred lantern. Lime crust shuts three sides of the louvres; three flights end at hand-wide flight holes, and the open side lays bars of light across one flight's treads.
+location "The Lantern" {
+    kind "labyrinth"
+    safe #false
+    level-min 95
+    level-max 96
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Lantern"
+}
+
+edge "floor-91-level-1-stair" {
+    from "The Cote Floor"
+    to "The Nesting Tiers"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-91-level-2-stair" {
+    from "The Nesting Tiers"
+    to "The Lantern"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-91-level-3-stair" {
+    from "The Lantern"
+    to "The Granary Yard"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Lantern" {
+    group "Dovecote Pruner" count=1 weight=100
+}
+
+labyrinth "The Cote Floor" {
+    entrance "floor-91-labyrinth-door"
+    level "The Cote Floor" stair="floor-91-level-1-stair" difficulty=500 barred-by="The Pen Boar" {
+        describe "The lowest ring of brick cells under the first tier of nest boxes. Four arched doorways end blind; at the one that continues, the lime has blown clear in a fan from the potence shaft."
+        holds "The way on is the one cell whose doorway has a fan of bare brick where the draught has cleared the lime."
+    }
+    level "The Nesting Tiers" stair="floor-91-level-2-stair" difficulty=540 {
+        describe "Three galleries of nest boxes circle the potence shaft. Four ladder arms swing to them; the rungs of three arms are smooth ash, while the fourth has one rusted bog-iron rung let in where the ash broke."
+        holds "The way on is the arm with one orange iron rung, third from the foot, which reaches the next gallery."
+    }
+    level "The Lantern" stair="floor-91-level-3-stair" difficulty=580 {
+        describe "A plank spiral climbs beneath a louvred lantern. Lime crust shuts three sides of the louvres; three flights end at hand-wide flight holes, and the open side lays bars of light across one flight's treads."
+        holds "The way on is the flight whose treads lie in bars of light; a door at the top opens into the Granary Yard. A Pruner Hob loose from its garden wall can be drawn down the flight."
+    }
+}
+
+ground "The Outer Bank" {
+    is "open"
+    is "loose-footing"
+    note "Orchard grass slopes toward the moat and hides plum stones and windfalls. The sandstone bridge is slick with spray; the crocodile waits under the Sluice and leaves the bank alone."
+}
+
+ground "The Home Ground" {
+    is "wooded"
+    is "narrow"
+    note "Ridge-and-furrow fields run between hawthorn and blackthorn hedges grown into trees. Oak lanes close over in green half-light; the Byre Yard, Kitchen Yard, Fold and Barn lie along the carting road."
+}
+
+ground "The Stack Plinth" {
+    is "open"
+    is "heights"
+    note "The brick-faced plinth rises sheer above the Home Ground except for its packed-clay ramp. The Pen and Dovecote sit at its foot; the Granary Yard is open to the roof on top."
+}
+
+ground "The Root Clamp" {
+    is "wooded"
+    is "loose-footing"
+    note "A long mound of turf lies in the Barn's lee above the turnip pit. Hounds sleep on the warm rot in winter, and the turf holds underfoot."
+}
+
+ground "The Windlass Room" {
+    is "narrow"
+    is "dark"
+    note "The iron door opens into a vaulted cell in the Sluice pier, a stride below the Feeding Gap and within the crocodile's reach. The chained wheel fills the room."
+}
+
+ground "The Cote Floor" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Nesting Tiers" {
+    is "narrow"
+    is "heights"
+}
+
+ground "The Lantern" {
+    is "narrow"
+    is "heights"
+    is "dark"
+}

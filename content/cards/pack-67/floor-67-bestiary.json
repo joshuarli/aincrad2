@@ -58,7 +58,7 @@
       "breakable": [
         {
           "part": "left-leg",
-          "drop": null,
+          "drop": "fig-pillar-s-heart-root",
           "disables": []
         }
       ],
@@ -148,7 +148,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "store-ape-s-jar-neck",
           "disables": []
         }
       ],
@@ -238,7 +238,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "hall-cobra-s-fang",
           "disables": []
         }
       ],
@@ -331,7 +331,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "root-python-s-shed-skin",
           "disables": []
         }
       ],
@@ -421,7 +421,7 @@
       "breakable": [
         {
           "part": "left-vine",
-          "drop": null,
+          "drop": "root-curtain-s-thread-hank",
           "disables": []
         }
       ],
@@ -504,7 +504,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "roll-reader-s-pointer",
           "disables": []
         }
       ],
@@ -592,7 +592,7 @@
       "breakable": [
         {
           "part": "neck",
-          "drop": null,
+          "drop": "rail-naga-s-head",
           "disables": []
         }
       ],

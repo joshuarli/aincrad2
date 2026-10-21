@@ -61,7 +61,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "hushed-wing-bone",
           "disables": []
         },
         {
@@ -629,7 +629,7 @@
       "breakable": [
         {
           "part": "left-legs",
-          "drop": null,
+          "drop": "lamp-low-spider-leg",
           "disables": []
         },
         {
@@ -1933,7 +1933,7 @@
       "breakable": [
         {
           "part": "left-hand",
-          "drop": null,
+          "drop": "hob-s-oak-cup",
           "disables": []
         },
         {

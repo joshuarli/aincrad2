@@ -92,45 +92,6 @@ location "Brandt's Far Cellar" {
     respawn-per-hour 0
 }
 
-// The wet tier of Brandt's cellars is row on row of open-headed casks, each with a grey skin on the wine and a grey bloom on the staves, the arches sweating and the air as sharp as a cut lemon in the nose.
-location "Vinegar Cellars" {
-    kind "labyrinth"
-    safe #false
-    level-min 18
-    level-max 19
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Vinegar Cellars"
-}
-
-// Brandt's own wine cellar is an arcade of vaults that opens from one to the next, a drip count painted in white on every arch and the numbers rising one by one as the vaults go in, with casks racked along both walls to the keystones.
-location "The Long Vault" {
-    kind "labyrinth"
-    safe #false
-    level-min 18
-    level-max 19
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Long Vault"
-}
-
-// The top tier is a stair climbing between landings white to the width of a hand with salt bloom, on the steps, the walls and the rims of the empty casks, and nothing grows on any of it.
-location "The Bloom Stair" {
-    kind "labyrinth"
-    safe #false
-    level-min 18
-    level-max 19
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Bloom Stair"
-}
-
 edge "floor-17-route-0" {
     from "Brandt's Parapet"
     to "Stannard's Cellars"
@@ -211,30 +172,6 @@ edge "floor-17-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-17-level-1-stair" {
-    from "The Long Vault"
-    to "Vinegar Cellars"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-17-level-2-stair" {
-    from "The Bloom Stair"
-    to "The Long Vault"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-17-level-3-stair" {
-    from "Brandt's Far Cellar"
-    to "The Bloom Stair"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "Brandt's Parapet" {
     group "Vine Beetle" count=1 weight=20
     group "Vine Beetle" count=2 weight=13
@@ -284,32 +221,5 @@ encounter-table "The Great Sink" {
     group "Pale Olm" count=2 weight=11
     group "Sink Toad" count=1 weight=30
     group "Sink Worm" count=1 weight=35
-}
-
-encounter-table "Vinegar Cellars" {
-    group "Cellar Spider" count=1 weight=23
-    group "Cellar Spider" count=2 weight=11
-    group "Cellar Centipede" count=1 weight=17
-    group "Cellar Centipede" count=2 weight=11
-    group "Cellar Centipede" count=3 weight=5
-    group "Cellar Hob" count=1 weight=30
-}
-
-encounter-table "The Long Vault" {
-    group "Cellar Hob" count=1 weight=30
-    group "Cave Scorpion" count=1 weight=30
-    group "Cave Bat" count=2 weight=13
-    group "Cave Bat" count=3 weight=6
-    group "Cellar Spider" count=1 weight=13
-    group "Cellar Spider" count=2 weight=6
-}
-
-encounter-table "The Bloom Stair" {
-    group "Salt Beetle" count=1 weight=30
-    group "Salt Beetle" count=2 weight=15
-    group "Crust Lizard" count=1 weight=26
-    group "Crust Lizard" count=2 weight=13
-    group "Cave Bat" count=2 weight=10
-    group "Cave Bat" count=3 weight=5
 }
 

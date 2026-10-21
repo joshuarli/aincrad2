@@ -1,0 +1,149 @@
+// Imported from content cards.
+// The Treetop Ape, the field boss of floor 94, whose fall opens the way into its labyrinth. The oldest gibbon lives in the Lookout Tree's crown and has the run of the touching woods. Its store of hooked and winged seeds hangs in a high fork above the ladder.
+
+world {
+    pattern "The Crown (The Treetop Ape)" {
+    }
+
+    pattern "The Canopy" {
+    }
+
+    pattern "The Tall Perch" {
+    }
+
+    boss "The Treetop Ape" {
+        location "The Burr Ground"
+        sentinel "Label Conk"
+        reward "Treetop Ape Seed Store"
+        recommended-power 15680
+        xp 223278800
+        col 2775960
+        raid-min-level 97
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Crown (The Treetop Ape)" hp=3750
+        phase 2 below-hp=500 pattern="The Canopy" hp=3750
+    }
+}
+
+battle {
+    cue "treetop-ape-store-volley-early"
+    cue "treetop-ape-store-volley-late"
+    cue "treetop-ape-canopy-drop-early"
+    cue "treetop-ape-canopy-drop-late"
+
+    // The old ape throws a volley of hooked and winged seeds from its store.
+    ability "treetop-ape-store-volley" tags="melee heavy pointed area natural the-crown-the-treetop-ape" {
+        intent "damage" "area"
+        phases startup=20 resolve=1 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=40
+            }
+        }
+        telegraph at=0 cue="treetop-ape-store-volley-early" specificity=1
+        telegraph at=7 cue="treetop-ape-store-volley-late" specificity=2
+        interrupt by="stagger"
+        cooldown 210
+    }
+
+    // The ape crosses the touching crowns and drops behind the raid.
+    ability "treetop-ape-canopy-drop" tags="melee skill blunt natural the-canopy" {
+        intent "damage" "single"
+        phases startup=18 resolve=1 recovery=28
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1250 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=40
+            }
+        }
+        telegraph at=0 cue="treetop-ape-canopy-drop-early" specificity=1
+        telegraph at=7 cue="treetop-ape-canopy-drop-late" specificity=2
+        interrupt by="stagger"
+        cooldown 150
+    }
+
+    equipment "treetop-ape-natural-weapon" slot="jaws" natural=#true {
+        weapon family="thrown-limb" power=8 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "seed-ape-hook-burr"
+        grants "seed-ape-wing-seed"
+        grants "treetop-ape-store-volley"
+        grants "treetop-ape-canopy-drop"
+    }
+
+    equipment "treetop-ape-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // The hooks caught in its fur mark the thrown seeds. When the next tree shakes, the ape is about to drop behind the raid.
+    species "treetop-ape" body="giant" doctrine="thrower" bulk=18000 tags="beast giant boss fieldboss" {
+        attribute "might" 15
+        attribute "agility" 12
+        attribute "endurance" 16
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1610
+        scale "blood" 1207
+        scale "shock" 805
+        scale "poise" 805
+        natural "treetop-ape-natural-weapon"
+        natural "treetop-ape-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Throws hooked burrs and winged seeds from the high fork above the path; breaking the seed store ends its volley.
+    doctrine "treetop-ape-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="treetop-ape-store-volley"
+        rule do="seed-ape-hook-burr" target="highest(threat)"
+        rule do="seed-ape-wing-seed" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Crosses the touching crowns and drops behind the raid; the ladder is the only way up.
+    doctrine "treetop-ape-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="treetop-ape-canopy-drop" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Treetop Ape" species="treetop-ape" sentinel="label-conk" {
+        phase below=1000 doctrine="treetop-ape-phase-1" {
+        }
+        phase below=500 doctrine="treetop-ape-phase-2" {
+        }
+        pattern "The Crown (The Treetop Ape)" tag="the-crown-the-treetop-ape"
+        pattern "The Canopy" tag="the-canopy"
+        pattern "The Tall Perch" tag="the-tall-perch"
+        drop part="right-arm" item="Treetop Ape Seed Store"
+    }
+}
+
+text {
+    term "cue" "treetop-ape-store-volley-early" "The seed store tips in the fork and burrs spill over the bough."
+    term "cue" "treetop-ape-store-volley-late" "The seed store tips in the fork and burrs spill over the bough."
+    term "cue" "treetop-ape-canopy-drop-early" "The Lookout Tree shakes, then a shadow drops behind the raid."
+    term "cue" "treetop-ape-canopy-drop-late" "The Lookout Tree shakes, then a shadow drops behind the raid."
+    term "ability" "treetop-ape-store-volley" "store volley"
+    term "ability" "treetop-ape-canopy-drop" "top drop"
+    term "equipment" "treetop-ape-natural-weapon" "thrown seeds"
+    term "species" "treetop-ape" "the treetop ape" plural="treetop apes"
+}

@@ -199,7 +199,7 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "the-collier-rake" slot="main-hand" integrity=100 tags="able-to-parry" {
+    equipment "the-collier-rake" slot="main-hand" integrity=100 {
         weapon family="billhook" power=6 channel="pierce" penetration=160 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-50
         grants "the-collier-ankle-hook"
@@ -281,9 +281,13 @@ battle {
     }
 
     boss mirrors-boss="The Collier" species="the-collier" sentinel="litter-dead" {
-        phase below=1000 doctrine="the-collier-phase-1"
-        phase below=650 doctrine="the-collier-phase-2"
-        phase below=300 doctrine="the-collier-phase-3" adds=2 status="berserk"
+        phase below=1000 doctrine="the-collier-phase-1" {
+        }
+        phase below=650 doctrine="the-collier-phase-2" {
+        }
+        phase below=300 doctrine="the-collier-phase-3" status="berserk" {
+            reinforcement species="litter-dead" count=2
+        }
         pattern "The Banked Clamp" tag="the-banked-clamp"
         pattern "The Open Draught" tag="the-open-draught"
         pattern "The Burn-Through" tag="the-burn-through"

@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 65 gained are made, and the
+// How the shelf tools and plain gear that floor 65 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "tallow-burn-dressing" {
@@ -14,7 +14,6 @@ recipe "tallow-burn-dressing" {
     ingredient-of "spice" 1
     fuel "fibre" 6
     fuel "hide" 2
-    in-book "Wool and Sheepskin"
 }
 
 recipe "wall-meal-lime-wash" {
@@ -26,7 +25,6 @@ recipe "wall-meal-lime-wash" {
     minutes 80
     fuel "bone" 1
     part "pot" 1
-    in-book "Sorrel and Aril"
 }
 
 recipe "sloe-paste" {
@@ -38,7 +36,6 @@ recipe "sloe-paste" {
     minutes 60
     ingredient-of "fruit" 2
     fuel "bone" 1
-    in-book "Sorrel and Aril"
 }
 
 recipe "pennywort-leaf-wrap" {
@@ -50,7 +47,6 @@ recipe "pennywort-leaf-wrap" {
     minutes 70
     ingredient-of "greens" 2
     fuel "bone" 1
-    in-book "Sorrel and Aril"
 }
 
 recipe "rush-smoke-jar" {
@@ -62,7 +58,6 @@ recipe "rush-smoke-jar" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
-    in-book "Sorrel and Aril"
 }
 
 recipe "tallow-fire-pot" {
@@ -74,136 +69,5 @@ recipe "tallow-fire-pot" {
     minutes 40
     ingredient-of "spice" 2
     part "pot" 1
-    in-book "Sorrel and Aril"
-}
-
-recipe "make-wall-yew-bow" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Wall Yew Bow" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Yew Work"
-}
-
-recipe "make-iron-shod-yew-staff" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Iron-Shod Yew Staff" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Yew Work"
-}
-
-recipe "make-shepherds-lead-mace" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Shepherd's Lead Mace" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Yew Work"
-}
-
-recipe "make-gate-bar-maul" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Gate-Bar Maul" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Yew Work"
-}
-
-recipe "make-selmburg-short-sword" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Selmburg Short Sword" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Yew Work"
-}
-
-recipe "make-yew-wrights-hatchet" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Yew-Wright's Hatchet" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Yew Work"
-}
-
-recipe "make-quilted-wool-sleeves" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Quilted Wool Sleeves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Wool and Sheepskin"
-}
-
-recipe "make-tawed-sheepskin-leggings" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Tawed Sheepskin Leggings" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Wool and Sheepskin"
-}
-
-pages "Sorrel and Aril" {
-    teaches "wall-meal-lime-wash"
-    teaches "sloe-paste"
-    teaches "pennywort-leaf-wrap"
-    teaches "rush-smoke-jar"
-    teaches "tallow-fire-pot"
-}
-
-pages "Wool and Sheepskin" {
-    teaches "tallow-burn-dressing"
-    teaches "make-quilted-wool-sleeves"
-    teaches "make-tawed-sheepskin-leggings"
-}
-
-pages "Yew Work" {
-    teaches "make-wall-yew-bow"
-    teaches "make-iron-shod-yew-staff"
-    teaches "make-shepherds-lead-mace"
-    teaches "make-gate-bar-maul"
-    teaches "make-selmburg-short-sword"
-    teaches "make-yew-wrights-hatchet"
 }
 

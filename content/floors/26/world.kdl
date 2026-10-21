@@ -93,45 +93,6 @@ location "The Broken Roof" {
     respawn-per-hour 0
 }
 
-// A shelf a body wide that climbs the open face of the cliff with the drop on one hand and iron rings let into the rock beside it every few paces, forking again and again into ledges the goats have made that end in air; a goat-hair rope still hangs from the first ring, black and hard as wood.
-location "The Rope Ledges" {
-    kind "labyrinth"
-    safe #false
-    level-min 29
-    level-max 30
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Rope Ledges"
-}
-
-// A passage cut into the rock and lit by windows no longer than a hand, where the choughs roost, with every sill white with their droppings but one, which is clean because it is a doorway cut to the floor.
-location "The Slit Gallery" {
-    kind "labyrinth"
-    safe #false
-    level-min 29
-    level-max 30
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Slit Gallery"
-}
-
-// A hall whose walls are pocked with round holes a body wide and a few paces deep, each with a groove across its mouth for a round stone that rolls to close it; some stones lie shut and most lie to one side, and the air is full of the cooing of grey doves that live badly here, with a moth at the lip of one hole that comes to a lamp.
-location "The Shut Holes" {
-    kind "labyrinth"
-    safe #false
-    level-min 29
-    level-max 30
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Shut Holes"
-}
-
 edge "floor-26-route-0" {
     from "The Last Larch"
     to "Turnback"
@@ -220,30 +181,6 @@ edge "floor-26-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-26-level-1-stair" {
-    from "The Rope Ledges"
-    to "The Slit Gallery"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-26-level-2-stair" {
-    from "The Shut Holes"
-    to "The Slit Gallery"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-26-level-3-stair" {
-    from "The Broken Roof"
-    to "The Shut Holes"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Last Larch" {
     group "Larch Eagle" count=1 weight=35
     group "Alpine Chough" count=3 weight=20
@@ -294,35 +231,5 @@ encounter-table "Missed Ground" {
     group "Rock Ptarmigan" count=1 weight=20
     group "Rock Ptarmigan" count=2 weight=10
     group "Scree Wolf" count=1 weight=30
-}
-
-encounter-table "The Rope Ledges" {
-    group "Ibex Buck" count=1 weight=23
-    group "Ibex Buck" count=2 weight=11
-    group "Cliff Chamois" count=1 weight=23
-    group "Cliff Chamois" count=2 weight=11
-    group "Alpine Chough" count=3 weight=20
-    group "Alpine Chough" count=4 weight=10
-}
-
-encounter-table "The Slit Gallery" {
-    group "Alpine Chough" count=3 weight=23
-    group "Alpine Chough" count=4 weight=11
-    group "Cliff Chamois" count=1 weight=16
-    group "Cliff Chamois" count=2 weight=8
-    group "Hut Cat" count=1 weight=13
-    group "Hut Cat" count=2 weight=6
-    group "Rock Ptarmigan" count=1 weight=13
-    group "Rock Ptarmigan" count=2 weight=6
-}
-
-encounter-table "The Shut Holes" {
-    group "Hut Cat" count=1 weight=20
-    group "Hut Cat" count=2 weight=10
-    group "Scree Cat" count=1 weight=25
-    group "Alpine Chough" count=3 weight=16
-    group "Alpine Chough" count=4 weight=8
-    group "Rock Ptarmigan" count=1 weight=13
-    group "Rock Ptarmigan" count=2 weight=6
 }
 

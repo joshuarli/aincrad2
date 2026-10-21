@@ -96,7 +96,7 @@ water "Test Mere" {
     stock-per-day 160
     named-fish "Test King"
     catch "Test Perch" weight=980 min-proficiency=0
-    catch "Test King" weight=20 min-proficiency=800 from-hour=20 to-hour=4 weather="fog" bait="Test Grubs"
+    catch "Test King" weight=20 min-proficiency=800 from-hour=20 to-hour=4 weather="fog" bait="Test Pelt"
 }
 recipe "test-make-haft" {
     craft "carpentry"
@@ -182,6 +182,7 @@ chest "test-cache" {
     book "Test Primer"
     key "Test Fang"
     gear "Anneal Blade"
+    item "Test Pelt" 3
     col 250
 }
 dwelling "Test Loft" {

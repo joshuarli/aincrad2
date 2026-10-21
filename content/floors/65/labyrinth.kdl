@@ -4,6 +4,90 @@ pack "world"
 // The labyrinth of floor 65 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// A hall of bays in the foot of the keep in which the household's older dead are stacked by kind, skulls in one bay and long bones in the next, with passages branching between them. The floor of one passage is worn to a shallow trough down its middle, and the floor of every other is dust.
+location "The Ossuary" {
+    kind "labyrinth"
+    safe #false
+    level-min 76
+    level-max 77
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Ossuary"
+}
+
+// Low galleries cut to carry the crypts' breath to the cowls of the yard, with a shaft in the roof every few paces. On every sigh a flame held at the mouth of a gallery leans for a breath.
+location "The Vent Galleries" {
+    kind "labyrinth"
+    safe #false
+    level-min 76
+    level-max 77
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Vent Galleries"
+}
+
+// A stair in the thickness of the keep wall with square-turned flights, arrow slits that look inward over the yard, and funeral banners on hooks along the wall, rotted to rags of black. A thin cold stream of air comes down it from above and sings in the slits.
+location "The Wall Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 76
+    level-max 77
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Wall Stair"
+}
+
+edge "floor-65-level-1-stair" {
+    from "The Ossuary"
+    to "The Vent Galleries"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-65-level-2-stair" {
+    from "The Vent Galleries"
+    to "The Wall Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-65-level-3-stair" {
+    from "The Wall Stair"
+    to "Seneschal's Landing"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Ossuary" {
+    group "Bier Bearers" count=1 weight=50
+    group "Niche Spider" count=2 weight=33
+    group "Niche Spider" count=3 weight=16
+}
+
+encounter-table "The Vent Galleries" {
+    group "Vent Bat" count=2 weight=27
+    group "Vent Bat" count=3 weight=18
+    group "Vent Bat" count=4 weight=9
+    group "Niche Spider" count=1 weight=22
+    group "Niche Spider" count=2 weight=15
+    group "Niche Spider" count=3 weight=7
+}
+
+encounter-table "The Wall Stair" {
+    group "Slit Jackdaw" count=1 weight=36
+    group "Slit Jackdaw" count=2 weight=18
+    group "Rag Bat" count=1 weight=45
+}
+
 labyrinth "The Ossuary" {
     entrance "floor-65-labyrinth-door"
     level "The Ossuary" stair="floor-65-level-1-stair" difficulty=540 barred-by="The Lychgate Grim" {

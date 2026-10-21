@@ -264,9 +264,13 @@ battle {
     }
 
     boss mirrors-boss="The Roost Mother" species="the-roost-mother" sentinel="fruit-bat" {
-        phase below=1000 doctrine="the-roost-mother-phase-1"
-        phase below=650 doctrine="the-roost-mother-phase-2" adds=1 per=6
-        phase below=300 doctrine="the-roost-mother-phase-3"
+        phase below=1000 doctrine="the-roost-mother-phase-1" {
+        }
+        phase below=650 doctrine="the-roost-mother-phase-2" {
+            reinforcement species="fruit-bat" count=1 per=6
+        }
+        phase below=300 doctrine="the-roost-mother-phase-3" {
+        }
         pattern "The Hang" tag="the-hang"
         pattern "The Round" tag="the-round"
         pattern "The Low Roost" tag="the-low-roost"

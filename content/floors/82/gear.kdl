@@ -111,7 +111,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "hide-sling" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Hide Sling" {
+    equipment "hide-sling" slot="main-hand" integrity=350 encumbrance=2 mirrors-item="Hide Sling" {
         weapon family="sling" power=30 channel="blunt" penetration=100 reach=1 hands=1 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }

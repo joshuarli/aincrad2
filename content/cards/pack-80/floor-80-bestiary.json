@@ -60,7 +60,7 @@
       "breakable": [
         {
           "part": "shell",
-          "drop": null,
+          "drop": "dome-tortoise-s-crown-plate",
           "disables": []
         }
       ],
@@ -148,7 +148,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "bachelor-sea-lion-s-tooth",
           "disables": []
         }
       ],
@@ -237,7 +237,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "lava-iguana-s-nape-spine",
           "disables": []
         }
       ],
@@ -327,7 +327,7 @@
       "breakable": [
         {
           "part": "forelegs",
-          "drop": null,
+          "drop": "lava-crab-s-claw",
           "disables": []
         }
       ],
@@ -418,7 +418,7 @@
       "breakable": [
         {
           "part": "right-wing",
-          "drop": null,
+          "drop": "brink-hawk-s-pinion",
           "disables": []
         }
       ],
@@ -510,7 +510,7 @@
       "breakable": [
         {
           "part": "front",
-          "drop": null,
+          "drop": "blood-finch-s-beak",
           "disables": []
         }
       ],
@@ -598,7 +598,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "stair-fulmar-s-oil-gland",
           "disables": []
         }
       ],
@@ -687,7 +687,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "roost-gannet-s-bill",
           "disables": []
         }
       ],

@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 75 gained are made, and the
+// How the shelf tools and plain gear that floor 75 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "savory-belly-tea" {
@@ -14,7 +14,6 @@ recipe "savory-belly-tea" {
     ingredient-of "spice" 2
     ingredient-of "greens" 1
     fuel "bone" 1
-    in-book "Fig Wine and Savory"
 }
 
 recipe "spray-fern-binding" {
@@ -26,7 +25,6 @@ recipe "spray-fern-binding" {
     minutes 45
     ingredient-of "greens" 2
     fuel "fibre" 4
-    in-book "Esparto and Fleece"
 }
 
 recipe "dry-palm-leaf" {
@@ -39,7 +37,6 @@ recipe "dry-palm-leaf" {
     ingredient-of "greens" 2
     ingredient-of "spice" 1
     fuel "bone" 1
-    in-book "Fig Wine and Savory"
 }
 
 recipe "fig-milk-salve" {
@@ -52,7 +49,6 @@ recipe "fig-milk-salve" {
     ingredient-of "fruit" 2
     ingredient-of "spice" 1
     fuel "bone" 1
-    in-book "Fig Wine and Savory"
 }
 
 recipe "esparto-smoke-jar" {
@@ -64,7 +60,6 @@ recipe "esparto-smoke-jar" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
-    in-book "Fig Wine and Savory"
 }
 
 recipe "plaited-cord-net" {
@@ -75,121 +70,5 @@ recipe "plaited-cord-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
-    in-book "Esparto and Fleece"
-}
-
-recipe "make-blunted-games-sword" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Blunted Games-Sword" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "The Juniper Stint"
-}
-
-recipe "make-quarry-pick" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Quarry Pick" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "The Juniper Stint"
-}
-
-recipe "make-pit-fork" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Pit Fork" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "The Juniper Stint"
-}
-
-recipe "make-kennel-sling" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Kennel Sling" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "The Juniper Stint"
-}
-
-recipe "make-wedge-drivers-maul" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Wedge-Driver's Maul" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "The Juniper Stint"
-}
-
-recipe "make-sheepskin-faced-sleeves" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Sheepskin-Faced Sleeves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Esparto and Fleece"
-}
-
-recipe "make-esparto-quilted-gaiters" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Esparto-Quilted Gaiters" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Esparto and Fleece"
-}
-
-pages "Esparto and Fleece" {
-    teaches "spray-fern-binding"
-    teaches "plaited-cord-net"
-    teaches "make-sheepskin-faced-sleeves"
-    teaches "make-esparto-quilted-gaiters"
-}
-
-pages "Fig Wine and Savory" {
-    teaches "savory-belly-tea"
-    teaches "dry-palm-leaf"
-    teaches "fig-milk-salve"
-    teaches "esparto-smoke-jar"
-}
-
-pages "The Juniper Stint" {
-    teaches "make-blunted-games-sword"
-    teaches "make-quarry-pick"
-    teaches "make-pit-fork"
-    teaches "make-kennel-sling"
-    teaches "make-wedge-drivers-maul"
 }
 

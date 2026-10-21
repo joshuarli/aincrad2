@@ -153,7 +153,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "goat-hair-sling" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Goat-Hair Sling" {
+    equipment "goat-hair-sling" slot="main-hand" integrity=352 encumbrance=2 mirrors-item="Goat-Hair Sling" {
         weapon family="sling" power=30 channel="blunt" penetration=70 reach=1 hands=1 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }

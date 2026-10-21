@@ -1,6 +1,4 @@
 // Imported from content cards.
-// The shelf of floor 82: its remedies and its field tools, each one thing in the
-// world and one thing in a fight.
 
 world {
     item "Mud Brine Wash" {
@@ -61,7 +59,6 @@ world {
     }
 
 }
-
 battle {
     item "mud-brine-wash" ability="bind-wound" mirrors-item="Mud Brine Wash"
     item "seed-and-sap-draught" ability="drink-slow-draught" mirrors-item="Seed and Sap Draught"

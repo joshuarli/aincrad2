@@ -584,7 +584,7 @@
       "breakable": [
         {
           "part": "spinnerets",
-          "drop": null,
+          "drop": "dyke-orb-s-web",
           "disables": []
         }
       ],
@@ -673,7 +673,7 @@
       "breakable": [
         {
           "part": "abdomen",
-          "drop": null,
+          "drop": "silver-spider-s-bell",
           "disables": []
         }
       ],

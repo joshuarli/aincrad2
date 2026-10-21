@@ -190,8 +190,11 @@ battle {
     }
 
     boss mirrors-boss="The Reedback Turtle" species="the-reedback-turtle" sentinel="spiny-shoal" {
-        phase below=1000 doctrine="the-reedback-turtle-phase-1"
-        phase below=450 doctrine="the-reedback-turtle-phase-2" adds=1 status="braced"
+        phase below=1000 doctrine="the-reedback-turtle-phase-1" {
+        }
+        phase below=450 doctrine="the-reedback-turtle-phase-2" status="braced" {
+            reinforcement species="spiny-shoal" count=1
+        }
         pattern "Shore" tag="shore"
         pattern "Surf" tag="surf"
         pattern "The Pulled-In Head" tag="the-pulled-in-head"

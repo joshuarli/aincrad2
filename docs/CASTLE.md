@@ -516,19 +516,8 @@ have nothing in the source and are ours.
 
 ## 12. Open
 
-1. **The level ladder past floor 10.** Floors 1 to 10 hold creatures of about their
-   own number of levels (floor 10's are 10 and 11). Above floor 10 only the direction
-   is settled: a little over a level a floor, so that the front is near level 90 on
-   floor 75 as in the source and a person's level stays within eight bits. No band
-   above floor 10 is written.
-2. **"A day of the year"** (section 9). The world keeps one 365-day year with five
+1. **"A day of the year"** (section 9). The world keeps one 365-day year with five
    feast days (`calendar.kdl`) and four seasons (`garden.kdl`), shared by every floor. A
    floor's own day of the year lives in its book and its moments, and nothing in the world
    marks it.
-3. **Themes marked †** are from memory of the source and unchecked.
-4. **The First Company's count** (settled). Nine walk, counted front to back as the fountain of floor 1
-   carves them, so the boatwright is the ninth. One stops in each of the nine strata below the Crown, on floors
-   7, 13, 22, 39, 47, 60, 62, 72 and 86; the last is the one who went on alone from floor 73. The figures that climbed
-   on are nine through floor 6, then eight, seven, six, five, four, three and two as each stops, one from floor 72
-   and none from floor 86. The spine's cell for floor 86 reads 1, the figure its trace shows, and floors 87 to 100
-   are the floors' own tellings of one walker, as told.
+2. **Themes marked †** are from memory of the source and unchecked.

@@ -35,6 +35,6 @@ chest "cadge-room-bell-chest" {
     location "The Cadge Room"
     describe "A leather cadge case lies under the flight whose spring bell gives four bright strokes. It holds brass bells and a new length of jess."
     searching-min 1040
-    item "Lure Falcon's Leg-Bell" 1
+    key "Lure Falcon's Leg-Bell"
     col 146929
 }

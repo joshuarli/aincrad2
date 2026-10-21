@@ -266,9 +266,13 @@ battle {
     }
 
     boss mirrors-boss="The Old Fulmar" species="the-old-fulmar" sentinel="ledge-fulmar" {
-        phase below=1000 doctrine="the-old-fulmar-phase-1"
-        phase below=640 doctrine="the-old-fulmar-phase-2"
-        phase below=300 doctrine="the-old-fulmar-phase-3" adds=2
+        phase below=1000 doctrine="the-old-fulmar-phase-1" {
+        }
+        phase below=640 doctrine="the-old-fulmar-phase-2" {
+        }
+        phase below=300 doctrine="the-old-fulmar-phase-3" {
+            reinforcement species="ledge-fulmar" count=2
+        }
         pattern "Across the Ledge" tag="across-the-ledge"
         pattern "On the Egg" tag="on-the-egg"
         pattern "Fed at Her Feet" tag="fed-at-her-feet"

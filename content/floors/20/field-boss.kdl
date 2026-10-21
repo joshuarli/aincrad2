@@ -179,8 +179,11 @@ battle {
     }
 
     boss mirrors-boss="The Black Boar" species="the-black-boar" sentinel="acorn-pig" {
-        phase below=1000 doctrine="the-black-boar-phase-1" adds=4
-        phase below=450 doctrine="the-black-boar-phase-2" status="braced"
+        phase below=1000 doctrine="the-black-boar-phase-1" {
+            reinforcement species="acorn-pig" count=4
+        }
+        phase below=450 doctrine="the-black-boar-phase-2" status="braced" {
+        }
         pattern "The Drove Run" tag="the-drove-run"
         pattern "The Wallow" tag="the-wallow"
         pattern "The Drove First" tag="the-drove-first"

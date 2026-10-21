@@ -1,24 +1,73 @@
 pack "world"
 
-item "Spout Rudd" { rarity "common" kind "ingredient" buy-price 0 sell-price 0 }
+item "Spout Rudd" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
 fish "Spout Rudd" {}
-item "Spout Gudgeon" { rarity "common" kind "ingredient" buy-price 0 sell-price 0 }
+item "Spout Gudgeon" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
 fish "Spout Gudgeon" {}
-item "Bath Tench" { rarity "common" kind "ingredient" buy-price 0 sell-price 0 }
-fish "Bath Tench" { raw-risk "food-poisoned" chance=500 prepare "soak" }
-item "Bath Roach" { rarity "common" kind "ingredient" buy-price 0 sell-price 0 }
+item "Bath Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+fish "Bath Tench" {
+    raw-risk "food-poisoned" chance=500
+    prepare "soak"
+}
+item "Bath Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
 fish "Bath Roach" {}
-item "Pipe Perch" { rarity "common" kind "ingredient" buy-price 0 sell-price 0 }
-fish "Pipe Perch" { raw-risk "food-poisoned" chance=500 prepare "soak" }
-item "Pipe Bream" { rarity "common" kind "ingredient" buy-price 0 sell-price 0 }
-fish "Pipe Bream" { raw-risk "food-poisoned" chance=500 prepare "soak" }
-item "The Peeling Carp" { rarity "epic" kind "ingredient" buy-price 1981350 sell-price 1981350 }
+item "Pipe Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+fish "Pipe Perch" {
+    raw-risk "food-poisoned" chance=500
+    prepare "soak"
+}
+item "Pipe Bream" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+fish "Pipe Bream" {
+    raw-risk "food-poisoned" chance=500
+    prepare "soak"
+}
+item "The Peeling Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1981350
+    sell-price 1981350
+}
 fish "The Peeling Carp" {
     named #true
     strength 950
     lore "The fish of legend of the Spout Pool, said to have come down in the curtain with the lacquer peelings and to carry a red edge on every scale. It is said to rise only in rain, and nobody has landed it."
 }
-item "The Pipe Carp" { rarity "epic" kind "ingredient" buy-price 1981350 sell-price 1981350 }
+item "The Pipe Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1981350
+    sell-price 1981350
+}
 fish "The Pipe Carp" {
     named #true
     strength 950

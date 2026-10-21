@@ -1,0 +1,17 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 89 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "whet-bench" {
+    stock "Streamfoot Digger's Pick" price=512000
+    stock "Lee Bank Ice Adze" price=489000
+    stock "Felt-Layered Carry Coat" price=1840000
+    stock "Streamfoot Slit Visor" price=1660000
+    stock "Felt Eye Wrap" price=180000
+    stock "Stream Mat Broth" price=204000
+    stock "Salt-Water Eye Wash" price=236000
+    stock "Coney Seed Balm" price=278000
+    stock "Grit-Cloud Pot" price=170000
+    stock "Felt Capture Loop" price=194000
+}

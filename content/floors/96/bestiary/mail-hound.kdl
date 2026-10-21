@@ -1,0 +1,76 @@
+// Imported from content cards.
+// Mail Hound. A deerhound-sized guard in rings fitted from its ears to its hocks, the leather grown into its coat. Edged blows glance from the mail; when it lunges the rings part under its throat for a moment.
+
+world {
+    monster "Mail Hound" {
+        level 98
+        col-min 1150006
+        col-max 1269224
+        drop "Mail Hound's Coat Ring" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "mail-hound-throat-open"
+    cue "mail-hound-mate-closing"
+
+    // The hound's lunge opens the coat beneath its throat, and it drives its teeth into the exposed gap.
+    ability "mail-hound-open-throat" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=27
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="pierce"
+        telegraph at=0 cue="mail-hound-throat-open" specificity=3
+        interrupt by="stagger"
+        cooldown 100
+        proficiency 200
+        aimable
+    }
+
+    // Its mate has lunged, and the other hound steps across the open throat and drives the nearest fighter away.
+    ability "mail-hound-cover-pair" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=1350 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=80
+            }
+        }
+        telegraph at=0 cue="mail-hound-mate-closing" specificity=2
+        interrupt by="stagger"
+        cooldown 110
+        proficiency 250
+    }
+
+    equipment "mail-hound-jaws" slot="jaws" natural=#true {
+        weapon family="mastiff-jaws" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "mail-hound-open-throat"
+        grants "mail-hound-cover-pair"
+    }
+
+    // Blunt blows dent the rings, and the open throat under the jaw is the gap for a point; when one hound lunges, its mate closes beside it.
+    species "mail-hound" body="quadruped" doctrine="warden" bulk=900 tags="beast quadruped guardian" mirrors-monster="Mail Hound" {
+        attribute "might" 14
+        attribute "agility" 7
+        attribute "endurance" 17
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "mail-hound-jaws"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "mail-hound-throat-open" "the rings part under the throat"
+    term "cue" "mail-hound-mate-closing" "the second hound closing beside its mate"
+    term "ability" "mail-hound-open-throat" "open throat"
+    term "ability" "mail-hound-cover-pair" "cover its mate"
+    term "equipment" "mail-hound-jaws" "jaws"
+    term "species" "mail-hound" "mail hound" plural="mail hounds"
+}

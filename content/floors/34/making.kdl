@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 34 gained are made, and the
+// How the shelf tools and plain gear that floor 34 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "bound-tinder-pad" {
@@ -13,7 +13,6 @@ recipe "bound-tinder-pad" {
     minutes 50
     ingredient-of "mushroom" 1
     fuel "fibre" 4
-    in-book "Hide and Bark Cloth"
 }
 
 recipe "warmed-resin-press" {
@@ -25,7 +24,6 @@ recipe "warmed-resin-press" {
     minutes 60
     ingredient-of "spice" 1
     fuel "bone" 2
-    in-book "The Cup and the Roast"
 }
 
 recipe "charcoal-slurry" {
@@ -37,7 +35,6 @@ recipe "charcoal-slurry" {
     minutes 40
     ingredient-of "greens" 1
     fuel "bone" 1
-    in-book "The Cup and the Roast"
 }
 
 recipe "moss-garlic-breath-tonic" {
@@ -50,7 +47,6 @@ recipe "moss-garlic-breath-tonic" {
     ingredient-of "greens" 1
     ingredient-of "sweet" 1
     fuel "bone" 1
-    in-book "The Cup and the Roast"
 }
 
 recipe "bark-cord-snare-net" {
@@ -61,7 +57,6 @@ recipe "bark-cord-snare-net" {
     difficulty 400
     minutes 60
     fuel "fibre" 10
-    in-book "Hide and Bark Cloth"
 }
 
 recipe "rust-tuft-phial" {
@@ -73,151 +68,5 @@ recipe "rust-tuft-phial" {
     minutes 60
     fuel "bone" 2
     part "pot" 1
-    in-book "The Cup and the Roast"
-}
-
-recipe "make-iron-shod-knock-maul" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Iron-Shod Knock-Maul" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Pool-Oak Work"
-}
-
-recipe "make-iron-picking-knife" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Iron Picking Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Pool-Oak Work"
-}
-
-recipe "make-windfall-hand-axe" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Windfall Hand-Axe" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Pool-Oak Work"
-}
-
-recipe "make-iron-forked-turning-pole" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Iron-Forked Turning-Pole" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Pool-Oak Work"
-}
-
-recipe "make-roe-stave-bow" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Roe Stave Bow" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Pool-Oak Work"
-}
-
-recipe "make-cord-cutting-billhook" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Cord-Cutting Billhook" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Pool-Oak Work"
-}
-
-recipe "make-sounding-staff" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Sounding Staff" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Pool-Oak Work"
-}
-
-recipe "make-pool-tanned-hide-bracers" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Pool-Tanned Hide Bracers" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Hide and Bark Cloth"
-}
-
-recipe "make-boar-hide-gaiters" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Boar-Hide Gaiters" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Hide and Bark Cloth"
-}
-
-pages "Hide and Bark Cloth" {
-    teaches "bound-tinder-pad"
-    teaches "bark-cord-snare-net"
-    teaches "make-pool-tanned-hide-bracers"
-    teaches "make-boar-hide-gaiters"
-}
-
-pages "Pool-Oak Work" {
-    teaches "make-iron-shod-knock-maul"
-    teaches "make-iron-picking-knife"
-    teaches "make-windfall-hand-axe"
-    teaches "make-iron-forked-turning-pole"
-    teaches "make-roe-stave-bow"
-    teaches "make-cord-cutting-billhook"
-    teaches "make-sounding-staff"
-}
-
-pages "The Cup and the Roast" {
-    teaches "warmed-resin-press"
-    teaches "charcoal-slurry"
-    teaches "moss-garlic-breath-tonic"
-    teaches "rust-tuft-phial"
 }
 

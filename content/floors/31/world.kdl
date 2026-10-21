@@ -92,45 +92,6 @@ location "Spill Hall" {
     respawn-per-hour 0
 }
 
-// A door in the back wall of the shelf above the back channel, and beyond it flight after flight of the Wrack Stair jammed to the roof with drift timber, bark-stripped logs wedged crosswise where the wet of some year pushed them up the steps. Almost every flight ends at a blind wall of timber, and a person squeezing between the logs hears water somewhere close above.
-location "Drift Flights" {
-    kind "labyrinth"
-    safe #false
-    level-min 35
-    level-max 36
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Drift Flights"
-}
-
-// A square hall whose floor is ridged like the bed of a river and lies knee-deep in gravel, brought up the steps by the flood and left in bars across the room, with moss in green cushions on the walls from the second flight in. The head of the stair is somewhere under the gravel, and the air is damp.
-location "Gravel Hall" {
-    kind "labyrinth"
-    safe #false
-    level-min 35
-    level-max 36
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Gravel Hall"
-}
-
-// A landing at the foot of a drop of seven steps over which the water comes down like a weir, with moss on the walls wet to the hand and mist standing in the stairwell and beading on everything. A small frog the colour of the moss sits on the wall beside the water.
-location "Weir Steps" {
-    kind "labyrinth"
-    safe #false
-    level-min 35
-    level-max 36
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Weir Steps"
-}
-
 edge "floor-31-route-0" {
     from "Gravel Fans"
     to "Overbar"
@@ -211,30 +172,6 @@ edge "floor-31-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-31-level-1-stair" {
-    from "Drift Flights"
-    to "Gravel Hall"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-31-level-2-stair" {
-    from "Gravel Hall"
-    to "Weir Steps"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-31-level-3-stair" {
-    from "Spill Hall"
-    to "Weir Steps"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "Gravel Fans" {
     group "Fan Eagle" count=1 weight=30
     group "Channel Wolf" count=3 weight=16
@@ -287,31 +224,5 @@ encounter-table "Back Channel" {
     group "Stake Hound" count=2 weight=6
     group "Wrack Raven" count=1 weight=13
     group "Wrack Raven" count=2 weight=6
-}
-
-encounter-table "Drift Flights" {
-    group "Wrack Raven" count=1 weight=23
-    group "Wrack Raven" count=2 weight=11
-    group "Roof Bat" count=2 weight=23
-    group "Roof Bat" count=3 weight=11
-    group "Bar Otter" count=1 weight=20
-    group "Bar Otter" count=2 weight=10
-}
-
-encounter-table "Gravel Hall" {
-    group "Wallmoss Frog" count=1 weight=26
-    group "Wallmoss Frog" count=2 weight=13
-    group "Bar Otter" count=1 weight=20
-    group "Bar Otter" count=2 weight=10
-    group "Roof Bat" count=2 weight=20
-    group "Roof Bat" count=3 weight=10
-}
-
-encounter-table "Weir Steps" {
-    group "Wallmoss Frog" count=1 weight=23
-    group "Wallmoss Frog" count=2 weight=11
-    group "Roof Bat" count=3 weight=35
-    group "Wrack Raven" count=1 weight=20
-    group "Wrack Raven" count=2 weight=10
 }
 

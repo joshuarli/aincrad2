@@ -179,8 +179,11 @@ battle {
     }
 
     boss mirrors-boss="The Rack Bull" species="the-rack-bull" sentinel="skerry-seal" {
-        phase below=1000 doctrine="the-rack-bull-phase-1"
-        phase below=450 doctrine="the-rack-bull-phase-2" adds=2
+        phase below=1000 doctrine="the-rack-bull-phase-1" {
+        }
+        phase below=450 doctrine="the-rack-bull-phase-2" {
+            reinforcement species="skerry-seal" count=2
+        }
         pattern "On the Shingle" tag="on-the-shingle"
         pattern "At the Edge" tag="at-the-edge"
         pattern "The Roar Dive" tag="the-roar-dive"

@@ -144,7 +144,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "hull-gator-s-seam-scute",
           "disables": []
         }
       ],
@@ -235,7 +235,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "whitemouth-s-fang",
           "disables": []
         }
       ],
@@ -320,7 +320,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "drowner-python-s-scale",
           "disables": []
         }
       ],
@@ -412,7 +412,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "stump-turtle-s-beak",
           "disables": []
         }
       ],

@@ -60,7 +60,7 @@
       "breakable": [
         {
           "part": "bulb",
-          "drop": null,
+          "drop": "grike-root-s-knot",
           "disables": []
         }
       ],
@@ -243,7 +243,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "cache-raven-s-pinion",
           "disables": []
         }
       ],
@@ -417,7 +417,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "stair-swiftlet-s-wing-claw",
           "disables": []
         }
       ],

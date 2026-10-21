@@ -174,8 +174,11 @@ battle {
     }
 
     boss mirrors-boss="The Lychgate Grim" species="the-lychgate-grim" sentinel="vent-bat" {
-        phase below=1000 doctrine="the-lychgate-grim-phase-1"
-        phase below=450 doctrine="the-lychgate-grim-phase-2" adds=2
+        phase below=1000 doctrine="the-lychgate-grim-phase-1" {
+        }
+        phase below=450 doctrine="the-lychgate-grim-phase-2" {
+            reinforcement species="vent-bat" count=2
+        }
         pattern "The Sill" tag="the-sill"
         pattern "The Path" tag="the-path"
         pattern "The Outer Road" tag="the-outer-road"

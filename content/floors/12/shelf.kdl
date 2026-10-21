@@ -1,6 +1,4 @@
 // Imported from content cards.
-// The shelf of floor 12: its remedies and its field tools, each one thing in the
-// world and one thing in a fight.
 
 world {
     item "Bramble Leaf Dressing" {
@@ -74,7 +72,6 @@ world {
     }
 
 }
-
 battle {
     item "bramble-leaf-dressing" ability="bind-wound" mirrors-item="Bramble Leaf Dressing"
     item "windfall-vinegar-rag" ability="drink-antidote" mirrors-item="Windfall Vinegar Rag"

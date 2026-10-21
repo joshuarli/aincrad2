@@ -268,9 +268,13 @@ battle {
     }
 
     boss mirrors-boss="Armund The Underroot" species="armund-the-underroot" sentinel="shelf-conk" {
-        phase below=1000 doctrine="armund-the-underroot-phase-1"
-        phase below=650 doctrine="armund-the-underroot-phase-2"
-        phase below=300 doctrine="armund-the-underroot-phase-3" adds=1 per=6
+        phase below=1000 doctrine="armund-the-underroot-phase-1" {
+        }
+        phase below=650 doctrine="armund-the-underroot-phase-2" {
+        }
+        phase below=300 doctrine="armund-the-underroot-phase-3" {
+            reinforcement species="shelf-conk" count=1 per=6
+        }
         pattern "The Mat" tag="the-mat"
         pattern "The Cords" tag="the-cords"
         pattern "The Fruiting" tag="the-fruiting"

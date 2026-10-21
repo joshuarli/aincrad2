@@ -92,45 +92,6 @@ location "Beam Hall" {
     respawn-per-hour 0
 }
 
-// A wide cold hall of racks and straw mounts, white with moth dust, where the cocoons were stifled before they went to the kettle. The boiling room's wall is the one wall in it that is warm to the hand, and the stair runs along it.
-location "Stifling Floor" {
-    kind "labyrinth"
-    safe #false
-    level-min 52
-    level-max 53
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Stifling Floor"
-}
-
-// Long rows of reels with a basin at each, all dry and rimed with scale but for the one nearest the stair hatch, which holds a hand of water from a drip. The hall is the shape of the shaft that the stair goes round, and the silence in it is so complete that it is loud.
-location "Reeling Floor" {
-    kind "labyrinth"
-    safe #false
-    level-min 52
-    level-max 53
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Reeling Floor"
-}
-
-// A loft under the roof knee-deep in empty cocoons, with a ladder going up through the beams and, against the foot of the ladder, a drift of round green discs cut clean with a scalloped bite. A column of ants goes over the discs in file along a path of bare red earth worn through the white dust.
-location "Cocoon Loft" {
-    kind "labyrinth"
-    safe #false
-    level-min 52
-    level-max 53
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Cocoon Loft"
-}
-
 edge "floor-45-route-0" {
     from "The Dyke End"
     to "The Milk Ponds"
@@ -195,30 +156,6 @@ edge "floor-45-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-45-level-1-stair" {
-    from "Reeling Floor"
-    to "Stifling Floor"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-45-level-2-stair" {
-    from "Cocoon Loft"
-    to "Reeling Floor"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-45-level-3-stair" {
-    from "Beam Hall"
-    to "Cocoon Loft"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Dyke End" {
     group "Week Moth" count=1 weight=20
     group "Week Moth" count=2 weight=10
@@ -274,29 +211,5 @@ encounter-table "Hoarbank" {
     group "Egg Moth" count=1 weight=30
     group "Chain Worm" count=2 weight=20
     group "Chain Worm" count=3 weight=10
-}
-
-encounter-table "Stifling Floor" {
-    group "Stair Bearer" count=3 weight=26
-    group "Stair Bearer" count=4 weight=13
-    group "Week Moth" count=1 weight=20
-    group "Week Moth" count=2 weight=10
-    group "Silkworm" count=3 weight=20
-    group "Silkworm" count=4 weight=10
-}
-
-encounter-table "Reeling Floor" {
-    group "Stair Bearer" count=3 weight=23
-    group "Stair Bearer" count=4 weight=11
-    group "Column Spider" count=1 weight=30
-    group "Chain Worm" count=2 weight=23
-    group "Chain Worm" count=3 weight=11
-}
-
-encounter-table "Cocoon Loft" {
-    group "Stair Bearer" count=3 weight=23
-    group "Stair Bearer" count=4 weight=11
-    group "Column Spider" count=1 weight=35
-    group "Egg Moth" count=1 weight=30
 }
 

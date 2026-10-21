@@ -1216,7 +1216,7 @@
       "breakable": [
         {
           "part": "horns",
-          "drop": null,
+          "drop": "park-stag-s-thrashed-rack",
           "disables": []
         }
       ],
@@ -1382,7 +1382,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "kennel-hound-s-collar-iron",
           "disables": []
         }
       ],
@@ -1728,7 +1728,7 @@
       "breakable": [
         {
           "part": "bulb",
-          "drop": null,
+          "drop": "hollow-pollard-s-lip-wood",
           "disables": []
         }
       ],
@@ -1817,7 +1817,7 @@
       "breakable": [
         {
           "part": "left-vine",
-          "drop": null,
+          "drop": "knuckle-oak-s-knuckle",
           "disables": []
         }
       ],
@@ -1989,7 +1989,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "tawny-owl-s-quill",
           "disables": []
         }
       ],

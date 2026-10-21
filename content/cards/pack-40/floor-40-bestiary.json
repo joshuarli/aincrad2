@@ -59,7 +59,7 @@
       "breakable": [
         {
           "part": "left-foreleg",
-          "drop": null,
+          "drop": "pillar-goat-s-hoof-sheath",
           "disables": []
         }
       ],
@@ -148,7 +148,7 @@
       "breakable": [
         {
           "part": "horns",
-          "drop": null,
+          "drop": "ledge-ram-s-horn-boss",
           "disables": []
         }
       ],
@@ -324,7 +324,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "edge-eagle-s-pinion",
           "disables": []
         }
       ],
@@ -760,7 +760,7 @@
       "breakable": [
         {
           "part": "spinnerets",
-          "drop": null,
+          "drop": "gap-weaver-s-spinneret",
           "disables": []
         }
       ],

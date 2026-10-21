@@ -13,11 +13,7 @@ place "Bin Floor" "Grain bins circle the hoist well. Bran Rat runs cross the gna
 place "Winch Loft" "A four-hand windlass stands beneath the roof. Six scored hatches send meat lines toward the courts; boot marks lead to the Winch Walk."
 place "The Long Hundred" "The Gallery Tiger's narrow hundred paces run from the Tiger Gate to the Aviary Stair. The den wall is on one side and the cloud beyond the iron rail on the other."
 place "The Key Room" "Behind the Key Yard's swinging rack is a stone cell with the household's ledgers in a chest. Most of the iron key hooks are empty; the Beastmaster's coat is on the ape."
-place "The Pipe Pier" "A brick shaft strapped with iron carries the roof's lead water down through the Key Yard."
-place "The Pipe Basin" "A lead-lined stone cistern at the Pipe Pier's foot. The water is clear and cold, tastes of rain and lead, and never stops moving."
-place "The Ring Drain" "A brick conduit under the Outer Way carries the moats' overflow beneath the warm Basking Court slabs to the Drop Vault."
-place "The Winch Walk" "A covered arcade crosses the court roofs from the Feed Tower to the Keeper's Gallery, meeting it just inside the Tiger Gate."
-place "The Tiger Gate" "The Keeper's Gallery gate at the near end of the Long Hundred. The lead in its lock has not been named."
+place "Dung Yard" "A walled yard of seven heaps holds the manure and bedding of every beast the court kept. The dungman turns each heap weekly and carries the trade out by the Outer Way."
 
 creature "Cage Leopard" {
     says "Three lean leopards pace the first three Long Cages. Each follows the same eleven worn hollows, turns at the polished corner bar and rakes the person waiting there before continuing its loop."
@@ -42,28 +38,15 @@ creature "Basket Cobra" {
     eats "Feed Fowl"
 }
 
-creature "Lure Falcon" {
-    says "A falcon with a leather jess trailing from one leg waits in the Feed Tower. It stoops at the back of whoever runs down the stair."
+creature "Stray Lure Falcon" {
+    says "A roof falcon with a leather jess trailing from one leg waits in the Feed Tower. It stoops at the back of whoever runs down the stair."
     sign "A feather lies in the Winch Loft, and a thin high whistle runs along its rafters."
     eats "Bin Sparrow"
 }
 
-creature "The Coated Ape" {
-    says "An old male ape in the Beastmaster's brown coat wears the household's keys on a cord. He opens cage bolts by hand, then shakes the ring to call two Lamp Handlers from across the Spoke."
-    sign "The coat opens at the throat before the ape reaches a cage; the ring rises before the handlers answer."
-    eats "Walk Walnut"
-    eats "Walk Medlar"
-    eats "Feed Fowl"
-}
-
-creature "The Gallery Tiger" {
-    says "The uncaged tiger walks the Long Hundred from the Tiger Gate to the Aviary Stair and back. On the rail it slams toward a fighter, then bites on its return."
-    sign "Its shadow runs ahead on the cloud side. The near forepaw drives the rail slam."
-    eats "Feed Goat"
-}
-
 item "Heap Orach" "the mealy grey leaf of the heaps, which carries the yard unless boiled. It is a grey-green plant from the rich Dung Yard heaps."
 item "Heap Nightshade" "the grey leaf taken for the orach on the same heap; boiling leaves the harm in. Heap Nightshade grows within a hand of Heap Orach."
+item "Heap Orach Crowns" "Crowns planted in the Dung Yard heaps to grow mealy Heap Orach for the kitchen."
 item "Walk Walnut" "The nut that falls from the six old trees around the Ape Walk. It is eaten raw and pounded into cakes."
 item "Walk Medlar" "A brown fruit that softens on the old tree through the cold. It puckers if eaten hard and harms nothing once bletted."
 item "Moat Rudd" "A fish of the court moats that eats duckweed and the midge on it. It is taken at a bridge-head with a float and horsehair line."
@@ -73,10 +56,8 @@ item "Feeder Bream" "A fish of the Feeder Ponds that works the bottom. A hook an
 item "Vault Loach" "A loach that picks gravel in the Drop Vault for what the Ring Drain brings down. It is fished by lantern and bent wire."
 item "The Ringed Carp" "A fish said to wear a copper ring through its gill from the household's last counting. It was said to be the first fish put into the Feeder Ponds; nobody has landed it."
 item "The Vault Pike" "A pike said to lie under the Drop Vault's grates in the dark, as long as the vault is wide. It is seen once in the year when the moats are low; nobody has landed it."
-item "Court Rabbit" "A brown, thick-furred rabbit from the Warren. Colonies live in the moat's brick backing; the rabbits come to the clover at morning and evening and sit at the burrow mouths between."
-item "Feed Fowl" "Lean, long-legged hens of mixed colours roost in the Hen Run's sheds in the cold half of the year and scatter over the Goat Lawn in the warm. They scratch seed from the heaps and lay in straw."
 item "Beastmaster's Mash" "Flour boiled in bone broth with tallow and salt, ladled warm from the Copper Room's old mash copper."
-item "Copper Room Tea" "Tea leaf from far below, sweetened with honey and whitened with goat's milk. The Copper Room pours it at any hour."
+item "Copper Room Tea" "Tea leaf from far below, sweetened with honey and whitened with goat's milk. The Copper Room sells it through the night."
 item "Rabbit and Walnut Stew" "Court Rabbit stewed with Walk Walnut and flour in the Copper Room's kitchen. The house eats it while it is hot."
 item "Boiled Heap Orach" "Heap Orach boiled with salt until its leaves soften. The boiling step is required before the dish is served."
 item "Copper-Room Flat Cakes" "Flour pressed flat and baked on the Copper Room's copper lid. The cakes are eaten there or carried warm."
@@ -86,6 +67,7 @@ item "Basket Cobra's Shed Skin" "A translucent strip of skin left by a cobra amo
 item "Lure Falcon Feather" "A barred feather from the falcon that came down from the aviary roof. The household pins the day's best feathers to the Cutting Room board."
 item "Ape Coat Hair" "Coarse grey hair shed from the coat of the Coated Ape. The wind takes loose tufts over the rim to 97."
 item "Tiger Guard Hair" "A striped hair from the Gallery Tiger's coat, swept from the Outer Way into a carrier's sack."
+item "Blue-green feather" "An eyed blue-green feather blown down from the free-flight birds on the roof above."
 item "Cage Leopard's Claw" "A claw from the Cage Leopard's foreclaws, taken when that part breaks."
 item "Lamp Handler's Hood" "The copper lamp hood from the part that carries the handler's moving patch of light."
 item "Basket Cobra's Hood Scale" "A scale from the Basket Cobra's hood, taken when the hood breaks."
@@ -98,8 +80,8 @@ fodder "Court Clover" "The close clover of the Goat Lawn and Ape Walk. Court Rab
 fodder "Moat Duckweed" "The weed floating on the brick-lined moats, eaten by Moat Rudd and the midges that rise from it."
 fodder "Heap Orach and Heap Seed" "Heap Orach and the seed scratched from the Dung Yard heaps feed the hens and the Bin Sparrows."
 fodder "Feed Goat" "A herd of a hundred browses the Goat Lawn, licks salt from the cage bars and climbs the feed ramp for hay."
-fodder "Court Rabbit" "The rabbits live in colonies in the Warren and feed on the clover at morning and evening."
-fodder "Feed Fowl" "The feral hens scratch the heaps for seed and lay in the straw of the Hen Run."
+fodder "Court Rabbit" "A brown, thick-furred rabbit lives in colonies in the Warren and the moat's brick backing. It comes to the clover at morning and evening, then sits at the burrow mouth between."
+fodder "Feed Fowl" "Lean, long-legged hens of mixed colours roost in the Hen Run's sheds in the cold half of the year and scatter over the Goat Lawn in the warm. They scratch heap seed and lay in straw."
 fodder "Bran Rat" "The rats eat grain spilled on the Bin Floor and what the fowl leave behind."
 fodder "Bin Sparrow" "The sparrows feed on husks and the seed of the Dung Yard heaps."
 fodder "Court Calls" "The calls pass from the Long Cages to the Key Yard, Basking Court and Gallery. The Feeding House tells the time by their order."
@@ -121,11 +103,10 @@ item "Dung Yard Flower Leaf" "The dungman rubs a leaf from the grey flower on hi
 item "Feed Goat Bone" "The bones the House buys by the lot for its broth copper. They simmer under the mash until their marrow leaves the stock."
 item "Feed Goat Tallow" "Fat rendered from the Feed Goat, bought by the Feeding House and kept for mash and the Lamp Handlers' lamps."
 item "Ham Joint" "A joint of ham from the Ham Lofts below, bought once the road to 98 is open and cut at the day's appointed hour."
-item "Salt Boar" "Salted trim from the Ham Lofts, carried with the hams and kept for the House's kitchen."
+item "Ham-Loft Salt Boar" "Salted trim from the Ham Lofts, carried with the hams and kept for the House's kitchen."
 item "Copper-Room Fowl and Orach" "Feed Fowl roasted on a spit after Heap Orach has been boiled. The household eats the dish while it is hot."
 item "Copper-Room Eggs" "Feed Fowl eggs cooked in the copper's steam with salt and served hot."
 item "Salt-Baked Feeder Carp" "A Feeder Carp baked on a board with salt, as the Feeding House serves its pond fish."
 item "Ham and Salt Boar Bowl" "Ham and salt boar warmed together in a bowl with flour, made to keep for the carrier's walk."
-item "Copper-Room Tea" "Tea leaf from far below, sweetened with honey and whitened with goat's milk. The Copper Room sells it through the night."
 item "Ringed Carp's Copper Ring" "The copper ring said to circle the gill of the first Feeder Pond fish. Nobody has brought the Ringed Carp to the bank."
 item "Vault Pike's Grate Scale" "A scale of the pike said to lie beneath the Drop Vault's grates. Nobody has landed the fish."

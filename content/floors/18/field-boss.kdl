@@ -182,8 +182,11 @@ battle {
     }
 
     boss mirrors-boss="Pan Scorpion" species="pan-scorpion" sentinel="dyke-scorpion" {
-        phase below=1000 doctrine="pan-scorpion-phase-1"
-        phase below=450 doctrine="pan-scorpion-phase-2" adds=1 per=4 status="hasted"
+        phase below=1000 doctrine="pan-scorpion-phase-1" {
+        }
+        phase below=450 doctrine="pan-scorpion-phase-2" status="hasted" {
+            reinforcement species="dyke-scorpion" count=1 per=4
+        }
         pattern "The Crack Mouth" tag="the-crack-mouth"
         pattern "The Open Salt" tag="the-open-salt"
         pattern "The Wet Crust" tag="the-wet-crust"

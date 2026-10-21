@@ -170,8 +170,11 @@ battle {
     }
 
     boss mirrors-boss="Hatch Caller" species="hatch-caller" sentinel="great-mayfly" {
-        phase below=1000 doctrine="hatch-caller-phase-1" adds=2
-        phase below=450 doctrine="hatch-caller-phase-2"
+        phase below=1000 doctrine="hatch-caller-phase-1" {
+            reinforcement species="great-mayfly" count=2
+        }
+        phase below=450 doctrine="hatch-caller-phase-2" {
+        }
         pattern "Duns" tag="duns"
         pattern "Spinners" tag="spinners"
         pattern "The Dry Fly" tag="the-dry-fly"

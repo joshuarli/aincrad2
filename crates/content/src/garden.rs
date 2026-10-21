@@ -1,6 +1,6 @@
 //! Gardens: the rules a crop grows by, the kinds of ground, what is sown and where it
-//! can stand. A crop is named for what it yields; a plot is a dwelling's garden or a
-//! town's allotment, with an area in beds and a soil.
+//! can stand. A crop is named for what it yields; a plot is a dwelling's garden, a town's
+//! allotment, or a piece of common ground, with an area in beds and a soil.
 
 use a2_base::ids::*;
 use a2_base::Weather;
@@ -61,11 +61,11 @@ pub struct CropDef { pub id:CropId, pub item:ItemKindId, pub seed:ItemKindId, pu
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct StrayDef { pub item:ItemKindId, pub chance:u16 }
 
-/// Whose ground a plot is: the garden of a dwelling, worked by whoever lives there or by
-/// the guild that holds it as a hall; or a town allotment anyone may sow for `rent` col,
-/// paid when a crop is sown and good until it is in or lost.
+/// Whose ground a plot is: a dwelling's garden, worked by its household or guild; a town
+/// allotment, open to anyone for `rent` col per crop; or common ground open to anyone at
+/// its location without rent.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum PlotHolder { Dwelling(DwellingId), Town { rent:u16 } }
+pub enum PlotHolder { Dwelling(DwellingId), Town { rent:u16 }, Commons }
 
 /// A bed of ground a crop can stand in: where, whose, how many beds and what soil.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -113,7 +113,7 @@ impl Content {
             }
         }
         for item in self.items.iter().filter(|item|item.kind==ItemKind::Seed) {if !seeds.contains(&item.id) {return Err(format!("seed {} sows no crop",item.name));}}
-        for ingredient in self.ingredients.iter().filter(|ingredient|ingredient.from==crate::Origin::Garden) {if !yields.contains(&ingredient.item) {return Err(format!("{} is grown in a garden but no crop yields it",self.items[ingredient.item.index()].name));}}
+        for ingredient in self.ingredients.iter().filter(|ingredient|ingredient.from==crate::Origin::Garden) {if !yields.contains(&ingredient.item)&&!garden.crops.iter().any(|crop|crop.stray.as_ref().is_some_and(|stray|stray.item==ingredient.item)) {return Err(format!("{} is grown in a garden but no crop yields or carries it",self.items[ingredient.item.index()].name));}}
         let mut gardens=std::collections::BTreeSet::new();
         for (index,plot) in garden.plots.iter().enumerate() {
             if plot.id.index()!=index||plot.location.index()>=self.locations.len()||plot.soil.index()>=garden.soils.len()||plot.area==0||plot.area>MAX_PLOT_AREA {return Err(format!("plot {} is invalid",plot.name));}
@@ -122,7 +122,8 @@ impl Content {
                     let def=self.dwellings.get(dwelling.index()).ok_or_else(||format!("plot {} names no dwelling",plot.name))?;
                     if def.location!=plot.location||!def.features.contains(&crate::DwellingFeature::Garden)||!gardens.insert(dwelling) {return Err(format!("plot {} is the one garden of a dwelling with a garden, where it stands",plot.name));}
                 }
-                PlotHolder::Town {rent}=>if self.town(plot.location).is_none()||rent==0 {return Err(format!("allotment {} is in a town and has a rent",plot.name));},
+                PlotHolder::Town {rent}=>if self.town(plot.location).is_none()||rent==0 {return Err(format!("allotment {} must name a town and charge rent",plot.name));},
+                PlotHolder::Commons=>{},
             }
         }
         for dwelling in self.dwellings.iter().filter(|dwelling|dwelling.features.contains(&crate::DwellingFeature::Garden)) {if !gardens.contains(&dwelling.id) {return Err(format!("dwelling {} has a garden and no plot",dwelling.name));}}

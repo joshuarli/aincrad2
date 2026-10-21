@@ -1,5 +1,31 @@
 pack "world"
 
+fish "Weep Toothcarp" {
+}
+
+fish "Crust Loach" {
+}
+
+fish "Cistern Minnow" {
+}
+
+fish "Cistern Crucian" {
+}
+
+fish "Bore Barb" {
+}
+
+fish "Bore Gudgeon" {
+}
+
+fish "The Rain Fish" {
+    named #true
+}
+
+fish "The Door Carp" {
+    named #true
+}
+
 water "The Weep" {
     location "The Clay Wash"
     describe "The Wash crust dips into palm-deep pools at the Weep. During the run, the red-brown water carries larvae from above and the toothcarp shoals in the shallow places; after it sinks, the wet line still lies under the crust."

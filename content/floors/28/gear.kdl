@@ -156,12 +156,12 @@ world {
 }
 
 battle {
-    equipment "iron-shod-loop-pole" slot="main-hand" integrity=360 encumbrance=9 tags="able-to-parry" mirrors-item="Iron-Shod Loop-Pole" {
+    equipment "iron-shod-loop-pole" slot="main-hand" integrity=360 encumbrance=9 mirrors-item="Iron-Shod Loop-Pole" {
         weapon family="loop-pole" power=32 channel="blunt" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "willow-and-horn-bow" slot="main-hand" integrity=350 encumbrance=6 tags="able-to-parry" mirrors-item="Willow-and-Horn Bow" {
+    equipment "willow-and-horn-bow" slot="main-hand" integrity=350 encumbrance=6 mirrors-item="Willow-and-Horn Bow" {
         weapon family="bow" power=33 channel="pierce" penetration=300 reach=1 hands=2 block=5
     }
 

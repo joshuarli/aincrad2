@@ -385,7 +385,7 @@
       "breakable": [
         {
           "part": "left-arm",
-          "drop": null,
+          "drop": "keeper-s-horn",
           "disables": []
         }
       ],
@@ -473,7 +473,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "shearer-s-shear-blade",
           "disables": []
         }
       ],

@@ -1,0 +1,24 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 96 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "fitting-rail" {
+    stock "Burnished Bill" price=720000
+    stock "Burnished Halberd" price=780000
+    stock "Burnished Arming Sword" price=690000
+    stock "Burnished War Hammer" price=750000
+    stock "Burnished Pike" price=800000
+    stock "Burnished Quarterstaff" price=684624
+    stock "Straw-Quilted Arming Coat" price=2600000
+    stock "Lead-Bound Skep Lid" price=2200000
+}
+
+shelf "ice-counter" {
+    stock "Wax Hand Salve" price=250000
+    stock "Ice-House Broth" price=280000
+    stock "Pond Rush Antidote" price=300000
+    stock "Vault Moss Tonic" price=320000
+    stock "Ice-House Ice Hook" price=260000
+    stock "Ice-Cutting Chisel" price=280000
+}

@@ -1,0 +1,164 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 98 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// The lowest round hall has iron rails running from a central drum to six doors. Five rails end at dull carcass hooks; the sixth reaches the stair, whose bottom tread is worn hollow by sacks.
+location "Hook Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 99
+    level-max 99
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Hook Hall"
+}
+
+// Grain bins ring the hoist well. Bran Rats have gnawed every lid and run everywhere but the stair, whose treads are rubbed with tallow and clean up the middle.
+location "Bin Floor" {
+    kind "labyrinth"
+    safe #false
+    level-min 99
+    level-max 100
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Bin Floor"
+}
+
+// The great four-hand windlass stands under the roof. Six scored hatches send meat lines to the courts, and the boots have worn a separate path to the door of the Winch Walk.
+location "Winch Loft" {
+    kind "labyrinth"
+    safe #false
+    level-min 100
+    level-max 100
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Winch Loft"
+}
+
+edge "floor-98-level-1-stair" {
+    from "Hook Hall"
+    to "Bin Floor"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-98-level-2-stair" {
+    from "Bin Floor"
+    to "Winch Loft"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-98-level-3-stair" {
+    from "Winch Loft"
+    to "The Long Hundred"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Hook Hall" {
+    group "Stray Lure Falcon" count=1 weight=100
+}
+
+encounter-table "Bin Floor" {
+    group "Basket Cobra" count=1 weight=46
+    group "Basket Cobra" count=2 weight=23
+    group "Stray Lure Falcon" count=1 weight=30
+}
+
+encounter-table "Winch Loft" {
+    group "Stray Lure Falcon" count=1 weight=66
+    group "Stray Lure Falcon" count=2 weight=33
+}
+
+labyrinth "Hook Hall" {
+    entrance "floor-98-labyrinth-door"
+    level "Hook Hall" stair="floor-98-level-1-stair" difficulty=620 barred-by="The Coated Ape" {
+        describe "The lowest round hall has iron rails running from a central drum to six doors. Five rails end at dull carcass hooks; the sixth reaches the stair, whose bottom tread is worn hollow by sacks."
+        holds "The way up is the rail whose door stands by the worn stair tread."
+    }
+    level "Bin Floor" stair="floor-98-level-2-stair" difficulty=660 {
+        describe "Grain bins ring the hoist well. Bran Rats have gnawed every lid and run everywhere but the stair, whose treads are rubbed with tallow and clean up the middle."
+        holds "The clean strip up the tallow-dark stair is the only way onward."
+    }
+    level "Winch Loft" stair="floor-98-level-3-stair" difficulty=700 {
+        describe "The great four-hand windlass stands under the roof. Six scored hatches send meat lines to the courts, and the boots have worn a separate path to the door of the Winch Walk."
+        holds "The boot-worn door leads onto the Winch Walk, which meets the Keeper's Gallery inside the Tiger Gate."
+    }
+}
+
+ground "Outer Way" {
+    is "loose-footing"
+    is "open"
+    note "The setts are slick under a skin of trodden straw after rain, and the bridge-head posts show when water has risen in the moats."
+}
+
+ground "Key Yard" {
+    is "open"
+    is "overlooked"
+    note "The low roof keeps the Key Yard dim; the Feed Tower and Pipe Pier throw long shadows across the cobbles and the Receiving Yard."
+}
+
+ground "Keeper's Gallery" {
+    is "heights"
+    is "narrow"
+    note "The Gallery is a raised walk over the cloud, with dens on one side, thatch overhead and an iron rail on the other."
+}
+
+ground "Basking Court" {
+    is "open"
+    note "Slabs over the Lamp Store's flues stay warm to the hand. A spill onto the moat cools the patch carried by a pole lamp."
+}
+
+ground "Goat Lawn" {
+    is "open"
+    note "Rye and clover make a close turf, cropped short by the herd. The Warren's burrows open into the moat's brick backing."
+}
+
+ground "Snake House" {
+    is "open"
+    note "The brick floor is bare between rows of wicker baskets. The lids lie open beside them, and the reed pipe hangs by the door."
+}
+
+ground "Dung Yard" {
+    is "broken"
+    note "Seven heaps crusted over and hollow beneath stand inside the yard's wall; the dungman forks them over each week."
+}
+
+ground "Receiving Yard" {
+    is "loose-footing"
+    is "open"
+    note "The stair opens onto paved cart ground, where the straw behind the empty cage stays brown underfoot."
+}
+
+ground "Drop Vault" {
+    is "dark"
+    is "narrow"
+    note "The service stair descends beside the Ring Drain to three iron grates, with warm water and animal breath rising from below."
+}
+
+ground "Hook Hall" {
+    is "narrow"
+    is "dark"
+}
+
+ground "Bin Floor" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "Winch Loft" {
+    is "narrow"
+    is "heights"
+}

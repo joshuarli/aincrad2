@@ -178,8 +178,11 @@ battle {
     }
 
     boss mirrors-boss="The Chancery Lion" species="the-chancery-lion" sentinel="tower-peregrine" {
-        phase below=1000 doctrine="the-chancery-lion-phase-1"
-        phase below=500 doctrine="the-chancery-lion-phase-2" adds=1
+        phase below=1000 doctrine="the-chancery-lion-phase-1" {
+        }
+        phase below=500 doctrine="the-chancery-lion-phase-2" {
+            reinforcement species="tower-peregrine" count=1
+        }
         pattern "Couchant" tag="couchant"
         pattern "On the Steps" tag="on-the-steps"
         pattern "The Slow Stone" tag="the-slow-stone"

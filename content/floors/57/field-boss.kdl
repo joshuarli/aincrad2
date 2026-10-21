@@ -177,8 +177,11 @@ battle {
     }
 
     boss mirrors-boss="Queen Cow" species="queen-cow" sentinel="outcast-cow" {
-        phase below=1000 doctrine="queen-cow-phase-1"
-        phase below=450 doctrine="queen-cow-phase-2" adds=2
+        phase below=1000 doctrine="queen-cow-phase-1" {
+        }
+        phase below=450 doctrine="queen-cow-phase-2" {
+            reinforcement species="outcast-cow" count=2
+        }
         pattern "Challenge" tag="challenge"
         pattern "Herd Rush" tag="herd-rush"
         pattern "The Fair Fight" tag="the-fair-fight"

@@ -47,9 +47,9 @@ item "Sump Blindfish" {
 fish "Sump Blindfish" { }
 item "The Sealed Pike" {
     rarity "epic"
-    kind "ingredient"
-    buy-price 2800000
-    sell-price 2800000
+    kind "key"
+    buy-price 0
+    sell-price 0
 }
 fish "The Sealed Pike" {
     named #true
@@ -58,9 +58,9 @@ fish "The Sealed Pike" {
 }
 item "The Blued Carp" {
     rarity "epic"
-    kind "ingredient"
-    buy-price 2800000
-    sell-price 2800000
+    kind "key"
+    buy-price 0
+    sell-price 0
 }
 fish "The Blued Carp" {
     named #true
@@ -69,7 +69,7 @@ fish "The Blued Carp" {
 }
 
 water "The Ice Pond" {
-    location "The Ice Yard"
+    location "The Ice Pond"
     describe "The pond under the Armoury's shadow freezes in the cold half of the year. The cutters fish through a hole in the ice with a bent-pin line and rye crumb; tench hold in the mud and roach shoal among the rushes."
     stock-per-day 70
     named-fish "The Sealed Pike"
@@ -78,7 +78,7 @@ water "The Ice Pond" {
     catch "The Sealed Pike" weight=1 min-proficiency=950
 }
 water "The Burnishing Shed Spill" {
-    location "Burnishing Shed"
+    location "The Spill"
     describe "The Great Trough's overflow runs beneath the Quench Yard wall and comes out at the stone cistern beside the Shed. Goldfish and carp come down with the water and are lifted through the grating."
     stock-per-day 90
     catch "Trough Goldfish" weight=899 min-proficiency=0

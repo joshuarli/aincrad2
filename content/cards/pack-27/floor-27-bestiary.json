@@ -586,7 +586,7 @@
    "breakable": [
     {
      "part": "head",
-     "drop": null,
+     "drop": "guano-beetle-s-neck-plate",
      "disables": []
     }
    ],
@@ -759,7 +759,7 @@
    "breakable": [
     {
      "part": "left-hand",
-     "drop": null,
+     "drop": "lamp-kobold-s-unlit-lamp",
      "disables": []
     }
    ],
@@ -934,7 +934,7 @@
    "breakable": [
     {
      "part": "right-hand",
-     "drop": null,
+     "drop": "door-kobold-s-lever",
      "disables": []
     }
    ],

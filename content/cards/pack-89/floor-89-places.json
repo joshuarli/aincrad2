@@ -42,8 +42,7 @@
       "barred_by": null,
       "describe": "A string of low rooms in the sandstone, each bare but one. White rime furred on that room's wall shows where the shaft's draught comes through; the stair rises behind the cold thread.",
       "ground": [
-        "narrow",
-        "cold"
+        "narrow"
       ],
       "encounters": [
         {
@@ -64,7 +63,7 @@
       "floor": 89,
       "labyrinth": "the-pillar",
       "order": 3,
-      "level_min": 95,
+      "level_min": 94,
       "level_max": 95,
       "stair_difficulty": 670,
       "barred_by": null,
@@ -174,7 +173,7 @@
     },
     {
       "card": "remedy",
-      "id": "stream-mat-broth",
+      "id": "stream-mat-broth-remedy",
       "name": "Stream Mat Broth",
       "floor": 89,
       "rarity": "common",
@@ -243,7 +242,7 @@
         ],
         "fuel": [
           {
-            "stock": "water",
+            "stock": "wood",
             "amount": 1
           }
         ],

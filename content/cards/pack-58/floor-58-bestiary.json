@@ -59,7 +59,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "rack-climber-s-hook",
           "disables": []
         }
       ],
@@ -148,7 +148,7 @@
       "breakable": [
         {
           "part": "left-hand",
-          "drop": null,
+          "drop": "lamp-fishman-s-lantern",
           "disables": []
         }
       ],
@@ -238,7 +238,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "gut-knife-s-cleaver",
           "disables": []
         }
       ],
@@ -865,7 +865,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "black-back-s-flight-feather",
           "disables": []
         }
       ],

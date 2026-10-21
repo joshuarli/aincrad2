@@ -177,8 +177,11 @@ battle {
     }
 
     boss mirrors-boss="The Ant Bridge" species="ant-bridge" sentinel="cutter-major" {
-        phase below=1000 doctrine="ant-bridge-phase-1"
-        phase below=450 doctrine="ant-bridge-phase-2" adds=1
+        phase below=1000 doctrine="ant-bridge-phase-1" {
+        }
+        phase below=450 doctrine="ant-bridge-phase-2" {
+            reinforcement species="cutter-major" count=1
+        }
         pattern "Span" tag="span"
         pattern "Ball" tag="ball"
         pattern "The Cut Bridge" tag="the-cut-bridge"

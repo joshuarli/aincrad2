@@ -184,8 +184,11 @@ battle {
     }
 
     boss mirrors-boss="Old Hart" species="old-hart" sentinel="park-rook" {
-        phase below=1000 doctrine="old-hart-phase-1" adds=2
-        phase below=450 doctrine="old-hart-phase-2"
+        phase below=1000 doctrine="old-hart-phase-1" {
+            reinforcement species="park-rook" count=2
+        }
+        phase below=450 doctrine="old-hart-phase-2" {
+        }
         pattern "The Walk" tag="the-walk"
         pattern "The Lawn Sweep" tag="the-lawn-sweep"
         pattern "The Counted Charge" tag="the-counted-charge"

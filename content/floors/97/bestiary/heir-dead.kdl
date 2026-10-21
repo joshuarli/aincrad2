@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Heir Dead. A dry royal corpse in burial dress, laid beside its king in a brick vault niche. It steps out when struck and brings its sword down slowly.
+
+world {
+    monster "Heir Dead" {
+        level 98
+        col-min 1207504
+        col-max 1332683
+        drop "Burial Bronze" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "heir-dead-sword-rises-from-niche"
+    cue "heir-dead-king-turns-the-blade"
+
+    // The dead take one measured step from the niche and cut across the space before them.
+    ability "heir-dead-rank-chop" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 channel="slash"
+        telegraph at=0 cue="heir-dead-sword-rises-from-niche" specificity=2
+        interrupt by="stagger"
+        cooldown 150
+        aimable
+    }
+
+    // The king turns the sword toward the fighter before him and brings it down with both hands.
+    ability "heir-dead-king-cut" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=27 resolve=2 recovery=37
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2700 channel="slash"
+        telegraph at=0 cue="heir-dead-king-turns-the-blade" specificity=2
+        interrupt by="stagger"
+        cooldown 250
+        aimable
+    }
+
+    equipment "heir-dead-sword" slot="jaws" natural=#true {
+        weapon family="hedger-billhook" power=5 channel="slash" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-51
+        grants "heir-dead-rank-chop"
+        grants "heir-dead-king-cut"
+    }
+
+    equipment "heir-dead-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The heirs stand in order of the niche; the king at the end is stronger than those before him.
+    species "heir-dead" body="skeletal-humanoid" doctrine="warden" bulk=900 tags="undead skeletal-humanoid guardian" mirrors-monster="Heir Dead" {
+        attribute "might" 14
+        attribute "agility" 4
+        attribute "endurance" 16
+        attribute "perception" 8
+        attribute "experience" 18
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "heir-dead-sword"
+        natural "heir-dead-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "heir-dead-sword-rises-from-niche" "a sword rising from a niche"
+    term "cue" "heir-dead-king-turns-the-blade" "the last dead turning its blade"
+    term "ability" "heir-dead-rank-chop" "rank chop"
+    term "ability" "heir-dead-king-cut" "king cut"
+    term "equipment" "heir-dead-sword" "burial sword"
+    term "species" "heir-dead" "heir dead" plural="heir dead"
+}

@@ -179,7 +179,7 @@ impl<'a> Goods<'a, '_> {
             let _ = write!(out, "    catch {:?} weight={} min-proficiency={}", self.named(&[Kind::Fish], &entry.fish, &by), entry.weight, entry.min_proficiency);
             if let Some((from, to)) = entry.hours { let _ = write!(out, " from-hour={from} to-hour={to}"); }
             if let Some(weather) = &entry.weather { let _ = write!(out, " weather={weather:?}"); }
-            if let Some(bait) = &entry.bait { let _ = write!(out, " bait={:?}", self.named(&[Kind::Ingredient], bait, &by)); }
+            if let Some(bait) = &entry.bait { let _ = write!(out, " bait={:?}", self.named(&[Kind::Ingredient, Kind::Material], bait, &by)); }
             out.push('\n');
         }
         close(out);
@@ -424,6 +424,7 @@ impl<'a> Goods<'a, '_> {
         if let Some(book) = &card.loot.book { let name = self.named(&[Kind::Book], book, &by); word(out, "book", &name); }
         if let Some(key) = &card.loot.key { let name = self.named(&[Kind::Key], key, &by); word(out, "key", &name); }
         if let Some(gear) = &card.loot.gear { let name = self.named(&[Kind::Gear], gear, &by); word(out, "gear", &name); }
+        for item in &card.loot.items { let name = self.named(&[Kind::Material], &item.id, &by); let _ = writeln!(out, "    item {name:?} {}", item.qty); }
         number(out, "col", card.loot.col);
         close(out);
     }

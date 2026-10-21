@@ -248,7 +248,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "prill-picker-s-rake",
           "disables": []
         }
       ],
@@ -769,7 +769,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "tether-hound-s-chain",
           "disables": []
         }
       ],
@@ -858,7 +858,7 @@
       "breakable": [
         {
           "part": "spinnerets",
-          "drop": null,
+          "drop": "slag-wool-spider-s-wool",
           "disables": []
         }
       ],

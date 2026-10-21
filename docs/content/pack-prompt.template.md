@@ -150,7 +150,8 @@ Things that belong to no one floor.
   `min_proficiency` 900, the look-alike of its heaviest skill). Give every skill tells. Within and across weapon types,
   write several look-alike pairs.
 - **Body plans** for creature shapes the inventory lacks; each creature needs a plan, and
-  a shape no plan fits needs a new one.
+  a shape no plan fits needs a new one. Put plans shared by the stratum in `shared`; put
+  a plan used only by one floor in that floor's `bestiary` part.
 - **Statuses** the floors need that do not exist.
 - **Creature weapon types** (horn, claw, tail, wing, slam, breath and so on) and their
   moves, when several floors' creatures share them.
@@ -187,6 +188,8 @@ the same environment.
   share drops and some moves.
 - **Zones make a journey.** Town → near fields (lowest levels) → far zones → dungeon →
   labyrinth → boss room, with levels rising along the way and every zone reachable.
+  A country zone with no encounters has an empty list and rate 0. A safe town or village
+  has no encounters and rate 0; preserve unusual tavern hours in `tavern_sessions`.
 - **Weapons differ by more than power.** Use accuracy, penetration, encumbrance and
   durability so that two weapons of a tier are a real choice.
 - **Economy closes.** Every material is dropped by something and wanted for something;
@@ -199,8 +202,9 @@ the same environment.
   long for one message, stop at the end of a card, close the JSON properly, and continue
   in the next message with a **new object with the same `part`** and the remaining cards.
 - Every card is an object with `"card": "<kind>"` and exactly the fields of that kind.
-  **Every field is required**; where the format says "or null" or a list may be empty,
-  write `null` or `[]`. No comments, no trailing commas, no extra fields, no `...`.
+  **Every field is required unless the format marks it optional**; where a field says
+  "or null" or a list may be empty, write `null` or `[]`. No comments, no trailing
+  commas, no extra fields, no `...`.
 - **Ids** are lowercase words joined by hyphens, unique within their kind across the
   whole pack and against the inventory. Refer to things only by id. A cue id used in a
   `tell` is defined by using it; reuse one cue id for the same sight everywhere.

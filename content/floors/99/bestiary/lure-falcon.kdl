@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Lure Falcon. A kept falcon that hunts free above the leads and returns to the swung lure. Bells on its legs ring while it hangs and fall silent when it chooses a runner.
+
+world {
+    monster "Lure Falcon" {
+        level 99
+        col-min 1331279
+        col-max 1469289
+        drop "Roof Pheasant Feather" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "lure-falcon-bells-stop"
+
+    // The falcon folds its wings and stoops at the one who runs..
+    ability "lure-falcon-skidding-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=2 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=65
+            }
+        }
+        telegraph at=0 cue="lure-falcon-bells-stop" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A low turn carries the talons through a fighter who turns or retreats..
+    ability "lure-falcon-turning-strike" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=23
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=65
+            }
+        }
+        telegraph at=0 cue="lure-falcon-bells-stop" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "lure-falcon-weapon" slot="jaws" natural=#true {
+        weapon family="saker-talons" power=5 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "lure-falcon-skidding-stoop"
+        grants "lure-falcon-turning-strike"
+    }
+
+    equipment "lure-falcon-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 5
+            protection "blunt" 2
+        }
+    }
+
+    // The bells go quiet for a breath before the folded wings drop.
+    species "lure-falcon" body="bird" doctrine="harry" bulk=950 tags="bird ambusher" mirrors-monster="Lure Falcon" {
+        attribute "might" 10
+        attribute "agility" 20
+        attribute "endurance" 12
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lure-falcon-weapon"
+        natural "lure-falcon-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lure-falcon-bells-stop" "The falcon folds its wings and stoops at the one who runs."
+    term "ability" "lure-falcon-skidding-stoop" "skidding stoop"
+    term "ability" "lure-falcon-turning-strike" "turning strike"
+    term "equipment" "lure-falcon-weapon" "saker talons"
+    term "species" "lure-falcon" "lure falcon" plural="lure falcons"
+}

@@ -183,8 +183,11 @@ battle {
     }
 
     boss mirrors-boss="Troop King" species="troop-king" sentinel="store-ape" {
-        phase below=1000 doctrine="troop-king-phase-1"
-        phase below=450 doctrine="troop-king-phase-2" adds=2
+        phase below=1000 doctrine="troop-king-phase-1" {
+        }
+        phase below=450 doctrine="troop-king-phase-2" {
+            reinforcement species="store-ape" count=2
+        }
         pattern "The Heap (Troop King)" tag="the-heap-troop-king"
         pattern "The Beam" tag="the-beam"
         pattern "The Long Climb Down" tag="the-long-climb-down"

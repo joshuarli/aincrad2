@@ -178,8 +178,11 @@ battle {
     }
 
     boss mirrors-boss="Ochre Chief" species="ochre-chief" sentinel="ochre-smearer" {
-        phase below=1000 doctrine="ochre-chief-phase-1"
-        phase below=450 doctrine="ochre-chief-phase-2" adds=1
+        phase below=1000 doctrine="ochre-chief-phase-1" {
+        }
+        phase below=450 doctrine="ochre-chief-phase-2" {
+            reinforcement species="ochre-smearer" count=1
+        }
         pattern "Cold Blood" tag="cold-blood"
         pattern "Noon Rock" tag="noon-rock"
         pattern "The Basking Chief" tag="the-basking-chief"

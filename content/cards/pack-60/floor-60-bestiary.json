@@ -237,7 +237,7 @@
    "breakable": [
     {
      "part": "horns",
-     "drop": null,
+     "drop": "rut-bull-s-tine",
      "disables": []
     }
    ],
@@ -489,7 +489,7 @@
    "breakable": [
     {
      "part": "tail",
-     "drop": null,
+     "drop": "pool-coil-s-scale",
      "disables": []
     }
    ],
@@ -578,7 +578,7 @@
    "breakable": [
     {
      "part": "shell",
-     "drop": null,
+     "drop": "basin-snapper-s-shell",
      "disables": []
     }
    ],
@@ -668,7 +668,7 @@
    "breakable": [
     {
      "part": "forelegs",
-     "drop": null,
+     "drop": "sinter-crab-s-claw",
      "disables": []
     }
    ],

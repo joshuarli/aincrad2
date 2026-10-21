@@ -183,8 +183,10 @@ battle {
     }
 
     boss mirrors-boss="The Tide Leopard" species="the-tide-leopard" sentinel="wallow-heap" {
-        phase below=1000 doctrine="the-tide-leopard-phase-1"
-        phase below=450 doctrine="the-tide-leopard-phase-2"
+        phase below=1000 doctrine="the-tide-leopard-phase-1" {
+        }
+        phase below=450 doctrine="the-tide-leopard-phase-2" {
+        }
         pattern "At the Lip (The Tide Leopard)" tag="at-the-lip-the-tide-leopard"
         pattern "Across the Sand" tag="across-the-sand"
         pattern "The Ten Paces" tag="the-ten-paces"

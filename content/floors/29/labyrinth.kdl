@@ -4,6 +4,96 @@ pack "world"
 // The labyrinth of floor 29 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// The flooded first stair of the tower, black water to the ankle with spruce needles afloat on it and, over every doorway, a lintel hung with ticks swollen to the size of a pea; one lintel is bare, with a draught coming down it colder than the rest.
+location "Tick Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 32
+    level-max 33
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Tick Stair"
+}
+
+// A long gallery floored with planks over standing water, red-brown tamarack and grey rotted spruce laid together, with a pitcher clump in a wet corner; the red planks hold and the grey ones do not.
+location "Plank Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 32
+    level-max 33
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Plank Gallery"
+}
+
+// A dry cold stair with ice on the landings in the middle of summer, hoof prints in the rime and a skin of snow in every corner, and in one corner drift a small white animal that has come down a stair it does not know.
+location "Ice Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 32
+    level-max 33
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Ice Stair"
+}
+
+edge "floor-29-level-1-stair" {
+    from "Tick Stair"
+    to "Plank Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-29-level-2-stair" {
+    from "Plank Gallery"
+    to "Ice Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-29-level-3-stair" {
+    from "Ice Stair"
+    to "Plank Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Tick Stair" {
+    group "Spruce Tick" count=2 weight=26
+    group "Spruce Tick" count=3 weight=13
+    group "Mire Leech" count=1 weight=20
+    group "Mire Leech" count=2 weight=10
+    group "Pitcher Clump" count=1 weight=30
+}
+
+encounter-table "Plank Gallery" {
+    group "Pitcher Clump" count=1 weight=20
+    group "Pitcher Clump" count=2 weight=10
+    group "Raft Spider" count=1 weight=20
+    group "Raft Spider" count=2 weight=10
+    group "Hummock Peeper" count=2 weight=13
+    group "Hummock Peeper" count=3 weight=6
+    group "Spruce Marten" count=1 weight=20
+}
+
+encounter-table "Ice Stair" {
+    group "Bog Lynx" count=1 weight=30
+    group "Spruce Marten" count=1 weight=20
+    group "Spruce Marten" count=2 weight=10
+    group "Hungry Bear" count=1 weight=20
+    group "Trap Lynx" count=1 weight=13
+    group "Trap Lynx" count=2 weight=6
+}
+
 labyrinth "Tick Stair" {
     entrance "floor-29-labyrinth-door"
     level "Tick Stair" stair="floor-29-level-1-stair" difficulty=520 barred-by="Black Pool Leech" {

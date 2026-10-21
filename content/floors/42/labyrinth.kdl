@@ -4,6 +4,95 @@ pack "world"
 // The labyrinth of floor 42 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// Low galleries of clay round the foot of the Cathedral, floored in loose pellets and warm as a kitchen, ringing with the rustle of the nation in the walls; the old brick stair shows through where the plaster has fallen.
+location "Skirt Galleries" {
+    kind "labyrinth"
+    safe #false
+    level-min 48
+    level-max 49
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Skirt Galleries"
+}
+
+// The buttress ridges of the Cathedral seen from inside, pipes of clay as tall as trees that hum on the draught from the vent, each on its own note, with the stair climbing between them.
+location "Flute Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 48
+    level-max 49
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Flute Hall"
+}
+
+// Nursery galleries in tiers of small round chambers with the old stair bare in the middle, the brick dry where everything below is plaster and the floors littered with long white thorns drifted by the draught from above.
+location "Brood Floors" {
+    kind "labyrinth"
+    safe #false
+    level-min 48
+    level-max 49
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Brood Floors"
+}
+
+edge "floor-42-level-1-stair" {
+    from "Skirt Galleries"
+    to "Flute Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-42-level-2-stair" {
+    from "Flute Hall"
+    to "Brood Floors"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-42-level-3-stair" {
+    from "Brood Floors"
+    to "The Chimney"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Skirt Galleries" {
+    group "Clay Builder" count=1 weight=20
+    group "Clay Builder" count=2 weight=10
+    group "Meat Ant" count=3 weight=16
+    group "Meat Ant" count=4 weight=8
+    group "Glue Soldier" count=1 weight=16
+    group "Glue Soldier" count=2 weight=8
+    group "Pot Thrower" count=1 weight=20
+}
+
+encounter-table "Flute Hall" {
+    group "Glue Soldier" count=1 weight=30
+    group "Clay Builder" count=1 weight=25
+    group "Rain Alate" count=1 weight=20
+    group "Pot Thrower" count=1 weight=25
+}
+
+encounter-table "Brood Floors" {
+    group "Stair Dikdik" count=2 weight=30
+    group "Gall Cluster" count=1 weight=30
+    group "Glue Soldier" count=1 weight=13
+    group "Glue Soldier" count=2 weight=6
+    group "Meat Ant" count=3 weight=13
+    group "Meat Ant" count=4 weight=6
+}
+
 labyrinth "Skirt Galleries" {
     entrance "floor-42-labyrinth-door"
     level "Skirt Galleries" stair="floor-42-level-1-stair" difficulty=540 barred-by="The Ochre Warden" {

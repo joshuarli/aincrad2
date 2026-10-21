@@ -131,17 +131,17 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "kennel-sling" slot="main-hand" integrity=346 encumbrance=2 tags="able-to-parry" mirrors-item="Kennel Sling" {
+    equipment "kennel-sling" slot="main-hand" integrity=346 encumbrance=2 mirrors-item="Kennel Sling" {
         weapon family="sling" power=30 channel="blunt" penetration=70 reach=1 hands=1 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "wedge-drivers-maul" slot="main-hand" integrity=372 encumbrance=9 tags="able-to-parry" mirrors-item="Wedge-Driver's Maul" {
+    equipment "wedge-drivers-maul" slot="main-hand" integrity=372 encumbrance=9 mirrors-item="Wedge-Driver's Maul" {
         weapon family="maul" power=33 channel="blunt" penetration=160 reach=0 hands=2 block=4
         modifier stat="accuracy" kind="flat" amount=-1
     }
 
-    equipment "reapers-cast-scythe" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Reaper's Cast Scythe" {
+    equipment "reapers-cast-scythe" slot="main-hand" integrity=380 encumbrance=7 mirrors-item="Reaper's Cast Scythe" {
         weapon family="billhook" power=32 channel="slash" penetration=280 reach=0 hands=1 block=4
     }
 

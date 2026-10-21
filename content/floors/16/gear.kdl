@@ -158,12 +158,12 @@ world {
 }
 
 battle {
-    equipment "iron-tooth-reaping-hook" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Iron-Tooth Reaping Hook" {
+    equipment "iron-tooth-reaping-hook" slot="main-hand" integrity=360 encumbrance=4 mirrors-item="Iron-Tooth Reaping Hook" {
         weapon family="billhook" power=32 channel="slash" penetration=260 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "pearwood-flail" slot="main-hand" integrity=366 encumbrance=9 tags="able-to-parry" mirrors-item="Pearwood Flail" {
+    equipment "pearwood-flail" slot="main-hand" integrity=366 encumbrance=9 mirrors-item="Pearwood Flail" {
         weapon family="flail" power=33 channel="blunt" penetration=160 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-2
     }
@@ -173,7 +173,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "mill-bill" slot="main-hand" integrity=358 encumbrance=4 tags="able-to-parry" mirrors-item="Mill Bill" {
+    equipment "mill-bill" slot="main-hand" integrity=358 encumbrance=4 mirrors-item="Mill Bill" {
         weapon family="billhook" power=30 channel="slash" penetration=120 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=2
     }

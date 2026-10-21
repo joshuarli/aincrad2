@@ -475,7 +475,7 @@
       "breakable": [
         {
           "part": "forelegs",
-          "drop": null,
+          "drop": "torrent-frog-s-sucker-pad",
           "disables": []
         }
       ],
@@ -729,7 +729,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "timber-beetle-s-cracked-plate",
           "disables": []
         }
       ],
@@ -818,7 +818,7 @@
       "breakable": [
         {
           "part": "spinnerets",
-          "drop": null,
+          "drop": "catch-spider-s-thread",
           "disables": []
         }
       ],

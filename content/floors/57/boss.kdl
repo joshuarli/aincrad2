@@ -273,9 +273,13 @@ battle {
     }
 
     boss mirrors-boss="Old Horn" species="old-horn" sentinel="high-goat" {
-        phase below=1000 doctrine="old-horn-phase-1" adds=2
-        phase below=650 doctrine="old-horn-phase-2"
-        phase below=300 doctrine="old-horn-phase-3"
+        phase below=1000 doctrine="old-horn-phase-1" {
+            reinforcement species="high-goat" count=2
+        }
+        phase below=650 doctrine="old-horn-phase-2" {
+        }
+        phase below=300 doctrine="old-horn-phase-3" {
+        }
         pattern "Stamp and Scree" tag="stamp-and-scree"
         pattern "Locked Horns" tag="locked-horns"
         pattern "Fall of Horn" tag="fall-of-horn"

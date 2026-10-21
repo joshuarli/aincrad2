@@ -1,29 +1,5 @@
 pack "world"
 
-dwelling "Breath-Stone Room" {
-    location "Streamfoot"
-    rung "let-room"
-    rent-weekly 414000
-    beds 2
-    comfort 2
-    feature "bench"
-    furnish-slots 3
-    describe "A room in a low stone house against the Pillar, roofed with felt over bristlecone poles and weighted with three-faced stones. A bench runs beneath the slit window, which looks along the Last Valley to the Notch Wall."
-    drawback "The Breath Stones are outside the door, and every carrier sits there before the last walk into the hamlet."
-}
-
-dwelling "Year-Wall Room" {
-    location "Streamfoot"
-    rung "let-room"
-    rent-weekly 486000
-    beds 2
-    comfort 3
-    feature "view"
-    furnish-slots 4
-    describe "A room whose window opens on the Year Wall, where every flat stone carries the notches of one year's running water and a child's age is told by the stone it was born under."
-    drawback "The wall is the hamlet's calendar, so someone comes to count its notches outside the window at first light."
-}
-
 dwelling "Header-Side House" {
     location "Streamfoot"
     rung "lease"
@@ -37,19 +13,4 @@ dwelling "Header-Side House" {
     furnish-slots 6
     describe "A stone house near the Header, its felt roof weighted against the Outbreath and a narrow kitchen opening toward the troughs where Stream Mat grows. The overflow from the tank feeds the plots."
     drawback "When the first water comes, every household comes to the Header and the channel runs past the door day and night."
-}
-
-dwelling "Pillar-Lee House" {
-    location "Streamfoot"
-    rung "deed"
-    price 248000000
-    beds 5
-    comfort 5
-    feature "kitchen"
-    feature "cellar"
-    feature "bench"
-    feature "view"
-    furnish-slots 8
-    describe "The broadest house against the Pillar's black dolerite, with a kitchen, a cellar cut into the warm foot of the rock and a window over the Collar where the stair comes up from the salt and wool of Lipside."
-    drawback "The stair draws air all day, and its dry draught reaches the hearth even when both valley winds have gone still."
 }

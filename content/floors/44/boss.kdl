@@ -252,9 +252,13 @@ battle {
     }
 
     boss mirrors-boss="Redmouth" species="redmouth" sentinel="pollen-bee" {
-        phase below=1000 doctrine="redmouth-phase-1"
-        phase below=650 doctrine="redmouth-phase-2" adds=2
-        phase below=300 doctrine="redmouth-phase-3" status="hasted"
+        phase below=1000 doctrine="redmouth-phase-1" {
+        }
+        phase below=650 doctrine="redmouth-phase-2" {
+            reinforcement species="pollen-bee" count=2
+        }
+        phase below=300 doctrine="redmouth-phase-3" status="hasted" {
+        }
         pattern "Gorging" tag="gorging"
         pattern "Honey-Drunk" tag="honey-drunk"
         pattern "Sour" tag="sour"

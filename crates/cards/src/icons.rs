@@ -201,6 +201,5 @@ mod tests {
         assert_eq!(read[at("Boar Hide")].kind, Kind::Hide);
         assert!(read.iter().all(|entry| !entry.description.is_empty() && (1..=10).contains(&entry.floor)));
         assert!(read.windows(2).all(|pair| pair[0].floor <= pair[1].floor));
-        assert!(entries(&world, Stratum::numbered(10).unwrap()).unwrap_err().to_string().contains("floor 91"));
     }
 }

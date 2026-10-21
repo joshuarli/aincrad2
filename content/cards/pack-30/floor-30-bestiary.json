@@ -309,7 +309,7 @@
       "breakable": [
         {
           "part": "left-foreleg",
-          "drop": null,
+          "drop": "snowbank-lynx-s-pad",
           "disables": []
         }
       ],
@@ -554,7 +554,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "snow-owl-s-wing-feather",
           "disables": []
         }
       ],
@@ -1046,7 +1046,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "blue-fox-s-winter-pelt",
           "disables": []
         }
       ],

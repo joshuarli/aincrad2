@@ -168,8 +168,11 @@ battle {
     }
 
     boss mirrors-boss="The Old Vug" species="old-vug" sentinel="geode-hermit" {
-        phase below=1000 doctrine="old-vug-phase-1"
-        phase below=450 doctrine="old-vug-phase-2" adds=2
+        phase below=1000 doctrine="old-vug-phase-1" {
+        }
+        phase below=450 doctrine="old-vug-phase-2" {
+            reinforcement species="geode-hermit" count=2
+        }
         pattern "Shut" tag="shut"
         pattern "Open" tag="open"
         pattern "The Cracked Shell" tag="the-cracked-shell"

@@ -179,8 +179,11 @@ battle {
     }
 
     boss mirrors-boss="Old Saltback" species="old-saltback" sentinel="creek-crocodile" {
-        phase below=1000 doctrine="old-saltback-phase-1"
-        phase below=450 doctrine="old-saltback-phase-2" adds=2
+        phase below=1000 doctrine="old-saltback-phase-1" {
+        }
+        phase below=450 doctrine="old-saltback-phase-2" {
+            reinforcement species="creek-crocodile" count=2
+        }
         pattern "High Water" tag="high-water"
         pattern "Low Water" tag="low-water"
         pattern "The Ebb (Old Saltback)" tag="the-ebb-old-saltback"

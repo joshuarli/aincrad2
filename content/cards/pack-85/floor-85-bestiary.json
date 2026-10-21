@@ -60,7 +60,7 @@
       "breakable": [
         {
           "part": "forelegs",
-          "drop": null,
+          "drop": "coconut-crab-s-claw-tip",
           "disables": []
         }
       ],
@@ -149,7 +149,7 @@
       "breakable": [
         {
           "part": "body",
-          "drop": null,
+          "drop": "tropicbird-s-streamer",
           "disables": []
         }
       ],
@@ -786,7 +786,7 @@
         "shoved",
         "bore back"
       ],
-      "description": "The hind legs plant and the whole dome comes forward along the Road at a walking pace, and what stands in the lane goes back before it."
+      "description": "The hind feet bite the Road. The grazer drives its weight through the file and sends anyone in its path out of line."
     },
     {
       "card": "move",

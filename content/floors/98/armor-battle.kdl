@@ -1,0 +1,10 @@
+pack "battle"
+
+equipment "leather-apron-over-felt" slot="torso" integrity=520 encumbrance=12 mirrors-item="Leather Apron over Felt" {
+    armor layer=1 {
+        covers "torso" 900
+        protection "slash" 13
+        protection "pierce" 10
+        protection "blunt" 8
+    }
+}

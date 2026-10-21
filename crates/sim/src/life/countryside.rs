@@ -52,17 +52,14 @@ impl World {
         }
         kind
     }
-    /// The double a thing is, or the cooked dish of one: whatever the cooking, the harm stays.
     pub(crate) fn double_of(&self,kind:ItemKindId)->Option<&LookAlikeDef> {
-        self.content.countryside.finds.iter().filter_map(|find|find.lookalike.as_ref()).find(|double|double.item==kind||double.cooked_as==kind)
+        self.content.countryside.finds.iter().filter_map(|find|find.lookalike.as_ref()).find(|double|double.item==kind||double.cooked_dish()==Some(kind))
     }
-    /// What is so of a thing's harm, the truth a word about it is held to: 1 where eating it as it is
-    /// brings harm (a double, the dish of one, or a raw thing with a hazard), and 0 where it does not.
     pub(crate) fn harm_truth(&self,item:u32)->Option<i32> {
         let kind=ItemKindId(u16::try_from(item).ok()?);
         let def=self.content.items.get(kind.index())?;
         if !matches!(def.kind,a2_content::ItemKind::Ingredient|a2_content::ItemKind::Food) {return None;}
-        Some(i32::from(self.double_of(kind).is_some_and(|double|double.harm.is_some())||self.content.hazard(kind).is_some()))
+        Some(i32::from(self.double_of(kind).is_some()||self.content.hazard(kind).is_some()))
     }
     /// What someone holds of a double's harm: that it harms (1), learned by being made ill or by being
     /// told, or that it is the harmless thing it was taken for (0).
@@ -72,14 +69,10 @@ impl World {
         let beliefs=&self.players[id.index()].beliefs;
         beliefs.binary_search_by_key(&key,|belief|belief.key).ok().map(|at|&beliefs[at])
     }
-    /// Whether the person's own knowledge marks a thing as harmful to eat: it is a double, or the dish
-    /// of one, and they hold with confidence that it harms. Nothing else is known by this.
     pub fn knows_harm(&self,id:PlayerId,kind:ItemKindId)->bool {
         let Some(double)=self.double_of(kind) else {return false;};
         self.harm_belief(id,double.item).is_some_and(|belief|belief.value==1&&belief.confidence.get()>=self.content.tuning.assumption_confidence)
     }
-    /// The kinds of thing the person's own knowledge marks as harmful to eat: each double they hold
-    /// with confidence to harm, and the dish cooked of it.
     pub(crate) fn avoided_kinds(&self,id:PlayerId)->Vec<ItemKindId> {
         let Some(kind)=self.content.runtime.fact(FactName::IngredientHarm) else {return Vec::new();};
         let beliefs=&self.players[id.index()].beliefs;
@@ -88,13 +81,11 @@ impl World {
         for belief in &beliefs[from..to] {
             if belief.value!=1||belief.confidence.get()<self.content.tuning.assumption_confidence {continue;}
             let Some(double)=u16::try_from(belief.key.a).ok().and_then(|raw|self.double_of(ItemKindId(raw))) else {continue;};
-            avoided.extend([double.item,double.cooked_as]);
+            avoided.push(double.item);
+            avoided.extend(double.cooked_dish());
         }
         avoided
     }
-    /// The one rule against poisoning, shared by every act that puts food into another's hands: a
-    /// person does not hand over, serve, sell, or give food that their own knowledge says harms. The
-    /// same act by someone who does not know goes ahead, and is the accident of ignorance it would be.
     pub(crate) fn refuse_harmful_food(&self,giver:PlayerId,kind:ItemKindId)->Result<(),Failure> {
         if self.knows_harm(giver,kind) {Err(Failure::HarmfulFood)} else {Ok(())}
     }
@@ -102,31 +93,21 @@ impl World {
     pub(crate) fn bundle_known_harmful(&self,giver:PlayerId,bundle:&a2_protocol::Bundle)->bool {
         bundle.goods.iter().any(|good|matches!(good,a2_protocol::Good::Graded {kind,..}|a2_protocol::Good::Items {kind,..} if self.refuse_harmful_food(giver,*kind).is_err()))
     }
-    /// Who a double's harm falls on when one person eats it: the eater, and, for a harm that sours
-    /// the mood of a table, everyone of their company standing with them.
     fn harm_reaches(&self,eater:PlayerId,harm:ConditionId)->Vec<PlayerId> {
         let at=self.players[eater.index()].body.location;
         let diners=if self.content.conditions[harm.index()].name=="worn-down" {self.group_members(eater)}else{vec![eater]};
         diners.into_iter().filter(|diner|self.players[diner.index()].is_alive()&&self.players[diner.index()].body.location==at).collect()
     }
-    /// Eating is the one act by which a person's food can harm someone else without passing to them:
-    /// a double whose harm reaches the company at the table. Someone who knows that is refused it
-    /// while anyone else would share the harm; alone, what they eat is their own affair.
     pub(crate) fn refuse_harm_to_company(&self,eater:PlayerId,kind:ItemKindId)->Result<(),Failure> {
-        let Some(harm)=self.double_of(kind).and_then(|double|double.harm) else {return Ok(());};
+        let Some(harm)=self.double_of(kind).map(|double|double.harm) else {return Ok(());};
         if self.knows_harm(eater,kind)&&self.harm_reaches(eater,harm).iter().any(|diner|*diner!=eater) {Err(Failure::HarmfulFood)} else {Ok(())}
     }
-    /// The finder took the double for its harmless twin and holds it so. This is a belief of theirs
-    /// like any other: held, acted on and, once they find it false, corrected. It is not written over
-    /// what they already know, and it is held as loosely as a belief can be, so that a word to the
-    /// contrary from anyone they trust outweighs it.
     pub(crate) fn take_for_harmless(&mut self,id:PlayerId,double:ItemKindId) {
         let Some(kind)=self.content.runtime.fact(FactName::IngredientHarm) else {return;};
         if self.harm_belief(id,double).is_some() {return;}
         let confidence=a2_base::Permille::new(i32::from(self.content.facts[kind.index()].floor));
         self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(double.0),b:0},value:0,confidence,source:Source::Observed,hops:0,learned:self.time,contested:false});
     }
-    /// Made ill by the double, the person knows it for what it is.
     pub(crate) fn learn_harm(&mut self,id:PlayerId,double:ItemKindId) {
         let Some(kind)=self.content.runtime.fact(FactName::IngredientHarm) else {return;};
         self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(double.0),b:0},value:1,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
@@ -137,30 +118,23 @@ impl World {
         let tally=&mut self.players[id.index()].larder.countryside.tally;tally.named_found+=1;tally.timed_found+=u32::from(timed);
         self.record(Receipt::NamedFind {finder:id,ingredient_kind:kind},location);
     }
-    /// The named ingredient improves this making once, regardless of quantity or
-    /// how many lots of it were selected. It cannot raise a grade past superb.
     pub(crate) fn countryside_grade(&self,inputs:&[Graded],grade:u8)->u8 {
         if inputs.iter().any(|input|self.content.small_rule(input.kind).is_some_and(|rule|rule.kind==SmallRuleKind::GradeGentler)) {grade.saturating_add(1).min(5)}else{grade}
     }
-    /// Heat does not remove a double's harm. Actual chosen inputs determine the
-    /// output identity even in recipes accepting any ingredient of a food group.
-    /// Ascending ingredient ID breaks ties when more than one double was used.
     pub(crate) fn countryside_output(&self,inputs:&[Graded])->Option<ItemKindId> {
-        self.content.countryside.finds.iter().filter_map(|find|find.lookalike.as_ref()).filter(|double|inputs.iter().any(|input|input.kind==double.item)).min_by_key(|double|double.item).map(|double|double.cooked_as)
+        self.content.countryside.finds.iter().filter_map(|find|find.lookalike.as_ref()).filter(|double|inputs.iter().any(|input|input.kind==double.item)).min_by_key(|double|double.item).and_then(LookAlikeDef::cooked_dish)
     }
     pub(crate) fn sound_sleep(&self,id:PlayerId)->bool {self.content.countryside.rules.iter().any(|rule|rule.kind==SmallRuleKind::SoundSleep&&rule.condition.is_some_and(|condition|self.holds(id,condition)))}
-    /// Effects run after one serving was successfully spent. The actual double's
-    /// harm wins over the true find's effect and therefore cannot be laundered by trade.
     pub(crate) fn consume_named_food(&mut self,id:PlayerId,kind:ItemKindId,grade:u8) {
         let content=std::sync::Arc::clone(&self.content);
-        if let Some(double)=content.countryside.finds.iter().filter_map(|find|find.lookalike.as_ref()).find(|double|double.item==kind||double.cooked_as==kind) {if let Some(harm)=double.harm {
+        if let Some(double)=content.countryside.finds.iter().filter_map(|find|find.lookalike.as_ref()).find(|double|double.item==kind||double.cooked_dish()==Some(kind)) {
+            let harm=double.harm;
             for diner in self.harm_reaches(id,harm) {self.apply_condition(diner,harm,1);}
-            // The eater knows now what it was.
             let knew=self.knows_harm(id,double.item);
             self.players[id.index()].larder.countryside.tally.harmed+=1;
             self.tuning_harmed(id,double.item,crate::tuning_trace::HarmCause::Double,knew);
             self.learn_harm(id,double.item);
-        }self.players[id.index()].larder.countryside.tally.consumed+=1;return;}
+            self.players[id.index()].larder.countryside.tally.consumed+=1;return;}
         let Some(rule)=content.small_rule(kind) else {return;};
         let Some(fare)=content.fare.as_ref() else {return;};
         use SmallRuleKind::*;

@@ -181,8 +181,11 @@ battle {
     }
 
     boss mirrors-boss="The Long Rope" species="the-long-rope" sentinel="false-rope" {
-        phase below=1000 doctrine="the-long-rope-phase-1" adds=2
-        phase below=450 doctrine="the-long-rope-phase-2"
+        phase below=1000 doctrine="the-long-rope-phase-1" {
+            reinforcement species="false-rope" count=2
+        }
+        phase below=450 doctrine="the-long-rope-phase-2" {
+        }
         pattern "The Slack" tag="the-slack"
         pattern "The Whip" tag="the-whip"
         pattern "The Cut Rope" tag="the-cut-rope"

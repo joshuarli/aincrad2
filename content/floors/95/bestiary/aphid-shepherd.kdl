@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Aphid Shepherd. Six hand-long ants stand around a pot of glossy aphids and milk their honeydew. They hold the potted herd, spitting acid only at someone who comes close.
+
+world {
+    monster "Aphid Shepherd" {
+        level 97
+        col-min 1100000
+        col-max 1120000
+        drop "Aphid Shepherd Jaw" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "aphid-shepherd-abdomen-lifts"
+    cue "aphid-shepherd-acid-beads"
+    cue "aphid-shepherd-feelers-turn"
+    cue "aphid-shepherd-herd-lifts"
+
+    // The ants spit formic acid at a fighter who comes within three bands of the aphid pot.
+    ability "aphid-shepherd-formic-spit" tags="melee heavy fire natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2400 channel="fire" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=70
+            }
+        }
+        telegraph at=10 cue="aphid-shepherd-abdomen-lifts" specificity=2
+        telegraph at=18 cue="aphid-shepherd-acid-beads" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The ants lift the aphid cluster and carry it onto the path the party took.
+    ability "aphid-shepherd-herd-shift" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=25
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce"
+        telegraph at=8 cue="aphid-shepherd-feelers-turn" specificity=1
+        telegraph at=13 cue="aphid-shepherd-herd-lifts" specificity=3
+        interrupt by="stagger"
+        cooldown 190
+    }
+
+    equipment "aphid-shepherd-mandibles" slot="jaws" natural=#true {
+        weapon family="mandible-grind" power=3 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "aphid-shepherd-formic-spit"
+        grants "aphid-shepherd-herd-shift"
+    }
+
+    equipment "aphid-shepherd-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // Go around the potted herd; the ants reach three bands from it, and striking the cluster makes them move it onto the path you took.
+    species "aphid-shepherd" body="runner" doctrine="warden" bulk=1100 tags="insect runner guardian" mirrors-monster="Aphid Shepherd" {
+        attribute "might" 13
+        attribute "agility" 10
+        attribute "endurance" 13
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "aphid-shepherd-mandibles"
+        natural "aphid-shepherd-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "aphid-shepherd-abdomen-lifts" "six ant abdomens rising around the pot"
+    term "cue" "aphid-shepherd-acid-beads" "a clear bead gathering at each ant's mouth"
+    term "cue" "aphid-shepherd-feelers-turn" "the ants turning their feelers toward the next plant"
+    term "cue" "aphid-shepherd-herd-lifts" "the aphid cluster lifting in the ants' jaws"
+    term "ability" "aphid-shepherd-formic-spit" "formic acid spit"
+    term "ability" "aphid-shepherd-herd-shift" "carry the herd"
+    term "equipment" "aphid-shepherd-mandibles" "mandibles"
+    term "species" "aphid-shepherd" "aphid shepherd" plural="aphid shepherds"
+}

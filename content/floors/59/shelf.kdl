@@ -1,6 +1,4 @@
 // Imported from content cards.
-// The shelf of floor 59: its remedies and its field tools, each one thing in the
-// world and one thing in a fight.
 
 world {
     item "Red Clover Tea" {
@@ -72,7 +70,6 @@ world {
     }
 
 }
-
 battle {
     item "red-clover-tea" ability="drink-slow-draught" mirrors-item="Red Clover Tea"
     item "mutton-fat-dressing" ability="bind-wound" mirrors-item="Mutton-Fat Dressing"

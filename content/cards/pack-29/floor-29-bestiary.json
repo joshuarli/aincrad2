@@ -568,7 +568,7 @@
    "breakable": [
     {
      "part": "head",
-     "drop": null,
+     "drop": "bog-lynx-s-ear-tuft",
      "disables": []
     }
    ],
@@ -825,7 +825,7 @@
    "breakable": [
     {
      "part": "horns",
-     "drop": null,
+     "drop": "plank-moose-s-palm-antler",
      "disables": []
     }
    ],

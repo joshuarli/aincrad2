@@ -1,6 +1,4 @@
 // Imported from content cards.
-// The shelf of floor 45: its remedies and its field tools, each one thing in the
-// world and one thing in a fight.
 
 world {
     item "Gauze Pupa-Oil Dressing" {
@@ -72,7 +70,6 @@ world {
     }
 
 }
-
 battle {
     item "gauze-pupa-oil-dressing" ability="bind-wound" mirrors-item="Gauze Pupa-Oil Dressing"
     item "mulberry-leaf-broth" ability="drink-slow-draught" mirrors-item="Mulberry Leaf Broth"

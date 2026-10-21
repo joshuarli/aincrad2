@@ -185,8 +185,11 @@ battle {
     }
 
     boss mirrors-boss="Ash Bull" species="ash-bull" sentinel="bluestem-bull" {
-        phase below=1000 doctrine="ash-bull-phase-1"
-        phase below=450 doctrine="ash-bull-phase-2" adds=2
+        phase below=1000 doctrine="ash-bull-phase-1" {
+        }
+        phase below=450 doctrine="ash-bull-phase-2" {
+            reinforcement species="bluestem-bull" count=2
+        }
         pattern "Ash Wallow" tag="ash-wallow"
         pattern "Herd Run" tag="herd-run"
         pattern "The Bare Flank" tag="the-bare-flank"

@@ -37,12 +37,26 @@ item "Lip Condor's Wing Quill" {
 
 item "The Mirror Fish" {
     rarity "epic"
-    kind "key"
+    kind "ingredient"
     buy-price 0
     sell-price 0
 }
 
 item "The Blue Eye" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+item "Mirror Fish's Scale" {
+    rarity "epic"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Blue Eye's Scale" {
     rarity "epic"
     kind "key"
     buy-price 0

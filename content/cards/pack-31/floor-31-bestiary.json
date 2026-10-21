@@ -223,7 +223,7 @@
       "breakable": [
         {
           "part": "horns",
-          "drop": null,
+          "drop": "braid-moose-s-rack-palm",
           "disables": []
         }
       ],
@@ -478,7 +478,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "stake-hound-s-tooth",
           "disables": []
         }
       ],
@@ -727,7 +727,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "fan-eagle-s-flight-feather",
           "disables": []
         }
       ],

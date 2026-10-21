@@ -158,7 +158,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "shepherds-sling" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Shepherd's Sling" {
+    equipment "shepherds-sling" slot="main-hand" integrity=352 encumbrance=2 mirrors-item="Shepherd's Sling" {
         weapon family="sling" power=30 channel="blunt" penetration=70 reach=1 hands=1 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }
@@ -168,7 +168,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "bramble-cutters-hook" slot="main-hand" integrity=368 encumbrance=7 tags="able-to-parry" mirrors-item="Bramble-Cutter's Hook" {
+    equipment "bramble-cutters-hook" slot="main-hand" integrity=368 encumbrance=7 mirrors-item="Bramble-Cutter's Hook" {
         weapon family="billhook" power=30 channel="slash" penetration=120 reach=0 hands=1 block=4
     }
 

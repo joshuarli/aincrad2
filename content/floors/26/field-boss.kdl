@@ -185,8 +185,11 @@ battle {
     }
 
     boss mirrors-boss="Bonedropper" species="bonedropper" sentinel="alpine-chough" {
-        phase below=1000 doctrine="bonedropper-phase-1" adds=1 per=4
-        phase below=450 doctrine="bonedropper-phase-2" status="braced"
+        phase below=1000 doctrine="bonedropper-phase-1" {
+            reinforcement species="alpine-chough" count=1 per=4
+        }
+        phase below=450 doctrine="bonedropper-phase-2" status="braced" {
+        }
         pattern "High Drop" tag="high-drop"
         pattern "Ledge" tag="ledge"
         pattern "The Dropped Bone" tag="the-dropped-bone"

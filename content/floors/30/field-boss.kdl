@@ -184,8 +184,11 @@ battle {
     }
 
     boss mirrors-boss="The Fell Wolverine" species="the-fell-wolverine" sentinel="blue-fox" {
-        phase below=1000 doctrine="the-fell-wolverine-phase-1" adds=2
-        phase below=450 doctrine="the-fell-wolverine-phase-2"
+        phase below=1000 doctrine="the-fell-wolverine-phase-1" {
+            reinforcement species="blue-fox" count=2
+        }
+        phase below=450 doctrine="the-fell-wolverine-phase-2" {
+        }
         pattern "The Cache" tag="the-cache"
         pattern "The Run" tag="the-run"
         pattern "The First Rush" tag="the-first-rush"

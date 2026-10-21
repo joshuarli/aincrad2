@@ -24,7 +24,16 @@ FLA: the hand files that must build first (town, dwellings, lodgings, items, wor
 | 91-99 | 91-100-stratum.md | content/cards/crown |
 
 ## Rules that failed before (apply them)
-- `breakable.disables` must be `[]`; groups at most four; six open zones plus the boss-room zone, extras are hidden rooms or waters; a boss may have no reinforcement phase and may use reinforcements in at most one phase when the book supports them; a dish ingredient is never a drink; a fish key's `from` id is the water; every non-safe judgement reason appears verbatim in a codex line; an ingredient with `prepare "soak"`/`"boil"` needs the matching step in every recipe using it; an ordinary creature key must name a body part in its body plan, while a severed boss key must also name the breakable part that drops it.
+- Set `breakable.disables` to `[]`.
+- Keep groups at four or fewer.
+- Use the number of open-zone cards requested by the current `a2-cards pack-prompt` output. Add one boss-room zone card. Put extra rooms and waters in their matching card types.
+- A boss may have no reinforcement phase. Add reinforcements in at most one phase, and only when the book supports them.
+- Do not use a dish ingredient as a drink.
+- Set a fish key's `from` id to its water.
+- Copy each non-safe judgement reason verbatim into a codex line.
+- When an ingredient uses `prepare "soak"` or `"boil"`, add that step to every recipe that uses it.
+- An ordinary creature key must name a body part in its body plan.
+- A severed boss key must also name the breakable part that drops it.
 - The stair `from` is the previous floor's boss room spelled EXACTLY (read it from the previous floor's `content/floors/<N-1>/` in the tree or in `.work/wt/fl-<N-1>/` if it is not merged; else from its book). Floor lanes 31 to 43 are merged or in progress; if the floor below yours is not in your tree, copy its `content/floors/<N-1>` and `content/cards/pack-<N-1>` (and any lower missing ones) from `.work/wt/fl-<N-1>` as UNCOMMITTED scratch to run the checks, and remove them before committing.
 - Importer limits (stratum page 'blockers'): creature weapons carry no reach, no pull effect, no withdraw/disengage, a doctrine cannot read another fighter's statuses, a status only moves stats. Say only what the engine does in tells and codex.
 - Do not repeat sentence shapes of other floors in your codex; reviewers rewrote many. Write each entry from this floor's own things. No invented customs, uses or recipes the book does not teach.

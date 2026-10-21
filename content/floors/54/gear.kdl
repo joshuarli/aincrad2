@@ -158,12 +158,12 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "hammerpond-maul" slot="main-hand" integrity=372 encumbrance=9 tags="able-to-parry" mirrors-item="Hammerpond Maul" {
+    equipment "hammerpond-maul" slot="main-hand" integrity=372 encumbrance=9 mirrors-item="Hammerpond Maul" {
         weapon family="maul" power=33 channel="blunt" penetration=150 reach=0 hands=2 block=4
         modifier stat="accuracy" kind="flat" amount=-1
     }
 
-    equipment "gut-strung-fall-bow" slot="main-hand" integrity=350 encumbrance=6 tags="able-to-parry" mirrors-item="Gut-Strung Fall Bow" {
+    equipment "gut-strung-fall-bow" slot="main-hand" integrity=350 encumbrance=6 mirrors-item="Gut-Strung Fall Bow" {
         weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }
@@ -173,7 +173,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "gleanings-long-hook" slot="main-hand" integrity=366 encumbrance=6 tags="able-to-parry" mirrors-item="Gleanings Long Hook" {
+    equipment "gleanings-long-hook" slot="main-hand" integrity=366 encumbrance=6 mirrors-item="Gleanings Long Hook" {
         weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
     }
 

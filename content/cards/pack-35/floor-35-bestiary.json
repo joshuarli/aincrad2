@@ -222,7 +222,7 @@
       "breakable": [
         {
           "part": "left-arm",
-          "drop": null,
+          "drop": "elder-ape-s-club-limb",
           "disables": []
         }
       ],
@@ -312,7 +312,7 @@
       "breakable": [
         {
           "part": "left-foreleg",
-          "drop": null,
+          "drop": "glade-wolf-s-ring-claw",
           "disables": []
         }
       ],
@@ -486,7 +486,7 @@
       "breakable": [
         {
           "part": "spinnerets",
-          "drop": null,
+          "drop": "glade-weaver-s-drop-line",
           "disables": []
         }
       ],

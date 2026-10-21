@@ -1,0 +1,46 @@
+world {
+    material "Yard Marble Chip" {
+        stock "metal"
+        worth 80
+    }
+    material "Burial Bronze" {
+        stock "metal"
+        worth 85
+    }
+    material "Plaster Hair" {
+        stock "fibre"
+        worth 90
+    }
+}
+
+world {
+    key "Roughed Keeper Point" {
+        from how="drop" id="Roughed Keeper"
+        harvest part="head" state="broken"
+        chance 350
+    }
+
+    key "Heir Dead Sword" {
+        from how="drop" id="Heir Dead"
+        harvest part="right-hand" state="broken"
+        chance 350
+    }
+
+    key "Murmur Bat Wing" {
+        from how="drop" id="Murmur Bat"
+        harvest part="left-wing" state="broken"
+        chance 350
+    }
+
+    key "Pointing Frame Needle" {
+        from how="boss-part" id="Pointing Frame"
+        harvest part="right-arm" state="broken"
+        chance 1000
+    }
+
+    key "Tomb-Warden Key" {
+        from how="boss-part" id="The Tomb-Warden"
+        harvest part="right-hand" state="broken"
+        chance 1000
+    }
+}

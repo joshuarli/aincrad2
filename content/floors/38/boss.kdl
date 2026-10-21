@@ -282,9 +282,13 @@ battle {
     }
 
     boss mirrors-boss="Orrigan The Blackwater Gator" species="orrigan-the-blackwater-gator" sentinel="hull-gator" {
-        phase below=1000 doctrine="orrigan-the-blackwater-gator-phase-1"
-        phase below=650 doctrine="orrigan-the-blackwater-gator-phase-2"
-        phase below=300 doctrine="orrigan-the-blackwater-gator-phase-3" adds=1
+        phase below=1000 doctrine="orrigan-the-blackwater-gator-phase-1" {
+        }
+        phase below=650 doctrine="orrigan-the-blackwater-gator-phase-2" {
+        }
+        phase below=300 doctrine="orrigan-the-blackwater-gator-phase-3" {
+            reinforcement species="hull-gator" count=1
+        }
         pattern "The Ebb" tag="the-ebb"
         pattern "The Rising" tag="the-rising"
         pattern "The Full" tag="the-full"

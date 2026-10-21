@@ -172,8 +172,11 @@ battle {
     }
 
     boss mirrors-boss="Old Boomer" species="old-boomer" sentinel="gaunt-strider" {
-        phase below=1000 doctrine="old-boomer-phase-1" adds=2
-        phase below=450 doctrine="old-boomer-phase-2"
+        phase below=1000 doctrine="old-boomer-phase-1" {
+            reinforcement species="gaunt-strider" count=2
+        }
+        phase below=450 doctrine="old-boomer-phase-2" {
+        }
         pattern "Boom (Old Boomer)" tag="boom-old-boomer"
         pattern "Charge" tag="charge"
         pattern "The Hunters' Quarrel" tag="the-hunters-quarrel"

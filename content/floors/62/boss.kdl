@@ -277,9 +277,13 @@ battle {
     }
 
     boss mirrors-boss="Curator" species="curator" sentinel="line-walker" {
-        phase below=1000 doctrine="curator-phase-1"
-        phase below=650 doctrine="curator-phase-2"
-        phase below=300 doctrine="curator-phase-3" adds=1
+        phase below=1000 doctrine="curator-phase-1" {
+        }
+        phase below=650 doctrine="curator-phase-2" {
+        }
+        phase below=300 doctrine="curator-phase-3" {
+            reinforcement species="line-walker" count=1
+        }
         pattern "Folded" tag="folded"
         pattern "Half Drawn" tag="half-drawn"
         pattern "The Whole Line" tag="the-whole-line"

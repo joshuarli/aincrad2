@@ -4,6 +4,93 @@ pack "world"
 // The labyrinth of floor 25 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// A cleft between two bundles of columns with a stair of broken tops, the drone loud in its joints, and a tuft of fleece caught in a joint at every turn of the true way as if a ewe had been driven up it; the wrong turns are clean.
+location "The Joint Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 28
+    level-max 29
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Joint Stair"
+}
+
+// A stand of columns each notched along one edge with a giant child's growth, a notch for each year climbing from the floor, with drifts of blown soil in the angles that are humped where a Hill Mole has worked them.
+location "Measure Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 28
+    level-max 29
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Measure Hall"
+}
+
+// A stair thick with scree that has come in through the roof stone, so that the steps are under it, with pellets of goat dung in the angles and a whistle in the draught that comes down from somewhere above, thin and far off.
+location "The Loose Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 28
+    level-max 29
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Loose Stair"
+}
+
+edge "floor-25-level-1-stair" {
+    from "The Joint Stair"
+    to "Measure Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-25-level-2-stair" {
+    from "Measure Hall"
+    to "The Loose Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-25-level-3-stair" {
+    from "The Loose Stair"
+    to "The Tops"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Joint Stair" {
+    group "Basalt Goat" count=1 weight=20
+    group "Basalt Goat" count=2 weight=13
+    group "Basalt Goat" count=3 weight=6
+    group "Fold Dog" count=1 weight=20
+    group "Fold Dog" count=2 weight=10
+    group "Fold Ewe" count=1 weight=20
+    group "Fold Ewe" count=2 weight=10
+}
+
+encounter-table "Measure Hall" {
+    group "Hill Mole" count=1 weight=40
+    group "Basalt Goat" count=1 weight=20
+    group "Basalt Goat" count=2 weight=10
+    group "Yearling Giant" count=1 weight=30
+}
+
+encounter-table "The Loose Stair" {
+    group "Basalt Goat" count=1 weight=23
+    group "Basalt Goat" count=2 weight=11
+    group "Hill Mole" count=1 weight=30
+    group "Fleece Ram" count=1 weight=35
+}
+
 labyrinth "The Joint Stair" {
     entrance "floor-25-labyrinth-door"
     level "The Joint Stair" stair="floor-25-level-1-stair" difficulty=540 barred-by="The Gate Ram" {

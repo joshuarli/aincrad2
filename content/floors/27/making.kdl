@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 27 gained are made, and the
+// How the shelf tools and plain gear that floor 27 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "terebinth-bandage" {
@@ -14,7 +14,6 @@ recipe "terebinth-bandage" {
     ingredient-of "spice" 1
     fuel "fibre" 4
     fuel "bone" 2
-    in-book "Down and Terebinth Bark"
 }
 
 recipe "squab-broth" {
@@ -27,7 +26,6 @@ recipe "squab-broth" {
     ingredient-of "fowl" 1
     ingredient-of "greens" 1
     fuel "bone" 2
-    in-book "Must and Berry"
 }
 
 recipe "resin-sting-salve" {
@@ -40,7 +38,6 @@ recipe "resin-sting-salve" {
     ingredient "Vinegar" 1
     ingredient-of "spice" 2
     fuel "bone" 2
-    in-book "Must and Berry"
 }
 
 recipe "cistern-cold-cloth" {
@@ -51,7 +48,6 @@ recipe "cistern-cold-cloth" {
     difficulty 470
     minutes 30
     fuel "fibre" 6
-    in-book "Down and Terebinth Bark"
 }
 
 recipe "grub-oil-flask" {
@@ -63,7 +59,6 @@ recipe "grub-oil-flask" {
     minutes 40
     fuel "bone" 5
     part "pot" 1
-    in-book "Must and Berry"
 }
 
 recipe "weighted-hair-net" {
@@ -74,167 +69,5 @@ recipe "weighted-hair-net" {
     difficulty 410
     minutes 60
     fuel "fibre" 10
-    in-book "Down and Terebinth Bark"
-}
-
-recipe "make-cutters-pick" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Cutter's Pick" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 640
-    fuel "bone" 110
-    part "haft" 1
-    part "fittings" 1
-    in-book "Cut and Set"
-}
-
-recipe "make-block-adze" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Block Adze" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 640
-    fuel "bone" 110
-    part "haft" 1
-    part "fittings" 1
-    in-book "Cut and Set"
-}
-
-recipe "make-door-lever" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Door Lever" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 640
-    fuel "bone" 110
-    part "haft" 1
-    part "fittings" 1
-    in-book "Cut and Set"
-}
-
-recipe "make-passage-spear" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Passage Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 640
-    fuel "bone" 110
-    part "haft" 1
-    part "fittings" 1
-    in-book "Cut and Set"
-}
-
-recipe "make-lamp-hook" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Lamp Hook" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 640
-    fuel "bone" 110
-    part "fittings" 1
-    in-book "Cut and Set"
-}
-
-recipe "make-wedge-maul" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Wedge Maul" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 640
-    fuel "bone" 110
-    part "haft" 1
-    part "fittings" 1
-    in-book "Cut and Set"
-}
-
-recipe "make-wick-knife" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Wick Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 640
-    fuel "bone" 110
-    part "fittings" 1
-    in-book "Cut and Set"
-}
-
-recipe "make-apricot-pin-club" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Apricot Pin Club" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 640
-    fuel "bone" 110
-    part "haft" 1
-    part "fittings" 1
-    in-book "Cut and Set"
-}
-
-recipe "make-felt-quilted-sleeves" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Felt-Quilted Sleeves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Down and Terebinth Bark"
-}
-
-recipe "make-terebinth-tanned-gaiters" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Terebinth-Tanned Gaiters" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Down and Terebinth Bark"
-}
-
-pages "Cut and Set" {
-    teaches "make-cutters-pick"
-    teaches "make-block-adze"
-    teaches "make-door-lever"
-    teaches "make-passage-spear"
-    teaches "make-lamp-hook"
-    teaches "make-wedge-maul"
-    teaches "make-wick-knife"
-    teaches "make-apricot-pin-club"
-}
-
-pages "Down and Terebinth Bark" {
-    teaches "terebinth-bandage"
-    teaches "cistern-cold-cloth"
-    teaches "weighted-hair-net"
-    teaches "make-felt-quilted-sleeves"
-    teaches "make-terebinth-tanned-gaiters"
-}
-
-pages "Must and Berry" {
-    teaches "squab-broth"
-    teaches "resin-sting-salve"
-    teaches "grub-oil-flask"
 }
 

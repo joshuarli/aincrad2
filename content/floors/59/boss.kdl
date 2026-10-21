@@ -266,9 +266,13 @@ battle {
     }
 
     boss mirrors-boss="The Unshorn Ram" species="the-unshorn-ram" sentinel="hill-ram" {
-        phase below=1000 doctrine="the-unshorn-ram-phase-1"
-        phase below=650 doctrine="the-unshorn-ram-phase-2" adds=2
-        phase below=300 doctrine="the-unshorn-ram-phase-3"
+        phase below=1000 doctrine="the-unshorn-ram-phase-1" {
+        }
+        phase below=650 doctrine="the-unshorn-ram-phase-2" {
+            reinforcement species="hill-ram" count=2
+        }
+        phase below=300 doctrine="the-unshorn-ram-phase-3" {
+        }
         pattern "Fleeced" tag="fleeced"
         pattern "The Clip" tag="the-clip"
         pattern "Shorn" tag="shorn"

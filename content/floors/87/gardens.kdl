@@ -2,14 +2,14 @@ pack "world"
 
 plot "Lampmouth Guano Boxes" {
     location "Lampmouth"
-    rent 0
+    commons #true
     area 3
     soil "loam"
 }
 
 plot "Lampmouth Window Figs" {
     location "Lampmouth"
-    rent 0
+    commons #true
     area 1
     soil "stony"
 }

@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 67 gained are made, and the
+// How the shelf tools and plain gear that floor 67 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "bast-ash-dressing" {
@@ -14,7 +14,6 @@ recipe "bast-ash-dressing" {
     ingredient-of "spice" 1
     fuel "fibre" 6
     fuel "hide" 2
-    in-book "Floss and Gum"
 }
 
 recipe "fig-steep" {
@@ -27,7 +26,6 @@ recipe "fig-steep" {
     ingredient-of "fruit" 1
     ingredient-of "greens" 1
     fuel "bone" 2
-    in-book "Fig and Laurel"
 }
 
 recipe "galangal-draught" {
@@ -40,7 +38,6 @@ recipe "galangal-draught" {
     ingredient-of "spice" 1
     ingredient-of "fruit" 1
     fuel "bone" 1
-    in-book "Fig and Laurel"
 }
 
 recipe "laurel-steam-cup" {
@@ -53,7 +50,6 @@ recipe "laurel-steam-cup" {
     ingredient-of "spice" 1
     ingredient-of "greens" 1
     fuel "bone" 1
-    in-book "Fig and Laurel"
 }
 
 recipe "oven-smoke-jar" {
@@ -65,7 +61,6 @@ recipe "oven-smoke-jar" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
-    in-book "Fig and Laurel"
 }
 
 recipe "bast-throw-net" {
@@ -76,139 +71,5 @@ recipe "bast-throw-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
-    in-book "Floss and Gum"
-}
-
-recipe "make-iron-shod-tally-staff" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Iron-Shod Tally Staff" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Teak Offcuts"
-}
-
-recipe "make-bast-flail" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Bast Flail" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Hook and Hinge"
-}
-
-recipe "make-pickers-hook" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Picker's Hook" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Hook and Hinge"
-}
-
-recipe "make-sawyers-maul" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Sawyer's Maul" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Teak Offcuts"
-}
-
-recipe "make-hall-sword" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Hall Sword" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Hook and Hinge"
-}
-
-recipe "make-pig-keepers-goad" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Pig-Keeper's Goad" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Teak Offcuts"
-}
-
-recipe "make-bast-quilted-sleeves" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Bast-Quilted Sleeves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Floss and Gum"
-}
-
-recipe "make-root-tea-pigskin-leggings" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Root-Tea Pigskin Leggings" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Floss and Gum"
-}
-
-pages "Fig and Laurel" {
-    teaches "fig-steep"
-    teaches "galangal-draught"
-    teaches "laurel-steam-cup"
-    teaches "oven-smoke-jar"
-}
-
-pages "Floss and Gum" {
-    teaches "bast-ash-dressing"
-    teaches "bast-throw-net"
-    teaches "make-bast-quilted-sleeves"
-    teaches "make-root-tea-pigskin-leggings"
-}
-
-pages "Hook and Hinge" {
-    teaches "make-bast-flail"
-    teaches "make-pickers-hook"
-    teaches "make-hall-sword"
-}
-
-pages "Teak Offcuts" {
-    teaches "make-iron-shod-tally-staff"
-    teaches "make-sawyers-maul"
-    teaches "make-pig-keepers-goad"
 }
 

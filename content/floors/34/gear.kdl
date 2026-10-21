@@ -168,11 +168,11 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "roe-stave-bow" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Roe Stave Bow" {
+    equipment "roe-stave-bow" slot="main-hand" integrity=372 encumbrance=6 mirrors-item="Roe Stave Bow" {
         weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
     }
 
-    equipment "cord-cutting-billhook" slot="main-hand" integrity=366 encumbrance=5 tags="able-to-parry" mirrors-item="Cord-Cutting Billhook" {
+    equipment "cord-cutting-billhook" slot="main-hand" integrity=366 encumbrance=5 mirrors-item="Cord-Cutting Billhook" {
         weapon family="billhook" power=30 channel="slash" penetration=140 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
     }
@@ -182,7 +182,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "black-cord-flail" slot="main-hand" integrity=360 encumbrance=9 tags="able-to-parry" mirrors-item="Black Cord Flail" {
+    equipment "black-cord-flail" slot="main-hand" integrity=360 encumbrance=9 mirrors-item="Black Cord Flail" {
         weapon family="flail" power=35 channel="blunt" penetration=200 reach=1 hands=2 block=5
     }
 

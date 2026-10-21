@@ -5,9 +5,9 @@ open sky, on the narrowest floor of the castle. The last floor there is, and a p
 nobody keeps it and nothing stands over it but weather. What a party meets here is three kinds of guard and the one that stood at
 the head of the stair to show visitors in.
 
-This book comes before the floor's content: there is no directory for floor 100 in the tree and `content/pack.kdl` does not list
-it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md); the words, cards
-and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's words, cards and KDL live in `content/floors/100/` and `content/cards/pack-100/`. Runtime `content/pack.kdl` leaves
+floor 100 unlisted. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md);
+this page keeps the design reasons they do not state.
 
 ## The country
 
@@ -312,9 +312,8 @@ this floor nothing tells it.
   is no lamp on 100. The peelings that fall on 99 are the lacquer of the palace's weather side, and the spouts that hang over 99's Roof
   Edge are the ends of the Terrace channels.
 - **Against the card request.** The built prompt asks for one ordinary creature on 100, while this book and the stratum roster name
-  three distinct guards. The cards follow the book. The prompt also asks for three open zones, but the book names two: the Red Hall
-  and the Terrace. The Stair Hall is the separate safe town, and the roofless room is the boss room. The cards follow those book-backed
-  counts.
+  three distinct guards. The cards follow the book. The prompt asks for three country zones: the Stair Hall, the Red Hall and the
+  Terrace. The Stair Hall is the separate safe town, and the roofless room is the boss room. The cards follow those book-backed counts.
 - **Against settlement data.** The country cards mark the Stair Hall as a safe town so the travel graph can use it. Floor 100 has no
   settlement entry, lodging, vendor, tavern or library. The card does not add any of those services.
 - **Against the content model.** Encounter tables place each guard on its named ground but cannot trigger an attack only when a party

@@ -42,11 +42,11 @@ item "Steam Cress Seed" "Seed for the cress grown in troughs beside the Brook at
 item "Bank Mallow Seed" "Seed for the mallow grown in troughs beside the Brook at Park Lodge."
 
 item "Pale-Bill" "A hook on a pole kept in the Tack Room for mending the Pale's rails."
-item "Antler-Hafted Knife" "A sharp knife with an antler handle."
+item "Park Antler Knife" "A sharp knife with a handle of shed antler from the park."
 item "Hay-Fork" "A fork for turning hay in the empty racks."
 item "Keeper's Staff" "A straight staff carried by a keeper on the rides."
 item "Felt-Lined Hide Coat" "A felt coat lined with hide from deer that died in the park."
-item "Felt Hood" "A hood of thick black felt worn against glare and cold."
+item "Park Felt Hood" "A hood of thick black felt worn against glare and cold."
 item "Felt Gaiters" "Felt gaiters lined with hide and strapped above the boot."
 
 creature "Head Parker" {
@@ -55,7 +55,12 @@ creature "Head Parker" {
     eats "Venison" "Steam Cress"
 }
 
+fodder "Winter Hall Lichen" "Pale lichen clings to the Winter Hall's cold walls, where the stag can reach it."
+fodder "Stair Leaves" "Leaves blown down the stair settle in the Winter Hall and feed the stag."
+fodder "Loft Hay" "Hay stored in the Winter Hall loft, within reach of the stag."
+
 creature "The Unhunted Stag" {
-    says "The stag has stood in Winter Hall through hard winters and has never been hunted. He rushes plainly, then roars in the rut, locks antlers with a fighter who answers and throws him."
-    sign "He has no tell. The first sign is his lowered antlers crossing the hall."
+    says "The stag has stood in Winter Hall through hard winters and has never been hunted. It eats wall lichen, leaves blown down the stair and hay from the loft."
+    sign "Its lowered antlers cross the hall without a feint or warning."
+    eats "Winter Hall Lichen" "Stair Leaves" "Loft Hay"
 }

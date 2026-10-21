@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 28 gained are made, and the
+// How the shelf tools and plain gear that floor 28 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "wolf-hair-dressing" {
@@ -14,7 +14,6 @@ recipe "wolf-hair-dressing" {
     ingredient-of "greens" 1
     fuel "fibre" 5
     fuel "hide" 2
-    in-book "Felt and Horsehide"
 }
 
 recipe "boiled-curd-broth" {
@@ -26,7 +25,6 @@ recipe "boiled-curd-broth" {
     minutes 90
     ingredient-of "dairy" 2
     fuel "wood" 1
-    in-book "Whey and Wolf-Hair"
 }
 
 recipe "sagewort-antidote" {
@@ -39,7 +37,6 @@ recipe "sagewort-antidote" {
     ingredient "Vinegar" 1
     ingredient-of "greens" 2
     fuel "wood" 1
-    in-book "Whey and Wolf-Hair"
 }
 
 recipe "pepper-whey-tonic" {
@@ -52,7 +49,6 @@ recipe "pepper-whey-tonic" {
     ingredient-of "dairy" 1
     ingredient-of "spice" 2
     fuel "wood" 1
-    in-book "Whey and Wolf-Hair"
 }
 
 recipe "sagewort-smudge-pot" {
@@ -65,7 +61,6 @@ recipe "sagewort-smudge-pot" {
     fuel "fibre" 4
     fuel "wood" 1
     part "pot" 1
-    in-book "Whey and Wolf-Hair"
 }
 
 recipe "horsehair-loop-net" {
@@ -76,168 +71,5 @@ recipe "horsehair-loop-net" {
     difficulty 400
     minutes 60
     fuel "fibre" 10
-    in-book "Felt and Horsehide"
-}
-
-recipe "make-iron-shod-loop-pole" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Iron-Shod Loop-Pole" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 520
-    fuel "fibre" 107
-    part "fittings" 1
-    in-book "Under the Tent Frame"
-}
-
-recipe "make-willow-and-horn-bow" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Willow-and-Horn Bow" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 520
-    fuel "fibre" 107
-    part "fittings" 1
-    in-book "Under the Tent Frame"
-}
-
-recipe "make-horn-hilt-knife" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Horn-Hilt Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 520
-    fuel "fibre" 107
-    part "fittings" 1
-    in-book "Under the Tent Frame"
-}
-
-recipe "make-carriers-sabre" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Carrier's Sabre" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 520
-    fuel "fibre" 107
-    part "fittings" 1
-    in-book "Under the Tent Frame"
-}
-
-recipe "make-felting-pole" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Felting Pole" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "The Picket Iron"
-}
-
-recipe "make-picket-pin-maul" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Picket-Pin Maul" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "The Picket Iron"
-}
-
-recipe "make-stint-hatchet" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Stint Hatchet" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "The Picket Iron"
-}
-
-recipe "make-watch-spear" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Watch Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 649
-    fuel "wood" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "The Picket Iron"
-}
-
-recipe "make-plated-felt-sleeves" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Plated Felt Sleeves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Felt and Horsehide"
-}
-
-recipe "make-salt-tanned-leggings" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Salt-Tanned Leggings" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Felt and Horsehide"
-}
-
-pages "Felt and Horsehide" {
-    teaches "wolf-hair-dressing"
-    teaches "horsehair-loop-net"
-    teaches "make-plated-felt-sleeves"
-    teaches "make-salt-tanned-leggings"
-}
-
-pages "The Picket Iron" {
-    teaches "make-felting-pole"
-    teaches "make-picket-pin-maul"
-    teaches "make-stint-hatchet"
-    teaches "make-watch-spear"
-}
-
-pages "Under the Tent Frame" {
-    teaches "make-iron-shod-loop-pole"
-    teaches "make-willow-and-horn-bow"
-    teaches "make-horn-hilt-knife"
-    teaches "make-carriers-sabre"
-}
-
-pages "Whey and Wolf-Hair" {
-    teaches "boiled-curd-broth"
-    teaches "sagewort-antidote"
-    teaches "pepper-whey-tonic"
-    teaches "sagewort-smudge-pot"
 }
 

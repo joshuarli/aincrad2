@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 80 gained are made, and the
+// How the shelf tools and plain gear that floor 80 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "mullet-oil-stock" {
@@ -14,7 +14,6 @@ recipe "mullet-oil-stock" {
     ingredient-of "fish" 2
     ingredient-of "greens" 1
     fuel "bone" 1
-    in-book "Gel and Salt"
 }
 
 recipe "lagoon-salt-eyewash" {
@@ -27,7 +26,6 @@ recipe "lagoon-salt-eyewash" {
     ingredient-of "spice" 1
     ingredient-of "fruit" 1
     fuel "bone" 1
-    in-book "Gel and Salt"
 }
 
 recipe "pad-gel-dressing" {
@@ -40,7 +38,6 @@ recipe "pad-gel-dressing" {
     ingredient-of "greens" 1
     fuel "hide" 4
     fuel "fibre" 3
-    in-book "Quilt and Sole"
 }
 
 recipe "saltbush-purge" {
@@ -53,7 +50,6 @@ recipe "saltbush-purge" {
     ingredient-of "greens" 2
     ingredient-of "fruit" 1
     fuel "bone" 1
-    in-book "Gel and Salt"
 }
 
 recipe "rib-ash-smoke-pot" {
@@ -65,7 +61,6 @@ recipe "rib-ash-smoke-pot" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
-    in-book "Gel and Salt"
 }
 
 recipe "killifish-dip-net" {
@@ -76,121 +71,5 @@ recipe "killifish-dip-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
-    in-book "Quilt and Sole"
-}
-
-recipe "make-glass-flake-scraper" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Glass-Flake Scraper" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Rib and Hoop"
-}
-
-recipe "make-steel-hooked-gaff" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Steel-Hooked Gaff" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Rib and Hoop"
-}
-
-recipe "make-hide-cradle-sling" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Hide Cradle Sling" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Rib and Hoop"
-}
-
-recipe "make-steel-headed-rib-spear" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Steel-Headed Rib Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Rib and Hoop"
-}
-
-recipe "make-cinder-head-mallet" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Cinder-Head Mallet" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Rib and Hoop"
-}
-
-recipe "make-iguana-hide-sleeves" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Iguana-Hide Sleeves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Quilt and Sole"
-}
-
-recipe "make-boot-leather-gaiters" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Boot-Leather Gaiters" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Quilt and Sole"
-}
-
-pages "Gel and Salt" {
-    teaches "mullet-oil-stock"
-    teaches "lagoon-salt-eyewash"
-    teaches "saltbush-purge"
-    teaches "rib-ash-smoke-pot"
-}
-
-pages "Quilt and Sole" {
-    teaches "pad-gel-dressing"
-    teaches "killifish-dip-net"
-    teaches "make-iguana-hide-sleeves"
-    teaches "make-boot-leather-gaiters"
-}
-
-pages "Rib and Hoop" {
-    teaches "make-glass-flake-scraper"
-    teaches "make-steel-hooked-gaff"
-    teaches "make-hide-cradle-sling"
-    teaches "make-steel-headed-rib-spear"
-    teaches "make-cinder-head-mallet"
 }
 

@@ -267,9 +267,13 @@ battle {
     }
 
     boss mirrors-boss="Ouran The Answerer" species="ouran-the-answerer" sentinel="crier" {
-        phase below=1000 doctrine="ouran-the-answerer-phase-1"
-        phase below=650 doctrine="ouran-the-answerer-phase-2"
-        phase below=300 doctrine="ouran-the-answerer-phase-3" adds=2
+        phase below=1000 doctrine="ouran-the-answerer-phase-1" {
+        }
+        phase below=650 doctrine="ouran-the-answerer-phase-2" {
+        }
+        phase below=300 doctrine="ouran-the-answerer-phase-3" {
+            reinforcement species="crier" count=2
+        }
         pattern "The First Answer" tag="the-first-answer"
         pattern "The Second Answer" tag="the-second-answer"
         pattern "The Last Answer" tag="the-last-answer"

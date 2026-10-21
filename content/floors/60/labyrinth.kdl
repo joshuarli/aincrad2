@@ -4,6 +4,101 @@ pack "world"
 // The labyrinth of floor 60 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// The foot of the Boiler Stair, a damp white cave hung with stone drips and open to passages on every side. The false passages have a mat on the floor, orange or green, because mat grows where steam stands still.
+location "The Lower Flue" {
+    kind "labyrinth"
+    safe #false
+    level-min 70
+    level-max 71
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Lower Flue"
+}
+
+// The middle of the tower, a spiral up a stack of narrow flues into which the small play of the Boiler surges with a hiss. A niche deep enough to stand in is cut into the wall at every turn of the true stair, and the rock knocks a count before each surge.
+location "The Refuge Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 70
+    level-max 71
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Refuge Stair"
+}
+
+// The last steps coiling up to the Throat Court from the landing under it, where the drip of the roof runs in runnels across the sinter and the first lime blossom comes down the stair in thin drifts. The air is warm and wet, and the cold of the flight above comes down it in a steady draught.
+location "The Court Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 70
+    level-max 71
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Court Stair"
+}
+
+edge "floor-60-level-1-stair" {
+    from "The Lower Flue"
+    to "The Refuge Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-60-level-2-stair" {
+    from "The Refuge Stair"
+    to "The Court Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-60-level-3-stair" {
+    from "The Court Stair"
+    to "Throat Court"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Lower Flue" {
+    group "Steam Adder" count=1 weight=20
+    group "Steam Adder" count=2 weight=10
+    group "Pool Coil" count=1 weight=25
+    group "Sinter Crab" count=1 weight=12
+    group "Sinter Crab" count=2 weight=8
+    group "Sinter Crab" count=3 weight=4
+    group "Spring Newt" count=1 weight=13
+    group "Spring Newt" count=2 weight=6
+}
+
+encounter-table "The Refuge Stair" {
+    group "Mat Frog" count=1 weight=20
+    group "Mat Frog" count=2 weight=10
+    group "Mud Pot" count=1 weight=16
+    group "Mud Pot" count=2 weight=8
+    group "Basin Snapper" count=1 weight=20
+    group "Steam Adder" count=1 weight=16
+    group "Steam Adder" count=2 weight=8
+}
+
+encounter-table "The Court Stair" {
+    group "Pool Coil" count=1 weight=25
+    group "Sinter Crab" count=1 weight=12
+    group "Sinter Crab" count=2 weight=8
+    group "Sinter Crab" count=3 weight=4
+    group "Mat Frog" count=1 weight=16
+    group "Mat Frog" count=2 weight=8
+    group "Mud Pot" count=1 weight=16
+    group "Mud Pot" count=2 weight=8
+}
+
 labyrinth "The Lower Flue" {
     entrance "floor-60-labyrinth-door"
     level "The Lower Flue" stair="floor-60-level-1-stair" difficulty=560 barred-by="Sinter Bear" {

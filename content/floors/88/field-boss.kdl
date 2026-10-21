@@ -1,0 +1,200 @@
+// Imported from content cards.
+// The Salt Puma, the field boss of floor 88, whose fall opens the way into its labyrinth. A pony-sized puma white with salt dust, keeping dried kills on the crests of the Heave between the Lip and the Isle. It holds the Main Lane and attacks from above, returning up a ridge before a party can follow.
+
+world {
+    pattern "From Above" {
+    }
+
+    pattern "Round the Ridge" {
+    }
+
+    pattern "The Wall at the Back" {
+    }
+
+    boss "The Salt Puma" {
+        location "The Salt Fields"
+        sentinel "Salt Cat"
+        reward "Salt Puma's Haunch Sinew"
+        recommended-power 15040
+        xp 146809400
+        col 2071450
+        raid-min-level 94
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="From Above" hp=2577
+        phase 2 below-hp=450 pattern="Round the Ridge" hp=2109
+    }
+}
+
+battle {
+    cue "salt-puma-dust-trickle"
+    cue "salt-puma-haunches-coil"
+    cue "salt-puma-turns-on-ridge"
+    cue "salt-puma-crosses-the-line"
+    cue "salt-puma-head-lowers"
+    cue "salt-puma-salt-slides"
+    cue "salt-puma-wall-shadow"
+
+    // The puma drops from the ridge crest onto a fighter on the crust.
+    ability "salt-puma-ridge-drop" tags="melee heavy blunt natural from-above" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=40
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=90
+            }
+        }
+        telegraph at=0 cue="salt-puma-dust-trickle" specificity=2
+        telegraph at=18 cue="salt-puma-haunches-coil" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+        aimable
+    }
+
+    // A low claw sweep across the line of fighters as the puma circles the ridge.
+    ability "salt-puma-haunch-sweep" tags="melee skill edged area natural from-above round-the-ridge" {
+        intent "damage" "area"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=11
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1600 accuracy=2 channel="slash"
+        telegraph at=0 cue="salt-puma-turns-on-ridge" specificity=1
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    // The puma rushes across the Main Lane, scattering whoever stands in the gap.
+    ability "salt-puma-line-ambush" tags="melee area blunt natural round-the-ridge" {
+        intent "damage" "area"
+        phases startup=20 resolve=2 recovery=32
+        cost stamina=13
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="salt-puma-crosses-the-line" specificity=1
+        telegraph at=13 cue="salt-puma-head-lowers" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The puma bounds back up the ridge face and strikes at the last fighter still on the lane.
+    ability "salt-puma-ridge-return" tags="melee skill edged natural round-the-ridge" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=3 channel="slash"
+        telegraph at=0 cue="salt-puma-salt-slides" specificity=1
+        interrupt by="stagger"
+        cooldown 140
+        aimable
+    }
+
+    // The false story says the wall blocks a cat from coming at a party's back; this blow comes over the top of the ridge instead.
+    ability "salt-puma-false-wall-pass" tags="melee heavy blunt natural the-wall-at-the-back" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=40
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=90
+            }
+        }
+        telegraph at=0 cue="salt-puma-dust-trickle" specificity=2
+        telegraph at=18 cue="salt-puma-wall-shadow" specificity=3
+        cooldown 380
+        aimable
+    }
+
+    equipment "salt-puma-claws" slot="jaws" natural=#true {
+        weapon family="cat-claws" power=6 channel="slash" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "salt-puma-ridge-drop"
+        grants "salt-puma-haunch-sweep"
+        grants "salt-puma-line-ambush"
+        grants "salt-puma-ridge-return"
+        grants "salt-puma-false-wall-pass"
+    }
+
+    equipment "salt-puma-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // Salt dust trickles down a face in still air just before she drops; break a hind leg to keep her from bounding back up the ridge.
+    species "salt-puma" body="quadruped" doctrine="stalk" bulk=3200 tags="cat quadruped boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 15
+        attribute "endurance" 19
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1038
+        scale "blood" 778
+        scale "shock" 519
+        scale "poise" 519
+        natural "salt-puma-claws"
+        natural "salt-puma-hide"
+        ability "advance"
+    }
+
+    // Lies on a ridge crest above the party, drops onto one fighter, and climbs back by the ridge face.
+    doctrine "salt-puma-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="salt-puma-ridge-drop" target="highest(threat)"
+        rule do="salt-puma-haunch-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Circles along the ridges and returns for whoever is last on the Main Lane.
+    doctrine "salt-puma-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="salt-puma-ridge-return" target="highest(threat)"
+        rule do="salt-puma-haunch-sweep"
+        rule do="salt-puma-line-ambush"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Salt Puma" species="salt-puma" sentinel="salt-cat" {
+        phase below=1000 doctrine="salt-puma-phase-1" {
+        }
+        phase below=450 doctrine="salt-puma-phase-2" {
+        }
+        pattern "From Above" tag="from-above"
+        pattern "Round the Ridge" tag="round-the-ridge"
+        pattern "The Wall at the Back" tag="the-wall-at-the-back"
+        drop part="left-hindleg" item="Salt Puma's Haunch Sinew"
+    }
+}
+
+text {
+    term "cue" "salt-puma-dust-trickle" "salt dust trickling down a ridge face in still air"
+    term "cue" "salt-puma-haunches-coil" "the puma's haunches coiling at the crest"
+    term "cue" "salt-puma-turns-on-ridge" "the puma turning along the ridge line"
+    term "cue" "salt-puma-crosses-the-line" "the puma cutting across the Main Lane"
+    term "cue" "salt-puma-head-lowers" "its head lowering toward the line"
+    term "cue" "salt-puma-salt-slides" "salt sliding down the face behind the puma"
+    term "cue" "salt-puma-wall-shadow" "the puma's shadow crossing the wall behind the raid"
+    term "ability" "salt-puma-ridge-drop" "the ridge drop"
+    term "ability" "salt-puma-haunch-sweep" "the haunch sweep"
+    term "ability" "salt-puma-line-ambush" "the line ambush"
+    term "ability" "salt-puma-ridge-return" "the ridge return"
+    term "ability" "salt-puma-false-wall-pass" "the wall pass"
+    term "equipment" "salt-puma-claws" "salt-dusted claws"
+    term "species" "salt-puma" "the salt puma" plural="salt pumas"
+}

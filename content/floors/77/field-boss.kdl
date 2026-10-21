@@ -178,8 +178,11 @@ battle {
     }
 
     boss mirrors-boss="The Well Mother" species="the-well-mother" sentinel="dry-coil" {
-        phase below=1000 doctrine="the-well-mother-phase-1"
-        phase below=450 doctrine="the-well-mother-phase-2" adds=2
+        phase below=1000 doctrine="the-well-mother-phase-1" {
+        }
+        phase below=450 doctrine="the-well-mother-phase-2" {
+            reinforcement species="dry-coil" count=2
+        }
         pattern "On the Ledge" tag="on-the-ledge"
         pattern "Off the Ledge" tag="off-the-ledge"
         pattern "The Drinking Scorpion" tag="the-drinking-scorpion"

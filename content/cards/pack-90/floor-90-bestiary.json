@@ -61,7 +61,7 @@
       "breakable": [
         {
           "part": "body",
-          "drop": null,
+          "drop": "crest-glider-s-wing-rib",
           "disables": []
         }
       ],
@@ -145,7 +145,7 @@
       "breakable": [
         {
           "part": "snout",
-          "drop": null,
+          "drop": "ridge-burrower-s-mouth-plate",
           "disables": []
         }
       ],
@@ -228,7 +228,7 @@
       "breakable": [
         {
           "part": "abdomen",
-          "drop": null,
+          "drop": "pellet-beetle-s-hind-spur",
           "disables": []
         }
       ],

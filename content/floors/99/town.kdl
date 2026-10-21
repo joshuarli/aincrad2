@@ -21,6 +21,16 @@ location "The Mew Loft" {
     tavern-session 360 1380
 }
 
+location "The Perch Rail" {
+    kind "field"
+    safe #true
+    level-min 99
+    level-max 99
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
 edge "floor-99-stair" {
     from "The Long Hundred"
     to "The Mew Loft"

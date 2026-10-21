@@ -181,8 +181,11 @@ battle {
     }
 
     boss mirrors-boss="The Wall Rider" species="the-wall-rider" sentinel="wall-raven" {
-        phase below=1000 doctrine="the-wall-rider-phase-1" adds=1
-        phase below=450 doctrine="the-wall-rider-phase-2"
+        phase below=1000 doctrine="the-wall-rider-phase-1" {
+            reinforcement species="wall-raven" count=1
+        }
+        phase below=450 doctrine="the-wall-rider-phase-2" {
+        }
         pattern "The Canter" tag="the-canter"
         pattern "On Foot" tag="on-foot"
         pattern "The Corner Window" tag="the-corner-window"

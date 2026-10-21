@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// What the shops of floor 15 sell of the weapons, armor, remedies and field tools the cards bring.
+// What the shops of floor 15 sell of the weapons, armor, remedies and tools the cards bring.
 
 shelf "jessops-green-apothecary" {
     stock "Copper Posset" price=9120

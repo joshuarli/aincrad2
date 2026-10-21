@@ -1,6 +1,4 @@
 // Imported from content cards.
-// The shelf of floor 42: its remedies and its field tools, each one thing in the
-// world and one thing in a fight.
 
 world {
     item "Paperbark Bandage" {
@@ -72,7 +70,6 @@ world {
     }
 
 }
-
 battle {
     item "paperbark-bandage" ability="bind-wound" mirrors-item="Paperbark Bandage"
     item "purslane-broth" ability="drink-slow-draught" mirrors-item="Purslane Broth"

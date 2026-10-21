@@ -121,7 +121,7 @@
         "struck",
         "came down on"
       ],
-      "description": "the halberd blade turned toward the nearer side of the sill."
+      "description": "the halberd's weighted head falling on the first body over the sill."
     },
     {
       "card": "move",
@@ -166,9 +166,7 @@
       "plural": "Stair Guards",
       "floor": 100,
       "zones": [
-        "the-parting-flight",
-        "the-wall-stairs",
-        "the-lit-flight"
+        "ruby-stair"
       ],
       "level": 100,
       "role": "guardian",
@@ -509,7 +507,7 @@
         "struck",
         "came down on"
       ],
-      "description": "the white staff pointing down the stair."
+      "description": "the long holly staff driving straight down the stair at its first climber."
     },
     {
       "card": "move",
@@ -545,7 +543,7 @@
         "struck",
         "came down on"
       ],
-      "description": "the white staff sweeping across the stair."
+      "description": "the iron-shod staff cutting across the uppermost tread in one wide arc."
     },
     {
       "card": "move",
@@ -922,7 +920,7 @@
         ]
       },
       "reward": "the-usher-s-iron-staff-shoe",
-      "recommended_party": 3,
+      "recommended_party": 18,
       "recommended_level": 101
     },
     {

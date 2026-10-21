@@ -1,0 +1,83 @@
+pack "world"
+
+// Imported from content cards.
+
+// The clean crust between the Salt Lip and the Heave, split into pale plates whose seams ring under a cutter's bar. Stakes mark the lanes through the glare; leave one and the Soft may give way to brine, while the high sun erases the shadows that show a Salt Cat on the ridge.
+location "The Salt Fields" {
+    kind "field"
+    safe #false
+    level-min 94
+    level-max 95
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Salt Fields"
+}
+
+// Pale pitted rock rises from the crust, ringed at its foot by the Fringe's salt grass and peat. The Wool Camp's pens stand on the north side; the vicuñas graze nearby, and the stair in the rock's fault climbs through the Hollows and the Rime Gallery to the Open Stair.
+location "The Isle" {
+    kind "field"
+    safe #false
+    level-min 94
+    level-max 95
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Isle"
+}
+
+// A narrow ledge above the Open Stair, under the roof and open to the drop on one side. The Lip Condor stands where the last flight meets the rock, wings mantled over the steps.
+location "The Lip Condor's Ledge" {
+    kind "boss"
+    safe #false
+    level-min 95
+    level-max 95
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-88-route-0" {
+    from "Lipside"
+    to "The Salt Fields"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-88-route-1" {
+    from "The Isle"
+    to "The Salt Fields"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-88-route-2" {
+    from "Lipside"
+    to "The Isle"
+    minutes 90
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-88-labyrinth-door" {
+    from "The Hollows"
+    to "The Isle"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Salt Fields" {
+    group "Salt Cat" count=1 weight=60
+    group "Vicuña Stud" count=1 weight=40
+}
+
+encounter-table "The Isle" {
+    group "Vicuña Stud" count=1 weight=55
+    group "Salt Cat" count=1 weight=45
+}

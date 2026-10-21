@@ -12,20 +12,14 @@ place "The Stair Pool" "Under the Stair Basin's outflow, a slab catches the one 
 place "The Sealed End" "Past the last chimney in the ice-house vault, the oldest blocks stand against a brick wall and a passage closed by a bricked arch. The Melt Pipe can be heard there in the dark."
 place "The Ice Pond" "The Ice Pond lies beyond the Ice Yard quay under the Armoury's shadow. Its water comes from the drain above and its ice is cut once it rings low beneath the mallet."
 place "The Spill" "The Spill is a stone cistern beside the Burnishing Shed, where the Great Trough's overflow comes out beneath the Quench Yard wall."
-place "The Melt Pipe" "The lead Melt Pipe takes the ice-house melt and the Spill overflow down to the glasshouse cisterns on the floor below. Its inspection shaft opens over the Sump."
 place "The Sump" "Under the Roof, the vault floor falls to a sump where the melt and the trough overflow meet before entering the lead pipe."
-place "The Great Court" "The bare, rimed square is ringed by the Rack Walk. The Quench Yard stands walled in its middle, and the flue of the Forge shows over the yard wall."
-place "The Rack Hall" "The closed north range of the court holds the household's best arms and every coat of mail. The Mail Hounds keep its door."
-place "The Quench Yard" "A walled yard behind the Forge Gate, closed since the Shed kept its Tally Post. The Great Trough and the dragon's flue stand within it."
-place "The Forge" "A black-brick barn with a hearth as wide as the building, never lit by coal. The armourers' fire was the Quench Wyvern, led from the hearth to the Great Trough."
-place "The Roof" "The thatched turf mound covers the long brick vault. Short chimneys breathe cold across it, and white marble sweepings settle along the thatch."
-place "The Straw Plot" "A walled patch behind the Rack Hall where rye was raised for straw and never cut for grain. It has gone to seed and comes back by itself."
-place "The Walk Gable" "The gable end of the Rack Walk carries the wild pea. A small tree with long hanging pods grows within a stride of it."
 
 item "Mound Yew" "A limb at a time is taken from the old yews on the Roof's north face. This red wood makes a grip or haft; the seed within its sweet aril is poisonous."
 item "Rye Flatbread" "Garth Rye is ground and baked on the Whetting Room's stove plate into a flat bread blistered on one side."
 item "Hare in Plum Cordial" "Hare stewed in the plum cordial carried up from the Still-Room, with rye from the Straw Plot."
 item "Pigeon Pie with Apple Cheese" "Walk Pigeon is baked into a rye crust with apple cheese carried up from Byre End."
+item "Garth Rye Seed" "Seed for the self-sown rye that grows in the Straw Plot and the court's cracks."
+item "Shed Kale Sets" "Hardy kale starts planted in tubs at the Burnishing Shed door."
 item "Tench in Rye Crust" "Cutting Tench baked in a crust of ground Garth Rye."
 item "Fried Cutting Roach" "The small Cutting Roach fried after it is lifted through a hole in the pond ice."
 item "Boiled Walk Pea" "The small green pod of the wild pea on the Rack Walk's gable, boiled until tender."
@@ -53,7 +47,6 @@ item "Straw Bear's Ice Plate" "A plate of pond ice that holds its shape after th
 item "Quench Wyvern's Steel-Blue Plume" "The crest plume of the Quench Wyvern, blue from the trough and tempered by a hundred winters."
 
 fodder "Butt Turf" "Short sweet grass on the Butts' banks, whitened by the sculptors' marble sweepings and grazed by the hares."
-fodder "Garth Rye" "Self-sown rye of the walled Straw Plot, cut for its stalk and left to seed again."
 fodder "Pond Rush" "The rushes along the far bank of the pond, where the goldfish take cover in the overflow."
 fodder "Vault Moss" "Pale moss on the ice-house wall where the melt runs, eaten by the blind shrimp."
 fodder "Trough Green" "A green film on the Great Trough's stones and the rim of the open Stair Pool."
@@ -61,6 +54,8 @@ fodder "Mound Yew Aril" "The sweet red flesh around the yew seed, eaten whole by
 fodder "Garth Vole" "The small vole of the Straw Plot, eating rye seed and the roots under the turf."
 fodder "Pond Midge" "The midge that breeds in the pond silt and in the Spill. Its larvae feed the fish."
 fodder "Vault Shrimp" "Blind white shrimp in the sump, feeding on the vault moss and loose straw."
+fodder "Butt Hare" "Hares graze the short turf of the Butts and drink at the Stair Pool."
+fodder "Walk Pigeon" "Grey pigeons roost in the Rack Walk and feed on rye, peas and yew arils."
 
 creature "Mail Hound" {
     says "A deerhound-sized dog in mail that fits from its ears to its hocks and has grown into its coat. Edged blows glance from the rings; when it lunges, the coat opens under its throat for a count. Two hold the Rack Hall door in step, one closing across its mate's gap."
@@ -71,31 +66,4 @@ creature "Rack Kobold" {
     says "A small kobold in a leather apron, with a long hooked pole. It knocks a weapon from a fighter's hand and racks it in the nearest slot cut for its kind; where no rack is near, it keeps the weapon at its feet."
     sign "A hooked pole moving between the racks, then a blade missing from the fighter's hand."
     eats "Garth Vole" "Walk Pigeon"
-}
-creature "The Straw Bear" {
-    says "A bear slept among the ice-house straw until its coat was thick with stalks. It bars the Yard Door, then goes down to the pond and returns in a heavier coat of ice. A thin skein drifting off the heap is the first tell."
-    sign "A heap of straw that shifts against the Yard Door before it stands up."
-    eats "Garth Vole" "Butt Bramble" "Cutting Tench"
-}
-creature "The Quench Wyvern" {
-    says "A barn-sized wyvern burnished by the armourers' stones, kept in the Forge and quenched in the Great Trough. It passes low over the yard while hot, dives into the trough, then fights in its finished scale."
-    sign "A wing dipping toward the Great Trough."
-    eats "Butt Hare" "Walk Pigeon" "Trough Carp"
-}
-
-item "Butt Turf" "Short sweet grass on the earth banks, grazed by hares and whitened by the sculptors' marble sweepings."
-item "Pond Rush" "Rushes along the far bank of the Ice Pond, where the Cutting Roach shoals."
-item "Vault Moss" "Pale moss on the ice-house wall where the melt runs, eaten by the blind white shrimp."
-item "Trough Green" "A green film on the Great Trough's stones and the rim of the open Stair Pool."
-item "Mound Yew Aril" "Sweet red flesh around the yew seed, eaten whole by the Walk Pigeon; the seed kills."
-
-creature "Butt Hare" {
-    says "The hare from the earth banks grazes the Butts and comes to drink at the open Stair Pool."
-    sign "Hare scrapes in the short turf and fresh tracks at the pool's green rim."
-    eats "Butt Turf" "Walk Pea" "Butt Bramble"
-}
-creature "Walk Pigeon" {
-    says "The grey pigeon roosts in the Rack Walk's roof timbers. It eats rye, Walk Pea and the red flesh around Mound Yew seed, then passes the seed."
-    sign "Grey feathers and yew seeds beneath the arcade's roof beams."
-    eats "Garth Rye" "Walk Pea" "Mound Yew Aril"
 }

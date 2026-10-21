@@ -180,8 +180,11 @@ battle {
     }
 
     boss mirrors-boss="Roof Serpent" species="roof-serpent" sentinel="ropewalk-rat" {
-        phase below=1000 doctrine="roof-serpent-phase-1" adds=2
-        phase below=450 doctrine="roof-serpent-phase-2"
+        phase below=1000 doctrine="roof-serpent-phase-1" {
+            reinforcement species="ropewalk-rat" count=2
+        }
+        phase below=450 doctrine="roof-serpent-phase-2" {
+        }
         pattern "The Held Coil" tag="the-held-coil"
         pattern "The Foot of the Post" tag="the-foot-of-the-post"
         pattern "The Coiled Spring" tag="the-coiled-spring"

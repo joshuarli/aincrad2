@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 56 gained are made, and the
+// How the shelf tools and plain gear that floor 56 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "tallow-wool-dressing" {
@@ -14,7 +14,6 @@ recipe "tallow-wool-dressing" {
     ingredient-of "spice" 1
     fuel "fibre" 6
     fuel "hide" 2
-    in-book "Felt, Fleece and Quilt"
 }
 
 recipe "lichen-jelly-draught" {
@@ -27,7 +26,6 @@ recipe "lichen-jelly-draught" {
     ingredient-of "greens" 1
     ingredient-of "dairy" 1
     fuel "bone" 2
-    in-book "Lichen and Sap"
 }
 
 recipe "mint-and-sap-antidote" {
@@ -40,7 +38,6 @@ recipe "mint-and-sap-antidote" {
     ingredient-of "greens" 1
     ingredient-of "sweet" 1
     fuel "bone" 1
-    in-book "Lichen and Sap"
 }
 
 recipe "birch-sap-tonic" {
@@ -53,7 +50,6 @@ recipe "birch-sap-tonic" {
     ingredient-of "sweet" 1
     ingredient-of "greens" 1
     fuel "bone" 1
-    in-book "Lichen and Sap"
 }
 
 recipe "damp-lichen-smoke-jar" {
@@ -65,7 +61,6 @@ recipe "damp-lichen-smoke-jar" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
-    in-book "Lichen and Sap"
 }
 
 recipe "wool-cord-throw-net" {
@@ -76,151 +71,5 @@ recipe "wool-cord-throw-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
-    in-book "Felt, Fleece and Quilt"
-}
-
-recipe "make-iron-shod-prod" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Iron-Shod Prod" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Birch Pole and Peg"
-}
-
-recipe "make-crook-spear" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Crook-Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Birch Pole and Peg"
-}
-
-recipe "make-shearing-knife" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Shearing Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 320
-    fuel "bone" 214
-    part "grip" 1
-    in-book "Birch Pole and Peg"
-}
-
-recipe "make-shepherds-sling" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Shepherd's Sling" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 320
-    fuel "bone" 214
-    part "grip" 1
-    in-book "Birch Pole and Peg"
-}
-
-recipe "make-turf-cutters-axe" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Turf-Cutter's Axe" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Birch Pole and Peg"
-}
-
-recipe "make-bramble-cutters-hook" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Bramble-Cutter's Hook" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 320
-    fuel "bone" 214
-    part "grip" 1
-    in-book "Birch Pole and Peg"
-}
-
-recipe "make-slab-hammer" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Slab Hammer" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Birch Pole and Peg"
-}
-
-recipe "make-moss-quilted-sleeves" {
-    craft "tailoring"
-    station "loom"
-    tier "common"
-    makes "Moss-Quilted Sleeves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Felt, Fleece and Quilt"
-}
-
-recipe "make-sheepskin-gaiters" {
-    craft "tailoring"
-    station "loom"
-    tier "common"
-    makes "Sheepskin Gaiters" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Felt, Fleece and Quilt"
-}
-
-pages "Birch Pole and Peg" {
-    teaches "make-iron-shod-prod"
-    teaches "make-crook-spear"
-    teaches "make-shearing-knife"
-    teaches "make-shepherds-sling"
-    teaches "make-turf-cutters-axe"
-    teaches "make-bramble-cutters-hook"
-    teaches "make-slab-hammer"
-}
-
-pages "Felt, Fleece and Quilt" {
-    teaches "tallow-wool-dressing"
-    teaches "wool-cord-throw-net"
-    teaches "make-moss-quilted-sleeves"
-    teaches "make-sheepskin-gaiters"
-}
-
-pages "Lichen and Sap" {
-    teaches "lichen-jelly-draught"
-    teaches "mint-and-sap-antidote"
-    teaches "birch-sap-tonic"
-    teaches "damp-lichen-smoke-jar"
 }
 

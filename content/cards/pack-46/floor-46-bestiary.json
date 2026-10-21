@@ -239,7 +239,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "cutter-major-s-head-plate",
           "disables": []
         }
       ],
@@ -958,7 +958,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "nuptial-queen-s-wing",
           "disables": []
         }
       ],

@@ -132,7 +132,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "taro-spade" slot="main-hand" integrity=376 encumbrance=6 tags="able-to-parry" mirrors-item="Taro Spade" {
+    equipment "taro-spade" slot="main-hand" integrity=376 encumbrance=6 mirrors-item="Taro Spade" {
         weapon family="billhook" power=30 channel="slash" penetration=170 reach=0 hands=1 block=4
     }
 

@@ -60,7 +60,7 @@
       "breakable": [
         {
           "part": "horns",
-          "drop": null,
+          "drop": "hill-ram-s-horn-tip",
           "disables": []
         }
       ],
@@ -410,7 +410,7 @@
       "breakable": [
         {
           "part": "hindlegs",
-          "drop": null,
+          "drop": "hill-bullock-s-hock-hide",
           "disables": []
         }
       ],
@@ -498,7 +498,7 @@
       "breakable": [
         {
           "part": "left-hindleg",
-          "drop": null,
+          "drop": "burrow-buck-s-thumping-foot",
           "disables": []
         }
       ],

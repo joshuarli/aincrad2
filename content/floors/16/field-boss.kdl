@@ -178,8 +178,11 @@ battle {
     }
 
     boss mirrors-boss="The Rat Year" species="the-rat-year" sentinel="granary-rat" {
-        phase below=1000 doctrine="the-rat-year-phase-1"
-        phase below=450 doctrine="the-rat-year-phase-2" adds=1 per=4
+        phase below=1000 doctrine="the-rat-year-phase-1" {
+        }
+        phase below=450 doctrine="the-rat-year-phase-2" {
+            reinforcement species="granary-rat" count=1 per=4
+        }
         pattern "The Flood" tag="the-flood"
         pattern "The Climb" tag="the-climb"
         pattern "The King at the Centre" tag="the-king-at-the-centre"

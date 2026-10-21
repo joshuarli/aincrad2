@@ -4,6 +4,93 @@ pack "world"
 // The labyrinth of floor 78 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// The lowest basin of the Basin Tower, a ring of black water under a green wall with a walk round its lip, entered from the courtyard of the Door Grove. Every bay of the wall streaks green below its slats, one drip to a slat, except one bay that sweats in separate beads like a cold jug.
+location "The Foot Basin" {
+    kind "labyrinth"
+    safe #false
+    level-min 89
+    level-max 90
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Foot Basin"
+}
+
+// The second basin, a ring of still water with a walk round its lip, reached by the stair from the Foot Basin, where mist beads on the slats of the shutters and runs down into the water of its level. A feather as long as a forearm lies at the foot of the flight that goes on.
+location "The Middle Basin" {
+    kind "labyrinth"
+    safe #false
+    level-min 89
+    level-max 90
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Middle Basin"
+}
+
+// The landing above the Middle Basin where the flight turns, in the middle of the tower's hollow, which returns every sound: a shout comes back as three and a boom comes back as a wall. Dust lies on the stone and a bird the size of a goose stands in the dark with a feather as long as a forearm at its feet.
+location "The Feather Landing" {
+    kind "labyrinth"
+    safe #false
+    level-min 89
+    level-max 90
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Feather Landing"
+}
+
+edge "floor-78-level-1-stair" {
+    from "The Foot Basin"
+    to "The Middle Basin"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-78-level-2-stair" {
+    from "The Middle Basin"
+    to "The Feather Landing"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-78-level-3-stair" {
+    from "The Feather Landing"
+    to "The Crown Basin"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Foot Basin" {
+    group "Fog Gecko" count=1 weight=26
+    group "Fog Gecko" count=2 weight=13
+    group "Litter Skink" count=3 weight=20
+    group "Litter Skink" count=4 weight=10
+    group "Tear Beetle" count=1 weight=20
+    group "Tear Beetle" count=2 weight=10
+}
+
+encounter-table "The Middle Basin" {
+    group "Fog Gecko" count=1 weight=23
+    group "Fog Gecko" count=2 weight=11
+    group "Cut Scorpion" count=1 weight=35
+    group "Litter Skink" count=3 weight=20
+    group "Litter Skink" count=4 weight=10
+}
+
+encounter-table "The Feather Landing" {
+    group "Stair Boomer" count=1 weight=45
+    group "Fog Gecko" count=1 weight=20
+    group "Fog Gecko" count=2 weight=10
+    group "Gap Hawk" count=1 weight=25
+}
+
 labyrinth "The Foot Basin" {
     entrance "floor-78-labyrinth-door"
     level "The Foot Basin" stair="floor-78-level-1-stair" difficulty=540 barred-by="Red Billy" {

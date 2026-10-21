@@ -75,7 +75,6 @@ vendor "claypit-apothecary" {
 vendor "claypit-general" {
     location "Claypit"
     smith #false
-    stock "Felt Veil" price=174000
 }
 
 vista "The Wash at the Weep" {

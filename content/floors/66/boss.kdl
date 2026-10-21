@@ -274,9 +274,13 @@ battle {
     }
 
     boss mirrors-boss="The Castellan" species="the-castellan" sentinel="banner-bat" {
-        phase below=1000 doctrine="the-castellan-phase-1"
-        phase below=650 doctrine="the-castellan-phase-2"
-        phase below=300 doctrine="the-castellan-phase-3" adds=2
+        phase below=1000 doctrine="the-castellan-phase-1" {
+        }
+        phase below=650 doctrine="the-castellan-phase-2" {
+        }
+        phase below=300 doctrine="the-castellan-phase-3" {
+            reinforcement species="banner-bat" count=2
+        }
         pattern "Staff" tag="staff"
         pattern "Halberd" tag="halberd"
         pattern "Unbuckled" tag="unbuckled"

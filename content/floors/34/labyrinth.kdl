@@ -4,6 +4,91 @@ pack "world"
 // The labyrinth of floor 34 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// A spiral of shelf-fungus brackets round the inside of the shaft of the Bole, the steps hard as horn and slick with the spray of the Rain Curtain, with two ways at each landing: a gallery into the wall that ends in a Shelf Conk with a green rot-glow low along it that looks like a lamp, and the turn that goes on.
+location "Bracket Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 38
+    level-max 39
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Bracket Stair"
+}
+
+// A ring of eleven round chambers in the wall of the Bole, each the size of a room, with a ledge round the wall gnawed by the borers and a round hole in the roof, and the hum of bats in the walls that never quite stops.
+location "Wall Rooms" {
+    kind "labyrinth"
+    safe #false
+    level-min 38
+    level-max 39
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Wall Rooms"
+}
+
+// Rooms floored with a white mat over which the black cords run, thick and polished, with a clean-floored chamber or two between them, from which the stair goes up through the thickness of the wall to the top room of the Bole.
+location "Cord Rooms" {
+    kind "labyrinth"
+    safe #false
+    level-min 38
+    level-max 39
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Cord Rooms"
+}
+
+edge "floor-34-level-1-stair" {
+    from "Bracket Stair"
+    to "Wall Rooms"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-34-level-2-stair" {
+    from "Wall Rooms"
+    to "Cord Rooms"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-34-level-3-stair" {
+    from "Cord Rooms"
+    to "The Mat"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Bracket Stair" {
+    group "Shelf Conk" count=1 weight=35
+    group "Glowrot" count=1 weight=23
+    group "Glowrot" count=2 weight=11
+    group "Log Borer" count=1 weight=30
+}
+
+encounter-table "Wall Rooms" {
+    group "Hollow Bat" count=2 weight=22
+    group "Hollow Bat" count=3 weight=15
+    group "Hollow Bat" count=4 weight=7
+    group "Log Borer" count=1 weight=30
+    group "Glowrot" count=1 weight=16
+    group "Glowrot" count=2 weight=8
+}
+
+encounter-table "Cord Rooms" {
+    group "Black Bootlace" count=1 weight=40
+    group "Cone Ape" count=1 weight=30
+    group "Stair Wolf" count=1 weight=30
+}
+
 labyrinth "Bracket Stair" {
     entrance "floor-34-labyrinth-door"
     level "Bracket Stair" stair="floor-34-level-1-stair" difficulty=540 barred-by="Great Borer" {

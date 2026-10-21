@@ -273,9 +273,13 @@ battle {
     }
 
     boss mirrors-boss="The Drum Tiger" species="the-drum-tiger" sentinel="lords-drummer" {
-        phase below=1000 doctrine="the-drum-tiger-phase-1"
-        phase below=650 doctrine="the-drum-tiger-phase-2" adds=2
-        phase below=300 doctrine="the-drum-tiger-phase-3"
+        phase below=1000 doctrine="the-drum-tiger-phase-1" {
+        }
+        phase below=650 doctrine="the-drum-tiger-phase-2" {
+            reinforcement species="lords-drummer" count=2
+        }
+        phase below=300 doctrine="the-drum-tiger-phase-3" {
+        }
         pattern "Behind" tag="behind"
         pattern "Among the Drums" tag="among-the-drums"
         pattern "Faced" tag="faced"

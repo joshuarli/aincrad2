@@ -254,9 +254,13 @@ battle {
     }
 
     boss mirrors-boss="The Basin Gecko" species="the-basin-gecko" sentinel="fog-gecko" {
-        phase below=1000 doctrine="the-basin-gecko-phase-1"
-        phase below=640 doctrine="the-basin-gecko-phase-2"
-        phase below=300 doctrine="the-basin-gecko-phase-3" adds=2
+        phase below=1000 doctrine="the-basin-gecko-phase-1" {
+        }
+        phase below=640 doctrine="the-basin-gecko-phase-2" {
+        }
+        phase below=300 doctrine="the-basin-gecko-phase-3" {
+            reinforcement species="fog-gecko" count=2
+        }
         pattern "In the Mist" tag="in-the-mist"
         pattern "Mist Running Off" tag="mist-running-off"
         pattern "Mist Drawn" tag="mist-drawn"

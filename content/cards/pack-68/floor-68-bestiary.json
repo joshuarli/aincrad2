@@ -58,7 +58,7 @@
       "breakable": [
         {
           "part": "horns",
-          "drop": null,
+          "drop": "stage-buck-s-scraped-horn",
           "disables": []
         }
       ],
@@ -240,7 +240,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "crag-eagle-s-pinion",
           "disables": []
         },
         {
@@ -334,7 +334,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "cleft-viper-s-fang",
           "disables": []
         }
       ],
@@ -422,7 +422,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "prompter-s-scroll-rod",
           "disables": []
         }
       ],
@@ -506,7 +506,7 @@
       "breakable": [
         {
           "part": "left-arm",
-          "drop": null,
+          "drop": "mask-bearer-s-weeping-mask",
           "disables": []
         }
       ],
@@ -594,7 +594,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "charioteer-s-rein-ring",
           "disables": []
         }
       ],
@@ -683,7 +683,7 @@
       "breakable": [
         {
           "part": "left-leg",
-          "drop": null,
+          "drop": "chorus-dancer-s-sandal",
           "disables": []
         }
       ],

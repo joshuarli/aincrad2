@@ -1,6 +1,4 @@
 // Imported from content cards.
-// The shelf of floor 63: its remedies and its field tools, each one thing in the
-// world and one thing in a fight.
 
 world {
     item "Eel Oil Dressing" {
@@ -72,7 +70,6 @@ world {
     }
 
 }
-
 battle {
     item "eel-oil-dressing" ability="bind-wound" mirrors-item="Eel Oil Dressing"
     item "eel-bone-broth" ability="drink-slow-draught" mirrors-item="Eel Bone Broth"

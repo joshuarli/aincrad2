@@ -1,0 +1,22 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 95 sell of the weapons, armor, remedies and tools the cards bring.
+
+shelf "stove-house-apothecary" {
+    stock "Louvre-Hinge Resin Dressing" price=250000
+    stock "Warm Honey Broth" price=300000
+    stock "Louvre-Hinge Propolis Salve" price=310000
+    stock "Honey Burn Salve" price=340000
+    stock "Hive Smoke Pot" price=300000
+    stock "Veil-Hoop Net" price=320000
+}
+
+shelf "stove-house-smith" {
+    stock "Straw-Bound Vent Pole" price=652020
+    stock "Glazier's Lead Hammer" price=710000
+    stock "Budding Knife" price=652020
+    stock "Beater" price=680000
+    stock "Skep-Straw Smock" price=2147276
+    stock "Straw-Hackled Veil" price=2147276
+}

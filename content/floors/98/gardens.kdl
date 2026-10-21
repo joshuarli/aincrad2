@@ -23,16 +23,30 @@ item "Heap Orach" {
 
 ingredient "Heap Orach" {
     group "greens"
-    from how="garden"
+    from how="forage" id="Dung Yard"
     raw-risk "food-poisoned"
     prepare "boil"
 }
 
+crop "Heap Orach" {
+    seed "Heap Orach Crowns"
+    days 60
+    yield 4
+    season "spring" yield=1000
+    season "summer" yield=1000
+    season "autumn" yield=1000
+    season "winter" yield=800
+    hardy #true
+    thirst 2
+    blight 3
+    stray "Heap Nightshade" chance=300
+}
+
 find "Heap Orach" {
-    location "Receiving Yard"
+    location "Dung Yard"
     hours 6 18
     rule "wakes" amount=180 condition="alert"
-    look-alike "Heap Nightshade" cooked-as="Boiled Heap Orach" difficulty=580 chance=300 harm="poisoning" trained="Heap Orach is mealy and grey-green; Heap Nightshade has the same-shaped grey leaf and grows within a hand of it on every heap."
+    look-alike "Heap Nightshade" outcome="poisonous" difficulty=580 chance=300 harm="poisoning" trained="Heap Orach is mealy and grey-green; Heap Nightshade has the same-shaped grey leaf and grows within a hand of it on every heap."
 }
 
 item "Walk Walnut" {

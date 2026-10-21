@@ -143,11 +143,11 @@ world {
 }
 
 battle {
-    equipment "stem-cutting-billhook" slot="main-hand" integrity=358 encumbrance=4 tags="able-to-parry" mirrors-item="Stem-Cutting Billhook" {
+    equipment "stem-cutting-billhook" slot="main-hand" integrity=358 encumbrance=4 mirrors-item="Stem-Cutting Billhook" {
         weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
     }
 
-    equipment "keepers-hook-pole" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Keeper's Hook-Pole" {
+    equipment "keepers-hook-pole" slot="main-hand" integrity=372 encumbrance=7 mirrors-item="Keeper's Hook-Pole" {
         weapon family="loop-pole" power=32 channel="blunt" penetration=90 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }

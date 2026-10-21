@@ -185,8 +185,11 @@ battle {
     }
 
     boss mirrors-boss="Cinder Tusker" species="cinder-tusker" sentinel="ash-boar" {
-        phase below=1000 doctrine="cinder-tusker-phase-1" adds=2
-        phase below=500 doctrine="cinder-tusker-phase-2"
+        phase below=1000 doctrine="cinder-tusker-phase-1" {
+            reinforcement species="ash-boar" count=2
+        }
+        phase below=500 doctrine="cinder-tusker-phase-2" {
+        }
         pattern "Plated" tag="plated"
         pattern "Cracked" tag="cracked"
         pattern "The Wallow (Cinder Tusker)" tag="the-wallow-cinder-tusker"

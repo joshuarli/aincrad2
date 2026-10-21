@@ -1595,7 +1595,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "hob-s-pearwood-swingle",
           "disables": []
         }
       ],
@@ -1795,7 +1795,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "hob-s-mill-bill",
           "disables": []
         }
       ],

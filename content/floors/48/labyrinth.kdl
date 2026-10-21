@@ -4,6 +4,94 @@ pack "world"
 // The labyrinth of floor 48 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// The vault under the Great Mill, flooded to the ankle, where a horizontal wheel as wide as a threshing floor stands in the tail race with its paddles black with weed. The walls are green to the line of the spray except in one bay, rubbed bare to shoulder height by sacks, and the porters' door is where the green stops.
+location "The Pit" {
+    kind "labyrinth"
+    safe #false
+    level-min 55
+    level-max 56
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Pit"
+}
+
+// Three floors of runner stones and bins, the meal dust a finger deep and even on every one, except on one where a rope's end hangs a hand above the boards and has swept a clean arc through it. The centre of the arc is the hoist trap, and the stair is under its lid.
+location "The Stone Floors" {
+    kind "labyrinth"
+    safe #false
+    level-min 55
+    level-max 56
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Stone Floors"
+}
+
+// A ramp of broad shallow tiers, each deep enough for two paces, made for hauling sacks on a sledge, with the walls run brown from the roof's seep and a mist in them that drifts up the stairs. On the edge of the tiers stand twigs, and the mist leans one way.
+location "The Lofts" {
+    kind "labyrinth"
+    safe #false
+    level-min 55
+    level-max 56
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Lofts"
+}
+
+edge "floor-48-level-1-stair" {
+    from "The Pit"
+    to "The Stone Floors"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-48-level-2-stair" {
+    from "The Stone Floors"
+    to "The Lofts"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-48-level-3-stair" {
+    from "The Lofts"
+    to "The Crank Loft"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Pit" {
+    group "Water Vole" count=2 weight=26
+    group "Water Vole" count=3 weight=13
+    group "Mill Ferret" count=1 weight=20
+    group "Mill Ferret" count=2 weight=10
+    group "Signal Crayfish" count=1 weight=30
+}
+
+encounter-table "The Stone Floors" {
+    group "Mill Wasp" count=1 weight=26
+    group "Mill Wasp" count=2 weight=13
+    group "Mill Ferret" count=1 weight=20
+    group "Mill Ferret" count=2 weight=10
+    group "Stair Cat" count=1 weight=15
+    group "Stair Looper" count=1 weight=15
+}
+
+encounter-table "The Lofts" {
+    group "Stair Cat" count=1 weight=26
+    group "Stair Cat" count=2 weight=13
+    group "Stair Looper" count=1 weight=35
+    group "Mill Wasp" count=1 weight=16
+    group "Mill Wasp" count=2 weight=8
+}
+
 labyrinth "The Pit" {
     entrance "floor-48-labyrinth-door"
     level "The Pit" stair="floor-48-level-1-stair" difficulty=540 barred-by="Hatch Caller" {

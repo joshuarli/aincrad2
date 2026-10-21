@@ -4,9 +4,9 @@ A numbered walk through nine woods of the castle, planted close beside a warm br
 shed of climbers at the foot of a house of pressed leaves. A plain floor of the Crown: nothing here follows a party, and the
 danger is a name on a stake that has stopped being true of what stands beside it.
 
-This book comes before the floor's content: there is no directory for floor 94 in the tree and `content/pack.kdl` does not list
-it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md); the words, cards
-and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's words, cards and KDL live in `content/floors/94/` and `content/cards/pack-94/`. Runtime `content/pack.kdl` leaves
+floor 94 unlisted. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md);
+this page keeps the design reasons they do not state.
 
 ## The country
 
@@ -429,3 +429,7 @@ no more.
 - **Workshop material.** The workshop reuses Floor 92's global `Flax Canvas` item and material rather than declaring the same item again.
 - **Scion body plan.** The `scion-tree` plan names the stock, collar and nine grafted limbs in stake order. The current move cards still model their attacks through the available move system rather than nine separate limb actors.
 - **Library.** The Catalogue is named in the book but has no library card: this library format only represents books that teach recipes, and the Catalogue teaches none.
+- **Crown card scale.** The book gives four ordinary creatures, the Treetop Ape field boss, the Scion Tree floor boss, and fourteen moves: eight ordinary moves, two field-boss moves, and four floor-boss moves. The current card check asks for twenty-two moves, with five on the field boss and nine on the floor boss. The false stories are claims about reach and graft survival, not extra attacks. The shop has five weapons and four armor pieces; the prompt asks for three and two. No boss weapon or armor is named.
+- **Shelf and letting.** The book gives two salves, no field tools, one shared Seed Loft inn, and no letting terms for separate dwellings. The card contract asks for four remedies, two field tools, and six dwellings, and has no salve kind.
+- **World-sourced goods.** Walk Windfall is wood that falls from living trees; it is not dropped by a creature. The card check currently requires each floor bulk material to come from a creature drop. The Pane Bee in the Spirit Room is the book's stray from Floor 95; the check currently accepts only creatures listed as Floor 94 residents.
+- **Armor scale.** The head covering and wire-mesh seed sieve are represented by the Hat and Seed-Sieve Shield. The card scale has no head slot and expects stronger, heavier, more covering armor than either book item provides.

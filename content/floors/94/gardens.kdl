@@ -2,7 +2,7 @@ pack "world"
 
 plot "The Potting Shed" {
     location "The Potting Shed"
-    rent 0
+    commons #true
     area 2
     soil "loam"
 }

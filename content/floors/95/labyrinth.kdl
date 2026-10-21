@@ -1,0 +1,167 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 95 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+// A round hall around the Stack's foot, with a ring of iron slides on rods in the wall. All but one damper rod is pushed home and furred with rust; the bright one stands drawn a hand's breadth.
+location "The Dampers" {
+    kind "labyrinth"
+    safe #false
+    level-min 97
+    level-max 97
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Dampers"
+}
+
+// A steep stair inside the brick shell, where damp from the pit condenses on the walls. Small panes at each landing look into the flue; the clear one is on the side of the dry warm draw.
+location "The Sweating Flight" {
+    kind "labyrinth"
+    safe #false
+    level-min 97
+    level-max 98
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Sweating Flight"
+}
+
+// The Stack opens above the roof ridge into the cold under the ice house, where frost rims the iron racks and straw covers the landing. Four doors stand around it; only one spy-pane shows grey light.
+location "The Cold Stage" {
+    kind "labyrinth"
+    safe #false
+    level-min 98
+    level-max 98
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Cold Stage"
+}
+
+edge "floor-95-level-1-stair" {
+    from "The Dampers"
+    to "The Sweating Flight"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-95-level-2-stair" {
+    from "The Sweating Flight"
+    to "The Cold Stage"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-95-level-3-stair" {
+    from "The Cold Stage"
+    to "The Glass Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Dampers" {
+    group "Putty Termite" count=2 weight=50
+    group "Putty Termite" count=3 weight=33
+    group "Putty Termite" count=4 weight=16
+}
+
+encounter-table "The Sweating Flight" {
+    group "Pane Bee" count=1 weight=45
+    group "Putty Termite" count=2 weight=27
+    group "Putty Termite" count=3 weight=18
+    group "Putty Termite" count=4 weight=9
+}
+
+encounter-table "The Cold Stage" {
+    group "Pane Bee" count=1 weight=100
+}
+
+labyrinth "The Dampers" {
+    entrance "floor-95-labyrinth-door"
+    level "The Dampers" stair="floor-95-level-1-stair" difficulty=600 barred-by="The Pot-Bound Nepent" {
+        describe "A round hall around the Stack's foot, with a ring of iron slides on rods in the wall. All but one damper rod is pushed home and furred with rust; the bright one stands drawn a hand's breadth."
+        holds "The stair rises beside the one damper rod that stands drawn and bright at the grip."
+    }
+    level "The Sweating Flight" stair="floor-95-level-2-stair" difficulty=640 {
+        describe "A steep stair inside the brick shell, where damp from the pit condenses on the walls. Small panes at each landing look into the flue; the clear one is on the side of the dry warm draw."
+        holds "Take the landing with a clear pane into the flue; the other panes are fogged and their flights turn back."
+    }
+    level "The Cold Stage" stair="floor-95-level-3-stair" difficulty=680 {
+        describe "The Stack opens above the roof ridge into the cold under the ice house, where frost rims the iron racks and straw covers the landing. Four doors stand around it; only one spy-pane shows grey light."
+        holds "Go through the iron door whose spy-pane shows grey light; it opens to the Glass Gallery."
+    }
+}
+
+ground "The Box Walks" {
+    is "open"
+    note "The clipped box and close-cut turf are bare of bloom. The paths are level and clear, and nothing on this ground fights."
+}
+
+ground "The Long Range" {
+    is "narrow"
+    is "overlooked"
+    note "Brick paths run between the beds and staging benches, while the sash bars and the glass overhead put the ranks in narrow lanes."
+}
+
+ground "The Glass End" {
+    is "open"
+    is "overlooked"
+    note "The narrow sill follows the glass gable above the Straw Walk. The vent's cold draught crosses the ground under the Seed Pane."
+}
+
+ground "The Straw Walk" {
+    is "open"
+    note "Short turf and loose straw give underfoot between the gable and the clipped box hedges."
+}
+
+ground "The Water House" {
+    is "narrow"
+    is "deep-water"
+    note "The Lily Tank fills the centre of the glass house, leaving a narrow dry margin along the brick wall."
+}
+
+ground "The Palm Court" {
+    is "narrow"
+    is "overlooked"
+    note "The iron grating rings the drain tub beneath the lantern, while hanging pitchers cover the floor from above."
+}
+
+ground "The Stove-House" {
+    is "narrow"
+    note "The brick bench follows the main flue across the stokehold, with the warm grate beneath it and the pit mouth at the centre."
+}
+
+ground "The Forcing Dark" {
+    is "dark"
+    is "narrow"
+    note "The cellar has no windows; a low hatch and the stacked spare lights leave little room to stand or turn."
+}
+
+ground "The Dead Cistern" {
+    is "dark"
+    is "narrow"
+    note "The dry brick tank is low and enclosed, with lead lining and narrow seams where the mice shelter."
+}
+
+ground "The Dampers" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Sweating Flight" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Cold Stage" {
+    is "heights"
+    is "narrow"
+}

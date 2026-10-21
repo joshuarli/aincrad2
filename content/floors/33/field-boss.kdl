@@ -180,8 +180,11 @@ battle {
     }
 
     boss mirrors-boss="Great Fern Leech" species="great-fern-leech" sentinel="stream-leech" {
-        phase below=1000 doctrine="great-fern-leech-phase-1" adds=1
-        phase below=500 doctrine="great-fern-leech-phase-2"
+        phase below=1000 doctrine="great-fern-leech-phase-1" {
+            reinforcement species="stream-leech" count=1
+        }
+        phase below=500 doctrine="great-fern-leech-phase-2" {
+        }
         pattern "Pool" tag="pool"
         pattern "Rise" tag="rise"
         pattern "The Dry Roots" tag="the-dry-roots"

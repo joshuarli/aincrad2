@@ -158,7 +158,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "mark-maul" slot="main-hand" integrity=366 encumbrance=9 tags="able-to-parry" mirrors-item="Mark Maul" {
+    equipment "mark-maul" slot="main-hand" integrity=366 encumbrance=9 mirrors-item="Mark Maul" {
         weapon family="maul" power=33 channel="blunt" penetration=110 reach=0 hands=2 block=4
         modifier stat="accuracy" kind="flat" amount=-1
     }
@@ -168,7 +168,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "hummock-cutters-hook" slot="main-hand" integrity=362 encumbrance=5 tags="able-to-parry" mirrors-item="Hummock Cutter's Hook" {
+    equipment "hummock-cutters-hook" slot="main-hand" integrity=362 encumbrance=5 mirrors-item="Hummock Cutter's Hook" {
         weapon family="billhook" power=30 channel="slash" penetration=130 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
     }

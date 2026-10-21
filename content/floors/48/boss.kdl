@@ -263,9 +263,13 @@ battle {
     }
 
     boss mirrors-boss="Black Claw" species="black-claw" sentinel="mill-wasp" {
-        phase below=1000 doctrine="black-claw-phase-1"
-        phase below=650 doctrine="black-claw-phase-2" adds=2
-        phase below=300 doctrine="black-claw-phase-3"
+        phase below=1000 doctrine="black-claw-phase-1" {
+        }
+        phase below=650 doctrine="black-claw-phase-2" {
+            reinforcement species="mill-wasp" count=2
+        }
+        phase below=300 doctrine="black-claw-phase-3" {
+        }
         pattern "Axle" tag="axle"
         pattern "Wheel" tag="wheel"
         pattern "Soft Shell" tag="soft-shell"

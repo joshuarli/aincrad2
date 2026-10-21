@@ -56,6 +56,26 @@ item "Roof Albatross's Wing-Quill" {
     sell-price 1981350
 }
 
+item "Falconer's Hood" {
+    rarity "common"
+    kind "armor"
+    armor-slot "head"
+    defense 21
+    durability 430
+    buy-price 0
+    sell-price 0
+}
+
+item "Deer-Hide Gauntlets" {
+    rarity "uncommon"
+    kind "armor"
+    armor-slot "arms"
+    defense 26
+    durability 440
+    buy-price 0
+    sell-price 0
+}
+
 item "The Peeling Carp's Red Scale" {
     rarity "rare"
     kind "key"

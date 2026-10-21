@@ -1,20 +1,4 @@
 world {
-    material "Mail Hound's Coat Ring" {
-        stock "metal"
-        worth 350
-    }
-    material "Rack Kobold's Hook" {
-        stock "metal"
-        worth 320
-    }
-    material "Straw Bear's Ice Plate" {
-        stock "bone"
-        worth 400
-    }
-    material "Quench Wyvern's Steel-Blue Plume" {
-        stock "metal"
-        worth 450
-    }
     material "Mound Yew" {
         stock "wood"
         worth 250

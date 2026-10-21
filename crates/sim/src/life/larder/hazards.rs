@@ -133,6 +133,22 @@ fn a_thing_that_has_to_be_prepared_is_left_out_of_a_dish_that_does_not_prepare_i
     assert!(content.sound_in(boiling.id, crozier));
 }
 
+#[test]
+fn a_poisonous_lookalike_is_left_out_of_every_swallowed_group_recipe() {
+    let mut world = world();
+    let content = std::sync::Arc::make_mut(&mut world.content);
+    let poisonous = kind(content, "Wet Cap");
+    let find = content.countryside.finds.iter_mut().find(|find|find.lookalike.as_ref().is_some_and(|double|double.item==poisonous)).unwrap();
+    find.lookalike.as_mut().unwrap().outcome = a2_content::LookAlikeOutcome::Poisonous;
+    let group = content.food_group(poisonous).unwrap();
+    let recipe = content.recipes.iter().find(|recipe| content.made_to_swallow(recipe.id)).expect("a swallowed recipe");
+    assert!(!content.sound_in(recipe.id, poisonous));
+    let mut asked = recipe.clone();
+    asked.ingredients = vec![(a2_content::IngredientNeed::AnyOf(group), 1)];
+    let held = a2_protocol::Graded {kind:poisonous,grade:2,qty:1};
+    assert_eq!(a2_model::reckon::ingredients_from(content,&[held],&|_|0,&asked),Err(a2_protocol::Failure::MissingItems));
+}
+
 /// The judgement of every ingredient and fish of the pack, kept beside the docs: whether it is
 /// safe raw, poisonous, or dangerous unless prepared, and why.
 const JUDGEMENT: &str = include_str!("../../../../../docs/ingredient-judgement.tsv");
@@ -193,7 +209,7 @@ fn every_ingredient_and_fish_is_judged_and_the_content_agrees_with_the_judgement
         match row[3] {
             "safe-raw" => assert!(hazard.is_none(), "{} is judged safe raw and carries a hazard", row[0]),
             "poisonous-raw" if row[6] == "none" => {
-                let harm = double.and_then(|double| double.harm).unwrap_or_else(|| panic!("{} is judged poisonous even cooked, and is no double that harms", row[0]));
+                let harm = double.map(|double| double.harm).unwrap_or_else(|| panic!("{} is judged poisonous even cooked, and is no double that harms", row[0]));
                 assert_eq!(name(harm), row[4], "{}", row[0]);
                 assert!(hazard.is_none(), "{} harms as a double, not as a raw hazard", row[0]);
             }

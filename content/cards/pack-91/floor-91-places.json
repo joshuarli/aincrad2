@@ -62,7 +62,7 @@
       ],
       "encounters": [
         {
-          "monster": "pruner-hob",
+          "monster": "dovecote-pruner",
           "count_min": 1,
           "count_max": 1,
           "weight": 100
@@ -163,7 +163,7 @@
           ]
         },
         {
-          "creature": "pruner-hob",
+          "creature": "dovecote-pruner",
           "kinds": [
             "humanoid"
           ]

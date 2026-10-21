@@ -274,9 +274,13 @@ battle {
     }
 
     boss mirrors-boss="The Cathedral Python" species="the-cathedral-python" sentinel="glue-soldier" {
-        phase below=1000 doctrine="the-cathedral-python-phase-1"
-        phase below=650 doctrine="the-cathedral-python-phase-2"
-        phase below=300 doctrine="the-cathedral-python-phase-3" adds=2 status="hasted"
+        phase below=1000 doctrine="the-cathedral-python-phase-1" {
+        }
+        phase below=650 doctrine="the-cathedral-python-phase-2" {
+        }
+        phase below=300 doctrine="the-cathedral-python-phase-3" status="hasted" {
+            reinforcement species="glue-soldier" count=2
+        }
         pattern "The Chimney" tag="the-chimney"
         pattern "The Gallery" tag="the-gallery"
         pattern "The Broken Wall" tag="the-broken-wall"

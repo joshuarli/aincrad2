@@ -122,12 +122,12 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "baobab-cord-sling" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Baobab-Cord Sling" {
+    equipment "baobab-cord-sling" slot="main-hand" integrity=352 encumbrance=2 mirrors-item="Baobab-Cord Sling" {
         weapon family="sling" power=30 channel="blunt" penetration=70 reach=1 hands=1 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "hedge-hook" slot="main-hand" integrity=372 encumbrance=4 tags="able-to-parry" mirrors-item="Hedge-Hook" {
+    equipment "hedge-hook" slot="main-hand" integrity=372 encumbrance=4 mirrors-item="Hedge-Hook" {
         weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
     }
 

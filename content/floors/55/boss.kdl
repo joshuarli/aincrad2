@@ -271,9 +271,13 @@ battle {
     }
 
     boss mirrors-boss="The Dragon" species="the-dragon" sentinel="spar-wyvern" {
-        phase below=1000 doctrine="the-dragon-phase-1"
-        phase below=650 doctrine="the-dragon-phase-2"
-        phase below=300 doctrine="the-dragon-phase-3" adds=2
+        phase below=1000 doctrine="the-dragon-phase-1" {
+        }
+        phase below=650 doctrine="the-dragon-phase-2" {
+        }
+        phase below=300 doctrine="the-dragon-phase-3" {
+            reinforcement species="spar-wyvern" count=2
+        }
         pattern "Perched" tag="perched"
         pattern "Shard Breath" tag="shard-breath"
         pattern "Stoop" tag="stoop"

@@ -9,13 +9,13 @@
       "user": "natural",
       "kind": "heavy",
       "channel": "blunt",
-      "damage": 1200,
+      "damage": 2400,
       "accuracy": 0,
       "startup": 18,
       "active": 1,
       "recovery": 32,
       "stamina": 10,
-      "cooldown": 160,
+      "cooldown": 200,
       "aimable": false,
       "area": true,
       "min_proficiency": 0,
@@ -59,7 +59,7 @@
       "user": "natural",
       "kind": "skill",
       "channel": "pierce",
-      "damage": 850,
+      "damage": 1300,
       "accuracy": 1,
       "startup": 12,
       "active": 1,
@@ -109,13 +109,13 @@
       "user": "natural",
       "kind": "heavy",
       "channel": "pierce",
-      "damage": 1300,
+      "damage": 2400,
       "accuracy": 2,
       "startup": 18,
       "active": 1,
       "recovery": 30,
       "stamina": 10,
-      "cooldown": 180,
+      "cooldown": 200,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -159,7 +159,7 @@
       "user": "natural",
       "kind": "skill",
       "channel": "pierce",
-      "damage": 950,
+      "damage": 1300,
       "accuracy": 3,
       "startup": 13,
       "active": 1,
@@ -201,7 +201,7 @@
       "user": "natural",
       "kind": "heavy",
       "channel": "blunt",
-      "damage": 1250,
+      "damage": 2400,
       "accuracy": 0,
       "startup": 22,
       "active": 2,
@@ -251,7 +251,7 @@
       "user": "natural",
       "kind": "skill",
       "channel": "blunt",
-      "damage": 900,
+      "damage": 1300,
       "accuracy": 0,
       "startup": 14,
       "active": 1,
@@ -295,19 +295,19 @@
     },
     {
       "card": "move",
-      "id": "walk-spider-anchor-thread",
+      "id": "walk-spider-web-cast",
       "name": "anchor-thread cast",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
       "channel": "pierce",
-      "damage": 1150,
+      "damage": 2400,
       "accuracy": 3,
       "startup": 18,
       "active": 1,
       "recovery": 30,
       "stamina": 10,
-      "cooldown": 170,
+      "cooldown": 200,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -351,7 +351,7 @@
       "user": "natural",
       "kind": "heavy",
       "channel": "pierce",
-      "damage": 1400,
+      "damage": 2400,
       "accuracy": 2,
       "startup": 20,
       "active": 1,
@@ -401,7 +401,7 @@
       "user": "natural",
       "kind": "skill",
       "channel": "blunt",
-      "damage": 1250,
+      "damage": 1300,
       "accuracy": 1,
       "startup": 18,
       "active": 1,
@@ -451,7 +451,7 @@
       "user": "natural",
       "kind": "heavy",
       "channel": "blunt",
-      "damage": 1450,
+      "damage": 2400,
       "accuracy": 0,
       "startup": 24,
       "active": 2,
@@ -493,13 +493,13 @@
       "user": "natural",
       "kind": "heavy",
       "channel": "pierce",
-      "damage": 1350,
+      "damage": 2400,
       "accuracy": 2,
       "startup": 19,
       "active": 1,
       "recovery": 32,
       "stamina": 11,
-      "cooldown": 180,
+      "cooldown": 200,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -543,7 +543,7 @@
       "user": "natural",
       "kind": "skill",
       "channel": "blunt",
-      "damage": 1200,
+      "damage": 1300,
       "accuracy": 1,
       "startup": 17,
       "active": 2,
@@ -643,7 +643,7 @@
       "user": "natural",
       "kind": "skill",
       "channel": "pierce",
-      "damage": 1050,
+      "damage": 1300,
       "accuracy": 2,
       "startup": 14,
       "active": 1,
@@ -845,13 +845,7 @@
           "disables": []
         }
       ],
-      "drops": [
-        {
-          "item": "label-conk-pore-plate",
-          "chance": 350,
-          "quantity": 1
-        }
-      ],
+      "drops": [],
       "col_min": 1090000,
       "col_max": 1094200,
       "world": {
@@ -874,7 +868,9 @@
       "plural": "Seed Apes",
       "floor": 94,
       "zones": [
-        "walk-of-nine-woods"
+        "walk-of-nine-woods",
+        "the-burr-ground",
+        "the-frame-lawn"
       ],
       "level": 97,
       "role": "skirmisher",
@@ -921,14 +917,14 @@
       "group_max": 1,
       "resists": [],
       "weak_to": [],
-      "breakable": [],
-      "drops": [
+      "breakable": [
         {
-          "item": "seed-ape-hook",
-          "chance": 300,
-          "quantity": 1
+          "part": "right-arm",
+          "drop": "seed-ape-hook",
+          "disables": []
         }
       ],
+      "drops": [],
       "col_min": 1091000,
       "col_max": 1095000,
       "world": {
@@ -951,6 +947,7 @@
       "plural": "Lawn Rings",
       "floor": 94,
       "zones": [
+        "walk-of-nine-woods",
         "the-frame-lawn"
       ],
       "level": 97,
@@ -1005,17 +1002,11 @@
           "disables": []
         }
       ],
-      "drops": [
-        {
-          "item": "lawn-ring-cap",
-          "chance": 280,
-          "quantity": 1
-        }
-      ],
+      "drops": [],
       "col_min": 1092000,
       "col_max": 1096000,
       "world": {
-        "hp": 5200,
+        "hp": 5100,
         "attack": 0,
         "defense": 0
       },
@@ -1067,7 +1058,7 @@
         "fire": 1
       },
       "moves": [
-        "walk-spider-anchor-thread",
+        "walk-spider-web-cast",
         "walk-spider-fang-bite"
       ],
       "behavior": {
@@ -1088,17 +1079,11 @@
           "disables": []
         }
       ],
-      "drops": [
-        {
-          "item": "walk-spider-anchor-thread",
-          "chance": 220,
-          "quantity": 1
-        }
-      ],
+      "drops": [],
       "col_min": 1093000,
       "col_max": 1097000,
       "world": {
-        "hp": 5300,
+        "hp": 5100,
         "attack": 0,
         "defense": 0
       },
@@ -1111,89 +1096,119 @@
       ]
     },
     {
-      "card": "monster",
+      "card": "boss",
       "id": "treetop-ape",
-      "name": "The Treetop Ape",
-      "plural": "Treetop Apes",
+      "title": "The Treetop Ape",
       "floor": 94,
-      "zones": [
-        "the-burr-ground"
-      ],
-      "level": 97,
-      "role": "field-boss",
-      "body": "giant",
-      "bulk": 18000,
-      "attributes": {
-        "might": 15,
-        "agility": 12,
-        "endurance": 16,
-        "perception": 13,
-        "will": 12,
-        "experience": 20
+      "room": "the-burr-ground",
+      "creature": {
+        "id": "treetop-ape",
+        "name": "The Treetop Ape",
+        "plural": "Treetop Apes",
+        "floor": 94,
+        "zones": [
+          "the-burr-ground"
+        ],
+        "level": 97,
+        "role": "field-boss",
+        "body": "giant",
+        "bulk": 5000,
+        "attributes": {
+          "might": 15,
+          "agility": 12,
+          "endurance": 16,
+          "perception": 13,
+          "will": 12,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "treetop-ape-natural-weapon",
+            "name": "thrown seeds",
+            "type": "thrown-limb",
+            "power": 10,
+            "channel": "pierce",
+            "accuracy": 3,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 3,
+          "pierce": 3,
+          "blunt": 3,
+          "fire": 1
+        },
+        "moves": [
+          "treetop-ape-store-volley",
+          "treetop-ape-canopy-drop"
+        ],
+        "behavior": {
+          "doctrine": "thrower",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Keeps the Lookout Tree's crown, throws from its store, and drops behind the raid after crossing the touching crowns."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-arm",
+            "drop": "treetop-ape-seed-store",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 18000,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest gibbon lives in the Lookout Tree's crown and has the run of the touching woods. Its store of hooked and winged seeds hangs in a high fork above the ladder.",
+        "tell": "The hooks caught in its fur mark the thrown seeds. When the next tree shakes, the ape is about to drop behind the raid.",
+        "verbs": [
+          "dropped on",
+          "threw at",
+          "struck"
+        ]
       },
-      "natural_weapons": [
+      "phases": [
         {
-          "id": "treetop-ape-natural-weapon",
-          "name": "thrown seeds",
-          "type": "thrown-limb",
-          "power": 10,
-          "channel": "pierce",
-          "accuracy": 3,
-          "penetration": 120
+          "below": 1000,
+          "pattern": "The Crown",
+          "moves": [
+            "treetop-ape-store-volley"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "From the top of the Lookout Tree, the ape throws hooked and winged seeds at anyone in the fork or beneath the Burr Ground.",
+          "ground": null
+        },
+        {
+          "below": 500,
+          "pattern": "The Canopy",
+          "moves": [
+            "treetop-ape-canopy-drop"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The fight leaves the fork and follows the crowns around the Walk. A fighter watching one tree cannot see the old ape moving through the next, and the ladder remains the only way to reach him.",
+          "ground": null
         }
       ],
-      "wears": [],
-      "hide": {
-        "slash": 3,
-        "pierce": 3,
-        "blunt": 3,
-        "fire": 1
+      "rumor": {
+        "phase": 1,
+        "believed": "The Tall Perch",
+        "moves": []
       },
-      "moves": [
-        "seed-ape-hook-burr",
-        "seed-ape-wing-seed",
-        "treetop-ape-store-volley",
-        "treetop-ape-canopy-drop"
-      ],
-      "behavior": {
-        "doctrine": "thrower",
-        "boldness": 850,
-        "retreat_below": 0,
-        "focus": "threat",
-        "notes": "Keeps the Lookout Tree's crown, throws from its store, and drops behind the raid after crossing the touching crowns."
-      },
-      "group_min": 1,
-      "group_max": 1,
-      "resists": [],
-      "weak_to": [],
-      "breakable": [
-        {
-          "part": "right-arm",
-          "drop": "treetop-ape-seed-store",
-          "disables": []
-        }
-      ],
-      "drops": [
-        {
-          "item": "treetop-ape-seed-store",
-          "chance": 650,
-          "quantity": 1
-        }
-      ],
-      "col_min": 1095000,
-      "col_max": 1100000,
-      "world": {
-        "hp": 24000,
-        "attack": 0,
-        "defense": 0
-      },
-      "lore": "The oldest gibbon lives in the Lookout Tree's crown and has the run of the touching woods. Its store of hooked and winged seeds hangs in a high fork above the ladder.",
-      "tell": "The hooks caught in its fur mark the thrown seeds. When the next tree shakes, the ape is about to drop behind the raid.",
-      "verbs": [
-        "dropped on",
-        "threw at",
-        "struck"
-      ]
+      "reward": "treetop-ape-seed-store",
+      "recommended_party": 6,
+      "recommended_level": 98
     },
     {
       "card": "boss",
@@ -1217,7 +1232,7 @@
         "level": 98,
         "role": "field-boss",
         "body": "scion-tree",
-        "bulk": 28000,
+        "bulk": 14000,
         "attributes": {
           "might": 15,
           "agility": 12,
@@ -1231,7 +1246,7 @@
             "id": "scion-tree-natural-weapon",
             "name": "grafted limbs",
             "type": "treant-limbs",
-            "power": 12,
+            "power": 10,
             "channel": "blunt",
             "accuracy": 0,
             "penetration": 100
@@ -1269,8 +1284,8 @@
           }
         ],
         "drops": [],
-        "col_min": 1096000,
-        "col_max": 1100000,
+        "col_min": 0,
+        "col_max": 0,
         "world": {
           "hp": 42000,
           "attack": 0,
@@ -1316,15 +1331,12 @@
         }
       ],
       "rumor": {
-        "phase": 1,
+        "phase": 2,
         "believed": "The Graft Line",
-        "moves": [
-          "scion-tree-thorn-vine",
-          "scion-tree-root-coil"
-        ]
+        "moves": []
       },
       "reward": "scion-collar",
-      "recommended_party": 6,
+      "recommended_party": 18,
       "recommended_level": 98
     }
   ]

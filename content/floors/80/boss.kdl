@@ -282,9 +282,13 @@ battle {
     }
 
     boss mirrors-boss="The Elder Tortoise" species="the-elder-tortoise" sentinel="blood-finch" {
-        phase below=1000 doctrine="the-elder-tortoise-phase-1"
-        phase below=650 doctrine="the-elder-tortoise-phase-2"
-        phase below=300 doctrine="the-elder-tortoise-phase-3" adds=2
+        phase below=1000 doctrine="the-elder-tortoise-phase-1" {
+        }
+        phase below=650 doctrine="the-elder-tortoise-phase-2" {
+        }
+        phase below=300 doctrine="the-elder-tortoise-phase-3" {
+            reinforcement species="blood-finch" count=2
+        }
         pattern "Drawn In" tag="drawn-in"
         pattern "Walking" tag="walking"
         pattern "On the Nests" tag="on-the-nests"

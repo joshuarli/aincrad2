@@ -257,7 +257,7 @@ boundary before that minute with the logged turns (a run saved inside that minut
 its next save).
 
 **What loads.** Formats are listed in [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts) (currently
-`SAVE_FORMAT` 79, `PACK_FORMAT` 86, `PROTOCOL_VERSION` 46, `STORY_FORMAT` 9, `TELLING_FORMAT` 5, `NARRATION_FORMAT` 16). A
+`SAVE_FORMAT` 79, `PACK_FORMAT` 93, `PROTOCOL_VERSION` 46, `STORY_FORMAT` 9, `TELLING_FORMAT` 5, `NARRATION_FORMAT` 16). A
 directory with another `RUN_FORMAT` is refused: `run format N, expected 29; use the preserved
 executable that recorded this run`. The release manifest records each pack's format, and a pack whose
 recorded format differs from the executable's is refused before any pack is decoded, naming the file

@@ -269,9 +269,13 @@ battle {
     }
 
     boss mirrors-boss="The Choragus" species="the-choragus" sentinel="chorus-dancers" {
-        phase below=1000 doctrine="the-choragus-phase-1"
-        phase below=680 doctrine="the-choragus-phase-2" adds=1
-        phase below=330 doctrine="the-choragus-phase-3"
+        phase below=1000 doctrine="the-choragus-phase-1" {
+        }
+        phase below=680 doctrine="the-choragus-phase-2" {
+            reinforcement species="chorus-dancers" count=1
+        }
+        phase below=330 doctrine="the-choragus-phase-3" {
+        }
         pattern "Strophe" tag="strophe"
         pattern "Antistrophe" tag="antistrophe"
         pattern "Epode" tag="epode"

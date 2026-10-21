@@ -1,6 +1,4 @@
 // Imported from content cards.
-// The shelf of floor 28: its remedies and its field tools, each one thing in the
-// world and one thing in a fight.
 
 world {
     item "Wolf-Hair Dressing" {
@@ -72,7 +70,6 @@ world {
     }
 
 }
-
 battle {
     item "wolf-hair-dressing" ability="bind-wound" mirrors-item="Wolf-Hair Dressing"
     item "boiled-curd-broth" ability="drink-slow-draught" mirrors-item="Boiled Curd Broth"

@@ -271,9 +271,13 @@ battle {
     }
 
     boss mirrors-boss="The Beachmaster" species="the-beachmaster" sentinel="tussock-skua" {
-        phase below=1000 doctrine="the-beachmaster-phase-1"
-        phase below=640 doctrine="the-beachmaster-phase-2"
-        phase below=300 doctrine="the-beachmaster-phase-3" adds=2
+        phase below=1000 doctrine="the-beachmaster-phase-1" {
+        }
+        phase below=640 doctrine="the-beachmaster-phase-2" {
+        }
+        phase below=300 doctrine="the-beachmaster-phase-3" {
+            reinforcement species="tussock-skua" count=2
+        }
         pattern "The Chest" tag="the-chest"
         pattern "The Bank" tag="the-bank"
         pattern "Spent on the Bank" tag="spent-on-the-bank"

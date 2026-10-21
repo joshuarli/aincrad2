@@ -9,7 +9,7 @@ item "Stone Coney Meat" {
 
 ingredient "Stone Coney Meat" {
     group "game"
-    from how="game" id="stone-coney"
+    from how="game" id="Stone Coney"
 }
 
 item "Stream Mat" {
@@ -128,21 +128,6 @@ recipe "char-in-fulmar-fat" {
     in-book "Streamfoot's Cook-Stone"
 }
 
-recipe "stream-mat-broth" {
-    craft "cooking"
-    station "kitchen"
-    tier "common"
-    makes "Stream Mat Broth" qty=1
-    difficulty 540
-    minutes 80
-    ingredient "Stream Mat" 1
-    ingredient "Salt" 1
-    step "soak"
-    step "boil"
-    servings 2
-    in-book "Streamfoot's Cook-Stone"
-}
-
 recipe "black-stream-mat-soup" {
     craft "cooking"
     station "kitchen"
@@ -153,7 +138,6 @@ recipe "black-stream-mat-soup" {
     ingredient "Stream Mat" 3
     ingredient "Salt" 1
     step "soak"
-    step "boil"
     servings 3
     in-book "Streamfoot's Cook-Stone"
 }

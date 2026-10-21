@@ -140,7 +140,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "horn-bow" slot="main-hand" integrity=352 encumbrance=3 tags="able-to-parry" mirrors-item="Horn Bow" {
+    equipment "horn-bow" slot="main-hand" integrity=352 encumbrance=3 mirrors-item="Horn Bow" {
         weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }

@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 71 gained are made, and the
+// How the shelf tools and plain gear that floor 71 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "ash-water-dressing" {
@@ -13,7 +13,6 @@ recipe "ash-water-dressing" {
     minutes 45
     fuel "fibre" 8
     fuel "hide" 1
-    in-book "Rattan and Pitch"
 }
 
 recipe "jackfruit-seed-gruel" {
@@ -26,7 +25,6 @@ recipe "jackfruit-seed-gruel" {
     ingredient-of "fruit" 1
     ingredient-of "sweet" 1
     fuel "bone" 2
-    in-book "Bark and Date"
 }
 
 recipe "cinnamon-bark-decoction" {
@@ -39,7 +37,6 @@ recipe "cinnamon-bark-decoction" {
     ingredient-of "spice" 1
     ingredient-of "greens" 1
     fuel "bone" 1
-    in-book "Bark and Date"
 }
 
 recipe "hot-pepper-water" {
@@ -51,7 +48,6 @@ recipe "hot-pepper-water" {
     minutes 50
     ingredient-of "spice" 1
     fuel "bone" 1
-    in-book "Bark and Date"
 }
 
 recipe "bow-coal-pot" {
@@ -63,7 +59,6 @@ recipe "bow-coal-pot" {
     minutes 40
     fuel "bone" 3
     part "pot" 1
-    in-book "Bark and Date"
 }
 
 recipe "rattan-throw-net" {
@@ -74,122 +69,5 @@ recipe "rattan-throw-net" {
     difficulty 430
     minutes 60
     fuel "fibre" 10
-    in-book "Rattan and Pitch"
-}
-
-recipe "make-ringing-axe" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Ringing Axe" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Pole and Plank"
-}
-
-recipe "make-cant-hook" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Cant-Hook" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Pole and Plank"
-}
-
-recipe "make-iron-shod-boat-pole" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Iron-Shod Boat-Pole" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Pole and Plank"
-}
-
-recipe "make-rattan-parang" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Rattan Parang" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Pole and Plank"
-}
-
-recipe "make-pit-splitting-maul" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Pit Splitting Maul" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Pole and Plank"
-}
-
-recipe "make-hide-faced-rattan-bracers" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Hide-Faced Rattan Bracers" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Rattan and Pitch"
-}
-
-recipe "make-pitch-stiffened-leg-coils" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Pitch-Stiffened Leg Coils" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Rattan and Pitch"
-}
-
-pages "Bark and Date" {
-    teaches "jackfruit-seed-gruel"
-    teaches "cinnamon-bark-decoction"
-    teaches "hot-pepper-water"
-    teaches "bow-coal-pot"
-}
-
-pages "Pole and Plank" {
-    teaches "make-ringing-axe"
-    teaches "make-cant-hook"
-    teaches "make-iron-shod-boat-pole"
-    teaches "make-rattan-parang"
-    teaches "make-pit-splitting-maul"
-}
-
-pages "Rattan and Pitch" {
-    teaches "ash-water-dressing"
-    teaches "rattan-throw-net"
-    teaches "make-hide-faced-rattan-bracers"
-    teaches "make-pitch-stiffened-leg-coils"
 }
 

@@ -4,6 +4,96 @@ pack "world"
 // The labyrinth of floor 13 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// The Mill Floor, entered under the door where a grey nest hangs: the stone wheels stand in their trough and every wall is black with oil to the height of a hand, and the air smells of old fruit and of wet stone.
+location "Orsley Press-House" {
+    kind "labyrinth"
+    safe #false
+    level-min 13
+    level-max 14
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Orsley Press-House"
+}
+
+// The great screw goes up through the middle of the floor and the pressing bays stand round it, each with a stack of cane mats black and stiff with oil, and what stands in the damp here has come down the stair from above.
+location "The Press Floor" {
+    kind "labyrinth"
+    safe #false
+    level-min 13
+    level-max 14
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Press Floor"
+}
+
+// The settling vats stand in a row under the roof, each fed by a gutter that drops its water in with a cluck, and cushions of pale green sphagnum grow on the wet landings between them where nothing else on the floor will take.
+location "The Vat Loft" {
+    kind "labyrinth"
+    safe #false
+    level-min 13
+    level-max 14
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Vat Loft"
+}
+
+edge "floor-13-level-1-stair" {
+    from "Orsley Press-House"
+    to "The Press Floor"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-13-level-2-stair" {
+    from "The Press Floor"
+    to "The Vat Loft"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-13-level-3-stair" {
+    from "The Vat Loft"
+    to "The Roost"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Orsley Press-House" {
+    group "Fig Hornet" count=2 weight=20
+    group "Fig Hornet" count=3 weight=10
+    group "Wall Adder" count=1 weight=20
+    group "Wall Adder" count=2 weight=10
+    group "Fig Moth" count=3 weight=26
+    group "Fig Moth" count=4 weight=13
+}
+
+encounter-table "The Press Floor" {
+    group "Stair Frog" count=1 weight=23
+    group "Stair Frog" count=2 weight=11
+    group "Seep Newt" count=1 weight=20
+    group "Seep Newt" count=2 weight=10
+    group "Fruit Bat" count=2 weight=23
+    group "Fruit Bat" count=3 weight=11
+}
+
+encounter-table "The Vat Loft" {
+    group "Stair Frog" count=1 weight=20
+    group "Stair Frog" count=2 weight=10
+    group "Seep Newt" count=1 weight=20
+    group "Seep Newt" count=2 weight=10
+    group "Fig Moth" count=3 weight=26
+    group "Fig Moth" count=4 weight=13
+}
+
 labyrinth "Orsley Press-House" {
     entrance "floor-13-labyrinth-door"
     level "Orsley Press-House" stair="floor-13-level-1-stair" difficulty=500 barred-by="The Paper Queen" {

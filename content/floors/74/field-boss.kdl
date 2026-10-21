@@ -174,8 +174,11 @@ battle {
     }
 
     boss mirrors-boss="The Old Mast Bear" species="the-old-mast-bear" sentinel="hearth-boar" {
-        phase below=1000 doctrine="the-old-mast-bear-phase-1"
-        phase below=450 doctrine="the-old-mast-bear-phase-2" adds=2
+        phase below=1000 doctrine="the-old-mast-bear-phase-1" {
+        }
+        phase below=450 doctrine="the-old-mast-bear-phase-2" {
+            reinforcement species="hearth-boar" count=2
+        }
         pattern "At the Tree" tag="at-the-tree"
         pattern "Off the Tree" tag="off-the-tree"
         pattern "The Long Memory" tag="the-long-memory"

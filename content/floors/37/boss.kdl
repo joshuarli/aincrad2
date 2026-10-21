@@ -278,9 +278,13 @@ battle {
     }
 
     boss mirrors-boss="The Great Roost" species="the-great-roost" sentinel="pit-bat" {
-        phase below=1000 doctrine="the-great-roost-phase-1"
-        phase below=650 doctrine="the-great-roost-phase-2"
-        phase below=300 doctrine="the-great-roost-phase-3" adds=1 per=5
+        phase below=1000 doctrine="the-great-roost-phase-1" {
+        }
+        phase below=650 doctrine="the-great-roost-phase-2" {
+        }
+        phase below=300 doctrine="the-great-roost-phase-3" {
+            reinforcement species="pit-bat" count=1 per=5
+        }
         pattern "The Roof" tag="the-roof"
         pattern "The Column" tag="the-column"
         pattern "The Mother" tag="the-mother"

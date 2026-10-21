@@ -63,17 +63,17 @@ fish "Fringe Dace" {
 fish "The Mirror Fish" {
     named #true
     strength 950
-    lore "Said to be seen only at noon in the Rain-Lake, swimming in the sky's reflection and not in the water; no one has landed it."
+    lore "Said to be seen only at noon in the Rain-Lake, swimming in the sky's reflection and not in the water; no one in Lipside has landed it."
 }
 
 fish "The Blue Eye" {
     named #true
     strength 950
-    lore "Said to live in the Eye whose bottom no pole has found, a blue shadow crossing the brine without breaking its surface; no one has landed it."
+    lore "Said to live in the Eye whose bottom no pole has found, a blue shadow crossing the brine without breaking its surface; no one in Lipside has landed it."
 }
 
 water "The Eyes" {
-    location "The Fields"
+    location "The Salt Fields"
     describe "Round blue holes in the south pan, each ringed with the Soft where crust has gone rotten over the brine. A fisher lies on felt at the edge and lowers a bone hook on llama gut; the pupfish and topminnow take the fly larvae among the Pan Bloom, and a line in the deep hole has never found its bottom."
     stock-per-day 65
     named-fish "The Blue Eye"
@@ -99,9 +99,185 @@ water "The Fringe Pools" {
 }
 
 water "The Rain-Lake" {
-    location "The Fields"
+    location "The Salt Fields"
     describe "For a few wet weeks the western pan stands under a shallow lake, white with the cloud and roof reflected together. The water drains at the Corner through the Drain, while the Mirror Fish is said to cross its surface at noon."
     stock-per-day 35
     named-fish "The Mirror Fish"
-    catch "The Mirror Fish" weight=1 min-proficiency=950 from-hour=11 to-hour=13 weather="rain" bait="Tarn Shrimp Bait"
+    catch "The Mirror Fish" weight=1000 min-proficiency=950 from-hour=11 to-hour=13 weather="rain" bait="Tarn Shrimp Bait"
+}
+
+battle {
+    cue "mirror-fish-lifts-the-sky"
+    status "work-mirror-fish-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-mirror-fish-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="mirror-fish-lifts-the-sky" specificity=1
+        telegraph at=12 cue="mirror-fish-lifts-the-sky" specificity=2
+        telegraph at=24 cue="mirror-fish-lifts-the-sky" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-mirror-fish-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "mirror-fish-slips-below-image"
+    status "work-mirror-fish-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-mirror-fish-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="mirror-fish-slips-below-image" specificity=1
+        telegraph at=12 cue="mirror-fish-slips-below-image" specificity=2
+        telegraph at=24 cue="mirror-fish-slips-below-image" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-mirror-fish-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "mirror-fish-turns-in-the-pale"
+    status "work-mirror-fish-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-mirror-fish-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="mirror-fish-turns-in-the-pale" specificity=1
+        telegraph at=12 cue="mirror-fish-turns-in-the-pale" specificity=2
+        telegraph at=24 cue="mirror-fish-turns-in-the-pale" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-mirror-fish-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-mirror-fish" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-mirror-fish-phase-1"
+        ability "work-mirror-fish-phase-2"
+        ability "work-mirror-fish-phase-3"
+    }
+
+    work-bout "work-mirror-fish" kind="line" title="The Mirror Fish" worker="work-worker" challenge="work-mirror-fish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Mirror Fish" {
+        grades 30 50 70 90
+        phase "the fish lifting the sky" ability="work-mirror-fish-phase-1" response="work-give-line" cue="mirror-fish-lifts-the-sky" mishap="work-mirror-fish-line-fouled"
+        phase "the fish slipping below its image" ability="work-mirror-fish-phase-2" response="work-turn-the-fish" cue="mirror-fish-slips-below-image" mishap="work-mirror-fish-line-snagged"
+        phase "the silver turn in the picture" ability="work-mirror-fish-phase-3" response="work-strike" cue="mirror-fish-turns-in-the-pale" mishap="work-mirror-fish-hook-slipped"
+    }
+
+    cue "blue-eye-tugs-downward"
+    status "work-blue-eye-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-blue-eye-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="blue-eye-tugs-downward" specificity=1
+        telegraph at=12 cue="blue-eye-tugs-downward" specificity=2
+        telegraph at=24 cue="blue-eye-tugs-downward" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-blue-eye-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "blue-eye-shadow-circles"
+    status "work-blue-eye-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-blue-eye-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="blue-eye-shadow-circles" specificity=1
+        telegraph at=12 cue="blue-eye-shadow-circles" specificity=2
+        telegraph at=24 cue="blue-eye-shadow-circles" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-blue-eye-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "blue-eye-rises-in-blue"
+    status "work-blue-eye-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-blue-eye-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="blue-eye-rises-in-blue" specificity=1
+        telegraph at=12 cue="blue-eye-rises-in-blue" specificity=2
+        telegraph at=24 cue="blue-eye-rises-in-blue" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-blue-eye-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-blue-eye" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-blue-eye-phase-1"
+        ability "work-blue-eye-phase-2"
+        ability "work-blue-eye-phase-3"
+    }
+
+    work-bout "work-blue-eye" kind="line" title="The Blue Eye" worker="work-worker" challenge="work-blue-eye" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Blue Eye" {
+        grades 30 50 70 90
+        phase "the deep line drawing taut" ability="work-blue-eye-phase-1" response="work-give-line" cue="blue-eye-tugs-downward" mishap="work-blue-eye-line-fouled"
+        phase "the blue shadow circling the hook" ability="work-blue-eye-phase-2" response="work-turn-the-fish" cue="blue-eye-shadow-circles" mishap="work-blue-eye-line-snagged"
+        phase "the Eye showing its blue" ability="work-blue-eye-phase-3" response="work-strike" cue="blue-eye-rises-in-blue" mishap="work-blue-eye-hook-slipped"
+    }
 }

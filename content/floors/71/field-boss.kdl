@@ -176,8 +176,11 @@ battle {
     }
 
     boss mirrors-boss="The Troop Father" species="the-troop-father" sentinel="girdle-langur" {
-        phase below=1000 doctrine="the-troop-father-phase-1"
-        phase below=450 doctrine="the-troop-father-phase-2" adds=2 status="heartened"
+        phase below=1000 doctrine="the-troop-father-phase-1" {
+        }
+        phase below=450 doctrine="the-troop-father-phase-2" status="heartened" {
+            reinforcement species="girdle-langur" count=2
+        }
         pattern "Dead Limb" tag="dead-limb"
         pattern "Whole Tree" tag="whole-tree"
         pattern "The Stripped Crown" tag="the-stripped-crown"

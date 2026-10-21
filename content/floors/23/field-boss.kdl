@@ -181,8 +181,11 @@ battle {
     }
 
     boss mirrors-boss="The Old Stand Bear" species="the-old-stand-bear" sentinel="run-salmon" {
-        phase below=1000 doctrine="the-old-stand-bear-phase-1" adds=3
-        phase below=450 doctrine="the-old-stand-bear-phase-2"
+        phase below=1000 doctrine="the-old-stand-bear-phase-1" {
+            reinforcement species="run-salmon" count=3
+        }
+        phase below=450 doctrine="the-old-stand-bear-phase-2" {
+        }
         pattern "Stand" tag="stand"
         pattern "Out of the Water" tag="out-of-the-water"
         pattern "The Bluff Rear" tag="the-bluff-rear"

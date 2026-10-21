@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Murmur Bat. A small brown bat roosting in the plaster hair packed into a hollow statue. At the dimming it streams from the mouth and takes midges over the Round Basin.
+
+world {
+    monster "Murmur Bat" {
+        level 98
+        col-min 1207504
+        col-max 1332683
+        drop "Plaster Hair" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "murmur-bat-statues-take-one-note"
+    cue "murmur-bat-brown-cloak-leaves-a-mouth"
+
+    // The row of statues speaks together; the sound shakes anyone within the court.
+    ability "murmur-bat-row-murmur" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=25
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 channel="blunt" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=40
+            }
+        }
+        telegraph at=0 cue="murmur-bat-statues-take-one-note" specificity=2
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    // The colony pours from one statue mouth and closes around the fighter who struck it.
+    ability "murmur-bat-cloak-drop" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=25
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=30
+            }
+        }
+        telegraph at=0 cue="murmur-bat-brown-cloak-leaves-a-mouth" specificity=2
+        interrupt by="stagger"
+        cooldown 150
+        aimable
+    }
+
+    equipment "murmur-bat-fangs" slot="jaws" natural=#true {
+        weapon family="gallery-bat-fangs" power=2 channel="pierce" hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "murmur-bat-row-murmur"
+        grants "murmur-bat-cloak-drop"
+    }
+
+    equipment "murmur-bat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The murmur lifting by one note is the sign that a colony is coming out of a statue.
+    species "murmur-bat" body="bat" doctrine="lurk" bulk=60 tags="beast bat swarm" mirrors-monster="Murmur Bat" {
+        attribute "might" 5
+        attribute "agility" 17
+        attribute "endurance" 8
+        attribute "perception" 16
+        attribute "experience" 17
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "murmur-bat-fangs"
+        natural "murmur-bat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "murmur-bat-statues-take-one-note" "the statues taking one note"
+    term "cue" "murmur-bat-brown-cloak-leaves-a-mouth" "a brown cloak pouring from a statue mouth"
+    term "ability" "murmur-bat-row-murmur" "row murmur"
+    term "ability" "murmur-bat-cloak-drop" "cloak drop"
+    term "equipment" "murmur-bat-fangs" "small fangs"
+    term "species" "murmur-bat" "murmur bat" plural="murmur bats"
+}

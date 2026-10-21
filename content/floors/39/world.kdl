@@ -92,45 +92,6 @@ location "Crown Hall" {
     respawn-per-hour 0
 }
 
-// The lowest hall of the Great Lodge, a long room of dressed stone hung with a hundred antler tines pegged into oak rails to carry carcasses, with a cold floor of worn flags and three doors in its end wall. Tarred fibre from the landings is snagged on a latch and the dust on the sills is scuffed, and the smell of old blood has soaked into the rails.
-location "Cull Hall" {
-    kind "labyrinth"
-    safe #false
-    level-min 44
-    level-max 45
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Cull Hall"
-}
-
-// Seven rooms in a ring in the heart of the slope, every wall hung with the racks cast and taken, one for each winter the park has been cut, grey and brown and white in tiers up to the beams. The tines catch at a sleeve, and the light from the slits falls in bars across the antler.
-location "Rack Rooms" {
-    kind "labyrinth"
-    safe #false
-    level-min 44
-    level-max 45
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Rack Rooms"
-}
-
-// Three flights of oak steps going up through the roof timbers to the crown of the knoll, each ending at a slit in the stone, with hanks of black tarred hoist rope hung from hooks on the beams by one end. A goat stands braced on a landing and a black crow works at a rope end.
-location "Beam Stair" {
-    kind "labyrinth"
-    safe #false
-    level-min 44
-    level-max 45
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "Beam Stair"
-}
-
 edge "floor-39-route-0" {
     from "Nolfret"
     to "The Verge"
@@ -203,30 +164,6 @@ edge "floor-39-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-39-level-1-stair" {
-    from "Cull Hall"
-    to "Rack Rooms"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-39-level-2-stair" {
-    from "Beam Stair"
-    to "Rack Rooms"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-39-level-3-stair" {
-    from "Beam Stair"
-    to "Crown Hall"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Verge" {
     group "Hind" count=2 weight=23
     group "Hind" count=3 weight=11
@@ -280,25 +217,5 @@ encounter-table "The Ring" {
     group "Hollow Pollard" count=2 weight=10
     group "Tawny Owl" count=1 weight=20
     group "Park Stag" count=1 weight=20
-}
-
-encounter-table "Cull Hall" {
-    group "Stair Goat" count=1 weight=50
-    group "Basket Crow" count=1 weight=33
-    group "Basket Crow" count=2 weight=16
-}
-
-encounter-table "Rack Rooms" {
-    group "Stair Goat" count=1 weight=26
-    group "Stair Goat" count=2 weight=13
-    group "Basket Crow" count=1 weight=35
-    group "Tawny Owl" count=1 weight=25
-}
-
-encounter-table "Beam Stair" {
-    group "Stair Goat" count=2 weight=30
-    group "Basket Crow" count=1 weight=23
-    group "Basket Crow" count=2 weight=11
-    group "Tawny Owl" count=1 weight=35
 }
 

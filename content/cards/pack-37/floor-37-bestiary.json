@@ -1,58 +1,3386 @@
 {
   "part": "floor-37-bestiary",
   "cards": [
-    {"card": "monster", "id": "pit-bat", "name": "Pit Bat", "plural": "Pit Bats", "floor": 37, "zones": ["lipless", "roost-shelves", "sump-mouth", "coil-ledge", "spray-stair"], "level": 42, "role": "swarm", "body": "swarm", "bulk": 700, "attributes": {"might": 7, "agility": 15, "endurance": 9, "perception": 14, "will": 8, "experience": 19}, "natural_weapons": [{"id": "pit-bat-fangs", "name": "fangs", "type": "bat-fangs", "power": 4, "channel": "pierce", "accuracy": 3, "penetration": 60}], "wears": [], "hide": {"slash": 1, "pierce": 1, "blunt": 0, "fire": 0}, "moves": ["pit-bat-dusk-cloud", "pit-bat-wall-drop"], "behavior": {"doctrine": "mob", "boldness": 700, "retreat_below": 0, "focus": "nearest", "notes": "Hangs on the wall until something strikes it and then lets go a handful on the one who struck; once the colony is up it settles round the nearest fighter in a cloud, each bat biting once and rising, and it does not pursue a party that leaves the wall."}, "group_min": 2, "group_max": 4, "resists": [], "weak_to": [], "breakable": [{"part": "front", "drop": null, "disables": []}], "drops": [{"item": "pit-bat-wing-skin", "chance": 600, "quantity": 1}, {"item": "pit-bat-fang", "chance": 240, "quantity": 1}], "col_min": 64900, "col_max": 66300, "world": {"hp": 2016, "attack": 0, "defense": 0}, "lore": "A small brown bat the length of a hand, hung by the thousand from the upper cliff of the Great Pit and in lesser colonies from the walls of every pit, that goes out over the pavement at dusk after the moths. Met on its wall it is a handful dropped; met on the wing it is a cloud, and the guano under it is what Farrim lives on.", "tell": "A thin rain of dung from the lip of a ledge means the colony is stirring. Strike the wall and a handful drops on the one who struck it; strike the column and it settles round the nearest fighter, each bat biting once and rising, so stand with a friend on either side to share the cloud and do not chase the wing.", "verbs": ["dropped on", "bit", "swarmed round"]},
-    {"card": "monster", "id": "pit-ape", "name": "Pit Ape", "plural": "Pit Apes", "floor": 37, "zones": ["lipless", "roost-shelves", "spray-stair"], "level": 43, "role": "bruiser", "body": "giant", "bulk": 850, "attributes": {"might": 13, "agility": 12, "endurance": 13, "perception": 10, "will": 9, "experience": 20}, "natural_weapons": [{"id": "pit-ape-fists", "name": "fists", "type": "ape-fists", "power": 6, "channel": "blunt", "accuracy": 1, "penetration": 40}], "wears": [], "hide": {"slash": 3, "pierce": 2, "blunt": 3, "fire": 0}, "moves": ["pit-ape-hand-pile", "pit-ape-tooth-grip"], "behavior": {"doctrine": "mob", "boldness": 900, "retreat_below": 0, "focus": "threat", "notes": "Comes in all together on the fighter who matters most and fights where it stands; on a pit floor there is nowhere else for the rest of the troop to be, and it does not climb after a party that leaves."}, "group_min": 3, "group_max": 4, "resists": [], "weak_to": [], "breakable": [{"part": "left-arm", "drop": null, "disables": []}], "drops": [{"item": "pit-ape-hide", "chance": 600, "quantity": 1}, {"item": "pit-ape-canine", "chance": 220, "quantity": 1}], "col_min": 66100, "col_max": 67600, "world": {"hp": 2064, "attack": 0, "defense": 0}, "lore": "A stump-tailed ape, short, deep-chested and red in the face, that lives on a pit floor in a troop on fig, snail and the roaches of the Shelves. It neither throws nor waits, and a troop met in a pit is on one fighter at once.", "tell": "The troop's anvil is a flat stone with a hollow worn in its top, ringed with the cracked white shells of snails; when the shells at its foot are wet the troop is within a hundred paces. They go for the fighter who threatens them most, so put the one who can take it where it falls and keep the rest off his back.", "verbs": ["piled on", "bit", "pounded"]},
-    {"card": "monster", "id": "rope-ape", "name": "Rope Ape", "plural": "Rope Apes", "floor": 37, "zones": ["slab-road", "the-pit-lip"], "level": 43, "role": "guardian", "body": "giant", "bulk": 700, "attributes": {"might": 12, "agility": 16, "endurance": 12, "perception": 13, "will": 11, "experience": 20}, "natural_weapons": [{"id": "rope-ape-hands", "name": "hands", "type": "ape-fists", "power": 5, "channel": "blunt", "accuracy": 2, "penetration": 40}], "wears": [], "hide": {"slash": 2, "pierce": 2, "blunt": 2, "fire": 0}, "moves": ["rope-ape-hitch-wrench", "rope-ape-footing-snatch"], "behavior": {"doctrine": "warden", "boldness": 450, "retreat_below": 0, "focus": "weakest", "notes": "Keeps to its lip eating a snail and does not follow a party down; it fights only when it is cornered, and then goes for the fighter's footing before anything else."}, "group_min": 1, "group_max": 1, "resists": [], "weak_to": [], "breakable": [{"part": "right-arm", "drop": null, "disables": []}], "drops": [{"item": "rope-ape-hair", "chance": 600, "quantity": 1}], "col_min": 65300, "col_max": 66700, "world": {"hp": 2064, "attack": 0, "defense": 0}, "lore": "A lean, long-armed ape that lives alone on the lips of the pits and has found out that ladders go down and that ropes can be pulled up. It sits at the lip with a snail in its fist while whoever went down on the ladder looks up from the bottom.", "tell": "Whitened lip stones smeared grey at the height of a hand mean something has leaned there to look down. It will not be drawn off its lip, but cornered it is strong, and its hands go for the footing of a fighter before they go for his head.", "verbs": ["wrenched", "snatched at", "cuffed"]},
-    {"card": "monster", "id": "sump-crab", "name": "Sump Crab", "plural": "Sump Crabs", "floor": 37, "zones": ["sump-mouth"], "level": 42, "role": "ambusher", "body": "turtle", "bulk": 1300, "attributes": {"might": 14, "agility": 6, "endurance": 14, "perception": 8, "will": 8, "experience": 19}, "natural_weapons": [{"id": "sump-crab-claws", "name": "claws", "type": "crayfish-claws", "power": 7, "channel": "pierce", "accuracy": 2, "penetration": 160}], "wears": [], "hide": {"slash": 8, "pierce": 7, "blunt": 5, "fire": 0}, "moves": ["sump-crab-armour-crack", "sump-crab-shallows-grip"], "behavior": {"doctrine": "lurk", "boldness": 500, "retreat_below": 0, "focus": "weakest", "notes": "Lies in the shallows at the mouth of the Sump with its claws open and closes on the first fighter who wades in; it does not leave the water to follow a party that keeps to the stones."}, "group_min": 1, "group_max": 2, "resists": [], "weak_to": [], "breakable": [{"part": "forelegs", "drop": null, "disables": []}], "drops": [{"item": "sump-crab-shell", "chance": 600, "quantity": 1}, {"item": "sump-crab-claw", "chance": 230, "quantity": 1}], "col_min": 64700, "col_max": 66000, "world": {"hp": 2016, "attack": 0, "defense": 0}, "lore": "A crab as pale as a peeled root and as wide as a shield, that lies in the shallows at the mouth of the Sump with its claws open. It eats what the Floor Pool brings through to the arch: fig, drowned moth, dead carp, snail shell.", "tell": "A crescent of picked fruit stones in the silt, with the crab at the middle of it, is its table. A claw that closes on armour cracks it, and the crab is slow once it is out of the water, so keep to the stones and call it out to you.", "verbs": ["closed on", "crushed", "nipped"]},
-    {"card": "monster", "id": "pavement-snail", "name": "Pavement Snail", "plural": "Pavement Snails", "floor": 37, "zones": ["slab-road"], "level": 43, "role": "elite", "body": "turtle", "bulk": 2600, "attributes": {"might": 13, "agility": 3, "endurance": 17, "perception": 7, "will": 10, "experience": 20}, "natural_weapons": [{"id": "pavement-snail-foot", "name": "foot", "type": "snail-foot", "power": 6, "channel": "blunt", "accuracy": -2, "penetration": 0}], "wears": [], "hide": {"slash": 9, "pierce": 8, "blunt": 7, "fire": 0}, "moves": ["pavement-snail-shell-lean", "pavement-snail-slime-lay"], "behavior": {"doctrine": "warden", "boldness": 500, "retreat_below": 0, "focus": "threat", "notes": "Stops on the slab road and stays there; it does not hunt, it fights by being in the way, and guards itself when it is hurt past half."}, "group_min": 1, "group_max": 1, "resists": [], "weak_to": [], "breakable": [{"part": "shell", "drop": null, "disables": []}], "drops": [{"item": "pavement-snail-shell", "chance": 600, "quantity": 1}, {"item": "pavement-snail-rasp", "chance": 230, "quantity": 1}], "col_min": 95500, "col_max": 99900, "world": {"hp": 3096, "attack": 0, "defense": 0}, "lore": "A Lip Snail that has lived: a shell the size of a barrel on a foot as wide as a door, grazing the lichen off the pavement all night and sealed to the stone by day with a chalk door. Nothing eats it, and it holds the laid roads, the only level ground on the floor.", "tell": "A bright line of dried slime across the slabs that ends at the snail is its trail; by day the barrel with the chalk disc across its mouth is asleep and can be walked round. The shell turns most blows, the slime it lays behind slows whoever follows through it, and its rasp is slow.", "verbs": ["leaned on", "rasped", "ground down"]},
-    {"card": "monster", "id": "dart-snail", "name": "Dart Snail", "plural": "Dart Snails", "floor": 37, "zones": ["slab-road", "the-pit-lip", "spray-stair"], "level": 42, "role": "skirmisher", "body": "turtle", "bulk": 450, "attributes": {"might": 8, "agility": 8, "endurance": 8, "perception": 14, "will": 9, "experience": 19}, "natural_weapons": [{"id": "dart-snail-foot", "name": "foot", "type": "snail-foot", "power": 4, "channel": "blunt", "accuracy": 0, "penetration": 0}], "wears": [], "hide": {"slash": 5, "pierce": 4, "blunt": 4, "fire": 0}, "moves": ["dart-snail-tooth-shot", "dart-snail-thread-reel"], "behavior": {"doctrine": "thrower", "boldness": 400, "retreat_below": 250, "focus": "threat", "notes": "Waits in the crack for a boot, fires its one tooth at the fighter who comes nearest and reels the slime thread in after it; once the tooth is gone it is only a snail."}, "group_min": 1, "group_max": 2, "resists": [], "weak_to": [], "breakable": [{"part": "head", "drop": null, "disables": []}], "drops": [{"item": "dart-snail-shell", "chance": 600, "quantity": 1}], "col_min": 64800, "col_max": 66200, "world": {"hp": 2016, "attack": 0, "defense": 0}, "lore": "A flat-shelled, brown-banded snail the size of a fist, in the wet cracks of the lip belts, that eats the Spray Frogs. It has one tooth and grows another in a season.", "tell": "Lip Snail shells at the mouth of a crack, each with a round hole drilled in it, and the Spray Frogs gone silent, mean one is in there. The tooth goes out on a thread of slime with a bitter venom on it, and after the shot it is only a snail, so spend the shot on whoever can best bear it.", "verbs": ["shot", "drilled", "rasped"]},
-    {"card": "monster", "id": "shaft-weaver", "name": "Shaft Weaver", "plural": "Shaft Weavers", "floor": 37, "zones": ["slab-road", "the-pit-lip"], "level": 43, "role": "ambusher", "body": "spider", "bulk": 800, "attributes": {"might": 9, "agility": 15, "endurance": 10, "perception": 16, "will": 11, "experience": 20}, "natural_weapons": [{"id": "shaft-weaver-fangs", "name": "fangs", "type": "spider-fangs", "power": 5, "channel": "pierce", "accuracy": 4, "penetration": 80}], "wears": [], "hide": {"slash": 2, "pierce": 2, "blunt": 2, "fire": 0}, "moves": ["shaft-weaver-bead-throw", "shaft-weaver-bead-reel"], "behavior": {"doctrine": "thrower", "boldness": 400, "retreat_below": 250, "focus": "threat", "notes": "Keeps to the hub of its web and throws from there at the fighter who threatens it most; it does not come down, and a party that stays out of its line is not troubled."}, "group_min": 1, "group_max": 1, "resists": [], "weak_to": [], "breakable": [{"part": "spinnerets", "drop": null, "disables": []}], "drops": [{"item": "shaft-weaver-silk", "chance": 600, "quantity": 1}, {"item": "shaft-weaver-fang", "chance": 220, "quantity": 1}], "col_min": 66300, "col_max": 67700, "world": {"hp": 2064, "attack": 0, "defense": 0}, "lore": "A brown orb spider with a body the size of a fist that hangs a web as wide as a barn door across a lesser pit, at the depth the noon light reaches, where the moths cross to the lip. A ladder runs through the web, and the weaver eats the moths and, now and then, a bat.", "tell": "The glint of the web at the depth where the light lies, and under it on the rungs the dry husks of moths and a drift of little bones, mark the pit. It whirls a bead of glue on a thread at one fighter and pins an arm, then reels the bead back to throw again, so keep out of its line or close with it between throws.", "verbs": ["flung glue at", "pinned", "bit"]},
-    {"card": "monster", "id": "pale-frog", "name": "Pale Frog", "plural": "Pale Frogs", "floor": 37, "zones": ["sump-mouth", "spray-stair"], "level": 42, "role": "ambusher", "body": "amphibian", "bulk": 500, "attributes": {"might": 9, "agility": 12, "endurance": 9, "perception": 20, "will": 8, "experience": 19}, "natural_weapons": [{"id": "pale-frog-tongue", "name": "tongue", "type": "frog-strike", "power": 5, "channel": "blunt", "accuracy": 4, "penetration": 40}], "wears": [], "hide": {"slash": 1, "pierce": 1, "blunt": 1, "fire": 0}, "moves": ["pale-frog-last-sound-strike", "pale-frog-answering-tick"], "behavior": {"doctrine": "lurk", "boldness": 500, "retreat_below": 0, "focus": "threat", "notes": "Sits blind in the black water and strikes at the fighter nearest to it; it does not leave the water, and it eats the pale shrimp and the crab's young."}, "group_min": 1, "group_max": 2, "resists": [], "weak_to": [], "breakable": [{"part": "hindlegs", "drop": null, "disables": []}], "drops": [{"item": "pale-frog-skin", "chance": 600, "quantity": 1}], "col_min": 64700, "col_max": 66100, "world": {"hp": 2016, "attack": 0, "defense": 0}, "lore": "A blind frog as white as the inside of a shell, that sits in the black water of the Sump and the sumps of the lesser pits, where it hears everything. It eats the pale shrimp and the young of the crab, and nothing eats it but the crab, which cannot hear it.", "tell": "A click from the water that answers a click is the frog: knock two stones on the rim and a tick comes back out of the dark. It strikes hard with its whole weight and follows with a flick at the knee, so fight it from the stones and not from the rim of the water.", "verbs": ["struck", "lashed", "clubbed"]},
-    {"card": "monster", "id": "false-rope", "name": "False Rope", "plural": "False Ropes", "floor": 37, "zones": ["lipless", "coil-ledge", "spray-stair"], "level": 42, "role": "ambusher", "body": "plant", "bulk": 1100, "attributes": {"might": 13, "agility": 8, "endurance": 13, "perception": 9, "will": 7, "experience": 19}, "natural_weapons": [{"id": "false-rope-vine", "name": "vine", "type": "plant-lash", "power": 6, "channel": "blunt", "accuracy": 2, "penetration": 20}], "wears": [], "hide": {"slash": 3, "pierce": 3, "blunt": 2, "fire": 0}, "moves": ["false-rope-haul-up", "false-rope-hitch-tightening"], "behavior": {"doctrine": "lurk", "boldness": 500, "retreat_below": 0, "focus": "weakest", "notes": "Hangs still from its root at the lip and takes whoever lays a hand on it, binding him to the wall; it does not move on a fighter who leaves it alone."}, "group_min": 1, "group_max": 1, "resists": [], "weak_to": [], "breakable": [{"part": "left-vine", "drop": null, "disables": []}], "drops": [{"item": "false-rope-bast", "chance": 600, "quantity": 1}], "col_min": 64800, "col_max": 66200, "world": {"hp": 2016, "attack": 0, "defense": 0}, "lore": "A vine as thick as a wrist, the colour of old tarred rope, with a hitch of leaf at the top that looks like a knot, hanging down a pit wall from a root in a crack at the lip. It passes for the rope someone left for the next, which is what a climber looks for at a lip.", "tell": "A rope has a lay, three strands twisted, and the vine has leaf scars in a spiral; a real rope swings in the draught from the wells and the vine hangs still; and the Rope Ape, which takes every rope on the floor, has never taken this one. A fighter who takes it is wrapped and held fast to the wall, and the party's work is to cut him free.", "verbs": ["wrapped", "bound", "lashed"]},
-    {"card": "monster", "id": "cliff-pitcher", "name": "Cliff Pitcher", "plural": "Cliff Pitchers", "floor": 37, "zones": ["roost-shelves", "coil-ledge", "spray-stair"], "level": 43, "role": "ambusher", "body": "plant", "bulk": 600, "attributes": {"might": 11, "agility": 5, "endurance": 12, "perception": 10, "will": 7, "experience": 20}, "natural_weapons": [{"id": "cliff-pitcher-lid", "name": "lid", "type": "plant-lash", "power": 6, "channel": "blunt", "accuracy": 3, "penetration": 0}], "wears": [], "hide": {"slash": 3, "pierce": 3, "blunt": 2, "fire": 0}, "moves": ["cliff-pitcher-lid-shut", "cliff-pitcher-water-slosh"], "behavior": {"doctrine": "lurk", "boldness": 400, "retreat_below": 0, "focus": "nearest", "notes": "Stands in its crack with the lid propped open and closes on the face of whoever bends to drink; it does not move from the wall."}, "group_min": 1, "group_max": 1, "resists": [], "weak_to": [], "breakable": [{"part": "bulb", "drop": null, "disables": []}], "drops": [{"item": "cliff-pitcher-leaf", "chance": 600, "quantity": 1}, {"item": "ledge-box-splint", "chance": 230, "quantity": 1}], "col_min": 65900, "col_max": 67300, "world": {"hp": 2064, "attack": 0, "defense": 0}, "lore": "A pitcher as big as a bucket set in a crack of a dry wall with its lid propped open on a splint of ledge box and always full of clear water. It takes flies, roaches and moths that come for its water, and a Spray Frog that slips in.", "tell": "Nothing on a dry wall is wet, and the water in the cup does not stir when the wind does: every cup on the floor trembles to the roar of the falls, and this one stands like glass. A fighter who bends to it is taken across the face as the lid comes down.", "verbs": ["shut on", "drenched", "struck"]},
-    {"card": "monster", "id": "puddle-leech", "name": "Puddle Leech", "plural": "Puddle Leeches", "floor": 37, "zones": ["spray-stair"], "level": 42, "role": "ambusher", "body": "serpent", "bulk": 400, "attributes": {"might": 8, "agility": 7, "endurance": 11, "perception": 8, "will": 6, "experience": 19}, "natural_weapons": [{"id": "puddle-leech-sucker", "name": "sucker", "type": "leech-sucker", "power": 4, "channel": "pierce", "accuracy": 4, "penetration": 0}], "wears": [], "hide": {"slash": 1, "pierce": 1, "blunt": 1, "fire": 0}, "moves": ["puddle-leech-leg-latch", "puddle-leech-draw"], "behavior": {"doctrine": "lurk", "boldness": 300, "retreat_below": 0, "focus": "weakest", "notes": "Lies in the standing water of one step and latches on the leg of the fighter who wades it; it does not leave the step and it is slow."}, "group_min": 1, "group_max": 1, "resists": [], "weak_to": [], "breakable": [{"part": "tail", "drop": null, "disables": []}], "drops": [{"item": "puddle-leech-skin", "chance": 600, "quantity": 1}], "col_min": 64650, "col_max": 66000, "world": {"hp": 2016, "attack": 0, "defense": 0}, "lore": "A hull leech of the swamp above, lying in the black water that stands on a step of the Seep Flights and living badly here, where the puddle is a puddle and not a country. It drinks what wades the stair.", "tell": "Where the water on a tread has a skin of green and no sheen, it is the leech's step. It is slow to take hold and slow to let go, so a fighter wading the step should wade it fast and have a friend ready to cut it off.", "verbs": ["latched on", "drew blood from", "fastened on"]},
-    {"card": "monster", "id": "puddle-bullfrog", "name": "Puddle Bullfrog", "plural": "Puddle Bullfrogs", "floor": 37, "zones": ["spray-stair"], "level": 43, "role": "skirmisher", "body": "amphibian", "bulk": 450, "attributes": {"might": 8, "agility": 11, "endurance": 9, "perception": 12, "will": 8, "experience": 20}, "natural_weapons": [{"id": "puddle-bullfrog-tongue", "name": "tongue", "type": "frog-strike", "power": 4, "channel": "blunt", "accuracy": 3, "penetration": 0}], "wears": [], "hide": {"slash": 1, "pierce": 1, "blunt": 1, "fire": 0}, "moves": ["puddle-bullfrog-bellow", "puddle-bullfrog-wade-leap"], "behavior": {"doctrine": "bold", "boldness": 600, "retreat_below": 0, "focus": "nearest", "notes": "Sits in the puddles of the stair and strikes the nearest fighter; hurt past a little over a third it bellows and leaps, and the bellow is all it has."}, "group_min": 1, "group_max": 2, "resists": [], "weak_to": [], "breakable": [{"part": "hindlegs", "drop": null, "disables": []}], "drops": [{"item": "puddle-bullfrog-skin", "chance": 600, "quantity": 1}], "col_min": 66000, "col_max": 67500, "world": {"hp": 2064, "attack": 0, "defense": 0}, "lore": "A small bullfrog of the swamp above, that came down the stair with the water and sits in the puddles of the Seep Flights. It eats what drowns there, and its bellow carries up and down the stair.", "tell": "Where the water has a skin of green and no sheen, it is the frog or the leech. It bellows when it is hurt, not before, and the bellow staggers whoever stands in front; after that it is only a frog.", "verbs": ["struck", "bellowed at", "leaped on"]},
-    {"card": "boss", "id": "the-long-rope", "title": "The Long Rope", "floor": 37, "room": "coil-ledge", "creature": {"id": "the-long-rope", "name": "The Long Rope", "plural": "Long Ropes", "floor": 37, "zones": ["coil-ledge"], "level": 42, "role": "field-boss", "body": "plant", "bulk": 4200, "attributes": {"might": 18, "agility": 10, "endurance": 18, "perception": 9, "will": 13, "experience": 20}, "natural_weapons": [{"id": "the-long-rope-lash", "name": "lash", "type": "plant-lash", "power": 8, "channel": "blunt", "accuracy": 0, "penetration": 120}], "wears": [], "hide": {"slash": 6, "pierce": 5, "blunt": 4, "fire": 0}, "moves": ["the-long-rope-grip-turn", "the-long-rope-knot-hold", "the-long-rope-free-length-drop", "the-long-rope-ledge-lash", "the-long-rope-slack-drop"], "behavior": {"doctrine": "bold", "boldness": 800, "retreat_below": 0, "focus": "threat", "notes": "Hangs from its upper hold along the Roost Wall and does nothing until a hand is laid on it; once its upper hold is cut or it is hurt enough to let go, the free length comes down and lashes from side to side across the ledge before the door."}, "group_min": 1, "group_max": 1, "resists": [], "weak_to": [], "breakable": [{"part": "bulb", "drop": "long-rope-s-heart-coil", "disables": []}], "drops": [], "col_min": 0, "col_max": 0, "world": {"hp": 7056, "attack": 0, "defense": 0}, "lore": "A vine as thick as a thigh that hangs the whole depth of the Roost Wall beside the door of the Pit Stair, from a root-crown in a crack of the north-west lip, and lies in coils on the ledge across the doorway. It is a False Rope that nobody has cut down, and it has grown round thirty years of climbers' ropes: every rope let down beside it for a belay, tied to it for an anchor or laid across it, so that its trunk is wound at the height of two men in a matted knot the length of a boat.", "tell": "The bark gives a dry creak, like a rope taking weight, a breath before it moves, though nothing is on it. Do not grip it: answer with blades and poles from the side, and when it lets go of its hold the free length lashes the width of the ledge, so do not stand where it was lying. Break the knot and it has nothing left to fight with, and a coil of the old rope comes away sound.", "verbs": ["wrapped", "lashed", "bound"]}, "phases": [{"below": 1000, "pattern": "The Slack", "moves": ["the-long-rope-grip-turn", "the-long-rope-knot-hold"], "adds": {"monster": "false-rope", "count": 2, "per_raiders": 0}, "status": null, "behavior": "Hangs from its upper hold and does nothing until someone grips it, and then moves very fast: it wraps the one who did, binds him at the knot and holds him against the stone, while two lesser vines of its own hang beside it."}, {"below": 450, "pattern": "The Whip", "moves": ["the-long-rope-free-length-drop", "the-long-rope-ledge-lash"], "adds": null, "status": null, "behavior": "Lets go its upper hold and brings the free length down across the ledge before the door, and lashes from side to side until it is spent."}], "rumor": {"phase": 2, "believed": "The Cut Rope", "moves": ["the-long-rope-slack-drop"]}, "reward": "rope-wound-haulers-bracers", "recommended_party": 8, "recommended_level": 43},
-    {"card": "boss", "id": "the-great-roost", "title": "The Great Roost", "floor": 37, "room": "roost-hall", "creature": {"id": "the-great-roost", "name": "The Great Roost", "plural": "Great Roosts", "floor": 37, "zones": ["roost-hall"], "level": 43, "role": "field-boss", "body": "bat", "bulk": 12000, "attributes": {"might": 19, "agility": 16, "endurance": 19, "perception": 16, "will": 16, "experience": 20}, "natural_weapons": [{"id": "the-great-roost-fangs", "name": "fangs", "type": "bat-fangs", "power": 8, "channel": "pierce", "accuracy": 2, "penetration": 150}], "wears": [], "hide": {"slash": 5, "pierce": 4, "blunt": 5, "fire": 0}, "moves": ["great-roost-wall-drop", "great-roost-dung-rain", "great-roost-column-pour", "great-roost-hall-run", "great-roost-cloud-bite", "great-roost-mother-feed", "great-roost-parapet-edge", "great-roost-mother-bite", "great-roost-dusk-flush"], "behavior": {"doctrine": "bold", "boldness": 850, "retreat_below": 0, "focus": "threat", "notes": "Holds the roof of the hall until the wall is struck and then comes down the length of it as a cloud; when the cloud has poured out over the parapet the mother comes down to the floor, and the roost circles outside and comes in over the parapet at the edges."}, "group_min": 1, "group_max": 1, "resists": [], "weak_to": [], "breakable": [{"part": "left-wing", "drop": "great-roost-s-mother-skin", "disables": []}], "drops": [], "col_min": 0, "col_max": 0, "world": {"hp": 18576, "attack": 0, "defense": 0}, "lore": "The whole colony of the upper cliff of the Great Pit as one body, with a mother at its centre as large as a door, in the Roost Hall at the top of the Pit Stair. The hall is a gallery as long as a street, open to the pit on one side behind a low parapet of fallen blocks, and the roost hangs from its roof.", "tell": "The hum of the roost rises by a fifth a breath before it leaves the roof. Struck at the wall, it drops a handful at a time; once it is down the hall it is a cloud a raid fights by the bite that lands, with the parapet and the drop at its back. Break the mother's wing-arm and her wing-skin comes away whole.", "verbs": ["bit", "swarmed over", "fell on"]}, "phases": [{"below": 1000, "pattern": "The Roof", "moves": ["great-roost-wall-drop", "great-roost-dung-rain"], "adds": null, "status": null, "behavior": "Holds the roof as a hum over the raid with a rain of dung, and drops a handful at a time on whoever strikes the wall or the roof."}, {"below": 650, "pattern": "The Column", "moves": ["great-roost-column-pour", "great-roost-hall-run", "great-roost-cloud-bite"], "adds": null, "status": null, "behavior": "Leaves the roof all at once and comes down the length of the hall as a cloud, so that the raid inside it cannot see its own rear rank and fights by the bite that lands, with the parapet and the drop at its back."}, {"below": 300, "pattern": "The Mother", "moves": ["great-roost-mother-feed", "great-roost-parapet-edge", "great-roost-mother-bite"], "adds": {"monster": "pit-bat", "count": 1, "per_raiders": 5}, "status": null, "behavior": "Pours the cloud out over the parapet and down the pit, and the mother comes down to the floor of the hall, slow and as large as a door, with the roost circling in the pit air and coming in over the parapet at the edges."}], "rumor": {"phase": 2, "believed": "The Dusk Flush", "moves": ["great-roost-dusk-flush"]}, "reward": "roost-mothers-hook-pick", "recommended_party": 20, "recommended_level": 43},
-    {"card": "move", "id": "pit-bat-dusk-cloud", "name": "dusk cloud", "known_as": null, "user": "natural", "kind": "heavy", "channel": "pierce", "damage": 2500, "accuracy": 3, "startup": 22, "active": 3, "recovery": 36, "stamina": 14, "cooldown": 280, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "bleeding", "ticks": 80, "on_self": false, "chance": 500}], "tells": [{"at": 0, "cue": "pit-bat-hum-rising", "looks_like": "the hum of the colony rising by a note", "specificity": 1}, {"at": 12, "cue": "pit-bat-column-leaning", "looks_like": "the column leaning over the nearest fighter", "specificity": 2}, {"at": 20, "cue": "pit-bat-wings-closing-to-one-beat", "looks_like": "the wing-beats closing to a single pitch", "specificity": 3}], "lookalike_of": null, "verbs": ["settled on", "bit", "stung"], "description": "The column bends down over the nearest fighter and settles on him, every bat taking one bite at the neck and the hands and rising again."},
-    {"card": "move", "id": "pit-bat-wall-drop", "name": "wall drop", "known_as": null, "user": "natural", "kind": "heavy", "channel": "pierce", "damage": 2400, "accuracy": 2, "startup": 20, "active": 2, "recovery": 34, "stamina": 14, "cooldown": 340, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "off-balance", "ticks": 70, "on_self": false, "chance": 600}], "tells": [{"at": 0, "cue": "pit-bat-dung-rain", "looks_like": "a thin rain of dung from the lip of the ledge", "specificity": 1}, {"at": 14, "cue": "pit-bat-handful-letting-go", "looks_like": "a handful of bats letting go of the rock together", "specificity": 2}], "lookalike_of": null, "verbs": ["dropped on", "bit", "fell on"], "description": "A handful lets go of the wall at once and falls on whoever struck it, biting as it drops, and goes back up the rock."},
-    {"card": "move", "id": "pit-ape-hand-pile", "name": "hand pile", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 2800, "accuracy": 2, "startup": 26, "active": 3, "recovery": 40, "stamina": 16, "cooldown": 280, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "pinned", "ticks": 50, "on_self": false, "chance": 700}, {"effect": "apply-status", "status": "off-balance", "ticks": 80, "on_self": false, "chance": 500}], "tells": [{"at": 0, "cue": "pit-ape-chest-slap", "looks_like": "a flat hand slapped on the chest", "specificity": 1}, {"at": 14, "cue": "pit-ape-troop-leaning-in", "looks_like": "every ape of the troop leaning toward one fighter", "specificity": 2}, {"at": 22, "cue": "pit-ape-hands-going-up", "looks_like": "a dozen hands going up together", "specificity": 3}], "lookalike_of": null, "verbs": ["piled on", "bore down", "pounded"], "description": "The whole troop closes on one fighter with its hands out, and he is borne down under them while the blows come in from every side."},
-    {"card": "move", "id": "pit-ape-tooth-grip", "name": "tooth grip", "known_as": null, "user": "natural", "kind": "heavy", "channel": "pierce", "damage": 2600, "accuracy": 2, "startup": 24, "active": 3, "recovery": 38, "stamina": 15, "cooldown": 340, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "bleeding", "ticks": 80, "on_self": false, "chance": 600}], "tells": [{"at": 0, "cue": "pit-ape-lips-peeling", "looks_like": "the lips peeled back from the teeth", "specificity": 1}, {"at": 16, "cue": "pit-ape-jaw-dropping", "looks_like": "the jaw dropping wide over a forearm", "specificity": 2}], "lookalike_of": null, "verbs": ["bit", "worried", "tore at"], "description": "An ape takes a forearm in both hands and sets its teeth in it, worrying the bite as a dog does."},
-    {"card": "move", "id": "rope-ape-hitch-wrench", "name": "hitch wrench", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 2600, "accuracy": 3, "startup": 24, "active": 3, "recovery": 38, "stamina": 15, "cooldown": 300, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "off-balance", "ticks": 90, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "rope-ape-long-arm-reaching", "looks_like": "a long arm reaching down for a knot", "specificity": 1}, {"at": 14, "cue": "rope-ape-fingers-closing-on-the-hitch", "looks_like": "the fingers closing on the hitch", "specificity": 2}, {"at": 22, "cue": "rope-ape-shoulder-heaving", "looks_like": "the shoulder heaving back", "specificity": 3}], "lookalike_of": null, "verbs": ["wrenched", "heaved", "tore loose"], "description": "The ape takes hold of whatever the fighter is standing on or holding by and heaves it out from under him in one pull."},
-    {"card": "move", "id": "rope-ape-footing-snatch", "name": "footing snatch", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1500, "accuracy": 3, "startup": 14, "active": 2, "recovery": 26, "stamina": 11, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "hamstrung", "ticks": 100, "on_self": false, "chance": 800}], "tells": [{"at": 0, "cue": "rope-ape-hand-dropping-to-the-boots", "looks_like": "a hand dropping toward the fighter's boots", "specificity": 1}, {"at": 8, "cue": "rope-ape-knuckles-skimming-the-stone", "looks_like": "the knuckles skimming the stone", "specificity": 2}], "lookalike_of": null, "verbs": ["hooked", "snatched at", "cuffed"], "description": "A long arm sweeps low across the fighter's feet, hooking an ankle and throwing the leg out from under him."},
-    {"card": "move", "id": "sump-crab-armour-crack", "name": "armour crack", "known_as": null, "user": "natural", "kind": "heavy", "channel": "pierce", "damage": 2900, "accuracy": 2, "startup": 30, "active": 3, "recovery": 44, "stamina": 16, "cooldown": 320, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "armor-cracked", "ticks": 160, "on_self": false, "chance": 800}], "tells": [{"at": 0, "cue": "sump-crab-claws-opening-wide", "looks_like": "both claws opening wide in the shallows", "specificity": 1}, {"at": 18, "cue": "sump-crab-silt-clouding", "looks_like": "the silt clouding round its feet", "specificity": 2}, {"at": 26, "cue": "sump-crab-big-claw-dropping", "looks_like": "the great claw dropping flat to the water", "specificity": 3}], "lookalike_of": null, "verbs": ["crushed", "cracked", "closed on"], "description": "The great claw closes on a fighter's breastplate or his arm-guard and goes on closing until the metal gives and the plates part."},
-    {"card": "move", "id": "sump-crab-shallows-grip", "name": "shallows grip", "known_as": null, "user": "natural", "kind": "skill", "channel": "pierce", "damage": 1500, "accuracy": 2, "startup": 16, "active": 2, "recovery": 30, "stamina": 12, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "pinned", "ticks": 50, "on_self": false, "chance": 600}], "tells": [{"at": 0, "cue": "sump-crab-small-claw-lifting", "looks_like": "the small claw lifting out of the silt", "specificity": 1}, {"at": 10, "cue": "sump-crab-eyes-turning", "looks_like": "the eye-stalks turning on one fighter", "specificity": 2}], "lookalike_of": null, "verbs": ["nipped", "held", "gripped"], "description": "The small claw takes a fighter by the leg as he wades past and holds him in the shallows."},
-    {"card": "move", "id": "pavement-snail-shell-lean", "name": "shell lean", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 2700, "accuracy": 0, "startup": 32, "active": 3, "recovery": 44, "stamina": 16, "cooldown": 340, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "off-balance", "ticks": 100, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "pavement-snail-eye-stalks-folding", "looks_like": "the eye-stalks folding into the head", "specificity": 1}, {"at": 20, "cue": "pavement-snail-shell-tilting", "looks_like": "the barrel of the shell tilting over the road", "specificity": 2}, {"at": 28, "cue": "pavement-snail-chalk-door-swinging", "looks_like": "the chalk door swinging past the fighter's shoulder", "specificity": 3}], "lookalike_of": null, "verbs": ["leaned on", "bore down on", "crushed"], "description": "The whole shell tips over onto the fighter nearest and leans there with the weight of a barrel of water."},
-    {"card": "move", "id": "pavement-snail-slime-lay", "name": "slime lay", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1400, "accuracy": -1, "startup": 16, "active": 2, "recovery": 32, "stamina": 11, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "slowed", "ticks": 160, "on_self": false, "chance": 900}], "tells": [{"at": 0, "cue": "pavement-snail-foot-sliding-wide", "looks_like": "the foot sliding wide over the slabs", "specificity": 1}, {"at": 10, "cue": "pavement-snail-slime-shining", "looks_like": "a bright sheet of slime shining behind the foot", "specificity": 2}], "lookalike_of": null, "verbs": ["slimed", "dragged over", "rasped"], "description": "The foot slides across the fighter's boots and leaves its slime on them, thick and cold, so that every step after is a dragged step."},
-    {"card": "move", "id": "dart-snail-tooth-shot", "name": "tooth shot", "known_as": null, "user": "natural", "kind": "heavy", "channel": "pierce", "damage": 2600, "accuracy": 4, "startup": 30, "active": 2, "recovery": 38, "stamina": 14, "cooldown": 400, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "poisoned", "ticks": 160, "on_self": false, "chance": 900}], "tells": [{"at": 0, "cue": "dart-snail-eye-stalks-leaning-out", "looks_like": "both eye-stalks leaning out of the crack", "specificity": 1}, {"at": 18, "cue": "dart-snail-mouth-opening-round", "looks_like": "the mouth opening to a round dark hole", "specificity": 2}, {"at": 26, "cue": "dart-snail-slime-thread-stretching", "looks_like": "a thread of slime stretching from the lip toward a boot", "specificity": 3}], "lookalike_of": null, "verbs": ["shot", "drilled", "pierced"], "description": "The snail fires its tooth along a thread of slime into a fighter, and the venom on it is bitter and works fast."},
-    {"card": "move", "id": "dart-snail-thread-reel", "name": "thread reel", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1400, "accuracy": 0, "startup": 14, "active": 2, "recovery": 28, "stamina": 10, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "slowed", "ticks": 120, "on_self": false, "chance": 800}], "tells": [{"at": 0, "cue": "dart-snail-thread-tightening", "looks_like": "the slime thread tightening across the crack", "specificity": 1}, {"at": 8, "cue": "dart-snail-foot-gripping", "looks_like": "the foot gripping the stone behind it", "specificity": 2}], "lookalike_of": null, "verbs": ["reeled", "dragged", "rasped"], "description": "The snail draws in the thread with the fighter on it, and he stumbles on the slime."},
-    {"card": "move", "id": "shaft-weaver-bead-throw", "name": "bead throw", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 2500, "accuracy": 4, "startup": 28, "active": 2, "recovery": 36, "stamina": 14, "cooldown": 300, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "pinned", "ticks": 100, "on_self": false, "chance": 900}], "tells": [{"at": 0, "cue": "shaft-weaver-front-legs-gathering", "looks_like": "the front legs gathering a bead of glue", "specificity": 1}, {"at": 16, "cue": "shaft-weaver-thread-whirling", "looks_like": "the thread whirling over the hub", "specificity": 2}, {"at": 24, "cue": "shaft-weaver-bead-glinting-in-the-shaft", "looks_like": "the bead glinting as it comes into the light", "specificity": 3}], "lookalike_of": null, "verbs": ["flung glue at", "pinned", "struck"], "description": "The weaver whirls a bead of glue on a thread and lets it go at one fighter, and it strikes an arm and sticks."},
-    {"card": "move", "id": "shaft-weaver-bead-reel", "name": "bead reel", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1400, "accuracy": 2, "startup": 14, "active": 2, "recovery": 26, "stamina": 10, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "slowed", "ticks": 100, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "shaft-weaver-thread-going-taut", "looks_like": "the thread going taut", "specificity": 1}, {"at": 8, "cue": "shaft-weaver-legs-hauling", "looks_like": "the weaver's legs hauling hand over hand", "specificity": 2}], "lookalike_of": null, "verbs": ["jerked", "dragged", "pulled"], "description": "The weaver hauls the thread back with the bead on it and whatever the bead is stuck to, so that the fighter is jerked off his stance."},
-    {"card": "move", "id": "pale-frog-last-sound-strike", "name": "last-sound strike", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 2600, "accuracy": 4, "startup": 24, "active": 2, "recovery": 38, "stamina": 14, "cooldown": 300, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "dazed", "ticks": 80, "on_self": false, "chance": 600}], "tells": [{"at": 0, "cue": "pale-frog-throat-swelling", "looks_like": "the pale throat swelling in the black water", "specificity": 1}, {"at": 14, "cue": "pale-frog-head-turning-to-the-sound", "looks_like": "the pale head turning toward the last sound made", "specificity": 2}, {"at": 20, "cue": "pale-frog-hind-legs-bunching", "looks_like": "the hind legs bunching under the surface", "specificity": 3}], "lookalike_of": null, "verbs": ["struck", "clubbed", "burst out at"], "description": "The frog shoots out of the black water at the nearest fighter and strikes him with its whole weight."},
-    {"card": "move", "id": "pale-frog-answering-tick", "name": "answering tick", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1400, "accuracy": 3, "startup": 12, "active": 2, "recovery": 24, "stamina": 10, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "off-balance", "ticks": 70, "on_self": false, "chance": 600}], "tells": [{"at": 0, "cue": "pale-frog-tick-from-the-water", "looks_like": "a click out of the water that answers a click", "specificity": 1}, {"at": 7, "cue": "pale-frog-tongue-tip-showing", "looks_like": "the pale tongue-tip showing between the lips", "specificity": 2}], "lookalike_of": null, "verbs": ["flicked", "lashed", "clipped"], "description": "The frog flicks its pale tongue out across the fighter's knee."},
-    {"card": "move", "id": "false-rope-haul-up", "name": "wall bind", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 2800, "accuracy": 2, "startup": 26, "active": 3, "recovery": 40, "stamina": 16, "cooldown": 300, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "constricted", "ticks": 120, "on_self": false, "chance": 900}, {"effect": "apply-status", "status": "pinned", "ticks": 60, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "false-rope-leaf-hitch-shifting", "looks_like": "the hitch of leaf at the top shifting on the wall", "specificity": 1}, {"at": 14, "cue": "false-rope-lay-loosening", "looks_like": "the strands of the lay loosening round the fighter's wrist", "specificity": 2}, {"at": 22, "cue": "false-rope-wall-creaking", "looks_like": "the vine creaking as it takes weight", "specificity": 3}], "lookalike_of": null, "verbs": ["wrapped", "bound", "drew in"], "description": "The vine turns twice round the fighter who took it and draws him in against the wall, holding him there against the stone."},
-    {"card": "move", "id": "false-rope-hitch-tightening", "name": "hitch tightening", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1500, "accuracy": 2, "startup": 14, "active": 2, "recovery": 26, "stamina": 11, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "constricted", "ticks": 80, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "false-rope-leaf-hitch-shifting", "looks_like": "the hitch of leaf at the top shifting on the wall", "specificity": 1}, {"at": 8, "cue": "false-rope-coil-drawing-in", "looks_like": "the coil drawing in on the fighter's arm", "specificity": 2}], "lookalike_of": null, "verbs": ["tightened on", "squeezed", "bound"], "description": "The coil already round the fighter draws in a turn and squeezes."},
-    {"card": "move", "id": "cliff-pitcher-lid-shut", "name": "lid shut", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 2700, "accuracy": 3, "startup": 24, "active": 3, "recovery": 40, "stamina": 15, "cooldown": 320, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "dazed", "ticks": 100, "on_self": false, "chance": 800}, {"effect": "apply-status", "status": "winded", "ticks": 80, "on_self": false, "chance": 600}], "tells": [{"at": 0, "cue": "cliff-pitcher-water-lying-still", "looks_like": "clear water lying still in the cup though the wind blows", "specificity": 1}, {"at": 14, "cue": "cliff-pitcher-lid-lifting-off-its-splint", "looks_like": "the lid lifting off its splint", "specificity": 2}, {"at": 22, "cue": "cliff-pitcher-rim-tilting-to-the-face", "looks_like": "the rim tilting up toward a fighter's face", "specificity": 3}], "lookalike_of": null, "verbs": ["shut on", "drenched", "struck"], "description": "The lid drops on the face of the fighter bending to the cup and the water goes over him, in his mouth and nose."},
-    {"card": "move", "id": "cliff-pitcher-water-slosh", "name": "water slosh", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1400, "accuracy": 2, "startup": 14, "active": 2, "recovery": 26, "stamina": 10, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "winded", "ticks": 100, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "cliff-pitcher-water-lying-still", "looks_like": "clear water lying still in the cup though the wind blows", "specificity": 1}, {"at": 8, "cue": "cliff-pitcher-cup-tipping", "looks_like": "the cup tipping on its stalk", "specificity": 2}], "lookalike_of": null, "verbs": ["sloshed", "drenched", "doused"], "description": "The pitcher tips its cup and throws its water in a fighter's face, cold as a spring."},
-    {"card": "move", "id": "puddle-leech-leg-latch", "name": "leg latch", "known_as": null, "user": "natural", "kind": "heavy", "channel": "pierce", "damage": 2500, "accuracy": 2, "startup": 28, "active": 3, "recovery": 42, "stamina": 14, "cooldown": 300, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "bleeding", "ticks": 160, "on_self": false, "chance": 800}, {"effect": "apply-status", "status": "slowed", "ticks": 80, "on_self": false, "chance": 500}], "tells": [{"at": 0, "cue": "puddle-leech-water-skin-rippling", "looks_like": "the green skin on the step rippling", "specificity": 1}, {"at": 16, "cue": "puddle-leech-body-arching", "looks_like": "a dark body arching out of the puddle", "specificity": 2}], "lookalike_of": null, "verbs": ["latched on", "fastened on", "bit"], "description": "The leech rises out of the puddle and fastens on the fighter's calf, and its ring of teeth goes in."},
-    {"card": "move", "id": "puddle-leech-draw", "name": "draw", "known_as": null, "user": "natural", "kind": "skill", "channel": "pierce", "damage": 1400, "accuracy": 3, "startup": 14, "active": 2, "recovery": 28, "stamina": 10, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "bleeding", "ticks": 100, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "puddle-leech-body-swelling", "looks_like": "the dark body swelling on the leg", "specificity": 1}, {"at": 8, "cue": "puddle-leech-sucker-flexing", "looks_like": "the sucker flexing on the skin", "specificity": 2}], "lookalike_of": null, "verbs": ["drew blood from", "sucked at", "drank from"], "description": "The leech already on the leg draws a long pull of blood."},
-    {"card": "move", "id": "puddle-bullfrog-bellow", "name": "bellow", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1500, "accuracy": 2, "startup": 16, "active": 2, "recovery": 28, "stamina": 10, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "dazed", "ticks": 80, "on_self": false, "chance": 900}], "tells": [{"at": 0, "cue": "puddle-bullfrog-throat-puffing", "looks_like": "the throat puffing out like a bladder", "specificity": 1}, {"at": 10, "cue": "puddle-bullfrog-mouth-gaping", "looks_like": "the mouth gaping wide at the leader", "specificity": 2}], "lookalike_of": null, "verbs": ["bellowed at", "roared at", "deafened"], "description": "The frog fills its throat and bellows in the face of the fighter in front, and the sound goes through the skull."},
-    {"card": "move", "id": "puddle-bullfrog-wade-leap", "name": "wade leap", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1400, "accuracy": 3, "startup": 14, "active": 2, "recovery": 26, "stamina": 10, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "off-balance", "ticks": 60, "on_self": false, "chance": 600}], "tells": [{"at": 0, "cue": "puddle-bullfrog-hind-legs-folding", "looks_like": "the hind legs folding under the body", "specificity": 1}, {"at": 8, "cue": "puddle-bullfrog-water-lifting", "looks_like": "the water lifting round the haunches", "specificity": 2}], "lookalike_of": null, "verbs": ["leaped on", "struck", "hit"], "description": "The frog leaps out of the puddle and strikes the fighter on the chest with its whole body."},
-    {"card": "move", "id": "the-long-rope-grip-turn", "name": "grip turn", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 3100, "accuracy": 4, "startup": 14, "active": 3, "recovery": 40, "stamina": 18, "cooldown": 300, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "constricted", "ticks": 140, "on_self": false, "chance": 1000}, {"effect": "apply-status", "status": "pinned", "ticks": 80, "on_self": false, "chance": 800}], "tells": [{"at": 0, "cue": "the-long-rope-bark-creaking", "looks_like": "a dry creak from the bark, like a rope taking weight, with nothing on it", "specificity": 1}, {"at": 8, "cue": "the-long-rope-nearest-coil-lifting", "looks_like": "the nearest coil lifting off the stone", "specificity": 2}], "lookalike_of": null, "verbs": ["wrapped", "bound", "drew in"], "description": "The vine takes a turn round the fighter who gripped it faster than he can let go, and binds him to the wall at the knot."},
-    {"card": "move", "id": "the-long-rope-knot-hold", "name": "knot hold", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1700, "accuracy": 3, "startup": 14, "active": 2, "recovery": 28, "stamina": 12, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "pinned", "ticks": 100, "on_self": false, "chance": 900}, {"effect": "apply-status", "status": "armor-cracked", "ticks": 120, "on_self": false, "chance": 500}], "tells": [{"at": 0, "cue": "the-long-rope-bark-creaking", "looks_like": "a dry creak from the bark, like a rope taking weight, with nothing on it", "specificity": 1}, {"at": 8, "cue": "the-long-rope-knot-tightening", "looks_like": "the matted knot drawing tight on the wall", "specificity": 2}], "lookalike_of": null, "verbs": ["held", "pressed", "ground against the stone"], "description": "The fighter bound at the knot is held against the stone with the old rope wound round him, and the vine leans on him."},
-    {"card": "move", "id": "the-long-rope-free-length-drop", "name": "free length drop", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 3300, "accuracy": 3, "startup": 30, "active": 3, "recovery": 44, "stamina": 18, "cooldown": 340, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "off-balance", "ticks": 90, "on_self": false, "chance": 700}, {"effect": "push", "bands": 1}], "tells": [{"at": 0, "cue": "the-long-rope-upper-hold-parting", "looks_like": "the upper hold parting with a crack of bark", "specificity": 1}, {"at": 16, "cue": "the-long-rope-free-length-swaying", "looks_like": "the free length swaying out from the wall", "specificity": 2}, {"at": 24, "cue": "the-long-rope-free-end-lifting", "looks_like": "the free end lifting off the ledge", "specificity": 3}], "lookalike_of": null, "verbs": ["lashed", "whipped", "struck down"], "description": "With its hold gone the free length comes down across the ledge with the whole weight of the vine behind it, and whips the width of the ledge."},
-    {"card": "move", "id": "the-long-rope-ledge-lash", "name": "ledge lash", "known_as": null, "user": "natural", "kind": "area", "channel": "blunt", "damage": 1300, "accuracy": 2, "startup": 24, "active": 3, "recovery": 40, "stamina": 16, "cooldown": 260, "aimable": false, "area": true, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "off-balance", "ticks": 70, "on_self": false, "chance": 600}], "tells": [{"at": 0, "cue": "the-long-rope-upper-hold-parting", "looks_like": "the upper hold parting with a crack of bark", "specificity": 1}, {"at": 14, "cue": "the-long-rope-coils-sliding", "looks_like": "the coils on the ledge sliding toward the wall", "specificity": 2}], "lookalike_of": null, "verbs": ["swept", "lashed", "whipped"], "description": "The free length sweeps from one side of the ledge to the other at the height of a man's knees."},
-    {"card": "move", "id": "the-long-rope-slack-drop", "name": "slack drop", "known_as": null, "user": "natural", "kind": "heavy", "channel": "blunt", "damage": 2400, "accuracy": 1, "startup": 30, "active": 3, "recovery": 40, "stamina": 16, "cooldown": 340, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [{"effect": "push", "bands": 1}], "tells": [{"at": 0, "cue": "the-long-rope-upper-hold-parting", "looks_like": "the upper hold parting with a crack of bark", "specificity": 1}, {"at": 16, "cue": "the-long-rope-free-length-slackening", "looks_like": "the free length going slack along the wall", "specificity": 2}], "lookalike_of": "the-long-rope-free-length-drop", "verbs": ["dropped", "fell across", "lay across"], "description": "The vine falls slack from its cut hold and lies across the doorway, and the raid thinks the door is clear."},
-    {"card": "move", "id": "great-roost-wall-drop", "name": "wall drop", "known_as": null, "user": "natural", "kind": "heavy", "channel": "pierce", "damage": 3000, "accuracy": 3, "startup": 24, "active": 3, "recovery": 36, "stamina": 16, "cooldown": 300, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "off-balance", "ticks": 80, "on_self": false, "chance": 600}, {"effect": "apply-status", "status": "bleeding", "ticks": 100, "on_self": false, "chance": 500}], "tells": [{"at": 0, "cue": "great-roost-dung-thickening", "looks_like": "the rain of dung from the roof thickening", "specificity": 1}, {"at": 14, "cue": "great-roost-handful-loosening", "looks_like": "a handful of the roost loosening from the rock", "specificity": 2}, {"at": 20, "cue": "great-roost-handful-falling", "looks_like": "the handful falling on the one who struck", "specificity": 3}], "lookalike_of": null, "verbs": ["dropped on", "bit", "fell on"], "description": "A clump of the colony comes away from the roof of the hall in one piece and lands on the raider who struck the wall, every bat in it biting on the way down."},
-    {"card": "move", "id": "great-roost-dung-rain", "name": "dung rain", "known_as": null, "user": "natural", "kind": "skill", "channel": "blunt", "damage": 1500, "accuracy": 2, "startup": 14, "active": 2, "recovery": 26, "stamina": 12, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "smoke-blind", "ticks": 80, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "great-roost-dung-thickening", "looks_like": "the rain of dung from the roof thickening", "specificity": 1}, {"at": 8, "cue": "great-roost-hum-shaking-the-roof", "looks_like": "the hum shaking grit from the roof", "specificity": 2}], "lookalike_of": null, "verbs": ["rained on", "smothered", "fouled"], "description": "The roost lets fall a sheet of dung from the roof that fills the eyes and the mouth of the raid beneath it."},
-    {"card": "move", "id": "great-roost-column-pour", "name": "column pour", "known_as": null, "user": "natural", "kind": "area", "channel": "pierce", "damage": 1400, "accuracy": 3, "startup": 26, "active": 3, "recovery": 40, "stamina": 16, "cooldown": 280, "aimable": false, "area": true, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "bleeding", "ticks": 90, "on_self": false, "chance": 500}], "tells": [{"at": 0, "cue": "great-roost-hum-rising-by-a-fifth", "looks_like": "the hum of the roost rising by a fifth", "specificity": 1}, {"at": 16, "cue": "great-roost-roof-emptying", "looks_like": "the roof of the hall emptying all at once", "specificity": 2}, {"at": 24, "cue": "great-roost-column-lengthening", "looks_like": "the column lengthening down the hall", "specificity": 3}], "lookalike_of": null, "verbs": ["poured over", "bit", "swarmed over"], "description": "The roost leaves the roof together and pours down the hall as a column, biting everyone in it."},
-    {"card": "move", "id": "great-roost-hall-run", "name": "hall run", "known_as": null, "user": "natural", "kind": "heavy", "channel": "pierce", "damage": 3200, "accuracy": 3, "startup": 30, "active": 3, "recovery": 44, "stamina": 18, "cooldown": 340, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "shaken", "ticks": 100, "on_self": false, "chance": 600}, {"effect": "push", "bands": 1}], "tells": [{"at": 0, "cue": "great-roost-hum-rising-by-a-fifth", "looks_like": "the hum of the roost rising by a fifth", "specificity": 1}, {"at": 18, "cue": "great-roost-front-of-the-column-dipping", "looks_like": "the front of the column dipping to the floor", "specificity": 2}, {"at": 26, "cue": "great-roost-cloud-hiding-the-rear-rank", "looks_like": "the cloud hiding the raid's own rear rank", "specificity": 3}], "lookalike_of": null, "verbs": ["ran through", "bore back", "swept over"], "description": "The head of the cloud runs the length of the hall at the height of a man and carries a fighter back toward the parapet on its wings."},
-    {"card": "move", "id": "great-roost-cloud-bite", "name": "cloud bite", "known_as": null, "user": "natural", "kind": "skill", "channel": "pierce", "damage": 1600, "accuracy": 4, "startup": 14, "active": 2, "recovery": 26, "stamina": 12, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "bleeding", "ticks": 100, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "great-roost-hum-rising-by-a-fifth", "looks_like": "the hum of the roost rising by a fifth", "specificity": 1}, {"at": 8, "cue": "great-roost-cloud-thinning-on-one-side", "looks_like": "the cloud thinning on one side of a fighter", "specificity": 2}], "lookalike_of": null, "verbs": ["bit", "stung", "nipped at"], "description": "Inside the cloud every bat bites once, and the bites come from all round a fighter without a face to answer."},
-    {"card": "move", "id": "great-roost-mother-feed", "name": "mother feed", "known_as": null, "user": "natural", "kind": "heavy", "channel": "pierce", "damage": 3400, "accuracy": 2, "startup": 32, "active": 3, "recovery": 44, "stamina": 18, "cooldown": 360, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "armor-cracked", "ticks": 140, "on_self": false, "chance": 600}, {"effect": "apply-status", "status": "bleeding", "ticks": 120, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "great-roost-mother-wing-arm-lifting", "looks_like": "the mother's wing-arm lifting like a door on a hinge", "specificity": 1}, {"at": 20, "cue": "great-roost-mother-head-lowering", "looks_like": "the great head lowering to the floor of the hall", "specificity": 2}, {"at": 28, "cue": "great-roost-mother-jaws-opening", "looks_like": "the jaws opening as wide as a shield", "specificity": 3}], "lookalike_of": null, "verbs": ["fed on", "bit", "shook"], "description": "The mother comes down to the floor of the hall and feeds on the raid, taking a fighter in her jaws and shaking him."},
-    {"card": "move", "id": "great-roost-parapet-edge", "name": "parapet edge", "known_as": null, "user": "natural", "kind": "area", "channel": "pierce", "damage": 1300, "accuracy": 3, "startup": 24, "active": 3, "recovery": 40, "stamina": 16, "cooldown": 260, "aimable": false, "area": true, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "off-balance", "ticks": 80, "on_self": false, "chance": 600}], "tells": [{"at": 0, "cue": "great-roost-mother-wing-arm-lifting", "looks_like": "the mother's wing-arm lifting like a door on a hinge", "specificity": 1}, {"at": 14, "cue": "great-roost-circling-roost-turning-in", "looks_like": "the circling roost turning in over the parapet", "specificity": 2}], "lookalike_of": null, "verbs": ["came in over", "bit", "swept"], "description": "The roost circling in the pit air comes in over the parapet at the edges of the raid and bites the fighters who stand with the drop at their backs."},
-    {"card": "move", "id": "great-roost-mother-bite", "name": "mother bite", "known_as": null, "user": "natural", "kind": "skill", "channel": "pierce", "damage": 1700, "accuracy": 3, "startup": 14, "active": 2, "recovery": 26, "stamina": 12, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": true, "effects": [{"effect": "apply-status", "status": "bleeding", "ticks": 120, "on_self": false, "chance": 700}], "tells": [{"at": 0, "cue": "great-roost-mother-wing-arm-lifting", "looks_like": "the mother's wing-arm lifting like a door on a hinge", "specificity": 1}, {"at": 8, "cue": "great-roost-mother-neck-stretching", "looks_like": "the mother's neck stretching down at one fighter", "specificity": 2}], "lookalike_of": null, "verbs": ["bit", "struck down", "tore at"], "description": "The mother strikes down at the nearest fighter from the height of her wing-arm and bites through his guard."},
-    {"card": "move", "id": "great-roost-dusk-flush", "name": "dusk flush", "known_as": null, "user": "natural", "kind": "area", "channel": "pierce", "damage": 900, "accuracy": 1, "startup": 26, "active": 3, "recovery": 40, "stamina": 14, "cooldown": 280, "aimable": false, "area": true, "min_proficiency": 0, "interruptible": false, "effects": [{"effect": "push", "bands": 1}], "tells": [{"at": 0, "cue": "great-roost-hum-rising-by-a-fifth", "looks_like": "the hum of the roost rising by a fifth", "specificity": 1}, {"at": 16, "cue": "great-roost-roof-thinning-toward-the-mouth", "looks_like": "the roof thinning toward the mouth of the hall", "specificity": 2}], "lookalike_of": "great-roost-column-pour", "verbs": ["went out over", "flew past", "flushed"], "description": "The roost goes out by the mouth of the hall and leaves the roof thin above the raid."},
-    {"card": "armor", "id": "rope-wound-haulers-bracers", "name": "Rope-Wound Hauler's Bracers", "floor": 37, "rarity": "rare", "slot": "arms", "class": "leather", "protection": {"slash": 9, "pierce": 8, "blunt": 10, "fire": 1}, "coverage": 840, "encumbrance": 6, "durability": 440, "buy_price": null, "sell_price": 48000, "sources": [{"how": "boss-reward", "from": "the-long-rope"}], "flavor": "Bracers plaited of the old rope the vine took into itself, sound after thirty years, and bound over a lining of its bast; they hold a grip on a wet line and turn a blow along the plait."}
+    {
+      "card": "monster",
+      "id": "pit-bat",
+      "name": "Pit Bat",
+      "plural": "Pit Bats",
+      "floor": 37,
+      "zones": [
+        "lipless",
+        "roost-shelves",
+        "sump-mouth",
+        "coil-ledge",
+        "spray-stair"
+      ],
+      "level": 42,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 700,
+      "attributes": {
+        "might": 7,
+        "agility": 15,
+        "endurance": 9,
+        "perception": 14,
+        "will": 8,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "pit-bat-fangs",
+          "name": "fangs",
+          "type": "bat-fangs",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "pit-bat-dusk-cloud",
+        "pit-bat-wall-drop"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs on the wall until something strikes it and then lets go a handful on the one who struck; once the colony is up it settles round the nearest fighter in a cloud, each bat biting once and rising, and it does not pursue a party that leaves the wall."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": "pit-bat-s-thumb-hook",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pit-bat-wing-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "pit-bat-fang",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 64900,
+      "col_max": 66300,
+      "world": {
+        "hp": 2016,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small brown bat the length of a hand, hung by the thousand from the upper cliff of the Great Pit and in lesser colonies from the walls of every pit, that goes out over the pavement at dusk after the moths. Met on its wall it is a handful dropped; met on the wing it is a cloud, and the guano under it is what Farrim lives on.",
+      "tell": "A thin rain of dung from the lip of a ledge means the colony is stirring. Strike the wall and a handful drops on the one who struck it; strike the column and it settles round the nearest fighter, each bat biting once and rising, so stand with a friend on either side to share the cloud and do not chase the wing.",
+      "verbs": [
+        "dropped on",
+        "bit",
+        "swarmed round"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "pit-ape",
+      "name": "Pit Ape",
+      "plural": "Pit Apes",
+      "floor": 37,
+      "zones": [
+        "lipless",
+        "roost-shelves",
+        "spray-stair"
+      ],
+      "level": 43,
+      "role": "bruiser",
+      "body": "giant",
+      "bulk": 850,
+      "attributes": {
+        "might": 13,
+        "agility": 12,
+        "endurance": 13,
+        "perception": 10,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "pit-ape-fists",
+          "name": "fists",
+          "type": "ape-fists",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 1,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "pit-ape-hand-pile",
+        "pit-ape-tooth-grip"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Comes in all together on the fighter who matters most and fights where it stands; on a pit floor there is nowhere else for the rest of the troop to be, and it does not climb after a party that leaves."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pit-ape-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "pit-ape-canine",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 66100,
+      "col_max": 67600,
+      "world": {
+        "hp": 2064,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A stump-tailed ape, short, deep-chested and red in the face, that lives on a pit floor in a troop on fig, snail and the roaches of the Shelves. It neither throws nor waits, and a troop met in a pit is on one fighter at once.",
+      "tell": "The troop's anvil is a flat stone with a hollow worn in its top, ringed with the cracked white shells of snails; when the shells at its foot are wet the troop is within a hundred paces. They go for the fighter who threatens them most, so put the one who can take it where it falls and keep the rest off his back.",
+      "verbs": [
+        "piled on",
+        "bit",
+        "pounded"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rope-ape",
+      "name": "Rope Ape",
+      "plural": "Rope Apes",
+      "floor": 37,
+      "zones": [
+        "slab-road",
+        "the-pit-lip"
+      ],
+      "level": 43,
+      "role": "guardian",
+      "body": "giant",
+      "bulk": 700,
+      "attributes": {
+        "might": 12,
+        "agility": 16,
+        "endurance": 12,
+        "perception": 13,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "rope-ape-hands",
+          "name": "hands",
+          "type": "ape-fists",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "rope-ape-hitch-wrench",
+        "rope-ape-footing-snatch"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Keeps to its lip eating a snail and does not follow a party down; it fights only when it is cornered, and then goes for the fighter's footing before anything else."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "rope-ape-hair",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 65300,
+      "col_max": 66700,
+      "world": {
+        "hp": 2064,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A lean, long-armed ape that lives alone on the lips of the pits and has found out that ladders go down and that ropes can be pulled up. It sits at the lip with a snail in its fist while whoever went down on the ladder looks up from the bottom.",
+      "tell": "Whitened lip stones smeared grey at the height of a hand mean something has leaned there to look down. It will not be drawn off its lip, but cornered it is strong, and its hands go for the footing of a fighter before they go for his head.",
+      "verbs": [
+        "wrenched",
+        "snatched at",
+        "cuffed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "sump-crab",
+      "name": "Sump Crab",
+      "plural": "Sump Crabs",
+      "floor": 37,
+      "zones": [
+        "sump-mouth"
+      ],
+      "level": 42,
+      "role": "ambusher",
+      "body": "turtle",
+      "bulk": 1300,
+      "attributes": {
+        "might": 14,
+        "agility": 6,
+        "endurance": 14,
+        "perception": 8,
+        "will": 8,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "sump-crab-claws",
+          "name": "claws",
+          "type": "crayfish-claws",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 8,
+        "pierce": 7,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "sump-crab-armour-crack",
+        "sump-crab-shallows-grip"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Lies in the shallows at the mouth of the Sump with its claws open and closes on the first fighter who wades in; it does not leave the water to follow a party that keeps to the stones."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "forelegs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "sump-crab-shell",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "sump-crab-claw",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 64700,
+      "col_max": 66000,
+      "world": {
+        "hp": 2016,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A crab as pale as a peeled root and as wide as a shield, that lies in the shallows at the mouth of the Sump with its claws open. It eats what the Floor Pool brings through to the arch: fig, drowned moth, dead carp, snail shell.",
+      "tell": "A crescent of picked fruit stones in the silt, with the crab at the middle of it, is its table. A claw that closes on armour cracks it, and the crab is slow once it is out of the water, so keep to the stones and call it out to you.",
+      "verbs": [
+        "closed on",
+        "crushed",
+        "nipped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "pavement-snail",
+      "name": "Pavement Snail",
+      "plural": "Pavement Snails",
+      "floor": 37,
+      "zones": [
+        "slab-road"
+      ],
+      "level": 43,
+      "role": "elite",
+      "body": "turtle",
+      "bulk": 2600,
+      "attributes": {
+        "might": 13,
+        "agility": 3,
+        "endurance": 17,
+        "perception": 7,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "pavement-snail-foot",
+          "name": "foot",
+          "type": "snail-foot",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 7,
+        "fire": 0
+      },
+      "moves": [
+        "pavement-snail-shell-lean",
+        "pavement-snail-slime-lay"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Stops on the slab road and stays there; it does not hunt, it fights by being in the way, and guards itself when it is hurt past half."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "shell",
+          "drop": "pavement-snail-s-chalk-door",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pavement-snail-shell",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "pavement-snail-rasp",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 95500,
+      "col_max": 99900,
+      "world": {
+        "hp": 3096,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A Lip Snail that has lived: a shell the size of a barrel on a foot as wide as a door, grazing the lichen off the pavement all night and sealed to the stone by day with a chalk door. Nothing eats it, and it holds the laid roads, the only level ground on the floor.",
+      "tell": "A bright line of dried slime across the slabs that ends at the snail is its trail; by day the barrel with the chalk disc across its mouth is asleep and can be walked round. The shell turns most blows, the slime it lays behind slows whoever follows through it, and its rasp is slow.",
+      "verbs": [
+        "leaned on",
+        "rasped",
+        "ground down"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dart-snail",
+      "name": "Dart Snail",
+      "plural": "Dart Snails",
+      "floor": 37,
+      "zones": [
+        "slab-road",
+        "the-pit-lip",
+        "spray-stair"
+      ],
+      "level": 42,
+      "role": "skirmisher",
+      "body": "turtle",
+      "bulk": 450,
+      "attributes": {
+        "might": 8,
+        "agility": 8,
+        "endurance": 8,
+        "perception": 14,
+        "will": 9,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "dart-snail-foot",
+          "name": "foot",
+          "type": "snail-foot",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "dart-snail-tooth-shot",
+        "dart-snail-thread-reel"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 400,
+        "retreat_below": 250,
+        "focus": "threat",
+        "notes": "Waits in the crack for a boot, fires its one tooth at the fighter who comes nearest and reels the slime thread in after it; once the tooth is gone it is only a snail."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": "dart-snail-s-tooth",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "dart-snail-shell",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 64800,
+      "col_max": 66200,
+      "world": {
+        "hp": 2016,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A flat-shelled, brown-banded snail the size of a fist, in the wet cracks of the lip belts, that eats the Spray Frogs. It has one tooth and grows another in a season.",
+      "tell": "Lip Snail shells at the mouth of a crack, each with a round hole drilled in it, and the Spray Frogs gone silent, mean one is in there. The tooth goes out on a thread of slime with a bitter venom on it, and after the shot it is only a snail, so spend the shot on whoever can best bear it.",
+      "verbs": [
+        "shot",
+        "drilled",
+        "rasped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "shaft-weaver",
+      "name": "Shaft Weaver",
+      "plural": "Shaft Weavers",
+      "floor": 37,
+      "zones": [
+        "slab-road",
+        "the-pit-lip"
+      ],
+      "level": 43,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 800,
+      "attributes": {
+        "might": 9,
+        "agility": 15,
+        "endurance": 10,
+        "perception": 16,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "shaft-weaver-fangs",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "shaft-weaver-bead-throw",
+        "shaft-weaver-bead-reel"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 400,
+        "retreat_below": 250,
+        "focus": "threat",
+        "notes": "Keeps to the hub of its web and throws from there at the fighter who threatens it most; it does not come down, and a party that stays out of its line is not troubled."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": "shaft-weaver-s-bead-thread",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "shaft-weaver-silk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "shaft-weaver-fang",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 66300,
+      "col_max": 67700,
+      "world": {
+        "hp": 2064,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A brown orb spider with a body the size of a fist that hangs a web as wide as a barn door across a lesser pit, at the depth the noon light reaches, where the moths cross to the lip. A ladder runs through the web, and the weaver eats the moths and, now and then, a bat.",
+      "tell": "The glint of the web at the depth where the light lies, and under it on the rungs the dry husks of moths and a drift of little bones, mark the pit. It whirls a bead of glue on a thread at one fighter and pins an arm, then reels the bead back to throw again, so keep out of its line or close with it between throws.",
+      "verbs": [
+        "flung glue at",
+        "pinned",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "pale-frog",
+      "name": "Pale Frog",
+      "plural": "Pale Frogs",
+      "floor": 37,
+      "zones": [
+        "sump-mouth",
+        "spray-stair"
+      ],
+      "level": 42,
+      "role": "ambusher",
+      "body": "amphibian",
+      "bulk": 500,
+      "attributes": {
+        "might": 9,
+        "agility": 12,
+        "endurance": 9,
+        "perception": 20,
+        "will": 8,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "pale-frog-tongue",
+          "name": "tongue",
+          "type": "frog-strike",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 4,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "pale-frog-last-sound-strike",
+        "pale-frog-answering-tick"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Sits blind in the black water and strikes at the fighter nearest to it; it does not leave the water, and it eats the pale shrimp and the crab's young."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "hindlegs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "pale-frog-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 64700,
+      "col_max": 66100,
+      "world": {
+        "hp": 2016,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A blind frog as white as the inside of a shell, that sits in the black water of the Sump and the sumps of the lesser pits, where it hears everything. It eats the pale shrimp and the young of the crab, and nothing eats it but the crab, which cannot hear it.",
+      "tell": "A click from the water that answers a click is the frog: knock two stones on the rim and a tick comes back out of the dark. It strikes hard with its whole weight and follows with a flick at the knee, so fight it from the stones and not from the rim of the water.",
+      "verbs": [
+        "struck",
+        "lashed",
+        "clubbed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "false-rope",
+      "name": "False Rope",
+      "plural": "False Ropes",
+      "floor": 37,
+      "zones": [
+        "lipless",
+        "coil-ledge",
+        "spray-stair"
+      ],
+      "level": 42,
+      "role": "ambusher",
+      "body": "plant",
+      "bulk": 1100,
+      "attributes": {
+        "might": 13,
+        "agility": 8,
+        "endurance": 13,
+        "perception": 9,
+        "will": 7,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "false-rope-vine",
+          "name": "vine",
+          "type": "plant-lash",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "false-rope-haul-up",
+        "false-rope-hitch-tightening"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Hangs still from its root at the lip and takes whoever lays a hand on it, binding him to the wall; it does not move on a fighter who leaves it alone."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-vine",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "false-rope-bast",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 64800,
+      "col_max": 66200,
+      "world": {
+        "hp": 2016,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A vine as thick as a wrist, the colour of old tarred rope, with a hitch of leaf at the top that looks like a knot, hanging down a pit wall from a root in a crack at the lip. It passes for the rope someone left for the next, which is what a climber looks for at a lip.",
+      "tell": "A rope has a lay, three strands twisted, and the vine has leaf scars in a spiral; a real rope swings in the draught from the wells and the vine hangs still; and the Rope Ape, which takes every rope on the floor, has never taken this one. A fighter who takes it is wrapped and held fast to the wall, and the party's work is to cut him free.",
+      "verbs": [
+        "wrapped",
+        "bound",
+        "lashed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cliff-pitcher",
+      "name": "Cliff Pitcher",
+      "plural": "Cliff Pitchers",
+      "floor": 37,
+      "zones": [
+        "roost-shelves",
+        "coil-ledge",
+        "spray-stair"
+      ],
+      "level": 43,
+      "role": "ambusher",
+      "body": "plant",
+      "bulk": 600,
+      "attributes": {
+        "might": 11,
+        "agility": 5,
+        "endurance": 12,
+        "perception": 10,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cliff-pitcher-lid",
+          "name": "lid",
+          "type": "plant-lash",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 3,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "cliff-pitcher-lid-shut",
+        "cliff-pitcher-water-slosh"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands in its crack with the lid propped open and closes on the face of whoever bends to drink; it does not move from the wall."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "bulb",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cliff-pitcher-leaf",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "ledge-box-splint",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 65900,
+      "col_max": 67300,
+      "world": {
+        "hp": 2064,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pitcher as big as a bucket set in a crack of a dry wall with its lid propped open on a splint of ledge box and always full of clear water. It takes flies, roaches and moths that come for its water, and a Spray Frog that slips in.",
+      "tell": "Nothing on a dry wall is wet, and the water in the cup does not stir when the wind does: every cup on the floor trembles to the roar of the falls, and this one stands like glass. A fighter who bends to it is taken across the face as the lid comes down.",
+      "verbs": [
+        "shut on",
+        "drenched",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "puddle-leech",
+      "name": "Puddle Leech",
+      "plural": "Puddle Leeches",
+      "floor": 37,
+      "zones": [
+        "spray-stair"
+      ],
+      "level": 42,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 400,
+      "attributes": {
+        "might": 8,
+        "agility": 7,
+        "endurance": 11,
+        "perception": 8,
+        "will": 6,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "puddle-leech-sucker",
+          "name": "sucker",
+          "type": "leech-sucker",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "puddle-leech-leg-latch",
+        "puddle-leech-draw"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 300,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Lies in the standing water of one step and latches on the leg of the fighter who wades it; it does not leave the step and it is slow."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "puddle-leech-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 64650,
+      "col_max": 66000,
+      "world": {
+        "hp": 2016,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A hull leech of the swamp above, lying in the black water that stands on a step of the Seep Flights and living badly here, where the puddle is a puddle and not a country. It drinks what wades the stair.",
+      "tell": "Where the water on a tread has a skin of green and no sheen, it is the leech's step. It is slow to take hold and slow to let go, so a fighter wading the step should wade it fast and have a friend ready to cut it off.",
+      "verbs": [
+        "latched on",
+        "drew blood from",
+        "fastened on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "puddle-bullfrog",
+      "name": "Puddle Bullfrog",
+      "plural": "Puddle Bullfrogs",
+      "floor": 37,
+      "zones": [
+        "spray-stair"
+      ],
+      "level": 43,
+      "role": "skirmisher",
+      "body": "amphibian",
+      "bulk": 450,
+      "attributes": {
+        "might": 8,
+        "agility": 11,
+        "endurance": 9,
+        "perception": 12,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "puddle-bullfrog-tongue",
+          "name": "tongue",
+          "type": "frog-strike",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 3,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "puddle-bullfrog-bellow",
+        "puddle-bullfrog-wade-leap"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits in the puddles of the stair and strikes the nearest fighter; hurt past a little over a third it bellows and leaps, and the bellow is all it has."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "hindlegs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "puddle-bullfrog-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 66000,
+      "col_max": 67500,
+      "world": {
+        "hp": 2064,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small bullfrog of the swamp above, that came down the stair with the water and sits in the puddles of the Seep Flights. It eats what drowns there, and its bellow carries up and down the stair.",
+      "tell": "Where the water has a skin of green and no sheen, it is the frog or the leech. It bellows when it is hurt, not before, and the bellow staggers whoever stands in front; after that it is only a frog.",
+      "verbs": [
+        "struck",
+        "bellowed at",
+        "leaped on"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-long-rope",
+      "title": "The Long Rope",
+      "floor": 37,
+      "room": "coil-ledge",
+      "creature": {
+        "id": "the-long-rope",
+        "name": "The Long Rope",
+        "plural": "Long Ropes",
+        "floor": 37,
+        "zones": [
+          "coil-ledge"
+        ],
+        "level": 42,
+        "role": "field-boss",
+        "body": "plant",
+        "bulk": 4200,
+        "attributes": {
+          "might": 18,
+          "agility": 10,
+          "endurance": 18,
+          "perception": 9,
+          "will": 13,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-long-rope-lash",
+            "name": "lash",
+            "type": "plant-lash",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "the-long-rope-grip-turn",
+          "the-long-rope-knot-hold",
+          "the-long-rope-free-length-drop",
+          "the-long-rope-ledge-lash",
+          "the-long-rope-slack-drop"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Hangs from its upper hold along the Roost Wall and does nothing until a hand is laid on it; once its upper hold is cut or it is hurt enough to let go, the free length comes down and lashes from side to side across the ledge before the door."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "bulb",
+            "drop": "long-rope-s-heart-coil",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 7056,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A vine as thick as a thigh that hangs the whole depth of the Roost Wall beside the door of the Pit Stair, from a root-crown in a crack of the north-west lip, and lies in coils on the ledge across the doorway. It is a False Rope that nobody has cut down, and it has grown round thirty years of climbers' ropes: every rope let down beside it for a belay, tied to it for an anchor or laid across it, so that its trunk is wound at the height of two men in a matted knot the length of a boat.",
+        "tell": "The bark gives a dry creak, like a rope taking weight, a breath before it moves, though nothing is on it. Do not grip it: answer with blades and poles from the side, and when it lets go of its hold the free length lashes the width of the ledge, so do not stand where it was lying. Break the knot and it has nothing left to fight with, and a coil of the old rope comes away sound.",
+        "verbs": [
+          "wrapped",
+          "lashed",
+          "bound"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Slack",
+          "moves": [
+            "the-long-rope-grip-turn",
+            "the-long-rope-knot-hold"
+          ],
+          "adds": {
+            "monster": "false-rope",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Hangs from its upper hold and does nothing until someone grips it, and then moves very fast: it wraps the one who did, binds him at the knot and holds him against the stone, while two lesser vines of its own hang beside it."
+        },
+        {
+          "below": 450,
+          "pattern": "The Whip",
+          "moves": [
+            "the-long-rope-free-length-drop",
+            "the-long-rope-ledge-lash"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lets go its upper hold and brings the free length down across the ledge before the door, and lashes from side to side until it is spent."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Cut Rope",
+        "moves": [
+          "the-long-rope-slack-drop"
+        ]
+      },
+      "reward": "rope-wound-haulers-bracers",
+      "recommended_party": 8,
+      "recommended_level": 43
+    },
+    {
+      "card": "boss",
+      "id": "the-great-roost",
+      "title": "The Great Roost",
+      "floor": 37,
+      "room": "roost-hall",
+      "creature": {
+        "id": "the-great-roost",
+        "name": "The Great Roost",
+        "plural": "Great Roosts",
+        "floor": 37,
+        "zones": [
+          "roost-hall"
+        ],
+        "level": 43,
+        "role": "field-boss",
+        "body": "bat",
+        "bulk": 12000,
+        "attributes": {
+          "might": 19,
+          "agility": 16,
+          "endurance": 19,
+          "perception": 16,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-great-roost-fangs",
+            "name": "fangs",
+            "type": "bat-fangs",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 2,
+            "penetration": 150
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 4,
+          "blunt": 5,
+          "fire": 0
+        },
+        "moves": [
+          "great-roost-wall-drop",
+          "great-roost-dung-rain",
+          "great-roost-column-pour",
+          "great-roost-hall-run",
+          "great-roost-cloud-bite",
+          "great-roost-mother-feed",
+          "great-roost-parapet-edge",
+          "great-roost-mother-bite",
+          "great-roost-dusk-flush"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the roof of the hall until the wall is struck and then comes down the length of it as a cloud; when the cloud has poured out over the parapet the mother comes down to the floor, and the roost circles outside and comes in over the parapet at the edges."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-wing",
+            "drop": "great-roost-s-mother-skin",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 18576,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The whole colony of the upper cliff of the Great Pit as one body, with a mother at its centre as large as a door, in the Roost Hall at the top of the Pit Stair. The hall is a gallery as long as a street, open to the pit on one side behind a low parapet of fallen blocks, and the roost hangs from its roof.",
+        "tell": "The hum of the roost rises by a fifth a breath before it leaves the roof. Struck at the wall, it drops a handful at a time; once it is down the hall it is a cloud a raid fights by the bite that lands, with the parapet and the drop at its back. Break the mother's wing-arm and her wing-skin comes away whole.",
+        "verbs": [
+          "bit",
+          "swarmed over",
+          "fell on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Roof",
+          "moves": [
+            "great-roost-wall-drop",
+            "great-roost-dung-rain"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Holds the roof as a hum over the raid with a rain of dung, and drops a handful at a time on whoever strikes the wall or the roof."
+        },
+        {
+          "below": 650,
+          "pattern": "The Column",
+          "moves": [
+            "great-roost-column-pour",
+            "great-roost-hall-run",
+            "great-roost-cloud-bite"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Leaves the roof all at once and comes down the length of the hall as a cloud, so that the raid inside it cannot see its own rear rank and fights by the bite that lands, with the parapet and the drop at its back."
+        },
+        {
+          "below": 300,
+          "pattern": "The Mother",
+          "moves": [
+            "great-roost-mother-feed",
+            "great-roost-parapet-edge",
+            "great-roost-mother-bite"
+          ],
+          "adds": {
+            "monster": "pit-bat",
+            "count": 1,
+            "per_raiders": 5
+          },
+          "status": null,
+          "behavior": "Pours the cloud out over the parapet and down the pit, and the mother comes down to the floor of the hall, slow and as large as a door, with the roost circling in the pit air and coming in over the parapet at the edges."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Dusk Flush",
+        "moves": [
+          "great-roost-dusk-flush"
+        ]
+      },
+      "reward": "roost-mothers-hook-pick",
+      "recommended_party": 20,
+      "recommended_level": 43
+    },
+    {
+      "card": "move",
+      "id": "pit-bat-dusk-cloud",
+      "name": "dusk cloud",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 3,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pit-bat-hum-rising",
+          "looks_like": "the hum of the colony rising by a note",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "pit-bat-column-leaning",
+          "looks_like": "the column leaning over the nearest fighter",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "pit-bat-wings-closing-to-one-beat",
+          "looks_like": "the wing-beats closing to a single pitch",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "settled on",
+        "bit",
+        "stung"
+      ],
+      "description": "The column bends down over the nearest fighter and settles on him, every bat taking one bite at the neck and the hands and rising again."
+    },
+    {
+      "card": "move",
+      "id": "pit-bat-wall-drop",
+      "name": "wall drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pit-bat-dung-rain",
+          "looks_like": "a thin rain of dung from the lip of the ledge",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "pit-bat-handful-letting-go",
+          "looks_like": "a handful of bats letting go of the rock together",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "bit",
+        "fell on"
+      ],
+      "description": "A handful lets go of the wall at once and falls on whoever struck it, biting as it drops, and goes back up the rock."
+    },
+    {
+      "card": "move",
+      "id": "pit-ape-hand-pile",
+      "name": "hand pile",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 50,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pit-ape-chest-slap",
+          "looks_like": "a flat hand slapped on the chest",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "pit-ape-troop-leaning-in",
+          "looks_like": "every ape of the troop leaning toward one fighter",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "pit-ape-hands-going-up",
+          "looks_like": "a dozen hands going up together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "piled on",
+        "bore down",
+        "pounded"
+      ],
+      "description": "The whole troop closes on one fighter with its hands out, and he is borne down under them while the blows come in from every side."
+    },
+    {
+      "card": "move",
+      "id": "pit-ape-tooth-grip",
+      "name": "tooth grip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 15,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pit-ape-lips-peeling",
+          "looks_like": "the lips peeled back from the teeth",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "pit-ape-jaw-dropping",
+          "looks_like": "the jaw dropping wide over a forearm",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "worried",
+        "tore at"
+      ],
+      "description": "An ape takes a forearm in both hands and sets its teeth in it, worrying the bite as a dog does."
+    },
+    {
+      "card": "move",
+      "id": "rope-ape-hitch-wrench",
+      "name": "hitch wrench",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 3,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 15,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rope-ape-long-arm-reaching",
+          "looks_like": "a long arm reaching down for a knot",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "rope-ape-fingers-closing-on-the-hitch",
+          "looks_like": "the fingers closing on the hitch",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "rope-ape-shoulder-heaving",
+          "looks_like": "the shoulder heaving back",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wrenched",
+        "heaved",
+        "tore loose"
+      ],
+      "description": "The ape takes hold of whatever the fighter is standing on or holding by and heaves it out from under him in one pull."
+    },
+    {
+      "card": "move",
+      "id": "rope-ape-footing-snatch",
+      "name": "footing snatch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 11,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rope-ape-hand-dropping-to-the-boots",
+          "looks_like": "a hand dropping toward the fighter's boots",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "rope-ape-knuckles-skimming-the-stone",
+          "looks_like": "the knuckles skimming the stone",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "snatched at",
+        "cuffed"
+      ],
+      "description": "A long arm sweeps low across the fighter's feet, hooking an ankle and throwing the leg out from under him."
+    },
+    {
+      "card": "move",
+      "id": "sump-crab-armour-crack",
+      "name": "armour crack",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2900,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sump-crab-claws-opening-wide",
+          "looks_like": "both claws opening wide in the shallows",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "sump-crab-silt-clouding",
+          "looks_like": "the silt clouding round its feet",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "sump-crab-big-claw-dropping",
+          "looks_like": "the great claw dropping flat to the water",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "crushed",
+        "cracked",
+        "closed on"
+      ],
+      "description": "The great claw closes on a fighter's breastplate or his arm-guard and goes on closing until the metal gives and the plates part."
+    },
+    {
+      "card": "move",
+      "id": "sump-crab-shallows-grip",
+      "name": "shallows grip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 50,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sump-crab-small-claw-lifting",
+          "looks_like": "the small claw lifting out of the silt",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "sump-crab-eyes-turning",
+          "looks_like": "the eye-stalks turning on one fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "held",
+        "gripped"
+      ],
+      "description": "The small claw takes a fighter by the leg as he wades past and holds him in the shallows."
+    },
+    {
+      "card": "move",
+      "id": "pavement-snail-shell-lean",
+      "name": "shell lean",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pavement-snail-eye-stalks-folding",
+          "looks_like": "the eye-stalks folding into the head",
+          "specificity": 1
+        },
+        {
+          "at": 20,
+          "cue": "pavement-snail-shell-tilting",
+          "looks_like": "the barrel of the shell tilting over the road",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "pavement-snail-chalk-door-swinging",
+          "looks_like": "the chalk door swinging past the fighter's shoulder",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leaned on",
+        "bore down on",
+        "crushed"
+      ],
+      "description": "The whole shell tips over onto the fighter nearest and leans there with the weight of a barrel of water."
+    },
+    {
+      "card": "move",
+      "id": "pavement-snail-slime-lay",
+      "name": "slime lay",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": -1,
+      "startup": 16,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 11,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pavement-snail-foot-sliding-wide",
+          "looks_like": "the foot sliding wide over the slabs",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "pavement-snail-slime-shining",
+          "looks_like": "a bright sheet of slime shining behind the foot",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slimed",
+        "dragged over",
+        "rasped"
+      ],
+      "description": "The foot slides across the fighter's boots and leaves its slime on them, thick and cold, so that every step after is a dragged step."
+    },
+    {
+      "card": "move",
+      "id": "dart-snail-tooth-shot",
+      "name": "tooth shot",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 4,
+      "startup": 30,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dart-snail-eye-stalks-leaning-out",
+          "looks_like": "both eye-stalks leaning out of the crack",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "dart-snail-mouth-opening-round",
+          "looks_like": "the mouth opening to a round dark hole",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "dart-snail-slime-thread-stretching",
+          "looks_like": "a thread of slime stretching from the lip toward a boot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shot",
+        "drilled",
+        "pierced"
+      ],
+      "description": "The snail fires its tooth along a thread of slime into a fighter, and the venom on it is bitter and works fast."
+    },
+    {
+      "card": "move",
+      "id": "dart-snail-thread-reel",
+      "name": "thread reel",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dart-snail-thread-tightening",
+          "looks_like": "the slime thread tightening across the crack",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "dart-snail-foot-gripping",
+          "looks_like": "the foot gripping the stone behind it",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "reeled",
+        "dragged",
+        "rasped"
+      ],
+      "description": "The snail draws in the thread with the fighter on it, and he stumbles on the slime."
+    },
+    {
+      "card": "move",
+      "id": "shaft-weaver-bead-throw",
+      "name": "bead throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 4,
+      "startup": 28,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "shaft-weaver-front-legs-gathering",
+          "looks_like": "the front legs gathering a bead of glue",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "shaft-weaver-thread-whirling",
+          "looks_like": "the thread whirling over the hub",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "shaft-weaver-bead-glinting-in-the-shaft",
+          "looks_like": "the bead glinting as it comes into the light",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flung glue at",
+        "pinned",
+        "struck"
+      ],
+      "description": "The weaver whirls a bead of glue on a thread and lets it go at one fighter, and it strikes an arm and sticks."
+    },
+    {
+      "card": "move",
+      "id": "shaft-weaver-bead-reel",
+      "name": "bead reel",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "shaft-weaver-thread-going-taut",
+          "looks_like": "the thread going taut",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "shaft-weaver-legs-hauling",
+          "looks_like": "the weaver's legs hauling hand over hand",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jerked",
+        "dragged",
+        "pulled"
+      ],
+      "description": "The weaver hauls the thread back with the bead on it and whatever the bead is stuck to, so that the fighter is jerked off his stance."
+    },
+    {
+      "card": "move",
+      "id": "pale-frog-last-sound-strike",
+      "name": "last-sound strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 4,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pale-frog-throat-swelling",
+          "looks_like": "the pale throat swelling in the black water",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "pale-frog-head-turning-to-the-sound",
+          "looks_like": "the pale head turning toward the last sound made",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "pale-frog-hind-legs-bunching",
+          "looks_like": "the hind legs bunching under the surface",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "clubbed",
+        "burst out at"
+      ],
+      "description": "The frog shoots out of the black water at the nearest fighter and strikes him with its whole weight."
+    },
+    {
+      "card": "move",
+      "id": "pale-frog-answering-tick",
+      "name": "answering tick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "pale-frog-tick-from-the-water",
+          "looks_like": "a click out of the water that answers a click",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "pale-frog-tongue-tip-showing",
+          "looks_like": "the pale tongue-tip showing between the lips",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flicked",
+        "lashed",
+        "clipped"
+      ],
+      "description": "The frog flicks its pale tongue out across the fighter's knee."
+    },
+    {
+      "card": "move",
+      "id": "false-rope-haul-up",
+      "name": "wall bind",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "false-rope-leaf-hitch-shifting",
+          "looks_like": "the hitch of leaf at the top shifting on the wall",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "false-rope-lay-loosening",
+          "looks_like": "the strands of the lay loosening round the fighter's wrist",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "false-rope-wall-creaking",
+          "looks_like": "the vine creaking as it takes weight",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wrapped",
+        "bound",
+        "drew in"
+      ],
+      "description": "The vine turns twice round the fighter who took it and draws him in against the wall, holding him there against the stone."
+    },
+    {
+      "card": "move",
+      "id": "false-rope-hitch-tightening",
+      "name": "hitch tightening",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 11,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "false-rope-leaf-hitch-shifting",
+          "looks_like": "the hitch of leaf at the top shifting on the wall",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "false-rope-coil-drawing-in",
+          "looks_like": "the coil drawing in on the fighter's arm",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tightened on",
+        "squeezed",
+        "bound"
+      ],
+      "description": "The coil already round the fighter draws in a turn and squeezes."
+    },
+    {
+      "card": "move",
+      "id": "cliff-pitcher-lid-shut",
+      "name": "lid shut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": 3,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 15,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cliff-pitcher-water-lying-still",
+          "looks_like": "clear water lying still in the cup though the wind blows",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "cliff-pitcher-lid-lifting-off-its-splint",
+          "looks_like": "the lid lifting off its splint",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "cliff-pitcher-rim-tilting-to-the-face",
+          "looks_like": "the rim tilting up toward a fighter's face",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shut on",
+        "drenched",
+        "struck"
+      ],
+      "description": "The lid drops on the face of the fighter bending to the cup and the water goes over him, in his mouth and nose."
+    },
+    {
+      "card": "move",
+      "id": "cliff-pitcher-water-slosh",
+      "name": "water slosh",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cliff-pitcher-water-lying-still",
+          "looks_like": "clear water lying still in the cup though the wind blows",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "cliff-pitcher-cup-tipping",
+          "looks_like": "the cup tipping on its stalk",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sloshed",
+        "drenched",
+        "doused"
+      ],
+      "description": "The pitcher tips its cup and throws its water in a fighter's face, cold as a spring."
+    },
+    {
+      "card": "move",
+      "id": "puddle-leech-leg-latch",
+      "name": "leg latch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "puddle-leech-water-skin-rippling",
+          "looks_like": "the green skin on the step rippling",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "puddle-leech-body-arching",
+          "looks_like": "a dark body arching out of the puddle",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "latched on",
+        "fastened on",
+        "bit"
+      ],
+      "description": "The leech rises out of the puddle and fastens on the fighter's calf, and its ring of teeth goes in."
+    },
+    {
+      "card": "move",
+      "id": "puddle-leech-draw",
+      "name": "draw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "puddle-leech-body-swelling",
+          "looks_like": "the dark body swelling on the leg",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "puddle-leech-sucker-flexing",
+          "looks_like": "the sucker flexing on the skin",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drew blood from",
+        "sucked at",
+        "drank from"
+      ],
+      "description": "The leech already on the leg draws a long pull of blood."
+    },
+    {
+      "card": "move",
+      "id": "puddle-bullfrog-bellow",
+      "name": "bellow",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "puddle-bullfrog-throat-puffing",
+          "looks_like": "the throat puffing out like a bladder",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "puddle-bullfrog-mouth-gaping",
+          "looks_like": "the mouth gaping wide at the leader",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bellowed at",
+        "roared at",
+        "deafened"
+      ],
+      "description": "The frog fills its throat and bellows in the face of the fighter in front, and the sound goes through the skull."
+    },
+    {
+      "card": "move",
+      "id": "puddle-bullfrog-wade-leap",
+      "name": "wade leap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "puddle-bullfrog-hind-legs-folding",
+          "looks_like": "the hind legs folding under the body",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "puddle-bullfrog-water-lifting",
+          "looks_like": "the water lifting round the haunches",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leaped on",
+        "struck",
+        "hit"
+      ],
+      "description": "The frog leaps out of the puddle and strikes the fighter on the chest with its whole body."
+    },
+    {
+      "card": "move",
+      "id": "the-long-rope-grip-turn",
+      "name": "grip turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3100,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-long-rope-bark-creaking",
+          "looks_like": "a dry creak from the bark, like a rope taking weight, with nothing on it",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "the-long-rope-nearest-coil-lifting",
+          "looks_like": "the nearest coil lifting off the stone",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wrapped",
+        "bound",
+        "drew in"
+      ],
+      "description": "The vine takes a turn round the fighter who gripped it faster than he can let go, and binds him to the wall at the knot."
+    },
+    {
+      "card": "move",
+      "id": "the-long-rope-knot-hold",
+      "name": "knot hold",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-long-rope-bark-creaking",
+          "looks_like": "a dry creak from the bark, like a rope taking weight, with nothing on it",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "the-long-rope-knot-tightening",
+          "looks_like": "the matted knot drawing tight on the wall",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "held",
+        "pressed",
+        "ground against the stone"
+      ],
+      "description": "The fighter bound at the knot is held against the stone with the old rope wound round him, and the vine leans on him."
+    },
+    {
+      "card": "move",
+      "id": "the-long-rope-free-length-drop",
+      "name": "free length drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 3,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-long-rope-upper-hold-parting",
+          "looks_like": "the upper hold parting with a crack of bark",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "the-long-rope-free-length-swaying",
+          "looks_like": "the free length swaying out from the wall",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "the-long-rope-free-end-lifting",
+          "looks_like": "the free end lifting off the ledge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed",
+        "whipped",
+        "struck down"
+      ],
+      "description": "With its hold gone the free length comes down across the ledge with the whole weight of the vine behind it, and whips the width of the ledge."
+    },
+    {
+      "card": "move",
+      "id": "the-long-rope-ledge-lash",
+      "name": "ledge lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-long-rope-upper-hold-parting",
+          "looks_like": "the upper hold parting with a crack of bark",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-long-rope-coils-sliding",
+          "looks_like": "the coils on the ledge sliding toward the wall",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "lashed",
+        "whipped"
+      ],
+      "description": "The free length sweeps from one side of the ledge to the other at the height of a man's knees."
+    },
+    {
+      "card": "move",
+      "id": "the-long-rope-slack-drop",
+      "name": "slack drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 1,
+      "startup": 30,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-long-rope-upper-hold-parting",
+          "looks_like": "the upper hold parting with a crack of bark",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "the-long-rope-free-length-slackening",
+          "looks_like": "the free length going slack along the wall",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "the-long-rope-free-length-drop",
+      "verbs": [
+        "dropped",
+        "fell across",
+        "lay across"
+      ],
+      "description": "The vine falls slack from its cut hold and lies across the doorway, and the raid thinks the door is clear."
+    },
+    {
+      "card": "move",
+      "id": "great-roost-wall-drop",
+      "name": "wall drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 3,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-roost-dung-thickening",
+          "looks_like": "the rain of dung from the roof thickening",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "great-roost-handful-loosening",
+          "looks_like": "a handful of the roost loosening from the rock",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "great-roost-handful-falling",
+          "looks_like": "the handful falling on the one who struck",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "bit",
+        "fell on"
+      ],
+      "description": "A clump of the colony comes away from the roof of the hall in one piece and lands on the raider who struck the wall, every bat in it biting on the way down."
+    },
+    {
+      "card": "move",
+      "id": "great-roost-dung-rain",
+      "name": "dung rain",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-roost-dung-thickening",
+          "looks_like": "the rain of dung from the roof thickening",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "great-roost-hum-shaking-the-roof",
+          "looks_like": "the hum shaking grit from the roof",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rained on",
+        "smothered",
+        "fouled"
+      ],
+      "description": "The roost lets fall a sheet of dung from the roof that fills the eyes and the mouth of the raid beneath it."
+    },
+    {
+      "card": "move",
+      "id": "great-roost-column-pour",
+      "name": "column pour",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-roost-hum-rising-by-a-fifth",
+          "looks_like": "the hum of the roost rising by a fifth",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "great-roost-roof-emptying",
+          "looks_like": "the roof of the hall emptying all at once",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "great-roost-column-lengthening",
+          "looks_like": "the column lengthening down the hall",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "poured over",
+        "bit",
+        "swarmed over"
+      ],
+      "description": "The roost leaves the roof together and pours down the hall as a column, biting everyone in it."
+    },
+    {
+      "card": "move",
+      "id": "great-roost-hall-run",
+      "name": "hall run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 3,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-roost-hum-rising-by-a-fifth",
+          "looks_like": "the hum of the roost rising by a fifth",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "great-roost-front-of-the-column-dipping",
+          "looks_like": "the front of the column dipping to the floor",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "great-roost-cloud-hiding-the-rear-rank",
+          "looks_like": "the cloud hiding the raid's own rear rank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran through",
+        "bore back",
+        "swept over"
+      ],
+      "description": "The head of the cloud runs the length of the hall at the height of a man and carries a fighter back toward the parapet on its wings."
+    },
+    {
+      "card": "move",
+      "id": "great-roost-cloud-bite",
+      "name": "cloud bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-roost-hum-rising-by-a-fifth",
+          "looks_like": "the hum of the roost rising by a fifth",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "great-roost-cloud-thinning-on-one-side",
+          "looks_like": "the cloud thinning on one side of a fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "stung",
+        "nipped at"
+      ],
+      "description": "Inside the cloud every bat bites once, and the bites come from all round a fighter without a face to answer."
+    },
+    {
+      "card": "move",
+      "id": "great-roost-mother-feed",
+      "name": "mother feed",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 600
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-roost-mother-wing-arm-lifting",
+          "looks_like": "the mother's wing-arm lifting like a door on a hinge",
+          "specificity": 1
+        },
+        {
+          "at": 20,
+          "cue": "great-roost-mother-head-lowering",
+          "looks_like": "the great head lowering to the floor of the hall",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "great-roost-mother-jaws-opening",
+          "looks_like": "the jaws opening as wide as a shield",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "fed on",
+        "bit",
+        "shook"
+      ],
+      "description": "The mother comes down to the floor of the hall and feeds on the raid, taking a fighter in her jaws and shaking him."
+    },
+    {
+      "card": "move",
+      "id": "great-roost-parapet-edge",
+      "name": "parapet edge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 3,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-roost-mother-wing-arm-lifting",
+          "looks_like": "the mother's wing-arm lifting like a door on a hinge",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "great-roost-circling-roost-turning-in",
+          "looks_like": "the circling roost turning in over the parapet",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "came in over",
+        "bit",
+        "swept"
+      ],
+      "description": "The roost circling in the pit air comes in over the parapet at the edges of the raid and bites the fighters who stand with the drop at their backs."
+    },
+    {
+      "card": "move",
+      "id": "great-roost-mother-bite",
+      "name": "mother bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-roost-mother-wing-arm-lifting",
+          "looks_like": "the mother's wing-arm lifting like a door on a hinge",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "great-roost-mother-neck-stretching",
+          "looks_like": "the mother's neck stretching down at one fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "struck down",
+        "tore at"
+      ],
+      "description": "The mother strikes down at the nearest fighter from the height of her wing-arm and bites through his guard."
+    },
+    {
+      "card": "move",
+      "id": "great-roost-dusk-flush",
+      "name": "dusk flush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 900,
+      "accuracy": 1,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-roost-hum-rising-by-a-fifth",
+          "looks_like": "the hum of the roost rising by a fifth",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "great-roost-roof-thinning-toward-the-mouth",
+          "looks_like": "the roof thinning toward the mouth of the hall",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "great-roost-column-pour",
+      "verbs": [
+        "went out over",
+        "flew past",
+        "flushed"
+      ],
+      "description": "The roost goes out by the mouth of the hall and leaves the roof thin above the raid."
+    },
+    {
+      "card": "armor",
+      "id": "rope-wound-haulers-bracers",
+      "name": "Rope-Wound Hauler's Bracers",
+      "floor": 37,
+      "rarity": "rare",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 840,
+      "encumbrance": 6,
+      "durability": 440,
+      "buy_price": null,
+      "sell_price": 48000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-long-rope"
+        }
+      ],
+      "flavor": "Bracers plaited of the old rope the vine took into itself, sound after thirty years, and bound over a lining of its bast; they hold a grip on a wet line and turn a blow along the plait."
+    }
   ]
 }

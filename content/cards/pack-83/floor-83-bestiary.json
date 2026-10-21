@@ -59,7 +59,7 @@
       "breakable": [
         {
           "part": "body",
-          "drop": null,
+          "drop": "wallow-heap-s-shed-hide",
           "disables": []
         }
       ],
@@ -148,7 +148,7 @@
       "breakable": [
         {
           "part": "front",
-          "drop": null,
+          "drop": "rock-penguin-s-crest-feather",
           "disables": []
         }
       ],
@@ -238,7 +238,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "tussock-skua-s-wing-quill",
           "disables": []
         }
       ],

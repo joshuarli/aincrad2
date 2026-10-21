@@ -439,7 +439,7 @@
       "breakable": [
         {
           "part": "forelegs",
-          "drop": null,
+          "drop": "fiddler-s-great-claw",
           "disables": []
         }
       ],

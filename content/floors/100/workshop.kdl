@@ -1,26 +1,6 @@
 pack "world"
 
 world {
-    material "Door Guard's Halberd Blade" {
-        stock "metal"
-        worth 1200
-    }
-
-    material "Stair Guard's Cedar Shield" {
-        stock "wood"
-        worth 1200
-    }
-
-    material "Hall Guard's Pike-Head" {
-        stock "metal"
-        worth 1200
-    }
-
-    material "The Usher's Iron Staff-Shoe" {
-        stock "metal"
-        worth 1500
-    }
-
     key "Door Guard's Halberd Blade" {
         from how="drop" id="Door Guard"
         harvest part="head" state="broken"

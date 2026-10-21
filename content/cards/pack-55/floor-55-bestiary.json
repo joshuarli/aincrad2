@@ -60,7 +60,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "spar-wyvern-s-wing-shard",
           "disables": []
         }
       ],
@@ -233,7 +233,7 @@
       "breakable": [
         {
           "part": "shell",
-          "drop": null,
+          "drop": "geode-hermit-s-geode",
           "disables": []
         }
       ],
@@ -412,7 +412,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "rust-louse-s-jaw",
           "disables": []
         }
       ],
@@ -673,7 +673,7 @@
       "breakable": [
         {
           "part": "left-foreleg",
-          "drop": null,
+          "drop": "vug-bear-s-claw",
           "disables": []
         }
       ],

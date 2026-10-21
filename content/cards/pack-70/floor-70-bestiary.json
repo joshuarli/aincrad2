@@ -58,7 +58,7 @@
       "breakable": [
         {
           "part": "left-arm",
-          "drop": null,
+          "drop": "bowl-keeper-s-bowl",
           "disables": []
         }
       ],
@@ -149,7 +149,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "channel-keeper-s-pole-shoe",
           "disables": []
         }
       ],
@@ -232,7 +232,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "louver-keeper-s-palm-cords",
           "disables": []
         }
       ],
@@ -316,7 +316,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "sand-grey-coil-skin",
           "disables": []
         }
       ],
@@ -408,7 +408,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "skimmer-s-long-wing",
           "disables": []
         }
       ],
@@ -499,7 +499,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "hornet-s-comb-paper",
           "disables": []
         }
       ],
@@ -589,7 +589,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "squirrel-s-banded-tail",
           "disables": []
         }
       ],
@@ -677,7 +677,7 @@
       "breakable": [
         {
           "part": "left-foreleg",
-          "drop": null,
+          "drop": "teak-cub-s-hooked-claw",
           "disables": []
         }
       ],

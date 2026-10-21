@@ -493,7 +493,7 @@
    "breakable": [
     {
      "part": "left-hand",
-     "drop": null,
+     "drop": "harpooner-s-cut-line",
      "disables": []
     }
    ],
@@ -582,7 +582,7 @@
    "breakable": [
     {
      "part": "left-arm",
-     "drop": null,
+     "drop": "sluice-warden-s-whole-board",
      "disables": []
     }
    ],
@@ -671,7 +671,7 @@
    "breakable": [
     {
      "part": "left-wing",
-     "drop": null,
+     "drop": "updraught-pinion",
      "disables": []
     },
     {
@@ -855,7 +855,7 @@
    "breakable": [
     {
      "part": "shell",
-     "drop": null,
+     "drop": "terrapin-shell-plate",
      "disables": []
     }
    ],

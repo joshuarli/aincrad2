@@ -6,9 +6,9 @@ cowmen. The first floor of the Crown, and a plain one. Each of its creatures doe
 carries one made thing the household gave it: a gap in a parapet, a yoke, a post bell, a goad, a cord belt, a hurdle, an iron cap.
 A veteran of the Lowlands has the bodies right and the made things wrong.
 
-This book comes before the floor's content: there is no directory for floor 91 in the tree and `content/pack.kdl` does not list
-it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md); the words, cards and
-KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's words, cards and KDL live in `content/floors/91/` and `content/cards/pack-91/`. Runtime `content/pack.kdl` leaves
+floor 91 unlisted. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md);
+this page keeps the design reasons they do not state.
 
 ## The country
 
@@ -417,7 +417,8 @@ confirms nothing. Floor 91 is not a stopper's floor, and the spine's count here 
   Dovecote, its Yard Gate barred from inside, and the Seed Granary as the Keeper's door; the Pen at the Dovecote's foot, walled
   to hold a boar and not a man; the Race, the Drain Pool and the Outer Ditch as the water; the three tells of the tower; the
   Headland Hare and the Cote Pigeon as game; Bank Red, Headland Oats, Fold Sloe and Fold Privet; the sheaf as the day; and the
-  goods and their directions.
+  goods and their directions. The loose tower Pruner Hob is named Dovecote Pruner in its card, to distinguish it from the same
+  garden kind on 92.
 - **Against the spine.** None. The moat is filled by the garden's drains and its sluice trickles over the rim onto the ridges of
   90 for some weeks of the year, the plum stones fall on the Outer Bank, the apples go over the lip, the tower shows plum
   stones, a rusted knife and trained twigs, the sound is the geese, the edge is the Moat Bridge at dawn, the day is the last

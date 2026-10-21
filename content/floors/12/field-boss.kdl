@@ -183,8 +183,11 @@ battle {
     }
 
     boss mirrors-boss="The Deepsett Badger" species="the-deepsett-badger" sentinel="bank-badger" {
-        phase below=1000 doctrine="the-deepsett-badger-phase-1"
-        phase below=450 doctrine="the-deepsett-badger-phase-2" adds=1
+        phase below=1000 doctrine="the-deepsett-badger-phase-1" {
+        }
+        phase below=450 doctrine="the-deepsett-badger-phase-2" {
+            reinforcement species="bank-badger" count=1
+        }
         pattern "The Mouth" tag="the-mouth"
         pattern "The Spoil Heap" tag="the-spoil-heap"
         pattern "The One Mouth" tag="the-one-mouth"

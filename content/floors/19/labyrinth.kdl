@@ -4,6 +4,97 @@ pack "world"
 // The labyrinth of floor 19 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// Low rooms of niches cut into the hill under the chapel, each niche bedded with charcoal a hand deep, black as a hearth, with the dust of the beds rising grey at every step and the slabs of the niches stacked against the wall like plates.
+location "The Sexton's Vaults" {
+    kind "labyrinth"
+    safe #false
+    level-min 20
+    level-max 21
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Sexton's Vaults"
+}
+
+// A stair of worn stone with a rest at every landing where the bearers set the coffin down, and a rope handrail on posts rubbed smooth by the hands that carried it up, so that the wall at each turn has a pale mark at the height of a shoulder.
+location "The Bearers' Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 20
+    level-max 21
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Bearers' Stair"
+}
+
+// The long loft under the high windows where the hired women sat to keen, boarded over but for one window, whose sill is clean and whose light is white and moving, as if it looked on another day.
+location "The Keeners' Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 20
+    level-max 21
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Keeners' Gallery"
+}
+
+edge "floor-19-level-1-stair" {
+    from "The Sexton's Vaults"
+    to "The Bearers' Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-19-level-2-stair" {
+    from "The Bearers' Stair"
+    to "The Keeners' Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-19-level-3-stair" {
+    from "The Keeners' Gallery"
+    to "Wardle Nave"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Sexton's Vaults" {
+    group "Litter Dead" count=1 weight=20
+    group "Litter Dead" count=2 weight=10
+    group "Grave Digger" count=1 weight=25
+    group "Grave Keener" count=1 weight=25
+    group "Grave Spider" count=1 weight=20
+}
+
+encounter-table "The Bearers' Stair" {
+    group "Cross Bearer" count=1 weight=23
+    group "Cross Bearer" count=2 weight=11
+    group "Grave Digger" count=1 weight=16
+    group "Grave Digger" count=2 weight=8
+    group "Grave Keener" count=1 weight=13
+    group "Grave Keener" count=2 weight=6
+    group "Leaf Moth" count=1 weight=20
+}
+
+encounter-table "The Keeners' Gallery" {
+    group "Grave Keener" count=2 weight=20
+    group "Grave Keener" count=3 weight=10
+    group "Sill Mantis" count=1 weight=25
+    group "Bark Wasp" count=1 weight=16
+    group "Bark Wasp" count=2 weight=8
+    group "Leaf Moth" count=1 weight=13
+    group "Leaf Moth" count=2 weight=6
+}
+
 labyrinth "The Sexton's Vaults" {
     entrance "floor-19-labyrinth-door"
     level "The Sexton's Vaults" stair="floor-19-level-1-stair" difficulty=520 barred-by="The Dusk Wolf" {

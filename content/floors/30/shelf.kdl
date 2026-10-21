@@ -1,6 +1,4 @@
 // Imported from content cards.
-// The shelf of floor 30: its remedies and its field tools, each one thing in the
-// world and one thing in a fight.
 
 world {
     item "Bone-Fat Bandage" {
@@ -72,7 +70,6 @@ world {
     }
 
 }
-
 battle {
     item "bone-fat-bandage" ability="bind-wound" mirrors-item="Bone-Fat Bandage"
     item "bone-fat-broth" ability="drink-slow-draught" mirrors-item="Bone-Fat Broth"

@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Orchid Mantis. Its body is pink and white like a Cup Orchid, with petal limbs folded to a cup. It sits on the orchid bench until the petals fan across the front rank.
+
+world {
+    monster "Orchid Mantis" {
+        level 98
+        col-min 1120000
+        col-max 1140000
+        drop "Orchid Mantis Petal-Limb" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "orchid-mantis-first-petal"
+    cue "orchid-mantis-cup-opens"
+    cue "orchid-mantis-petals-fold-back"
+    cue "orchid-mantis-petal-fan"
+
+    // The mantis opens its folded forelimbs as one Cup Orchid begins to bloom.
+    ability "orchid-mantis-cup-open" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="slash"
+        telegraph at=8 cue="orchid-mantis-first-petal" specificity=2
+        telegraph at=13 cue="orchid-mantis-cup-opens" specificity=3
+        interrupt by="stagger"
+        cooldown 210
+    }
+
+    // The petal limbs sweep across everyone standing before the bench.
+    ability "orchid-mantis-petal-fan" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="slash"
+        telegraph at=10 cue="orchid-mantis-petals-fold-back" specificity=1
+        telegraph at=19 cue="orchid-mantis-petal-fan" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    equipment "orchid-mantis-claws" slot="jaws" natural=#true {
+        weapon family="cat-claws" power=5 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "orchid-mantis-cup-open"
+        grants "orchid-mantis-petal-fan"
+    }
+
+    equipment "orchid-mantis-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // By day a Cup Orchid begins to open slowly while the others stay shut; at night the bench is open and the mantis is only clear when it strikes.
+    species "orchid-mantis" body="mantis" doctrine="lurk" bulk=900 tags="insect mantis ambusher" mirrors-monster="Orchid Mantis" {
+        attribute "might" 14
+        attribute "agility" 16
+        attribute "endurance" 12
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "orchid-mantis-claws"
+        natural "orchid-mantis-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "orchid-mantis-first-petal" "one pink petal lifting from a closed cup"
+    term "cue" "orchid-mantis-cup-opens" "the cup spreading into two hooked limbs"
+    term "cue" "orchid-mantis-petals-fold-back" "the petal limbs folding back over the bench"
+    term "cue" "orchid-mantis-petal-fan" "both limbs fanning across the front row"
+    term "ability" "orchid-mantis-cup-open" "cup opens"
+    term "ability" "orchid-mantis-petal-fan" "petal fan"
+    term "equipment" "orchid-mantis-claws" "forelimbs"
+    term "species" "orchid-mantis" "orchid mantis" plural="orchid mantises"
+}

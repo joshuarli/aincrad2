@@ -4,6 +4,94 @@ pack "world"
 // The labyrinth of floor 21 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// The bottom of the charge of the Tall Kiln, a hand deep in char, opens out of the door in the beavers' mound; a ring of low doors stands in the round wall, each plugged with clay, and every plug is black and slick with seep but one, which is dry and pale where hands have been at it.
+location "The Char Floor" {
+    kind "labyrinth"
+    safe #false
+    level-min 23
+    level-max 24
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Char Floor"
+}
+
+// A gallery on a ring of birch posts as thick as a man, black with tar and still sound, round the hollow of the charge; sheets of bark lie on the boards where they have blown, and one of the posts is rowan, which the burners hang over a kiln for luck.
+location "The Post Ring" {
+    kind "labyrinth"
+    safe #false
+    level-min 23
+    level-max 24
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Post Ring"
+}
+
+// The open top of the charge, young birch grown out of the char round a bare floor, with a stair of rough steps going out through the roof on the far side; the steps are littered with long brown needles in pairs, and the hollows in them hold black water that has stood.
+location "The Mouth" {
+    kind "labyrinth"
+    safe #false
+    level-min 23
+    level-max 24
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Mouth"
+}
+
+edge "floor-21-level-1-stair" {
+    from "The Char Floor"
+    to "The Post Ring"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-21-level-2-stair" {
+    from "The Post Ring"
+    to "The Mouth"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-21-level-3-stair" {
+    from "The Mouth"
+    to "The Bare Floor"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Char Floor" {
+    group "Girdle Vole" count=1 weight=23
+    group "Girdle Vole" count=2 weight=11
+    group "Ash Raven" count=3 weight=20
+    group "Ash Raven" count=4 weight=10
+    group "Snow Ermine" count=1 weight=23
+    group "Snow Ermine" count=2 weight=11
+}
+
+encounter-table "The Post Ring" {
+    group "Stump Owl" count=1 weight=30
+    group "Girdle Vole" count=1 weight=20
+    group "Girdle Vole" count=2 weight=10
+    group "Tar Fox" count=1 weight=20
+    group "Kiln Wolf" count=3 weight=13
+    group "Kiln Wolf" count=4 weight=6
+}
+
+encounter-table "The Mouth" {
+    group "Rut Elk" count=1 weight=30
+    group "Birch Goshawk" count=1 weight=23
+    group "Birch Goshawk" count=2 weight=11
+    group "Stump Owl" count=1 weight=35
+}
+
 labyrinth "The Char Floor" {
     entrance "floor-21-labyrinth-door"
     level "The Char Floor" stair="floor-21-level-1-stair" difficulty=540 barred-by="The Lodge Mother" {

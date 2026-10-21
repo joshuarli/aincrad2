@@ -179,8 +179,11 @@ battle {
     }
 
     boss mirrors-boss="Cleft Billy" species="cleft-billy" sentinel="cleft-viper" {
-        phase below=1000 doctrine="cleft-billy-phase-1"
-        phase below=450 doctrine="cleft-billy-phase-2" adds=1
+        phase below=1000 doctrine="cleft-billy-phase-1" {
+        }
+        phase below=450 doctrine="cleft-billy-phase-2" {
+            reinforcement species="cleft-viper" count=1
+        }
         pattern "The Stagger" tag="the-stagger"
         pattern "The Run on the Lip" tag="the-run-on-the-lip"
         pattern "The Staggering Goat" tag="the-staggering-goat"

@@ -170,8 +170,11 @@ battle {
     }
 
     boss mirrors-boss="The Keening Raven" species="the-keening-raven" sentinel="cache-raven" {
-        phase below=1000 doctrine="the-keening-raven-phase-1"
-        phase below=450 doctrine="the-keening-raven-phase-2" adds=2
+        phase below=1000 doctrine="the-keening-raven-phase-1" {
+        }
+        phase below=450 doctrine="the-keening-raven-phase-2" {
+            reinforcement species="cache-raven" count=2
+        }
         pattern "Footfalls" tag="footfalls"
         pattern "Two Voices" tag="two-voices"
         pattern "The Silent Raid" tag="the-silent-raid"

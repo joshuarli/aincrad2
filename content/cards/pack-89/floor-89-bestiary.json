@@ -60,7 +60,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "sandstone-grub-s-mouth-plate",
           "disables": []
         }
       ],
@@ -150,7 +150,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "valley-skua-s-pinion",
           "disables": []
         }
       ],
@@ -1256,7 +1256,7 @@
           "from": "the-valley-skua-matron"
         }
       ],
-      "flavor": "A round of felt stretched over a bristlecone hoop, its edge bound in the Matron\u2019s wing bone; the feathers lie outside and break the glare."
+      "flavor": "A round of felt stretched over a bristlecone hoop, its edge bound in the Matron’s wing bone; the feathers lie outside and break the glare."
     }
   ]
 }

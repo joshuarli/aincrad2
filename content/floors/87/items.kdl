@@ -31,7 +31,7 @@ world {
 
     item "Hall Frog Drum-Skin" {
         rarity "uncommon"
-        kind "material"
+        kind "key"
         buy-price 0
         sell-price 114000
     }

@@ -162,7 +162,7 @@ battle {
         weapon family="mace" power=31 channel="blunt" penetration=140 reach=0 hands=1 block=4
     }
 
-    equipment "beech-staved-hunting-bow" slot="main-hand" integrity=350 encumbrance=3 tags="able-to-parry" mirrors-item="Beech-Staved Hunting Bow" {
+    equipment "beech-staved-hunting-bow" slot="main-hand" integrity=350 encumbrance=3 mirrors-item="Beech-Staved Hunting Bow" {
         weapon family="bow" power=33 channel="pierce" penetration=200 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }
@@ -172,11 +172,11 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "block-tongs" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Block Tongs" {
+    equipment "block-tongs" slot="main-hand" integrity=358 encumbrance=5 mirrors-item="Block Tongs" {
         weapon family="billhook" power=30 channel="slash" penetration=160 reach=0 hands=1 block=4
     }
 
-    equipment "runner-shoe-flail" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Runner-Shoe Flail" {
+    equipment "runner-shoe-flail" slot="main-hand" integrity=372 encumbrance=7 mirrors-item="Runner-Shoe Flail" {
         weapon family="flail" power=35 channel="blunt" penetration=200 reach=1 hands=2 block=5
     }
 

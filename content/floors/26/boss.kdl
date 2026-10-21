@@ -277,9 +277,13 @@ battle {
     }
 
     boss mirrors-boss="Palemark The Scree Cat" species="palemark-the-scree-cat" sentinel="rock-ptarmigan" {
-        phase below=1000 doctrine="palemark-the-scree-cat-phase-1"
-        phase below=650 doctrine="palemark-the-scree-cat-phase-2" adds=1 per=4 status="braced"
-        phase below=300 doctrine="palemark-the-scree-cat-phase-3" status="hasted"
+        phase below=1000 doctrine="palemark-the-scree-cat-phase-1" {
+        }
+        phase below=650 doctrine="palemark-the-scree-cat-phase-2" status="braced" {
+            reinforcement species="rock-ptarmigan" count=1 per=4
+        }
+        phase below=300 doctrine="palemark-the-scree-cat-phase-3" status="hasted" {
+        }
         pattern "Ledge Watch" tag="ledge-watch"
         pattern "Scree Run" tag="scree-run"
         pattern "Marked" tag="marked"

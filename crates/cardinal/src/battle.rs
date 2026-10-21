@@ -945,7 +945,7 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
                     if reinforcements.iter().any(|known| known.species == species) { return Err(reinforcement.error("a phase lists a reinforcement species more than once")); }
                     reinforcements.push(a2_battle::pack::BossReinforcement { species, count, per_raiders });
                 }
-                let ground = match phase.prop_str("ground") { Some("soft") => Some(a2_battle::tempo::Ground::Soft), Some(other) => return Err(phase.error(format!("unknown battle ground {other}"))), None => None };
+                let ground = match phase.prop_str("ground") { Some("soft") => Some(a2_battle::tempo::Ground::Soft), Some("dim") => Some(a2_battle::tempo::Ground::Dim), Some(other) => return Err(phase.error(format!("unknown battle ground {other}"))), None => None };
                 mapped.phases.push(BossPhase {draw:phase.prop_str("draw").map(|equipment|names.get(phase,"equipment",equipment).map(EquipmentId)).transpose()?,
                     below, doctrine: DoctrineId(names.get(phase, "doctrine", phase.need_str("doctrine")?)?), reinforcements,
                     status: phase.prop_str("status").map(|status| names.get(phase, "status", status).map(StatusId)).transpose()?,
@@ -1543,6 +1543,14 @@ mod tests {
         std::fs::write(&path,updated).unwrap();
         let (pack,_)=compile_battle_unlocked(&fixture.dir).unwrap();
         assert!(pack.bridge.unwrap().bosses.iter().any(|boss|boss.phases.iter().any(|phase|phase.ground==Some(a2_battle::tempo::Ground::Soft))));
+
+        let fixture=Fixture::new("boss-phase-dim-ground");
+        let path=crate::source::source_files(&fixture.dir).unwrap().into_iter().find(|path|std::fs::read_to_string(path).unwrap().lines().any(|line|line.trim_start().starts_with("phase below="))).expect("a boss phase source");
+        let source=std::fs::read_to_string(&path).unwrap();
+        let line=source.lines().find(|line|line.trim_start().starts_with("phase below=")).unwrap();
+        std::fs::write(&path,source.replacen(line,&format!("{line} ground=\"dim\""),1)).unwrap();
+        let (pack,_)=compile_battle_unlocked(&fixture.dir).unwrap();
+        assert!(pack.bridge.unwrap().bosses.iter().any(|boss|boss.phases.iter().any(|phase|phase.ground==Some(a2_battle::tempo::Ground::Dim))));
 
         let fixture=Fixture::new("boss-phase-unknown-ground");
         let path=crate::source::source_files(&fixture.dir).unwrap().into_iter().find(|path|std::fs::read_to_string(path).unwrap().lines().any(|line|line.trim_start().starts_with("phase below="))).expect("a boss phase source");

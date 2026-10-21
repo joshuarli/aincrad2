@@ -183,8 +183,11 @@ battle {
     }
 
     boss mirrors-boss="Grove Eater" species="grove-eater" sentinel="silkworm" {
-        phase below=1000 doctrine="grove-eater-phase-1" adds=3
-        phase below=450 doctrine="grove-eater-phase-2"
+        phase below=1000 doctrine="grove-eater-phase-1" {
+            reinforcement species="silkworm" count=3
+        }
+        phase below=450 doctrine="grove-eater-phase-2" {
+        }
         pattern "Feeding" tag="feeding"
         pattern "Spinning" tag="spinning"
         pattern "The Cocoon Sleep" tag="the-cocoon-sleep"

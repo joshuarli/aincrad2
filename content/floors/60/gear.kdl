@@ -148,12 +148,12 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "pool-hook" slot="main-hand" integrity=362 encumbrance=5 tags="able-to-parry" mirrors-item="Pool Hook" {
+    equipment "pool-hook" slot="main-hand" integrity=362 encumbrance=5 mirrors-item="Pool Hook" {
         weapon family="billhook" power=30 channel="slash" penetration=130 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "cutters-maul" slot="main-hand" integrity=366 encumbrance=9 tags="able-to-parry" mirrors-item="Cutters' Maul" {
+    equipment "cutters-maul" slot="main-hand" integrity=366 encumbrance=9 mirrors-item="Cutters' Maul" {
         weapon family="maul" power=33 channel="blunt" penetration=110 reach=0 hands=2 block=4
         modifier stat="accuracy" kind="flat" amount=-1
     }

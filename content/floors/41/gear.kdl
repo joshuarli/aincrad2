@@ -143,7 +143,7 @@ world {
 }
 
 battle {
-    equipment "brass-wired-beater" slot="main-hand" integrity=348 encumbrance=3 tags="able-to-parry" mirrors-item="Brass-Wired Beater" {
+    equipment "brass-wired-beater" slot="main-hand" integrity=348 encumbrance=3 mirrors-item="Brass-Wired Beater" {
         weapon family="beater" power=30 channel="blunt" penetration=60 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=2
     }

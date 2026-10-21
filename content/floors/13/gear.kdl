@@ -171,7 +171,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=6
     }
 
-    equipment "orchard-billhook" slot="main-hand" integrity=366 encumbrance=6 tags="able-to-parry" mirrors-item="Orchard Billhook" {
+    equipment "orchard-billhook" slot="main-hand" integrity=366 encumbrance=6 mirrors-item="Orchard Billhook" {
         weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
     }
 

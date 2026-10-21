@@ -132,12 +132,12 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "guides-sling" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Guide's Sling" {
+    equipment "guides-sling" slot="main-hand" integrity=352 encumbrance=2 mirrors-item="Guide's Sling" {
         weapon family="sling" power=30 channel="blunt" penetration=70 reach=1 hands=1 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "pitcher-hook" slot="main-hand" integrity=362 encumbrance=5 tags="able-to-parry" mirrors-item="Pitcher Hook" {
+    equipment "pitcher-hook" slot="main-hand" integrity=362 encumbrance=5 mirrors-item="Pitcher Hook" {
         weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
     }

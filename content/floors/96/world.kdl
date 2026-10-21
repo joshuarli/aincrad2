@@ -17,9 +17,9 @@ location "The Butts" {
     level-min 98
     level-max 98
     inn-price 0
-    encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 20
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
 }
 
 location "The Rack Walk" {
@@ -31,6 +31,7 @@ location "The Rack Walk" {
     encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 20
+    encounter-table "The Rack Walk"
 }
 
 location "The Ice Yard" {
@@ -39,9 +40,9 @@ location "The Ice Yard" {
     level-min 98
     level-max 98
     inn-price 0
-    encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 20
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
 }
 
 location "The Sump" {
@@ -53,4 +54,145 @@ location "The Sump" {
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0
+}
+
+location "The Ice Pond" {
+    kind "field"
+    safe #false
+    level-min 98
+    level-max 98
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+location "The Spill" {
+    kind "field"
+    safe #true
+    level-min 98
+    level-max 98
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+location "The Stair Pool" {
+    kind "field"
+    safe #true
+    level-min 98
+    level-max 98
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+location "The Sealed End" {
+    kind "field"
+    safe #true
+    level-min 98
+    level-max 98
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+encounter-table "The Rack Walk" {
+    group "Mail Hound" count=2 weight=50
+    group "Rack Kobold" count=1 weight=25
+    group "Rack Kobold" count=2 weight=16
+    group "Rack Kobold" count=3 weight=8
+}
+
+edge "floor-96-labyrinth-door" {
+    from "The Ice Yard"
+    to "The Doors"
+    minutes 5
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-96-route-0" {
+    from "The Butts"
+    to "Burnishing Shed"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-96-route-1" {
+    from "The Butts"
+    to "The Rack Walk"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-96-route-2" {
+    from "The Rack Walk"
+    to "Burnishing Shed"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-96-route-3" {
+    from "The Rack Walk"
+    to "The Ice Yard"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-96-route-4" {
+    from "The Ice Yard"
+    to "Burnishing Shed"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-96-ice-pond" {
+    from "The Ice Yard"
+    to "The Ice Pond"
+    minutes 5
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-96-spill" {
+    from "Burnishing Shed"
+    to "The Spill"
+    minutes 2
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-96-sump-access" {
+    from "Burnishing Shed"
+    to "The Sump"
+    minutes 5
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-96-stair-pool" {
+    from "The Ice Yard"
+    to "The Stair Pool"
+    minutes 5
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-96-sealed-end" {
+    from "The Sump"
+    to "The Sealed End"
+    minutes 10
+    hidden #true
+    encounter-rate 0
 }

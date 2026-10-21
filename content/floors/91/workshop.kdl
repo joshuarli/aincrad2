@@ -10,7 +10,7 @@ world {
         worth 480
     }
     material "Bell Hound Collar Buckle" {
-        stock "leather"
+        stock "hide"
         worth 490
     }
     material "Hurdle Kobold Hurdle Withy" {

@@ -158,7 +158,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "hooked-cane-pole" slot="main-hand" integrity=362 encumbrance=5 tags="able-to-parry" mirrors-item="Hooked Cane Pole" {
+    equipment "hooked-cane-pole" slot="main-hand" integrity=362 encumbrance=5 mirrors-item="Hooked Cane Pole" {
         weapon family="billhook" power=30 channel="slash" penetration=130 reach=0 hands=1 block=4
     }
 
@@ -176,7 +176,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "pod-headed-vine-flail" slot="main-hand" integrity=378 encumbrance=7 tags="able-to-parry" mirrors-item="Pod-Headed Vine Flail" {
+    equipment "pod-headed-vine-flail" slot="main-hand" integrity=378 encumbrance=7 mirrors-item="Pod-Headed Vine Flail" {
         weapon family="flail" power=35 channel="blunt" penetration=220 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=1
     }

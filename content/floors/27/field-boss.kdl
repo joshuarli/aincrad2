@@ -182,8 +182,11 @@ battle {
     }
 
     boss mirrors-boss="The Doorstone" species="the-doorstone" sentinel="lantern-moth" {
-        phase below=1000 doctrine="the-doorstone-phase-1"
-        phase below=450 doctrine="the-doorstone-phase-2" adds=1 per=4
+        phase below=1000 doctrine="the-doorstone-phase-1" {
+        }
+        phase below=450 doctrine="the-doorstone-phase-2" {
+            reinforcement species="lantern-moth" count=1 per=4
+        }
         pattern "The Door (The Doorstone)" tag="the-door-the-doorstone"
         pattern "The Roll (The Doorstone)" tag="the-roll-the-doorstone"
         pattern "The Closed Door" tag="the-closed-door"

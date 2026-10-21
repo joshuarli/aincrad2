@@ -4,6 +4,96 @@ pack "world"
 // The labyrinth of floor 36 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// A spiral of worn steps wound up inside the drum of the tower, with a leaf tunnel cut at every landing and two ways out of each, one open and one grown shut; the leaf has come through the joints of the stonework and the dim is grey-green, with the drip of the roof falling on the treads.
+location "Turn Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 41
+    level-max 42
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Turn Stair"
+}
+
+// Seven round chambers in the wall of the drum, each with the leaf grown into its doorway and a sheet of silk across it; the rooms are dim and cold, and the rhododendron in the doorways lies flat in some and rolled in others.
+location "Curl Rooms" {
+    kind "labyrinth"
+    safe #false
+    level-min 41
+    level-max 42
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Curl Rooms"
+}
+
+// The upper flights of the tower, each landing pierced by a ring of round stone-curbed holes as wide as cartwheels, with ferns hung on their sides in the wet and white snail shells drifted round their lips; a cold air comes up out of every one of them and sets the threads leaning.
+location "Well Landings" {
+    kind "labyrinth"
+    safe #false
+    level-min 41
+    level-max 42
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Well Landings"
+}
+
+edge "floor-36-level-1-stair" {
+    from "Turn Stair"
+    to "Curl Rooms"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-36-level-2-stair" {
+    from "Curl Rooms"
+    to "Well Landings"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-36-level-3-stair" {
+    from "Well Landings"
+    to "Three Stretches"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Turn Stair" {
+    group "Thicket Moth" count=2 weight=23
+    group "Thicket Moth" count=3 weight=11
+    group "Leaf Roller" count=1 weight=16
+    group "Leaf Roller" count=2 weight=8
+    group "Sheet Spider" count=1 weight=20
+    group "Thicket Coil" count=1 weight=20
+}
+
+encounter-table "Curl Rooms" {
+    group "Shriek Moth" count=1 weight=20
+    group "Shriek Moth" count=2 weight=10
+    group "Path Spider" count=1 weight=25
+    group "Wall Viper" count=1 weight=25
+    group "Tunnel Bat" count=1 weight=13
+    group "Tunnel Bat" count=2 weight=6
+}
+
+encounter-table "Well Landings" {
+    group "Landing Snail" count=1 weight=35
+    group "Draught Bat" count=2 weight=23
+    group "Draught Bat" count=3 weight=11
+    group "Thicket Moth" count=2 weight=10
+    group "Thicket Moth" count=3 weight=5
+    group "Sunpatch Viper" count=1 weight=15
+}
+
 labyrinth "Turn Stair" {
     entrance "floor-36-labyrinth-door"
     level "Turn Stair" stair="floor-36-level-1-stair" difficulty=580 barred-by="Great Wall Viper" {

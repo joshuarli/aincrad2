@@ -143,7 +143,7 @@ world {
 }
 
 battle {
-    equipment "steel-headed-gig" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Steel-Headed Gig" {
+    equipment "steel-headed-gig" slot="main-hand" integrity=358 encumbrance=6 mirrors-item="Steel-Headed Gig" {
         weapon family="harpoon" power=32 channel="pierce" penetration=150 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }
@@ -163,7 +163,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "yard-adze" slot="main-hand" integrity=362 encumbrance=4 tags="able-to-parry" mirrors-item="Yard Adze" {
+    equipment "yard-adze" slot="main-hand" integrity=362 encumbrance=4 mirrors-item="Yard Adze" {
         weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=3
     }
@@ -173,7 +173,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "mooring-loop-pole" slot="main-hand" integrity=370 encumbrance=7 tags="able-to-parry" mirrors-item="Mooring Loop-Pole" {
+    equipment "mooring-loop-pole" slot="main-hand" integrity=370 encumbrance=7 mirrors-item="Mooring Loop-Pole" {
         weapon family="loop-pole" power=32 channel="blunt" penetration=70 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }

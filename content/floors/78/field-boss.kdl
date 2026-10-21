@@ -174,8 +174,11 @@ battle {
     }
 
     boss mirrors-boss="Red Billy" species="red-billy" sentinel="litter-skink" {
-        phase below=1000 doctrine="red-billy-phase-1"
-        phase below=450 doctrine="red-billy-phase-2" adds=3
+        phase below=1000 doctrine="red-billy-phase-1" {
+        }
+        phase below=450 doctrine="red-billy-phase-2" {
+            reinforcement species="litter-skink" count=3
+        }
         pattern "Gummed" tag="gummed"
         pattern "Scraped" tag="scraped"
         pattern "The Cut Grove" tag="the-cut-grove"

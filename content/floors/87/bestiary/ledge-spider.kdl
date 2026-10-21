@@ -1,0 +1,85 @@
+// Imported from content cards.
+// Ledge Spider. A pale spider with a body the size of a fist and legs a hand and a half long folds under a flowstone lip. At night it holds one line across the Road at ankle height and bites whoever it takes down.
+
+world {
+    monster "Ledge Spider" {
+        level 93
+        col-min 741299
+        col-max 818148
+        drop "Ledge Spider Pale Silk" chance=600 quantity=1
+        drop "Ledge Spider Thread-Gland" chance=100 quantity=1
+    }
+}
+
+battle {
+    cue "ledge-spider-spray-beads-on-thread"
+    cue "ledge-spider-thread-tightens"
+
+    // The spider draws the line across a fighter’s ankles and takes him down on the sloping ledge.
+    ability "ledge-spider-thread-take" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=2200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=45
+            }
+        }
+        telegraph at=0 cue="ledge-spider-spray-beads-on-thread" specificity=2
+        telegraph at=12 cue="ledge-spider-thread-tightens" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // It follows the line to bite the fighter caught at the ledge.
+    ability "ledge-spider-bite-from-thread" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce"
+        telegraph at=0 cue="ledge-spider-spray-beads-on-thread" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "ledge-spider-fangs" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "ledge-spider-thread-take"
+        grants "ledge-spider-bite-from-thread"
+    }
+
+    equipment "ledge-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+        }
+    }
+
+    // A lamp held low shows spray beads along its nearly invisible thread; a feeling stick laid at ankle height makes the line hum before a foot reaches it.
+    species "ledge-spider" body="spider" doctrine="lurk" bulk=900 tags="crawler spider ambusher" mirrors-monster="Ledge Spider" {
+        attribute "might" 9
+        attribute "agility" 13
+        attribute "endurance" 9
+        attribute "perception" 16
+        attribute "experience" 18
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ledge-spider-fangs"
+        natural "ledge-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ledge-spider-spray-beads-on-thread" "beads of spray along a thread at ankle height"
+    term "cue" "ledge-spider-thread-tightens" "the thread drawing taut across the Road"
+    term "ability" "ledge-spider-thread-take" "take the thread"
+    term "ability" "ledge-spider-bite-from-thread" "bite from the thread"
+    term "equipment" "ledge-spider-fangs" "fangs"
+    term "species" "ledge-spider" "ledge spider" plural="ledge spiders"
+}

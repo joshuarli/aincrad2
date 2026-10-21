@@ -1,0 +1,262 @@
+// Imported from content cards.
+// The Usher, lord of floor 100. A tall keeper of red lacquer over cedar and iron, with a white staff in one hand and a long sword at his hip. He stood at the head of the Ruby Stair to show visitors in, and keeps no account of who came up or what they carried.
+
+world {
+    pattern "The Staff" {
+    }
+
+    pattern "The Sword" {
+    }
+
+    pattern "The Hall (The Usher)" {
+    }
+
+    pattern "The Staff on the Floor" {
+    }
+
+    boss "The Usher" {
+        location "The Room at the Head of the Stair"
+        sentinel "Door Guard"
+        reward "The Usher's Iron Staff-Shoe"
+        recommended-power 6060
+        xp 339579100
+        col 9300080
+        raid-min-level 101
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Staff" hp=7211
+        phase 2 below-hp=660 pattern="The Sword" hp=6999
+        phase 3 below-hp=330 pattern="The Hall (The Usher)" hp=6999
+    }
+}
+
+battle {
+    cue "usher-staff-points-down-stair"
+    cue "usher-staff-sweeps-stair"
+    cue "usher-hands-show-the-blow"
+    cue "usher-hand-finds-sword"
+    cue "usher-sword-crosses-hall"
+    cue "usher-staff-three-strokes"
+    cue "usher-staff-lifts-after-third-stroke"
+    cue "usher-other-guards-answer"
+
+    // the white staff pointing down the stair.
+    ability "usher-staff-thrust" tags="melee skill blunt natural the-staff" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt"
+        telegraph at=0 cue="usher-staff-points-down-stair" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // the white staff sweeping across the stair.
+    ability "usher-staff-sweep" tags="melee heavy blunt area natural the-staff" {
+        intent "damage" "area"
+        phases startup=25 resolve=2 recovery=36
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2600 channel="blunt"
+        telegraph at=0 cue="usher-staff-sweeps-stair" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // the Usher’s hands showing the line of a cut.
+    ability "usher-sword-cut" tags="melee skill edged natural the-sword" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 channel="slash"
+        telegraph at=0 cue="usher-hands-show-the-blow" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // the Usher’s sword clearing the staff against the wall.
+    ability "usher-sword-parry" tags="melee skill edged natural the-sword" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="slash"
+        telegraph at=0 cue="usher-hand-finds-sword" specificity=1
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    // the sword crossing the full length of the hall.
+    ability "usher-sword-crossing-blow" tags="melee heavy edged natural the-sword" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 channel="slash"
+        telegraph at=0 cue="usher-sword-crosses-hall" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // the staff striking the floor for the third time.
+    ability "usher-staff-call" tags="melee heavy blunt natural the-hall-the-usher" {
+        intent "defense"
+        phases startup=28 resolve=2 recovery=40
+        cost stamina=16
+        telegraph at=0 cue="usher-staff-three-strokes" specificity=2
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // the staff lifting after the third stroke.
+    ability "usher-staff-rising" tags="melee skill blunt natural the-hall-the-usher" {
+        intent "defense"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=10
+        telegraph at=0 cue="usher-staff-lifts-after-third-stroke" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // the palace guards answering and filling the stair behind the raid.
+    ability "usher-summoning-sweep" tags="melee area blunt natural the-hall-the-usher" {
+        intent "defense"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=6
+        telegraph at=0 cue="usher-other-guards-answer" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The staff is struck against the floor and lifted as the hall falls silent.
+    ability "usher-staff-on-the-floor" tags="melee heavy blunt natural the-staff-on-the-floor" {
+        intent "defense"
+        phases startup=28 resolve=2 recovery=40
+        cost stamina=16
+        telegraph at=0 cue="usher-staff-three-strokes" specificity=2
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    equipment "the-usher-staff" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="staff" power=6 channel="blunt" penetration=180 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "usher-staff-thrust"
+        grants "usher-staff-sweep"
+        grants "usher-sword-cut"
+        grants "usher-sword-parry"
+        grants "usher-sword-crossing-blow"
+        grants "usher-staff-call"
+        grants "usher-staff-rising"
+        grants "usher-summoning-sweep"
+        grants "usher-staff-on-the-floor"
+    }
+
+    equipment "the-usher-sword" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="sword" power=6 channel="slash" penetration=180 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "the-usher-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // The white staff is the tell in every phase. In the first it points down the stair; in the second the hands show the sword’s line; in the third it strikes the floor three times and rises, and the guards answer from below. The staff is held in the right arm, and its iron shoe comes away with it.
+    species "the-usher" body="statue" doctrine="warden" bulk=11000 tags="statue boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 15
+        attribute "endurance" 19
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 20
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4375
+        scale "blood" 3281
+        scale "shock" 2187
+        scale "poise" 2187
+        natural "the-usher-hide"
+        carries "the-usher-staff"
+        carries "the-usher-sword"
+        ability "advance"
+    }
+
+    // Stands at the stair-head with the staff grounded and attacks only along the stair, without moving.
+    doctrine "the-usher-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="usher-staff-sweep"
+        rule do="usher-staff-thrust" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Sets the staff against the wall, draws the sword and walks the length of the Red Hall.
+    doctrine "the-usher-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="usher-sword-crossing-blow" target="highest(threat)"
+        rule do="usher-sword-cut" target="highest(threat)"
+        rule do="usher-sword-parry" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Strikes the floor three times; the guards come up the Ruby Stair behind the raid.
+    doctrine "the-usher-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="usher-staff-call" target="highest(threat)"
+        rule do="usher-staff-rising" target="highest(threat)"
+        rule do="usher-summoning-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Usher" species="the-usher" sentinel="door-guard" {
+        phase below=1000 doctrine="the-usher-phase-1" {
+        }
+        phase below=660 doctrine="the-usher-phase-2" {
+        }
+        phase below=330 doctrine="the-usher-phase-3" {
+            reinforcement species="door-guard" count=2
+            reinforcement species="stair-guard" count=4
+            reinforcement species="hall-guard" count=2
+        }
+        pattern "The Staff" tag="the-staff"
+        pattern "The Sword" tag="the-sword"
+        pattern "The Hall (The Usher)" tag="the-hall-the-usher"
+        pattern "The Staff on the Floor" tag="the-staff-on-the-floor"
+        drop part="right-arm" item="The Usher's Iron Staff-Shoe"
+    }
+}
+
+text {
+    term "cue" "usher-staff-points-down-stair" "the white staff pointing down the stair"
+    term "cue" "usher-staff-sweeps-stair" "the white staff sweeping across the stair"
+    term "cue" "usher-hands-show-the-blow" "the Usher’s hands showing the line of a cut"
+    term "cue" "usher-hand-finds-sword" "the Usher’s sword clearing the staff against the wall"
+    term "cue" "usher-sword-crosses-hall" "the sword crossing the full length of the hall"
+    term "cue" "usher-staff-three-strokes" "the staff striking the floor for the third time"
+    term "cue" "usher-staff-lifts-after-third-stroke" "the staff lifting after the third stroke"
+    term "cue" "usher-other-guards-answer" "the palace guards answering and filling the stair behind the raid"
+    term "ability" "usher-staff-thrust" "staff thrust"
+    term "ability" "usher-staff-sweep" "staff sweep"
+    term "ability" "usher-sword-cut" "sword cut"
+    term "ability" "usher-sword-parry" "sword parry"
+    term "ability" "usher-sword-crossing-blow" "crossing blow"
+    term "ability" "usher-staff-call" "staff call"
+    term "ability" "usher-staff-rising" "staff rising"
+    term "ability" "usher-summoning-sweep" "summoning sweep"
+    term "ability" "usher-staff-on-the-floor" "staff on the floor"
+    term "equipment" "the-usher-staff" "white staff"
+    term "equipment" "the-usher-sword" "long sword"
+    term "species" "the-usher" "the usher" plural="ushers"
+}

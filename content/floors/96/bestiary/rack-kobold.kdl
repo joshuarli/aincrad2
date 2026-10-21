@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Rack Kobold. A small kobold in a leather apron with a long hooked pole. It keeps the armoury's racks in order, each dropped blade moved to the nearest slot cut for its kind.
+
+world {
+    monster "Rack Kobold" {
+        level 98
+        col-min 1150006
+        col-max 1269224
+        drop "Rack Kobold's Hook" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "rack-kobold-hook-drawn"
+    cue "rack-kobold-pole-across-reach"
+
+    // The kobold catches a held weapon with the crook and knocks it out of the fighter's hand.
+    ability "rack-kobold-knock-free" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "disarmed" ticks=60
+            }
+        }
+        telegraph at=0 cue="rack-kobold-hook-drawn" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+        proficiency 200
+    }
+
+    // The pole takes the loose weapon and lifts it into the nearest slot cut for its kind.
+    ability "rack-kobold-rack-the-blade" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1250 accuracy=1 channel="blunt"
+        telegraph at=0 cue="rack-kobold-pole-across-reach" specificity=2
+        interrupt by="stagger"
+        cooldown 80
+        proficiency 300
+    }
+
+    equipment "rack-kobold-crook" slot="jaws" natural=#true {
+        weapon family="fold-crook" power=4 channel="blunt" penetration=50 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "rack-kobold-knock-free"
+        grants "rack-kobold-rack-the-blade"
+    }
+
+    equipment "rack-kobold-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Watch the pole hand: the hook knocks a weapon free, and a nearby rack is where it goes; strike the rack to bring its contents down.
+    species "rack-kobold" body="humanoid" doctrine="harry" bulk=420 tags="humanoid skirmisher" mirrors-monster="Rack Kobold" {
+        attribute "might" 10
+        attribute "agility" 15
+        attribute "endurance" 11
+        attribute "perception" 14
+        attribute "experience" 19
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rack-kobold-crook"
+        natural "rack-kobold-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "rack-kobold-hook-drawn" "the hooked pole drawn across the body"
+    term "cue" "rack-kobold-pole-across-reach" "the pole held across the distance to the rack"
+    term "ability" "rack-kobold-knock-free" "knock free"
+    term "ability" "rack-kobold-rack-the-blade" "rack the blade"
+    term "equipment" "rack-kobold-crook" "hooked pole"
+    term "species" "rack-kobold" "rack kobold" plural="rack kobolds"
+}

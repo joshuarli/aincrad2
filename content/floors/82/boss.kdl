@@ -268,9 +268,13 @@ battle {
     }
 
     boss mirrors-boss="The Tor Dam" species="tor-dam" sentinel="palm-hatchling" {
-        phase below=1000 doctrine="tor-dam-phase-1"
-        phase below=640 doctrine="tor-dam-phase-2" adds=2
-        phase below=300 doctrine="tor-dam-phase-3"
+        phase below=1000 doctrine="tor-dam-phase-1" {
+        }
+        phase below=640 doctrine="tor-dam-phase-2" {
+            reinforcement species="palm-hatchling" count=2
+        }
+        phase below=300 doctrine="tor-dam-phase-3" {
+        }
         pattern "On the Mound" tag="on-the-mound"
         pattern "The Clutch Breaks" tag="the-clutch-breaks"
         pattern "Off the Mound" tag="off-the-mound"

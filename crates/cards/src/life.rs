@@ -6,7 +6,8 @@
 //! fish, dishes and drinks, materials and keys, made gear, recipes and the books that
 //! teach them, chests, dwellings, vistas and errands. The shapes here are exactly what a
 //! part may hold: a field that is not named is refused, and so is one left out, even
-//! where it may be `null`.
+//! where it may be `null`. The one omitted-field default is `loot.items`, which means no
+//! counted material rewards; nullable fields still spell `null` when they have no value.
 //!
 //! Where the request for these cards closes a list by spelling out its values in the
 //! shape itself, the list is an enum and a stray value is refused when the part is read.
@@ -692,6 +693,8 @@ pub struct Loot {
     pub key: Option<String>,
     #[serde(deserialize_with = "nullable")]
     pub gear: Option<String>,
+    #[serde(default)]
+    pub items: Vec<Need>,
     pub col: u32,
 }
 

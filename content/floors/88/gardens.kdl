@@ -2,7 +2,7 @@ pack "world"
 
 plot "Wool Camp Beds" {
     location "The Isle"
-    rent 10
+    commons #true
     area 3
     soil "peat"
 }

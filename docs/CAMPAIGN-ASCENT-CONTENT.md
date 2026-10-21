@@ -1,11 +1,22 @@
 # Ascent content: floors 11 to 100
 
-Status: **paused 2026-10-18** (preflight 2026-10-16, base commit `2d6b25b2`). The campaign writes
+Status: **active 2026-10-20** (preflight 2026-10-16, base commit `2d6b25b2`). The campaign writes
 the content of floors 11 to 100 from [CASTLE.md](CASTLE.md), by the process of [CONTENT.md §2](CONTENT.md#2-how-a-floor-is-made),
 and ends by delivering the prompts that ask for their icons and for a full album soundtrack of the whole game. The simulation does not read it: floors stay out of `pack.kdl`
 (`floors 1 … 10`).
 
-## Handoff (paused 2026-10-18)
+## Current integration handoff (2026-10-20)
+
+The active branch is `ascent-content` at `26e21a68`; local `main` is at `e3d5a73f`. The older pause notes below are historical and do not describe the current checkout. Preserve the shared integration edits; the tree contains authored and generated work that has not been committed yet.
+
+- The stale futures-lite patch is fixed in `a463146c`; `Cargo.toml` points to `../h12tiny/crates/laputa-hyper-futures-lite`, whose package name matches. `FoodGroup::Nut` is now appended to the enum, added to both life and frontier card checks, and bumps `PACK_FORMAT` to 92; its focused content test passes.
+- Floor 98 now has the book's `Dung Yard` country zone and ground card. Crown requests follow the cards: country zones are 5, 8, 6, 5, 9, 3, 3, 12, 8 and 3; zone grounds are 5, 8, 6, 5, 9, 3, 2, 9, 8 and 3. Labyrinth ground is carried by its level cards. The exact bestiary request now counts the Pruner Hob and Lure Falcon tower strays on Floors 91 and 98; the Crown has 34 monster cards and three noncombat game-species cards on Floor 93.
+- The full trial import reaches Floor 99 `dungeon.kdl:27` and stops at an unsupported `item` field on its two chests. They hold named materials required elsewhere on the floor. The owner decision to extend chest rewards and bump `PACK_FORMAT` is pending; the trial has left `content/` untouched.
+- The Floor 97 ground fix is in the shared edits: `slick` is now a world ground, appended to the enum, and the unsupported `close` and battle-only `dim` values were removed from its world-ground cards. The content round-trip and frontier-card tests pass; its pack-format bump was 91.
+- The soundtrack has all ten CSV files. `a2-cards ost-prompt --require-all` assembled 848 tracks to `.work/ost/OST-MEGA-PROMPT.md` (663,480 characters). Icon prompts exist under `.work/icons/` for Marches through Islands (floors 11–90); Crown is waiting for the import-generated Floor 91 location `The Home Ground`. Lowlands is outside the icon-prompt deliverable, which begins at floor 11.
+- Next: resolve the Floor 99 chest reward contract, complete the held-pack import, write generated floor KDL, finish Crown icon prompts, run each floor check and the remaining review/doc passes, then run `make test` and `make determinism` before the local closeout. No push is authorized.
+
+## Previous handoff (paused 2026-10-18)
 
 **Resume.** Start the lead Codex session with model `gpt-6-luna` and high reasoning. Prompt: "Resume the ascent content campaign from the handoff in docs/CAMPAIGN-ASCENT-CONTENT.md." First command: `git worktree add .work/wt/fl-82 lane/fl-82`. Use `scripts/ascent/floor-lane.md` and the import helpers in `scripts/ascent/` to finish floor 82 before taking another floor.
 
@@ -92,7 +103,7 @@ Deliverables:
   `docs/content/pack-prompt.template.md`. Both are rewritten from the ladder. Reverse only if FND-1 finds the tree itself inconsistent.
 - *Route:* cards (`a2-cards check-cards` and `import-cards`) for bestiary, country and places; hand KDL for the rest. Lanes write the cards; no external service.
 - *Floors live in `content/floors/<n>/`*, unlisted in `pack.kdl`. The tree allows this and `import-cards` builds with every floor the tree holds.
-- *Volume (ordinary creatures a floor):* 11 to 30: 13; 31 to 50: 12; 51 to 60: 11; 61 to 70: 10; 71 to 80: 8; 81: 5; 82 to 83: 3; 84 to 85: 2; 86 to 87: 3; 88 to 89: 2; 90: 3; 91 to 100: 6, 4, 3, 4, 4, 2, 3, 3, 3 and 3.
+- *Volume (species cards per floor):* 11 to 30: 13; 31 to 50: 12; 51 to 60: 11; 61 to 70: 10; 71 to 80: 8; 81: 5; 82 to 83: 3; 84 to 85: 2; 86 to 87: 3; 88 to 89: 2; 90: 3; 91 to 100: 7, 4, 3, 4, 4, 2, 3, 4, 3 and 3. Floors 91 and 98 count their tower strays; Floor 93's three species are noncombat `game-species` cards.
   Floors 81 to 90 each have one hamlet. Crown floors have three zones. Floor 100 has no field boss. A field boss and a floor boss appear on each other floor unless CASTLE says otherwise.
 - *No battle sweep scenarios.* They cannot build while their floor is unlisted and calibration is deferred; they are written when a floor is listed.
 - *Canon:* use CASTLE §11's anchors; marks † are unchecked, so choose plainly and claim no canon (CONTENT §3). Web reads for the real country of a floor are allowed; nothing is downloaded or run.
@@ -210,7 +221,7 @@ Owner decisions remain listed in the handoff.
 ## Execution boundary
 
 Authorized: local commits and merges to `main` as in the Charter; builds into `.work/`; web reads for facts. Forbidden: pushing; effects outside the repo; changing floors 1 to 10 values; listing floors; dependencies; CI; formatters.
-**Contract changes this campaign makes, for the owner at the close:** the `u32` money fields of the content schema and release format; the ladder source and `a2-cards` bounds; new shared arsenal types, statuses and doctrines per stratum; new lineages in CASTLE §5; the `a2-cards icon-prompts` and `a2-cards ost-prompt` commands.
+**Contract changes this campaign makes, for the owner at the close:** the `u32` money fields of the content schema and release format; the ladder source and `a2-cards` bounds; new shared arsenal types, statuses and doctrines per stratum; new lineages in CASTLE §5; the `Commons` garden plot holder and garden-crop look-alike metadata; poisonous non-edible look-alike outcomes; `Preparation::CookThrough`; `Ground::Broken` and `Ground::Slick`; errand needs for named `kind "material"` items without bulk-stock mappings; four shop weapons and four shop armors on Floor 88; the `a2-cards` game-species and utility-tool cards; species-specific boss reinforcements; the `a2-cards icon-prompts` and `a2-cards ost-prompt` commands.
 
 ## Non-goals
 
@@ -249,7 +260,22 @@ town.kdl dwellings.kdl lodgings.kdl workshop.kdl making.kdl shelf.kdl waters.kdl
 - 2026-10-18: the previous run wound down after its floor 88 worker reported a weekly API limit at 08:47 UTC. Floors 85 and 86 merged; floors 82 and 87 to 89 remain on four parked branches. Integrated checks stop because floor 82 has not imported `The Nests`.
 - 2026-10-20: owner approved two Floor 82 card-contract extensions: the Waterhole Monitor's `On the Plain` phase carries soft battle ground, and source kinds distinguish forage fields, game animals and garden crops. The card contract keeps world zone ground separate from battle ground; garden sources name no id because crops define their yield.
 - 2026-10-20: owner approved multiple species-specific reinforcements per boss phase for Floor 91. `The Yard` opens with Plough Team, Bell Hounds and Hurdle Kobold, so the first phase's entries join encounter setup; later-phase entries keep their threshold trigger.
-- 2026-10-20: Crown volume follows its books: 35 ordinary creatures across floors 91–100, with the listed per-floor counts and three zone cards for each floor. “Written here” includes all of them; the previous 54-creature target and creature-scaled zone count contradicted the authored roster.
+- 2026-10-20: Crown country and ground request counts now follow the named non-boss zones; labyrinth levels carry their own ground. Floor 98's Dung Yard is authored from its book. The exact monster request counts the two tower strays, while Floor 93's three quiet animals remain game-species only.
+- 2026-10-20: owner approved a poisonous, non-edible look-alike outcome for Floor 87. It has no cooked dish counterpart and cannot be named directly or through a food group in any food or drink recipe.
+- 2026-10-20: owner approved world-only utility tools for Floor 88, noncombat game-species cards for Floor 93, and the `scion-tree` body plan for Floor 94. Floors with explicitly quiet labyrinth levels or open country zones accept zero encounters and rates; safe town or village zones may also be empty.
+- 2026-10-20: owner approved `dim` battle ground for Floor 97. Floor 87's commons gardens and the corresponding pack-format changes follow the book's location-bound plots.
+- 2026-10-20: Floor 88's Wool Camp beds grow Fringe Aconite among Frost Potatoes; the content model links the garden crop to its poisonous stray without making it a forage source or assigning it a small food effect.
+- 2026-10-20: owner approved `broken` as a world ground value for the split pavement and undermined flags on Floors 89 and 90. It remains distinct from the battle phase's ground value.
+- 2026-10-20: owner approved errands that require named material items without bulk-stock mappings; Floor 89's grit and whetstones use this item path while gathering and bulk trade remain unmapped.
+- 2026-10-20: owner approved a fourth Floor 88 shop weapon, the book's Wool-Sling. The country-card target now follows the four shop weapons the book names.
+- 2026-10-20: owner approved torso and shield armor cards for Floor 88's felt coat and bone-hoop shield, raising its shop armor count from two to four.
+- 2026-10-20: Floor 97's frontier request follows its book: five shop weapons, no trophy gear, and no dwelling offers where the book gives no rent or lease terms (D155).
+- 2026-10-20: Floor 97 reuses Floor 58's `Hung Stockfish`; Haulout on 83 does not trade it, and the existing item judgement avoids a duplicate ingredient (D156).
+- 2026-10-20: Floor 97's dust veil is named `Cutters' Dust Veil` to distinguish it from Floor 5's item of the same name (D157).
+- 2026-10-20: `slick` is a world-ground value for slippery surfaces on Floors 97 and 99, distinct from loose or unstable footing (D158; `PACK_FORMAT` 91).
+- 2026-10-20: owner approved `nut` as Floor 98's Walk Walnut food group. It is distinct from fruit and is not a dish savour (D159; `PACK_FORMAT` 92). The first import after this change exposed the missing Dung Yard; that zone is now authored, and the current trial reaches Floor 99's chest item fields without writing files.
+- 2026-10-20: restored the reviewed Crown and Islands soundtrack rows; the full album prompt assembles 848 tracks. Icon prompts are generated for floors 11–90 while Crown awaits the Floor 91 import.
+- 2026-10-20: the 848-track soundtrack prompt regenerates cleanly. The direct `BossReward` worldlab wording and its focused test pass. The workspace `make test` has not been rerun after the Nut change.
 
 ## For the owner afterwards
 

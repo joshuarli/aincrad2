@@ -60,7 +60,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "line-walker-s-hammer-head",
           "disables": []
         }
       ],
@@ -148,7 +148,7 @@
       "breakable": [
         {
           "part": "left-arm",
-          "drop": null,
+          "drop": "leveller-s-plumb-bob",
           "disables": []
         }
       ],
@@ -238,7 +238,7 @@
       "breakable": [
         {
           "part": "left-arm",
-          "drop": null,
+          "drop": "pipe-layer-s-stamp",
           "disables": []
         }
       ],
@@ -330,7 +330,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "spandrel-bat-s-pinion",
           "disables": []
         }
       ],
@@ -419,7 +419,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "voussoir-scorpion-s-sting",
           "disables": []
         }
       ],

@@ -8,7 +8,7 @@
       "plural": "Salt Cats",
       "floor": 88,
       "zones": [
-        "the-fields",
+        "the-salt-fields",
         "the-isle"
       ],
       "level": 94,
@@ -59,7 +59,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "salt-cat-s-ear-tuft",
           "disables": []
         }
       ],
@@ -167,7 +167,7 @@
       "id": "salt-puma",
       "title": "The Salt Puma",
       "floor": 88,
-      "room": "the-fields",
+      "room": "the-salt-fields",
       "creature": {
         "verbs": [
           "dropped onto",
@@ -179,7 +179,7 @@
         "plural": "Salt Pumas",
         "floor": 88,
         "zones": [
-          "the-fields"
+          "the-salt-fields"
         ],
         "level": 94,
         "role": "field-boss",

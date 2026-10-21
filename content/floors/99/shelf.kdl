@@ -1,0 +1,80 @@
+// Imported from content cards.
+
+world {
+    item "Stonecrop Burn Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 276020
+        sell-price 69005
+    }
+
+    remedy "Stonecrop Burn Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Honey-Gauze" {
+        rarity "common"
+        kind "consumable"
+        buy-price 330225
+        sell-price 82556
+    }
+
+    remedy "Honey-Gauze" {
+        kind "slow-draught"
+        heals 8010
+    }
+
+    item "Mustard Chest Plaster" {
+        rarity "common"
+        kind "consumable"
+        buy-price 276020
+        sell-price 69005
+    }
+
+    remedy "Mustard Chest Plaster" {
+        kind "tonic"
+    }
+
+    item "Lead-Clear Steep" {
+        rarity "common"
+        kind "consumable"
+        buy-price 389504
+        sell-price 97376
+    }
+
+    remedy "Lead-Clear Steep" {
+        kind "antidote"
+    }
+
+    item "Swing-Cord" {
+        rarity "common"
+        kind "consumable"
+        buy-price 990675
+        sell-price 247668
+    }
+
+    remedy "Swing-Cord" {
+        kind "smoke-pot"
+    }
+
+    item "Cadge-Pole Tool" {
+        rarity "common"
+        kind "consumable"
+        buy-price 792540
+        sell-price 198135
+    }
+
+    remedy "Cadge-Pole Tool" {
+        kind "net"
+    }
+
+}
+battle {
+    item "stonecrop-burn-dressing" ability="bind-wound" mirrors-item="Stonecrop Burn Dressing"
+    item "honey-gauze" ability="drink-slow-draught" mirrors-item="Honey-Gauze"
+    item "mustard-chest-plaster" ability="drink-tonic" mirrors-item="Mustard Chest Plaster"
+    item "lead-clear-steep" ability="drink-antidote" mirrors-item="Lead-Clear Steep"
+    item "swing-cord" ability="throw-smoke" mirrors-item="Swing-Cord"
+    item "cadge-pole-tool" ability="throw-net" mirrors-item="Cadge-Pole Tool"
+}

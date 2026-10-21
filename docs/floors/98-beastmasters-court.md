@@ -5,9 +5,9 @@ thatched gallery along the rim, and at the foot of the stair a house where the b
 by the hour. A plain floor of the Crown. Every beast on it is kept in the open, a cage, a basket, a lamp, a coat, and the danger is
 that each still does the one thing it was kept for, on its own count, for a household that is not there.
 
-This book comes before the floor's content: there is no directory for floor 98 in the tree and `content/pack.kdl` does not list it. Its
-interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md); the words, cards and KDL are
-written from here, and this page keeps the design reasons they will not state.
+The floor's words, cards and KDL live in `content/floors/98/` and `content/cards/pack-98/`. Runtime `content/pack.kdl` leaves
+floor 98 unlisted. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md);
+this page keeps the design reasons they do not state.
 
 ## The country
 
@@ -113,14 +113,14 @@ across the doorway of the Receiving Cage; the bell on the Feed Tower is rung onc
 Room** is the tavern, a brick room round a copper that holds a hogshead, set in a hearth the stoker has never let go out. It was the mash
 copper, in which the sick beasts' warm mash was boiled at any hour of the night, and so it sells tea at any hour, a pot and a cup from the
 tap on its front, and the lid is a griddle for flat cakes. It serves mash, the sick-beast's dish of flour boiled in bone broth with tallow
-and salt, ladled from the copper; the tea is of leaf from far below, sweetened with honey and whitened with goat's milk. **The Bedding
+and salt, ladled from the copper; the tea is of leaf from far below, sweetened with Lemon Pane Honey and whitened with goat's milk. **The Bedding
 Loft** is the inn, the long loft over the Copper Room where the straw was kept dry: two rows of ticks stuffed with the ice house's straw and
 a blanket to each, warm from the copper's flue. The shop is **the Store**, the bran store at the back with its empty bins, which sells the
 gear the floor asks for: the catch-pole with its rope loop, the snake fork, the lamp-pole, the cleaver, the hay-fork, a wicker lid to
 carry as a shield, goat-hide gauntlets and a leather apron.
 
 **The House sells what a beast would have been given, bought by the lot.** Its shelves are laid for the beasts and not the people: bran,
-bone, tallow, salt, ham by the whole joint, honey in the comb, ice, straw, rope. A climber buys what a beast was bought, in the beast's
+bone, tallow, salt, ham by the whole joint, Lemon Pane Honey in the comb, ice, straw, rope. A climber buys what a beast was bought, in the beast's
 quantities, and eats what the beast was fed: the mash, and the joint. The joint is cut once a day at the hour the Pier's shadow reaches the
 Receiving Cage, the same hour on every day of the year as the House keeps it, and sold at the hatch to whoever stands there, not an hour
 before or after, because the cutter cuts the day's lot once. Tea is sold at any hour. A stranger who arrives between is given tea and told
@@ -291,7 +291,7 @@ Design reasons the content does not state:
   forty-nine from Myujen on 49, and block salt ten from Lipside on 88. Rope for the winch and the meat lines, and lamp oil for the House, come up
   seventeen from Ropehead on 81, by the fathom and never whole. Steel for cleavers, saws, hooks and the windlass pawl comes up twenty-six from
   Dukhmalt on 72, in bars, shaped by whoever holds the file. Ice and straw come up two from the ice house of 96, the ice stamped with its year;
-  honey comes up three from the Stove-House on 95; oak from the windfall comes up four from the Potting Shed on 94, for hafts and pole shafts. Marble
+  Lemon Pane Honey comes up three from the Stove-House on 95; oak from the windfall comes up four from the Potting Shed on 94, for hafts and pole shafts. Marble
   slabs and trough stone come up one from the Sculptors' Lodge on 97, since the House cuts its meat on marble and has no stone of its own.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open. Between 97 and 98 that
   is the Tomb-Warden in the Mausoleum: until a raid has taken him nothing comes up to the Receiving Yard and nothing goes down but what the wind
@@ -303,7 +303,7 @@ Design reasons the content does not state:
   cleaver and the hay-fork. A wicker lid is the shield. Armour is a goat-hide gauntlet and a leather apron over a felt coat. Fuel is dried dung and
   walnut shell, and the copper's long fire is fed with tallow.
 - The cooks have mash from the copper, rabbit stewed with walnut, fowl roasted on a spit with orach, eggs boiled in the copper's steam, carp baked
-  on a board with salt, flat cakes on the lid and ham in a bowl. The drink is tea with honey and goat's milk. The medicine is honey and tallow
+  on a board with salt, flat cakes on the lid and ham in a bowl. The drink is tea with Lemon Pane Honey and goat's milk. The medicine is honey and tallow
   on a claw-rake, a sacking bandage, and the flower's leaf for the hands.
 - The keys that finish good gear come from fights read rightly: a Cage Leopard's claw, a Lamp Handler's hood, a Basket Cobra's hood scale, the Coated
   Ape's ring, the Gallery Tiger's forepaw, the Lure Falcon's pinion, and the two fish of legend.

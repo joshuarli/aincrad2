@@ -135,11 +135,11 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "bast-flail" slot="main-hand" integrity=354 encumbrance=6 tags="able-to-parry" mirrors-item="Bast Flail" {
+    equipment "bast-flail" slot="main-hand" integrity=354 encumbrance=6 mirrors-item="Bast Flail" {
         weapon family="flail" power=33 channel="blunt" penetration=100 reach=1 hands=2 block=5
     }
 
-    equipment "pickers-hook" slot="main-hand" integrity=362 encumbrance=5 tags="able-to-parry" mirrors-item="Picker's Hook" {
+    equipment "pickers-hook" slot="main-hand" integrity=362 encumbrance=5 mirrors-item="Picker's Hook" {
         weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
     }

@@ -129,6 +129,14 @@ pub struct ZoneCard {
     pub encounters_per_hour: u8,
     /// Col for a night at the inn; absent where there is none.
     pub inn_price: Option<u32>,
+    pub tavern_sessions: Option<Vec<TavernSession>>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TavernSession {
+    pub opens_at: u16,
+    pub closes_at: u16,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -544,7 +552,7 @@ where
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum BattleGround { Soft }
+pub enum BattleGround { Soft, Dim }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -1545,7 +1553,7 @@ pub(crate) mod tests {
         for (name, words) in [
             ("channel", words!(Channel: Slash, Pierce, Blunt, Fire)), ("rarity", words!(Rarity: Common, Uncommon, Rare, Epic, Unique)),
             ("how", words!(SourceKind: Shop, Drop, Quest, BossReward, Craft, Chest, Starting, Forage, Game, Garden)),
-            ("battle ground", words!(BattleGround: Soft)),
+            ("battle ground", words!(BattleGround: Soft, Dim)),
             ("zone kind", words!(ZoneKind: Town, Village, Field, Forest, Cave, Ruin, Swamp, Mountain, Water, Dungeon, Labyrinth, BossRoom, Hidden)),
             ("reach", words!(Reach: Short, Medium, Long)), ("slot", words!(ArmorSlot: Head, Torso, Arms, Legs, Shield, Cloak)),
             ("class", words!(ArmorClass: Cloth, Leather, Hide, Mail, Scale, Plate)),
@@ -1589,7 +1597,7 @@ pub(crate) mod tests {
         assert!(text.contains("| 11 | 13 | 11 | yes | 2 | 6 | 3 |"));
         assert!(text.contains("`\"part\": \"floor-11\"` to `\"floor-13\"`"), "the floor parts are named from the request");
         let last = prompt(TEMPLATE, first_floor(), &sample_examples(), floors(100, 100)).unwrap();
-        assert!(last.contains("| 100 | 100..101 | 100 | 101 |") && last.contains("| 100 | 1 | 1 | no | 1 | 2 | 3 |"), "{last}");
+        assert!(last.contains("| 100 | 100..101 | 100 | 101 |") && last.contains("| 100 | 3 | 3 | no | 1 | 3 | 3 |"), "{last}");
         assert_eq!(text, prompt(TEMPLATE, first_floor(), &sample_examples(), floors(11, 13)).unwrap());
     }
 

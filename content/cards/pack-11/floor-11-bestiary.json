@@ -2040,7 +2040,7 @@
       "breakable": [
         {
           "part": "horns",
-          "drop": null,
+          "drop": "wether-s-bell-strap",
           "disables": []
         }
       ],
@@ -2128,7 +2128,7 @@
       "breakable": [
         {
           "part": "horns",
-          "drop": null,
+          "drop": "jammed-ram-horn",
           "disables": []
         }
       ],

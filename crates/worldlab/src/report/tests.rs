@@ -3,6 +3,7 @@ use super::render as compact_render;
 use crate::storage::{RunMeta,RUN_FORMAT};
 use a2_analysis::scales;
 use a2_content::runtime::ScaleName;
+use a2_content::Origin;
 use a2_base::{SimTime,ids::FightId};
 use a2_sim::bridge::{FightRecord,FightResult};
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
@@ -129,6 +130,7 @@ fn make_fixture()->SavedRun {
     let (story,story_program,recognised)=story_runtime(&content,&world);
     SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.into(),inputs:vec![],floors:vec![]}
 }
+
 /// The worlds of the floors a corpus run completed, as a saved run keeps them: each as the run stood when its boss fell.
 fn floors_completed(world:&World,seed:u64)->Vec<crate::storage::FloorSnapshot> {
     static THEN:std::sync::OnceLock<std::sync::Mutex<BTreeMap<(u64,u32,u32),crate::storage::FloorSnapshot>>>=std::sync::OnceLock::new();
@@ -562,6 +564,16 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     let page=one_tab(&saved,&[],&scores);
     assert!(page.contains("<section id=\"records\" class=\"records-ledger\">")&&page.contains("<h2>Notable events</h2>")&&page.contains("<a href=\"#section-records\" data-chapter=\"records\">Records</a>"),"the list is part of the Records destination");
 }
+
+#[test]
+fn a_direct_boss_reward_is_told_as_an_award() {
+    let saved=fixture();
+    let ctx=context(&saved);
+    let boss=saved.content.bosses[0].id;
+    let told=ctx.origin(Origin::BossReward(boss));
+    assert!(told.contains("awarded by") && told.contains(&format!("data-ref=\"b{}\"",boss.0)),"{told}");
+}
+
 #[test]
 fn a_work_is_listed_in_the_tab_of_the_stretch_it_happened_in() {
     let (mut saved,first,_)=two_floors();
@@ -631,6 +643,26 @@ fn a_boss_power_and_a_condition_length_set_their_thousands_apart() {
     let kind=remedy.item;
     let said=unlinked(sheet(&context(&saved),Ref::Kind(kind)).as_str());
     assert!(said.contains("(1,440 minutes)"),"{said}");
+}
+
+#[test]
+fn a_boss_sheet_names_each_reinforcement_species_and_its_count() {
+    let mut saved=fixture();
+    let boss=saved.content.bosses[0].id;
+    let species:Vec<_>=saved.world.links.monsters.iter().filter_map(|species|*species).take(2).collect();
+    assert_eq!(species.len(),2);
+    let mapping=saved.world.links.bosses[boss.index()].expect("the first floor boss has a battle mapping");
+    let phase=&mut saved.battle.bridge.as_mut().expect("the battle pack has boss rules").bosses[usize::from(mapping)].phases[0];
+    phase.reinforcements=vec![
+        a2_battle::pack::BossReinforcement {species:species[0],count:2,per_raiders:0},
+        a2_battle::pack::BossReinforcement {species:species[1],count:1,per_raiders:3},
+    ];
+    let sheet=sheet(&context(&saved),Ref::Boss(boss));
+    for species in species {
+        let key=Ref::Term(Term::Rule(a2_analysis::told::Rule::Species(species))).key();
+        assert!(sheet.contains(&format!("data-term=\"{key}\"")),"reinforcement species {species:?} is linked: {sheet}");
+    }
+    assert!(sheet.contains("×2")&&sheet.contains("for every 3 raiders"),"counts and scaling are shown: {sheet}");
 }
 #[test]
 fn a_fact_in_a_chronicle_keeps_the_telling_words_and_links_each_named_argument() {

@@ -268,9 +268,13 @@ battle {
     }
 
     boss mirrors-boss="Eyeless Weaver" species="blind-weaver" sentinel="root-weaver" {
-        phase below=1000 doctrine="blind-weaver-phase-1"
-        phase below=650 doctrine="blind-weaver-phase-2"
-        phase below=300 doctrine="blind-weaver-phase-3" adds=2
+        phase below=1000 doctrine="blind-weaver-phase-1" {
+        }
+        phase below=650 doctrine="blind-weaver-phase-2" {
+        }
+        phase below=300 doctrine="blind-weaver-phase-3" {
+            reinforcement species="root-weaver" count=2
+        }
         pattern "Web Floor" tag="web-floor"
         pattern "Still Water (Eyeless Weaver)" tag="still-water-eyeless-weaver"
         pattern "Loose Web" tag="loose-web"

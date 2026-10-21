@@ -58,7 +58,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "glass-gaffer-s-pipe",
           "disables": []
         }
       ],
@@ -149,7 +149,7 @@
       "breakable": [
         {
           "part": "torso",
-          "drop": null,
+          "drop": "harbour-lantern-s-pane",
           "disables": []
         }
       ],
@@ -240,7 +240,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "chainhand-s-link",
           "disables": []
         }
       ],
@@ -329,7 +329,7 @@
       "breakable": [
         {
           "part": "left-arm",
-          "drop": null,
+          "drop": "bead-diver-s-net",
           "disables": []
         }
       ],
@@ -419,7 +419,7 @@
       "breakable": [
         {
           "part": "shell",
-          "drop": null,
+          "drop": "wrack-crab-s-splinters",
           "disables": []
         }
       ],
@@ -508,7 +508,7 @@
       "breakable": [
         {
           "part": "shell",
-          "drop": null,
+          "drop": "bridge-turtle-s-scute",
           "disables": []
         }
       ],

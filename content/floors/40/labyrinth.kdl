@@ -4,6 +4,95 @@ pack "world"
 // The labyrinth of floor 40 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// A spiral of worn steps round a square shaft cut the height of the pillar, where the tower's stores were once hauled, with three arches opening off every landing. Two lead into dead galleries that end at a slit and a drop, with goat pellets on the sill; the third has a haul line's groove worn across its sill.
+location "Shaft Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 46
+    level-max 47
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Shaft Stair"
+}
+
+// Seven round store-rooms in a ring in the heart of the pillar. In six the old coils lie brown as meal under a skin of bast and the air is dust to the throat; in the seventh the coils are black and whole, the air is tar, and the floor is worn by the feet of those who keep it sound.
+location "Rope Lofts" {
+    kind "labyrinth"
+    safe #false
+    level-min 46
+    level-max 47
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Rope Lofts"
+}
+
+// Three flights of upper stair side by side from the last loft. Two end in bricked doorways and hold dust and swift lime; the third climbs on with blades of dry grass on its treads, black flakes in the corners of the steps and a thin draught of smoke coming down it, and small round holes the size of a fist at the height of a knee pierce its mortar.
+location "Grass Flights" {
+    kind "labyrinth"
+    safe #false
+    level-min 46
+    level-max 47
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Grass Flights"
+}
+
+edge "floor-40-level-1-stair" {
+    from "Shaft Stair"
+    to "Rope Lofts"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-40-level-2-stair" {
+    from "Rope Lofts"
+    to "Grass Flights"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-40-level-3-stair" {
+    from "Grass Flights"
+    to "Footless Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Shaft Stair" {
+    group "Salt Goat" count=2 weight=26
+    group "Salt Goat" count=3 weight=13
+    group "Rope Spider" count=1 weight=20
+    group "Rope Spider" count=2 weight=10
+    group "Ravine Bat" count=2 weight=20
+    group "Ravine Bat" count=3 weight=10
+}
+
+encounter-table "Rope Lofts" {
+    group "Bast Moth" count=2 weight=22
+    group "Bast Moth" count=3 weight=15
+    group "Bast Moth" count=4 weight=7
+    group "Rope Spider" count=1 weight=20
+    group "Rope Spider" count=2 weight=10
+    group "Rope Crow" count=1 weight=16
+    group "Rope Crow" count=2 weight=8
+}
+
+encounter-table "Grass Flights" {
+    group "Wall Gnawer" count=3 weight=40
+    group "Smoke Hawk" count=1 weight=30
+    group "Keep Swift" count=2 weight=20
+    group "Keep Swift" count=3 weight=10
+}
+
 labyrinth "Shaft Stair" {
     entrance "floor-40-labyrinth-door"
     level "Shaft Stair" stair="floor-40-level-1-stair" difficulty=540 barred-by="Stone Dropper" {

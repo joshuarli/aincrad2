@@ -263,9 +263,12 @@ battle {
     }
 
     boss mirrors-boss="The Standing Beetle" species="the-standing-beetle" sentinel="sidewinder" {
-        phase below=1000 doctrine="the-standing-beetle-phase-1"
-        phase below=640 doctrine="the-standing-beetle-phase-2"
-        phase below=300 doctrine="the-standing-beetle-phase-3"
+        phase below=1000 doctrine="the-standing-beetle-phase-1" {
+        }
+        phase below=640 doctrine="the-standing-beetle-phase-2" {
+        }
+        phase below=300 doctrine="the-standing-beetle-phase-3" {
+        }
         pattern "Head Down" tag="head-down"
         pattern "Dropped" tag="dropped"
         pattern "Walking Back" tag="walking-back"

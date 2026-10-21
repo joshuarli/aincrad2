@@ -172,7 +172,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "drowners-pruning-hook" slot="main-hand" integrity=362 encumbrance=4 tags="able-to-parry" mirrors-item="Drowner's Pruning Hook" {
+    equipment "drowners-pruning-hook" slot="main-hand" integrity=362 encumbrance=4 mirrors-item="Drowner's Pruning Hook" {
         weapon family="billhook" power=30 channel="slash" penetration=150 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
     }

@@ -173,8 +173,11 @@ battle {
     }
 
     boss mirrors-boss="The Terrace Mother" species="the-terrace-mother" sentinel="red-mite" {
-        phase below=1000 doctrine="the-terrace-mother-phase-1"
-        phase below=450 doctrine="the-terrace-mother-phase-2" adds=2
+        phase below=1000 doctrine="the-terrace-mother-phase-1" {
+        }
+        phase below=450 doctrine="the-terrace-mother-phase-2" {
+            reinforcement species="red-mite" count=2
+        }
         pattern "Carrying" tag="carrying"
         pattern "Scatter" tag="scatter"
         pattern "The Shaken Brood" tag="the-shaken-brood"

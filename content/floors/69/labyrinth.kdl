@@ -4,6 +4,100 @@ pack "world"
 // The labyrinth of floor 69 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// The room behind the lower front of the Treasury, a square hall with a ring of pillars cut from the rock and a floor drifted fine as flour. Four doors lead out of the back of it, and three are dry and warm to the hand while the fourth has a jamb that is cool and a little damp, for it breathes from the well.
+location "Receiving Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 80
+    level-max 81
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Receiving Hall"
+}
+
+// A passage of cells with stone doors on pivots, sand packed against every door-foot, and a stair at the end of each row. There are three, and two have sharp-edged treads that nothing ever walked, while the third is worn into dishes.
+location "Strong Rooms" {
+    kind "labyrinth"
+    safe #false
+    level-min 80
+    level-max 81
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Strong Rooms"
+}
+
+// A gallery climbing in a slant round the well shaft, which drops from the roof to the sink, its lip a stone curb with a rope groove in it. Where the slant breaks a ladder of notched teak hangs down the shaft wall with a hand-rope, and the shaft breathes a cool damp that smells of green stone and not of sand.
+location "Well Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 80
+    level-max 81
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Well Gallery"
+}
+
+edge "floor-69-level-1-stair" {
+    from "Receiving Hall"
+    to "Strong Rooms"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-69-level-2-stair" {
+    from "Strong Rooms"
+    to "Well Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-69-level-3-stair" {
+    from "Well Gallery"
+    to "Counting Court"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Receiving Hall" {
+    group "Yellow Scorpion" count=1 weight=20
+    group "Yellow Scorpion" count=2 weight=13
+    group "Yellow Scorpion" count=3 weight=6
+    group "Rock Centipede" count=1 weight=23
+    group "Rock Centipede" count=2 weight=11
+    group "Relief Guardian" count=1 weight=25
+}
+
+encounter-table "Strong Rooms" {
+    group "Rock Centipede" count=1 weight=26
+    group "Rock Centipede" count=2 weight=13
+    group "Relief Guardian" count=1 weight=30
+    group "Well Bat" count=1 weight=10
+    group "Well Bat" count=2 weight=6
+    group "Well Bat" count=3 weight=3
+    group "Yellow Scorpion" count=1 weight=6
+    group "Yellow Scorpion" count=2 weight=3
+}
+
+encounter-table "Well Gallery" {
+    group "Well Bat" count=1 weight=20
+    group "Well Bat" count=2 weight=13
+    group "Well Bat" count=3 weight=6
+    group "Well Wasp" count=2 weight=20
+    group "Well Wasp" count=3 weight=13
+    group "Well Wasp" count=4 weight=6
+    group "Rock Centipede" count=1 weight=13
+    group "Rock Centipede" count=2 weight=6
+}
+
 labyrinth "Receiving Hall" {
     entrance "floor-69-labyrinth-door"
     level "Receiving Hall" stair="floor-69-level-1-stair" difficulty=540 barred-by="The Dune Worm" {

@@ -167,16 +167,16 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "camellia-stave-bow" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Camellia Stave Bow" {
+    equipment "camellia-stave-bow" slot="main-hand" integrity=352 encumbrance=6 mirrors-item="Camellia Stave Bow" {
         weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
     }
 
-    equipment "hall-spring-gaff" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Hall Spring Gaff" {
+    equipment "hall-spring-gaff" slot="main-hand" integrity=358 encumbrance=6 mirrors-item="Hall Spring Gaff" {
         weapon family="harpoon" power=32 channel="pierce" penetration=150 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "roof-trunk-hanging-hook" slot="main-hand" integrity=376 encumbrance=7 tags="able-to-parry" mirrors-item="Roof-Trunk Hanging Hook" {
+    equipment "roof-trunk-hanging-hook" slot="main-hand" integrity=376 encumbrance=7 mirrors-item="Roof-Trunk Hanging Hook" {
         weapon family="billhook" power=32 channel="slash" penetration=230 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=2
     }

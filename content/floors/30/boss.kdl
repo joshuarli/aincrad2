@@ -273,9 +273,13 @@ battle {
     }
 
     boss mirrors-boss="Whiterack The Old Bull" species="whiterack-the-old-bull" sentinel="fell-reindeer" {
-        phase below=1000 doctrine="whiterack-the-old-bull-phase-1"
-        phase below=650 doctrine="whiterack-the-old-bull-phase-2"
-        phase below=300 doctrine="whiterack-the-old-bull-phase-3" adds=2
+        phase below=1000 doctrine="whiterack-the-old-bull-phase-1" {
+        }
+        phase below=650 doctrine="whiterack-the-old-bull-phase-2" {
+        }
+        phase below=300 doctrine="whiterack-the-old-bull-phase-3" {
+            reinforcement species="fell-reindeer" count=2
+        }
         pattern "The Click" tag="the-click"
         pattern "The Rack" tag="the-rack"
         pattern "The Cross" tag="the-cross"

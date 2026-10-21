@@ -174,8 +174,11 @@ battle {
     }
 
     boss mirrors-boss="The Hired Langur" species="the-hired-langur" sentinel="house-crow" {
-        phase below=1000 doctrine="the-hired-langur-phase-1"
-        phase below=450 doctrine="the-hired-langur-phase-2" adds=2
+        phase below=1000 doctrine="the-hired-langur-phase-1" {
+        }
+        phase below=450 doctrine="the-hired-langur-phase-2" {
+            reinforcement species="house-crow" count=2
+        }
         pattern "Roof Run" tag="roof-run"
         pattern "Whistled" tag="whistled"
         pattern "The Keeper's Whistle" tag="the-keepers-whistle"

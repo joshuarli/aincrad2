@@ -11,7 +11,7 @@ game "Isle Viscacha" {
 }
 
 game "Lake Flamingo" {
-    location "The Fields"
+    location "The Salt Fields"
     meat "Lake Flamingo Meat"
     stock 12
     regrow 3

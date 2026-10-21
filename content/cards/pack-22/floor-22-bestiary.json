@@ -626,7 +626,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "osprey-s-hanging-pinion",
           "disables": []
         }
       ],

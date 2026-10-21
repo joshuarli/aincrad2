@@ -265,9 +265,13 @@ battle {
     }
 
     boss mirrors-boss="Iskel The Tunnel Weaver" species="iskel-the-tunnel-weaver" sentinel="sheet-spider" {
-        phase below=1000 doctrine="iskel-the-tunnel-weaver-phase-1"
-        phase below=650 doctrine="iskel-the-tunnel-weaver-phase-2" adds=2
-        phase below=300 doctrine="iskel-the-tunnel-weaver-phase-3"
+        phase below=1000 doctrine="iskel-the-tunnel-weaver-phase-1" {
+        }
+        phase below=650 doctrine="iskel-the-tunnel-weaver-phase-2" {
+            reinforcement species="sheet-spider" count=2
+        }
+        phase below=300 doctrine="iskel-the-tunnel-weaver-phase-3" {
+        }
         pattern "The Long Stretch" tag="the-long-stretch"
         pattern "The Middle Stretch" tag="the-middle-stretch"
         pattern "The Short Stretch" tag="the-short-stretch"

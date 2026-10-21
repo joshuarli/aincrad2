@@ -1,0 +1,270 @@
+// Imported from content cards.
+// The Quench Wyvern, lord of floor 96. A barn-sized wyvern burnished by the armourer's stones, kept in the Forge and quenched for a hundred winters in the Great Trough.
+
+world {
+    pattern "The Forge" {
+    }
+
+    pattern "The Trough" {
+    }
+
+    pattern "The Temper" {
+    }
+
+    pattern "The Brittle Blue" {
+    }
+
+    boss "The Quench Wyvern" {
+        location "The Quench Gallery"
+        sentinel "Mail Hound"
+        reward "Quench Wyvern's Steel-Blue Plume"
+        recommended-power 5940
+        xp 256770600
+        col 7651210
+        raid-min-level 99
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Forge" hp=831
+        phase 2 below-hp=650 pattern="The Trough" hp=831
+        phase 3 below-hp=300 pattern="The Temper" hp=712
+    }
+}
+
+battle {
+    cue "quench-wyvern-wing-dipping"
+    cue "quench-wyvern-tail-turning"
+    cue "quench-wyvern-steam-gathering"
+    cue "quench-wyvern-flue-glowing"
+    cue "quench-wyvern-crest-level"
+    cue "quench-wyvern-crest-lowering"
+    cue "quench-wyvern-wing-to-flue"
+    cue "quench-wyvern-wing-and-tail"
+
+    // The wyvern flies low over the yard, setting what it touches burning.
+    ability "quench-wyvern-low-pass" tags="melee heavy fire natural the-forge" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=3000 channel="fire"
+        telegraph at=0 cue="quench-wyvern-wing-dipping" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+        proficiency 200
+    }
+
+    // The wyvern turns its tail across the gallery after the low pass.
+    ability "quench-wyvern-tail-turn" tags="melee skill blunt natural the-forge" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt"
+        telegraph at=0 cue="quench-wyvern-tail-turning" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+        proficiency 200
+    }
+
+    // The wyvern dives into the trough and rises in a cloud of steam.
+    ability "quench-wyvern-trough-dive" tags="melee heavy blunt natural the-trough" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2700 channel="blunt"
+        telegraph at=0 cue="quench-wyvern-wing-dipping" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+        proficiency 200
+    }
+
+    // The blue wyvern beats steam across the gallery with one slow wing.
+    ability "quench-wyvern-steam-wing" tags="melee area blunt natural the-trough" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1200 channel="blunt"
+        telegraph at=0 cue="quench-wyvern-steam-gathering" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+        proficiency 200
+    }
+
+    // A short breath of forge heat washes across the yard.
+    ability "quench-wyvern-hot-breath" tags="melee area fire natural the-forge" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1300 channel="fire"
+        telegraph at=0 cue="quench-wyvern-flue-glowing" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+        proficiency 200
+    }
+
+    // The finished scale carries the wyvern's claw through a guarded line.
+    ability "quench-wyvern-tempered-claw" tags="melee skill edged natural the-temper the-brittle-blue" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1700 channel="slash"
+        telegraph at=0 cue="quench-wyvern-crest-level" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+        proficiency 200
+    }
+
+    // Its steel-blue crest hooks under the fighter's guard as it turns beside the trough.
+    ability "quench-wyvern-crest-strike" tags="melee heavy pointed natural the-trough the-brittle-blue" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2800 channel="pierce"
+        telegraph at=0 cue="quench-wyvern-crest-lowering" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+        proficiency 200
+    }
+
+    // The wyvern beats its wings into the flue's draw and sends heat along the gallery.
+    ability "quench-wyvern-stoke-the-flue" tags="melee skill fire natural the-temper" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 channel="fire"
+        telegraph at=0 cue="quench-wyvern-wing-to-flue" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+        proficiency 200
+    }
+
+    // The wyvern sweeps the iron gallery with its wing and tail together.
+    ability "quench-wyvern-iron-sweep" tags="melee area blunt natural the-temper" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt"
+        telegraph at=0 cue="quench-wyvern-wing-and-tail" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+        proficiency 200
+    }
+
+    equipment "quench-wyvern-jaws" slot="jaws" natural=#true {
+        weapon family="mastiff-jaws" power=7 channel="pierce" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "quench-wyvern-low-pass"
+        grants "quench-wyvern-tail-turn"
+        grants "quench-wyvern-trough-dive"
+        grants "quench-wyvern-steam-wing"
+        grants "quench-wyvern-hot-breath"
+        grants "quench-wyvern-tempered-claw"
+        grants "quench-wyvern-crest-strike"
+        grants "quench-wyvern-stoke-the-flue"
+        grants "quench-wyvern-iron-sweep"
+    }
+
+    equipment "quench-wyvern-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 5
+            protection "fire" 4
+        }
+    }
+
+    // A wing dipping toward the trough warns of the dive; the blue scale is tempered and does not break.
+    species "quench-wyvern" body="dragon" doctrine="warden" bulk=12000 tags="dragon boss fieldboss" {
+        attribute "might" 20
+        attribute "agility" 16
+        attribute "endurance" 19
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 19
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 500
+        scale "blood" 375
+        scale "shock" 250
+        scale "poise" 250
+        natural "quench-wyvern-jaws"
+        natural "quench-wyvern-hide"
+        ability "advance"
+    }
+
+    // Hot from the flue, it makes a low pass that burns what it touches.
+    doctrine "quench-wyvern-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="quench-wyvern-low-pass" target="highest(threat)"
+        rule do="quench-wyvern-tail-turn" target="highest(threat)"
+        rule do="quench-wyvern-hot-breath" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Dives into the quench trough and rises blue and slow in steam.
+    doctrine "quench-wyvern-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="quench-wyvern-crest-strike" target="highest(threat)"
+        rule do="quench-wyvern-trough-dive" target="highest(threat)"
+        rule do="quench-wyvern-steam-wing" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Fights in its finished scale after the ice-house melt enters the trough.
+    doctrine "quench-wyvern-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="quench-wyvern-tempered-claw" target="highest(threat)"
+        rule do="quench-wyvern-stoke-the-flue" target="highest(threat)"
+        rule do="quench-wyvern-iron-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Quench Wyvern" species="quench-wyvern" sentinel="mail-hound" {
+        phase below=1000 doctrine="quench-wyvern-phase-1" {
+        }
+        phase below=650 doctrine="quench-wyvern-phase-2" {
+        }
+        phase below=300 doctrine="quench-wyvern-phase-3" {
+        }
+        pattern "The Forge" tag="the-forge"
+        pattern "The Trough" tag="the-trough"
+        pattern "The Temper" tag="the-temper"
+        pattern "The Brittle Blue" tag="the-brittle-blue"
+        drop part="crest" item="Quench Wyvern's Steel-Blue Plume"
+    }
+}
+
+text {
+    term "cue" "quench-wyvern-wing-dipping" "a wing dipping toward the trough"
+    term "cue" "quench-wyvern-tail-turning" "the tail turning back across the gallery"
+    term "cue" "quench-wyvern-steam-gathering" "steam gathering beneath the blue wing"
+    term "cue" "quench-wyvern-flue-glowing" "red light gathering behind the wyvern's jaws"
+    term "cue" "quench-wyvern-crest-level" "the blue crest held level with the gallery"
+    term "cue" "quench-wyvern-crest-lowering" "the crest lowering over the trough"
+    term "cue" "quench-wyvern-wing-to-flue" "the wings opening toward the flue"
+    term "cue" "quench-wyvern-wing-and-tail" "the wing and tail opening on opposite sides"
+    term "ability" "quench-wyvern-low-pass" "low pass"
+    term "ability" "quench-wyvern-tail-turn" "tail turn"
+    term "ability" "quench-wyvern-trough-dive" "trough dive"
+    term "ability" "quench-wyvern-steam-wing" "steam wing"
+    term "ability" "quench-wyvern-hot-breath" "hot breath"
+    term "ability" "quench-wyvern-tempered-claw" "tempered claw"
+    term "ability" "quench-wyvern-crest-strike" "crest strike"
+    term "ability" "quench-wyvern-stoke-the-flue" "stoke the flue"
+    term "ability" "quench-wyvern-iron-sweep" "iron sweep"
+    term "equipment" "quench-wyvern-jaws" "jaws"
+    term "species" "quench-wyvern" "the quench wyvern" plural="quench wyverns"
+}

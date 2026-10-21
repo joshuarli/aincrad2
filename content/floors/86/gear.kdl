@@ -88,7 +88,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "hold-root-maul" slot="main-hand" integrity=372 encumbrance=9 tags="able-to-parry" mirrors-item="Hold-Root Maul" {
+    equipment "hold-root-maul" slot="main-hand" integrity=372 encumbrance=9 mirrors-item="Hold-Root Maul" {
         weapon family="maul" power=35 channel="blunt" penetration=160 reach=0 hands=2 block=4
     }
 

@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 10 gained are made, and the
+// How the shelf tools and plain gear that floor 10 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "viper-antidote" {

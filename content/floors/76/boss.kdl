@@ -270,9 +270,13 @@ battle {
     }
 
     boss mirrors-boss="The Diving Matron" species="the-diving-matron" sentinel="water-spider" {
-        phase below=1000 doctrine="the-diving-matron-phase-1"
-        phase below=600 doctrine="the-diving-matron-phase-2" adds=2
-        phase below=280 doctrine="the-diving-matron-phase-3"
+        phase below=1000 doctrine="the-diving-matron-phase-1" {
+        }
+        phase below=600 doctrine="the-diving-matron-phase-2" {
+            reinforcement species="water-spider" count=2
+        }
+        phase below=280 doctrine="the-diving-matron-phase-3" {
+        }
         pattern "In the Pool" tag="in-the-pool"
         pattern "On the Wall" tag="on-the-wall"
         pattern "Dry and Fast" tag="dry-and-fast"

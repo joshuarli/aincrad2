@@ -121,7 +121,7 @@ battle {
         weapon family="halberd" power=32 channel="slash" penetration=200 reach=1 hands=2 block=5
     }
 
-    equipment "bearers-sling-pole" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Bearer's Sling Pole" {
+    equipment "bearers-sling-pole" slot="main-hand" integrity=360 encumbrance=6 mirrors-item="Bearer's Sling Pole" {
         weapon family="flail" power=33 channel="blunt" penetration=180 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-1
     }
@@ -136,7 +136,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "fir-stave-shortbow" slot="main-hand" integrity=350 encumbrance=4 tags="able-to-parry" mirrors-item="Fir-Stave Shortbow" {
+    equipment "fir-stave-shortbow" slot="main-hand" integrity=350 encumbrance=4 mirrors-item="Fir-Stave Shortbow" {
         weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }

@@ -59,7 +59,7 @@
       "breakable": [
         {
           "part": "middle-plate",
-          "drop": null,
+          "drop": "banded-chiton-s-seam-plate",
           "disables": []
         }
       ],
@@ -847,7 +847,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "pit-eagle-s-flight-feather",
           "disables": []
         }
       ],

@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// What the shops of floor 34 sell of the weapons, armor, remedies and field tools the cards bring.
+// What the shops of floor 34 sell of the weapons, armor, remedies and tools the cards bring.
 
 shelf "sunless-apothecary" {
     stock "Bound Tinder Pad" price=11830

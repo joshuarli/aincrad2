@@ -1,0 +1,149 @@
+// Imported from content cards.
+// The weapons and armor of floor 91: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A hay-fork with a straight ash haft and three narrow tines, balanced for use as a spear once the iron points are set in bog iron sockets.
+    item "Byre Hay-Fork" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 600000
+        sell-price 200000
+    }
+
+    // A short threshing staff joined to its ash handle by an iron swivel, with the weight of the head turning through a broad arc.
+    item "Farm Flail" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 370
+        buy-price 625000
+        sell-price 208333
+    }
+
+    // A long ash staff with an iron shoe and a blunt crook at the point, made to guide a team along a furrow.
+    item "Goad-Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 355
+        buy-price 590000
+        sell-price 196666
+    }
+
+    // A one-handed iron sickle with a hooked edge for cutting thorn shoots from the hedge without taking the branch.
+    item "Hedging Sickle" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 345
+        buy-price 536418
+        sell-price 178806
+    }
+
+    // A scythe blade set straight across a long ash shaft, with the curve turned into a chopping edge that has room to fall.
+    item "Headland Scythe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 380
+        buy-price 670522
+        sell-price 223507
+    }
+
+    // Ox and hound hide stitched over a flax lining, cut as a plain jerkin for the work yards.
+    item "Farm-Hide Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 12
+        durability 370
+        buy-price 2050000
+        sell-price 683333
+    }
+
+    // An ash board bound at the rim and across the face with bog iron, broad enough to turn a horn or a hooked blade.
+    item "Ash Board Shield" {
+        rarity "common"
+        kind "armor"
+        armor-slot "shield"
+        defense 15
+        durability 390
+        buy-price 2400000
+        sell-price 800000
+    }
+
+}
+
+battle {
+    equipment "byre-hay-fork" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Byre Hay-Fork" {
+        weapon family="spear" power=31 channel="pierce" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "farm-flail" slot="main-hand" integrity=370 encumbrance=8 tags="able-to-parry" mirrors-item="Farm Flail" {
+        weapon family="hammer" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "goad-staff" slot="main-hand" integrity=355 encumbrance=5 tags="able-to-parry" mirrors-item="Goad-Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=90 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "hedging-sickle" slot="main-hand" integrity=345 encumbrance=2 tags="able-to-parry" mirrors-item="Hedging Sickle" {
+        weapon family="knife" power=31 channel="slash" penetration=100 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "headland-scythe" slot="main-hand" integrity=380 encumbrance=9 tags="able-to-parry" mirrors-item="Headland Scythe" {
+        weapon family="halberd" power=32 channel="slash" penetration=210 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "farm-hide-jerkin" slot="torso" integrity=370 encumbrance=5 mirrors-item="Farm-Hide Jerkin" {
+        armor layer=1 {
+            covers "torso" 820
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    equipment "ash-board-shield" slot="off-hand" integrity=390 encumbrance=5 mirrors-item="Ash Board Shield" {
+        armor layer=3 {
+            covers "arm" 325
+            covers "torso" 260
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+}
+
+text {
+    term "equipment" "byre-hay-fork" "Byre Hay-Fork"
+    term "equipment" "farm-flail" "Farm Flail"
+    term "equipment" "goad-staff" "Goad-Staff"
+    term "equipment" "hedging-sickle" "Hedging Sickle"
+    term "equipment" "headland-scythe" "Headland Scythe"
+    term "equipment" "farm-hide-jerkin" "Farm-Hide Jerkin"
+    term "equipment" "ash-board-shield" "Ash Board Shield"
+}

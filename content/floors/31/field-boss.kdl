@@ -181,8 +181,11 @@ battle {
     }
 
     boss mirrors-boss="Stake Bull" species="stake-bull" sentinel="bar-otter" {
-        phase below=1000 doctrine="stake-bull-phase-1"
-        phase below=450 doctrine="stake-bull-phase-2" adds=2
+        phase below=1000 doctrine="stake-bull-phase-1" {
+        }
+        phase below=450 doctrine="stake-bull-phase-2" {
+            reinforcement species="bar-otter" count=2
+        }
         pattern "The Sweep" tag="the-sweep"
         pattern "The Stream" tag="the-stream"
         pattern "The Shed Rack" tag="the-shed-rack"

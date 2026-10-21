@@ -1,6 +1,4 @@
 // Imported from content cards.
-// The shelf of floor 17: its remedies and its field tools, each one thing in the
-// world and one thing in a fight.
 
 world {
     item "Vinegar Pad" {
@@ -74,7 +72,6 @@ world {
     }
 
 }
-
 battle {
     item "vinegar-pad" ability="bind-wound" mirrors-item="Vinegar Pad"
     item "dark-wine-caudle" ability="drink-slow-draught" mirrors-item="Dark Wine Caudle"

@@ -4,6 +4,92 @@ pack "world"
 // The labyrinth of floor 37 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// Flights cut up the face of the Roost Wall in the path of the West Fall, so that in a run the spray flies across half of them and the rest stay dry; the dry flights are clean-cut and the wet ones are cracks the fall has opened since, green with moss and slick as soap.
+location "Spray Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 42
+    level-max 43
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Spray Stair"
+}
+
+// Narrow stairs in the rock behind the Shelves, each the width of one body, every one alike, with a grey grease on the walls at the height of a wing and the hum of the colony coming through the stone from above.
+location "Cracks" {
+    kind "labyrinth"
+    safe #false
+    level-min 42
+    level-max 43
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Cracks"
+}
+
+// The stairs near the roof where the water of the throats finds the cracks of the rock, with black water standing on the treads of most, drowned limbs of a dark wood with knobs on them jammed in the corners and moss hanging from the roofs as it hangs nowhere on this floor.
+location "Seep Flights" {
+    kind "labyrinth"
+    safe #false
+    level-min 42
+    level-max 43
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Seep Flights"
+}
+
+edge "floor-37-level-1-stair" {
+    from "Spray Stair"
+    to "Cracks"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-37-level-2-stair" {
+    from "Cracks"
+    to "Seep Flights"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-37-level-3-stair" {
+    from "Seep Flights"
+    to "Roost Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Spray Stair" {
+    group "Dart Snail" count=1 weight=23
+    group "Dart Snail" count=2 weight=11
+    group "Pale Frog" count=1 weight=23
+    group "Pale Frog" count=2 weight=11
+    group "False Rope" count=1 weight=30
+}
+
+encounter-table "Cracks" {
+    group "Pit Bat" count=2 weight=26
+    group "Pit Bat" count=3 weight=13
+    group "Pit Ape" count=2 weight=20
+    group "Pit Ape" count=3 weight=10
+    group "Cliff Pitcher" count=1 weight=30
+}
+
+encounter-table "Seep Flights" {
+    group "Puddle Leech" count=1 weight=40
+    group "Puddle Bullfrog" count=1 weight=26
+    group "Puddle Bullfrog" count=2 weight=13
+    group "Dart Snail" count=1 weight=20
+}
+
 labyrinth "Spray Stair" {
     entrance "floor-37-labyrinth-door"
     level "Spray Stair" stair="floor-37-level-1-stair" difficulty=500 barred-by="The Long Rope" {

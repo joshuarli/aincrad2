@@ -58,7 +58,7 @@
       "breakable": [
         {
           "part": "left-vine",
-          "drop": null,
+          "drop": "briar-rose-s-cane",
           "disables": []
         }
       ],
@@ -141,7 +141,7 @@
       "breakable": [
         {
           "part": "stalk",
-          "drop": null,
+          "drop": "statue-ivy-s-stem",
           "disables": []
         }
       ],
@@ -224,7 +224,7 @@
       "breakable": [
         {
           "part": "left-arm",
-          "drop": null,
+          "drop": "yew-guard-s-end-heartwood",
           "disables": []
         }
       ],
@@ -316,7 +316,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "parterre-peacock-s-train",
           "disables": []
         }
       ],
@@ -404,7 +404,7 @@
       "breakable": [
         {
           "part": "left-arm",
-          "drop": null,
+          "drop": "fountain-nymph-s-urn",
           "disables": []
         }
       ],
@@ -493,7 +493,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "garden-shearman-s-hook",
           "disables": []
         }
       ],
@@ -581,7 +581,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "dial-keeper-s-gnomon",
           "disables": []
         }
       ],

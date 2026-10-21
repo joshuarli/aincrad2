@@ -69,6 +69,7 @@ crop "Roof Stonecrop" {
     hardy #true
     thirst 1
     blight 3
+    stray "Lead Spurge" chance=200
 }
 
 crop "Silt Mustard" {

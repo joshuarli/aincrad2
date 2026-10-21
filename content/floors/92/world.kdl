@@ -1,0 +1,219 @@
+pack "world"
+
+// Imported from content cards.
+
+// The Court lies behind the Wall Door. The Servery opens from the Copper House, the Bottle Store holds the garden's wares, and the Setting Loft above the copper is warm through the night.
+location "The Still-Room" {
+    kind "town"
+    safe #true
+    level-min 96
+    level-max 97
+    inn-price 900000
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 450 540
+    tavern-session 1050 1230
+}
+
+// Four kitchen beds meet where the main walks cross. Cane frames fill the Bean Quarter, plaited bulbs hang in the Onion Quarter, and the Kale and Root Quarters hold the beds of greens and roots.
+location "The Quarters" {
+    kind "field"
+    safe #false
+    level-min 96
+    level-max 96
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Quarters"
+}
+
+// Standard plums stand in rows of long grass with a ditch between every pair. Windfall fruit lies beneath the old trees, while the wall's espaliers rise beyond the orchard.
+location "The Plum Orchard" {
+    kind "field"
+    safe #false
+    level-min 96
+    level-max 97
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Plum Orchard"
+}
+
+// The brick Walk runs along the Rim Wall above the garden, with a knee-high rail on the outer edge and the espaliers trained on the inner face. Snow settles on the coping and the wall's sunny face melts by noon.
+location "The Wall Walk" {
+    kind "field"
+    safe #false
+    level-min 96
+    level-max 97
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Wall Walk"
+}
+
+// The brick tank stands against the inner face of the Rim Wall. Its green-black water receives the brook through the Water-Gate and feeds the Long Rill.
+location "The Head Cistern" {
+    kind "field"
+    safe #false
+    level-min 96
+    level-max 96
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The tall brick store rises from the Quarters. Its slatted floors carry air past the racks, and its stair winds upward through the three rooms to the Store Hall.
+location "The Fruit Store" {
+    kind "field"
+    safe #false
+    level-min 96
+    level-max 97
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Fruit Store"
+}
+
+// A brick-lined pit a man's depth in the Root Quarter, where celery was earthed up in darkness. Black water lies under duckweed and the Prize Marrow's leaves cover the mouth.
+location "The Sunk Bed" {
+    kind "field"
+    safe #false
+    level-min 96
+    level-max 97
+    hidden #true
+    inn-price 0
+    encounters-per-hour 1
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Sunk Bed"
+}
+
+// A door in the Plum Wall opens behind a fan of branches to a recess that once held a whetstone, tarred twine and the floor's last tin of chalk.
+location "The Wall Cupboard" {
+    kind "field"
+    safe #false
+    level-min 96
+    level-max 97
+    hidden #true
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The tall chamber at the head of the Fruit Store stair, with the onion ropes and the frost brazier beyond it.
+location "Store Hall" {
+    kind "boss"
+    safe #false
+    level-min 97
+    level-max 97
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-92-route-0" {
+    from "The Quarters"
+    to "The Still-Room"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-92-route-1" {
+    from "The Head Cistern"
+    to "The Still-Room"
+    minutes 5
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-92-route-2" {
+    from "The Plum Orchard"
+    to "The Quarters"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-92-route-3" {
+    from "The Quarters"
+    to "The Sunk Bed"
+    minutes 10
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-92-route-4" {
+    from "The Plum Orchard"
+    to "The Wall Walk"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-92-route-5" {
+    from "The Head Cistern"
+    to "The Wall Walk"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-92-route-6" {
+    from "The Wall Cupboard"
+    to "The Wall Walk"
+    minutes 10
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-92-route-7" {
+    from "The Fruit Store"
+    to "The Quarters"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-92-labyrinth-door" {
+    from "The Apple Room"
+    to "The Fruit Store"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Quarters" {
+    group "Pruner Hob" count=1 weight=40
+    group "Bean Frame" count=1 weight=35
+    group "Larder Mouse" count=1 weight=25
+}
+
+encounter-table "The Plum Orchard" {
+    group "Plum Hornet" count=1 weight=60
+    group "Pruner Hob" count=1 weight=25
+    group "Larder Mouse" count=1 weight=15
+}
+
+encounter-table "The Wall Walk" {
+    group "Pruner Hob" count=1 weight=65
+    group "Plum Hornet" count=1 weight=35
+}
+
+encounter-table "The Fruit Store" {
+    group "Larder Mouse" count=1 weight=63
+    group "Plum Hornet" count=1 weight=37
+}
+
+encounter-table "The Sunk Bed" {
+    group "Bean Frame" count=1 weight=60
+    group "Larder Mouse" count=1 weight=40
+}

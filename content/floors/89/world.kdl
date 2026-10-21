@@ -1,0 +1,76 @@
+pack "world"
+
+// Imported from content cards.
+
+// A straight valley walled in by wind-cut stone, running from the basin to the rim and crossed at every two hundred paces by a Breath Stone. Pink-grey clay dust lies in the lee of each flag, and the Outbreath pours cold down the valley after dusk; a Notch Wall of stacked slabs marks the edge where three-faced pebbles are lifted toward the salt below.
+location "The Last Valley" {
+    kind "field"
+    safe #false
+    level-min 94
+    level-max 94
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Last Valley"
+}
+
+// A pavement split into polygons, each crack filled by grit, with the dark Lake under its ice lid beyond the Gravels. At the Faces, thin green bands show through the sandstone until a grub has eaten them; the pale length of a trench ends where the creature waits beneath a skin of rock.
+location "The Net Valley" {
+    kind "field"
+    safe #false
+    level-min 94
+    level-max 94
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Net Valley"
+}
+
+// A chamber in the black dolerite foot of the Pillar, paved pale with flags over the sandstone block the Grinder eats from below. Pink-grey grit sifts from the seams; the dark flags are thin skins over its galleries, while the pale ones ring on solid rock.
+location "The Paved Room" {
+    kind "boss"
+    safe #false
+    level-min 95
+    level-max 95
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-89-route-0" {
+    from "The Last Valley"
+    to "The Net Valley"
+    minutes 90
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-89-route-1" {
+    from "Streamfoot"
+    to "The Net Valley"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-89-labyrinth-door" {
+    from "The Lattice"
+    to "The Net Valley"
+    minutes 75
+    hidden #false
+    encounter-rate 0
+}
+
+encounter-table "The Last Valley" {
+    group "Valley Skua" count=1 weight=66
+    group "Valley Skua" count=2 weight=33
+}
+
+encounter-table "The Net Valley" {
+    group "Sandstone Grub" count=1 weight=50
+    group "Valley Skua" count=1 weight=33
+    group "Valley Skua" count=2 weight=16
+}

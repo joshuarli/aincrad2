@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 63 gained are made, and the
+// How the shelf tools and plain gear that floor 63 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "eel-oil-dressing" {
@@ -14,7 +14,6 @@ recipe "eel-oil-dressing" {
     ingredient-of "fish" 1
     fuel "fibre" 6
     fuel "hide" 2
-    in-book "Sailcloth and Bead"
 }
 
 recipe "eel-bone-broth" {
@@ -27,7 +26,6 @@ recipe "eel-bone-broth" {
     ingredient-of "fish" 1
     ingredient-of "greens" 1
     fuel "bone" 2
-    in-book "Wort Ash and Eel Oil"
 }
 
 recipe "wort-ash-water" {
@@ -39,7 +37,6 @@ recipe "wort-ash-water" {
     minutes 60
     ingredient-of "greens" 1
     fuel "bone" 1
-    in-book "Wort Ash and Eel Oil"
 }
 
 recipe "pan-lettuce-tonic" {
@@ -52,7 +49,6 @@ recipe "pan-lettuce-tonic" {
     ingredient-of "greens" 1
     ingredient-of "spice" 1
     fuel "bone" 1
-    in-book "Wort Ash and Eel Oil"
 }
 
 recipe "reed-smoke-jar" {
@@ -64,7 +60,6 @@ recipe "reed-smoke-jar" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
-    in-book "Wort Ash and Eel Oil"
 }
 
 recipe "bead-weighted-cast-net" {
@@ -75,135 +70,5 @@ recipe "bead-weighted-cast-net" {
     difficulty 430
     minutes 60
     fuel "fibre" 10
-    in-book "Sailcloth and Bead"
-}
-
-recipe "make-reach-boathook" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Reach Boathook" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Alder and Gutter Box"
-}
-
-recipe "make-drain-leister" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Drain Leister" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Alder and Gutter Box"
-}
-
-recipe "make-caulking-mallet" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Caulking Mallet" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Alder and Gutter Box"
-}
-
-recipe "make-gutting-knife" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Gutting Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Alder and Gutter Box"
-}
-
-recipe "make-reed-cutters-flail" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Reed-Cutter's Flail" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Alder and Gutter Box"
-}
-
-recipe "make-rope-makers-fid" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Rope-Maker's Fid" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Alder and Gutter Box"
-}
-
-recipe "make-eel-skin-gauntlets" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Eel-Skin Gauntlets" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Sailcloth and Bead"
-}
-
-recipe "make-eel-skin-boots" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Eel-Skin Boots" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Sailcloth and Bead"
-}
-
-pages "Alder and Gutter Box" {
-    teaches "make-reach-boathook"
-    teaches "make-drain-leister"
-    teaches "make-caulking-mallet"
-    teaches "make-gutting-knife"
-    teaches "make-reed-cutters-flail"
-    teaches "make-rope-makers-fid"
-}
-
-pages "Sailcloth and Bead" {
-    teaches "eel-oil-dressing"
-    teaches "bead-weighted-cast-net"
-    teaches "make-eel-skin-gauntlets"
-    teaches "make-eel-skin-boots"
-}
-
-pages "Wort Ash and Eel Oil" {
-    teaches "eel-bone-broth"
-    teaches "wort-ash-water"
-    teaches "pan-lettuce-tonic"
-    teaches "reed-smoke-jar"
 }
 

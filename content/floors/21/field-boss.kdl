@@ -191,8 +191,11 @@ battle {
     }
 
     boss mirrors-boss="The Lodge Mother" species="the-lodge-mother" sentinel="dam-beaver" {
-        phase below=1000 doctrine="the-lodge-mother-phase-1" adds=2
-        phase below=450 doctrine="the-lodge-mother-phase-2"
+        phase below=1000 doctrine="the-lodge-mother-phase-1" {
+            reinforcement species="dam-beaver" count=2
+        }
+        phase below=450 doctrine="the-lodge-mother-phase-2" {
+        }
         pattern "Pond Edge" tag="pond-edge"
         pattern "Lodge Mouth" tag="lodge-mouth"
         pattern "The Dive After the Slap" tag="the-dive-after-the-slap"

@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Perch Gull. A rank of ten grey gulls kept on the outer rail. They release together at a standing fighter and settle again after two rounds.
+
+world {
+    monster "Perch Gull" {
+        level 99
+        col-min 1331279
+        col-max 1469289
+        drop "Roof Pheasant Feather" chance=400 quantity=1
+    }
+}
+
+battle {
+    cue "perch-gull-ten-heads-turn"
+
+    // Ten heads turn as one before the rank drops in a line along the rail..
+    ability "perch-gull-rail-stoop" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=65
+            }
+        }
+        telegraph at=0 cue="perch-gull-ten-heads-turn" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The gulls peck at the height of a standing fighter..
+    ability "perch-gull-pecking-line" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce"
+        telegraph at=0 cue="perch-gull-ten-heads-turn" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "perch-gull-weapon" slot="jaws" natural=#true {
+        weapon family="gull-bills" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "perch-gull-rail-stoop"
+        grants "perch-gull-pecking-line"
+    }
+
+    equipment "perch-gull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 5
+            protection "blunt" 2
+        }
+    }
+
+    // The outer gulls shift their feet and close the empty rail space.
+    species "perch-gull" body="bird" doctrine="lurk" bulk=800 tags="bird packhunter" mirrors-monster="Perch Gull" {
+        attribute "might" 12
+        attribute "agility" 18
+        attribute "endurance" 13
+        attribute "perception" 17
+        attribute "experience" 19
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "perch-gull-weapon"
+        natural "perch-gull-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "perch-gull-ten-heads-turn" "Ten heads turn as one before the rank drops in a line along the rail."
+    term "ability" "perch-gull-rail-stoop" "rail stoop"
+    term "ability" "perch-gull-pecking-line" "pecking line"
+    term "equipment" "perch-gull-weapon" "gull bills"
+    term "species" "perch-gull" "perch gull" plural="perch gulls"
+}

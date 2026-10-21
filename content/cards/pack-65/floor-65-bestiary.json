@@ -58,7 +58,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "porter-s-bar-shoe",
           "disables": []
         }
       ],
@@ -146,7 +146,7 @@
       "breakable": [
         {
           "part": "left-hand",
-          "drop": null,
+          "drop": "turnkey-s-bright-key",
           "disables": []
         }
       ],
@@ -236,7 +236,7 @@
       "breakable": [
         {
           "part": "left-hand",
-          "drop": null,
+          "drop": "bearer-s-pole-cap",
           "disables": []
         }
       ],
@@ -319,7 +319,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "thurifer-s-censer-lid",
           "disables": []
         }
       ],
@@ -407,7 +407,7 @@
       "breakable": [
         {
           "part": "pin",
-          "drop": null,
+          "drop": "tomb-knight-s-nape-pin",
           "disables": []
         }
       ],

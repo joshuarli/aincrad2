@@ -272,9 +272,13 @@ battle {
     }
 
     boss mirrors-boss="The Seat Lord" species="the-seat-lord" sentinel="stone-bearer" {
-        phase below=1000 doctrine="the-seat-lord-phase-1"
-        phase below=650 doctrine="the-seat-lord-phase-2" status="hasted"
-        phase below=300 doctrine="the-seat-lord-phase-3" adds=1
+        phase below=1000 doctrine="the-seat-lord-phase-1" {
+        }
+        phase below=650 doctrine="the-seat-lord-phase-2" status="hasted" {
+        }
+        phase below=300 doctrine="the-seat-lord-phase-3" {
+            reinforcement species="stone-bearer" count=1
+        }
         pattern "Cold Seat" tag="cold-seat"
         pattern "Warm Seat" tag="warm-seat"
         pattern "Held Stone" tag="held-stone"

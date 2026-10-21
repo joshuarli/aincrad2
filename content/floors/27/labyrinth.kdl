@@ -4,6 +4,97 @@ pack "world"
 // The labyrinth of floor 27 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
+// A round hall at the foot of the Needle with three stairs going up out of it, its floor deep in guano that the airings have swept down the shafts from the lofts and that lies in drifts against every wall; two of the stairs end a few flights up in holes that have been blocked, and the third has treads as bare as a swept step.
+location "The Dung Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 30
+    level-max 31
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Dung Stair"
+}
+
+// A ring of kobold cells round a well, each with its round hole and its stone, the walls pocked with the holes of a Tuff Worm that has been through them; the grooves of the stones are full of dust, and the cells smell of lamp oil that has been burned and cooled.
+location "The Cell Rooms" {
+    kind "labyrinth"
+    safe #false
+    level-min 30
+    level-max 31
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Cell Rooms"
+}
+
+// A stair that climbs the last of the Needle between walls pocked with lamp niches, each with a black stain of soot above it that grows heavier at every landing; on the top flight tufts of silver grass stand in the dust of the treads, and in the dust are the marks of a single hoof that is not cloven.
+location "The Soot Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 30
+    level-max 31
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Soot Stair"
+}
+
+edge "floor-27-level-1-stair" {
+    from "The Dung Stair"
+    to "The Cell Rooms"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-27-level-2-stair" {
+    from "The Cell Rooms"
+    to "The Soot Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-27-level-3-stair" {
+    from "The Soot Stair"
+    to "The Lamp Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Dung Stair" {
+    group "Guano Beetle" count=1 weight=23
+    group "Guano Beetle" count=2 weight=11
+    group "Tuff Worm" count=1 weight=25
+    group "Lantern Moth" count=1 weight=16
+    group "Lantern Moth" count=2 weight=8
+    group "Honeycomb Centipede" count=1 weight=10
+    group "Honeycomb Centipede" count=2 weight=5
+}
+
+encounter-table "The Cell Rooms" {
+    group "Cell Kobold" count=1 weight=23
+    group "Cell Kobold" count=2 weight=11
+    group "Door Kobold" count=1 weight=25
+    group "Tuff Worm" count=1 weight=20
+    group "Dovecall" count=1 weight=20
+}
+
+encounter-table "The Soot Stair" {
+    group "Lamp Kobold" count=1 weight=23
+    group "Lamp Kobold" count=2 weight=11
+    group "Niche Lure" count=1 weight=25
+    group "Lantern Moth" count=1 weight=13
+    group "Lantern Moth" count=2 weight=6
+    group "Gallery Bat" count=1 weight=13
+    group "Gallery Bat" count=2 weight=6
+}
+
 labyrinth "The Dung Stair" {
     entrance "floor-27-labyrinth-door"
     level "The Dung Stair" stair="floor-27-level-1-stair" difficulty=520 barred-by="The Doorstone" {

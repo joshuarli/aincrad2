@@ -73,7 +73,7 @@ recipe "stonecrop-with-oil" {
     difficulty 470
     minutes 20
     ingredient "Roof Stonecrop" 3
-    ingredient "Oil" 1
+    ingredient "Cooking Oil" 1
     servings 2
     in-book "The Imping Table Board"
 }
@@ -88,8 +88,6 @@ recipe "soaked-stockfish-and-mustard-greens" {
     ingredient "Hung Stockfish" 2
     ingredient "Silt Mustard" 2
     ingredient "Salt" 1
-    step "soak"
-    step "boil"
     servings 4
     in-book "The Imping Table Board"
 }

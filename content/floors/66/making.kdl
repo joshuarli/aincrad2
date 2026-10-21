@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 66 gained are made, and the
+// How the shelf tools and plain gear that floor 66 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "houseleek-dressing" {
@@ -13,7 +13,6 @@ recipe "houseleek-dressing" {
     minutes 45
     ingredient-of "greens" 2
     fuel "fibre" 5
-    in-book "Quilt and Brocade"
 }
 
 recipe "fig-syrup-draught" {
@@ -25,7 +24,6 @@ recipe "fig-syrup-draught" {
     minutes 80
     ingredient-of "fruit" 3
     fuel "bone" 2
-    in-book "Fig and Cress"
 }
 
 recipe "leek-and-cress-antidote" {
@@ -37,7 +35,6 @@ recipe "leek-and-cress-antidote" {
     minutes 60
     ingredient-of "greens" 2
     fuel "bone" 1
-    in-book "Fig and Cress"
 }
 
 recipe "rocket-tonic" {
@@ -49,7 +46,6 @@ recipe "rocket-tonic" {
     minutes 70
     ingredient-of "greens" 2
     fuel "bone" 1
-    in-book "Fig and Cress"
 }
 
 recipe "fig-ash-smoke-jar" {
@@ -61,7 +57,6 @@ recipe "fig-ash-smoke-jar" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
-    in-book "Fig and Cress"
 }
 
 recipe "banner-thread-throw-net" {
@@ -72,141 +67,5 @@ recipe "banner-thread-throw-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
-    in-book "Quilt and Brocade"
-}
-
-recipe "make-pickers-chisel-hammer" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Picker's Chisel-Hammer" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Fig Whip Work"
-}
-
-recipe "make-pointers-mallet" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Pointer's Mallet" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Fig Whip Work"
-}
-
-recipe "make-ostlers-long-staff" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Ostler's Long Staff" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Fig Whip Work"
-}
-
-recipe "make-wall-pike" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Wall Pike" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Fig Whip Work"
-}
-
-recipe "make-wall-halberd" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Wall Halberd" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Fig Whip Work"
-}
-
-recipe "make-carriers-sword" {
-    craft "smithing"
-    station "forge"
-    tier "common"
-    makes "Carrier's Sword" qty=1
-    difficulty 460
-    minutes 110
-    fuel "metal" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Rivet and Hook"
-}
-
-recipe "make-banner-cloth-quilted-sleeves" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Banner-Cloth Quilted Sleeves" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Quilt and Brocade"
-}
-
-recipe "make-banner-cloth-quilted-leggings" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Banner-Cloth Quilted Leggings" qty=1
-    difficulty 460
-    minutes 110
-    fuel "fibre" 740
-    fuel "hide" 120
-    part "fittings" 1
-    in-book "Quilt and Brocade"
-}
-
-pages "Fig Whip Work" {
-    teaches "make-pickers-chisel-hammer"
-    teaches "make-pointers-mallet"
-    teaches "make-ostlers-long-staff"
-    teaches "make-wall-pike"
-    teaches "make-wall-halberd"
-}
-
-pages "Fig and Cress" {
-    teaches "fig-syrup-draught"
-    teaches "leek-and-cress-antidote"
-    teaches "rocket-tonic"
-    teaches "fig-ash-smoke-jar"
-}
-
-pages "Quilt and Brocade" {
-    teaches "houseleek-dressing"
-    teaches "banner-thread-throw-net"
-    teaches "make-banner-cloth-quilted-sleeves"
-    teaches "make-banner-cloth-quilted-leggings"
-}
-
-pages "Rivet and Hook" {
-    teaches "make-carriers-sword"
 }
 

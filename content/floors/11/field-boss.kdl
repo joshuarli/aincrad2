@@ -175,8 +175,11 @@ battle {
     }
 
     boss mirrors-boss="The Old Tup" species="the-old-tup" sentinel="down-ewe" {
-        phase below=1000 doctrine="the-old-tup-phase-1"
-        phase below=450 doctrine="the-old-tup-phase-2" adds=2 status="braced"
+        phase below=1000 doctrine="the-old-tup-phase-1" {
+        }
+        phase below=450 doctrine="the-old-tup-phase-2" status="braced" {
+            reinforcement species="down-ewe" count=2
+        }
         pattern "The Long Run" tag="the-long-run"
         pattern "The Portal Stand" tag="the-portal-stand"
         pattern "The Ringing Charge" tag="the-ringing-charge"

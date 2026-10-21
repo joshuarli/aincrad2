@@ -1,6 +1,4 @@
 // Imported from content cards.
-// The shelf of floor 31: its remedies and its field tools, each one thing in the
-// world and one thing in a fight.
 
 world {
     item "Kneeler Dressing" {
@@ -72,7 +70,6 @@ world {
     }
 
 }
-
 battle {
     item "kneeler-dressing" ability="bind-wound" mirrors-item="Kneeler Dressing"
     item "willow-bark-decoction" ability="drink-slow-draught" mirrors-item="Willow-Bark Decoction"

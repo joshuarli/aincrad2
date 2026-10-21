@@ -176,8 +176,11 @@ battle {
     }
 
     boss mirrors-boss="Sinter Bear" species="sinter-bear" sentinel="mat-frog" {
-        phase below=1000 doctrine="sinter-bear-phase-1" adds=2
-        phase below=450 doctrine="sinter-bear-phase-2" status="hasted"
+        phase below=1000 doctrine="sinter-bear-phase-1" {
+            reinforcement species="mat-frog" count=2
+        }
+        phase below=450 doctrine="sinter-bear-phase-2" status="hasted" {
+        }
         pattern "At the Pool Edge" tag="at-the-pool-edge"
         pattern "Out of the Water (Sinter Bear)" tag="out-of-the-water-sinter-bear"
         pattern "The Pool Retreat" tag="the-pool-retreat"

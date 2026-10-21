@@ -58,7 +58,7 @@
       "breakable": [
         {
           "part": "foreclaws",
-          "drop": null,
+          "drop": "cage-leopard-s-claw",
           "disables": []
         }
       ],
@@ -146,7 +146,7 @@
       "breakable": [
         {
           "part": "lamp",
-          "drop": null,
+          "drop": "lamp-handler-s-hood",
           "disables": []
         }
       ],
@@ -234,7 +234,7 @@
       "breakable": [
         {
           "part": "hood",
-          "drop": null,
+          "drop": "basket-cobra-s-hood-scale",
           "disables": []
         }
       ],
@@ -267,9 +267,9 @@
     },
     {
       "card": "monster",
-      "id": "lure-falcon",
-      "name": "Lure Falcon",
-      "plural": "Lure Falcons",
+      "id": "stray-lure-falcon",
+      "name": "Stray Lure Falcon",
+      "plural": "Stray Lure Falcons",
       "floor": 98,
       "zones": [
         "feed-tower",
@@ -323,7 +323,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "lure-falcon-s-pinion",
           "disables": []
         }
       ],
@@ -419,7 +419,7 @@
         "breakable": [
           {
             "part": "key-ring",
-            "drop": "Coated Ape's Key Ring",
+          "drop": "coated-ape-s-key-ring",
             "disables": []
           }
         ],
@@ -556,7 +556,7 @@
         "breakable": [
           {
             "part": "near-forepaw",
-            "drop": "Gallery Tiger's Forepaw",
+          "drop": "gallery-tiger-s-forepaw",
             "disables": []
           }
         ],

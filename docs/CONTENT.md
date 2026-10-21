@@ -7,11 +7,13 @@ validation rules and the content cards; [WHIMSY.md](WHIMSY.md) what makes a floo
 book in `floors/` (§2). `a2-cardinal check-bridge content content` and
 `a2-cardinal codex-gaps content` say what a floor still lacks.
 
-## 1. The ten floors
+## 1. The shipped ten floors
 
 `content/pack.kdl` builds floors 1 to 10, the Lowlands of [CASTLE.md](CASTLE.md) §4.
 Every world monster, weapon, armor, remedy and field tool has its battle counterpart,
 every item, place and creature has its words, every creature its sign and diet.
+The ascent campaign is writing floors 11 to 100, which stay out of `content/pack.kdl`
+while calibration is open. Their levels and prices come from [LADDER.md](LADDER.md).
 
 | Floor | Hub; other settlements | Ordinary creatures (levels) | Field boss | Labyrinth | Floor boss |
 |---|---|---|---|---|---|
@@ -45,12 +47,11 @@ highest built. A first floor that stands uncleared for `stall-days-first` days, 
 floor for `stall-days` after its stair opened, ends the run as stalled (all in
 `rules/world/tuning.kdl`).
 
-**Levels.** A floor's ordinary creatures stand at about its own number, so the front
-starts each floor inside its content. A floor boss asks a raid and a leader of a level
-above the floor's number (`raid-min-size`, `raid-min-level` in each `boss.kdl`); a field
-boss lets a party in at about the floor's number. Level costs grow by `xp-growth` a level
-while what an encounter pays stays fixed, so costs outgrow repetition, and hit points grow
-by a fixed amount a level.
+**Levels.** In the shipped floors, ordinary creatures stand near the floor number, so the
+front starts each floor inside its content. A floor boss asks for a raid led by someone
+above the floor number (`raid-min-size`, `raid-min-level` in each `boss.kdl`); a field boss
+lets a party in near the floor number. Level costs grow by `xp-growth` each level, and hit
+points grow by a fixed amount each level. Floors 11 to 100 follow [LADDER.md](LADDER.md).
 
 **What a floor asks.** A floor is long because there is more to do before its boss can
 fall, never because it is padded: a labyrinth to climb, a field boss at its door,
@@ -158,9 +159,9 @@ The compiler's rules for these are in
 what a floor's author needs to know is here.
 
 - **Dishes.** A dish that `keeps` (dried, cured, hard-baked) travels; any other dish is
-  cooked to be eaten at once and is lost when its sitting ends, so it is never found,
-  dropped, paid or put in a store. No shop stocks a dish and no creature, boss, quest or
-  errand gives one; the one dish ever found is a `genuine` favourite, in a chest. Plain
+  cooked to be eaten at once and is lost when its sitting ends. Shops may stock non-genuine
+  food that keeps where the floor's book names it, but never cooked meals. No creature, boss,
+  quest or errand gives a dish; the one dish ever found is a `genuine` favourite, in a chest. Plain
   fare (a dish of the craft's own trade, common tier, no harder than `plain-difficulty`)
   asks no slotted craft. `larder/provisions.kdl` holds the plainest dishes and the food for
   the road; a new dish needs its item, recipe and codex line.
@@ -182,15 +183,17 @@ what a floor's author needs to know is here.
   year.
 - **What harms raw.** An ingredient or a fish that harms eaten raw says so with
   `raw-risk "<condition>"` (and `chance=`), and, if cooking alone does not take the harm
-  out, `prepare "soak"`, `"boil"` or `"dress"`. Food that keeps and drink are found spoiled
+  out, `prepare "soak"`, `"boil"`, `"dress"` or `"cook-through"`. Food that keeps and drink are found spoiled
   at the making and the cook is sickened; a dish to be eaten at once looks sound, every
   serving is bad, and a diner holds it against whoever served it. The sicknesses are
   `food-poisoned` (mild; a meal ends it), `violent-sickness` and `poisoning` (no slot, so
   a meal does not end them). `docs/ingredient-judgement.tsv` holds the judgement of every
   ingredient and fish (safe raw, poisonous, or dangerous unless prepared, and why); a new
   ingredient or fish is added to it, and its codex line says the reason if it is not safe.
-  A look-alike double (`find ... look-alike`) harms certainly, raw or in its dish, with its
-  `harm=` condition; the fact `ingredient-harm` is how a person comes to know it.
+  A look-alike double (`find ... look-alike`) harms certainly with its `harm=` condition.
+  A `cooked-as` value gives it a harmful dish counterpart; `outcome="poisonous"` marks a
+  non-edible double that cannot enter a food or drink recipe. The `ingredient-harm` fact is
+  how a person comes to know it.
 - **Game.** Each floor's `game.kdl` holds two to four wild animals of its fields that are
   stalked, not fought, each in an unsafe field near a town or village, a third of them
   keeping to a season. Every floor keeps at least one that is about all day and all year.
@@ -200,12 +203,13 @@ what a floor's author needs to know is here.
   and tools do. Each new game goes into one of the three stalking bouts of
   `rules/battle/work-stalking.kdl`.
 - **Gardens.** Each floor's `gardens.kdl` holds a `plot` for every dwelling with the
-  `garden` feature, three allotments for each town with a grocer, and the `crop`s and
-  `seed` items of the floor's own plants, so a pack built without a floor grows none of
-  its plants. Plants every floor shares are in `garden/`. A crop is named for the
-  ingredient it yields; a new one needs its seed item, its seasons and, if a wild
-  look-alike can come up among it, a `stray`. A grocer sells seed of a floor's own plant
-  only on that floor and above.
+  `garden` feature, three allotments for each town with a grocer, any common plots
+  described by its book, and the `crop`s and `seed` items of the floor's own plants, so a
+  pack built without a floor grows none of its plants. A common plot uses `location` and
+  `commons #true`; anyone there may sow it without rent. Plants every floor shares are in
+  `garden/`. A crop is named for the ingredient it yields; a new one needs its seed item,
+  its seasons and, if a wild look-alike can come up among it, a `stray`. A grocer sells
+  seed of a floor's own plant only on that floor and above.
 
 ## 3. Voice
 
@@ -233,14 +237,9 @@ air on the other", not "a perilous, breathtaking path").
 
 ## 4. Open
 
-- **Judge the floors against a population.** The ten floors have reference battle sweeps
-  but are not qualified by world batches at the canonical population
+- **Judge shipped floors against a population.** The ten floors have reference battle
+  sweeps but are not qualified by world batches at the canonical population
   ([TUNING.md §3](TUNING.md#3-runs-and-sample-sizes)).
-- **The col ladder.** Prices and kill rewards climb about 1.6 times a floor (an inn bed
-  is 40 col on floor 2 and 1,718 on floor 10, where an ordinary kill pays some 17,000)
-  while hit points grow by a fixed amount a level. One ladder for prices, rents and what
-  a kill pays, set against what a day at the front buys on each floor behind it, is
-  still to be chosen.
 - **Labyrinth words.** The level descriptions of floors 5 to 10 in `labyrinth.kdl` still
   count courts, stairs and levels ("the fifth hall") from when each labyrinth had six
   levels; each has three.
@@ -253,6 +252,6 @@ air on the other", not "a perilous, breathtaking path").
 - **What the unbuilt frontier systems will ask of content**
   ([ROADMAP.md](ROADMAP.md)): manuals on every floor, authored rooms with elites and
   kits, a market for every town, and steps and camps for the elf war of floors 3, 6 and 9.
-- **Floors 11 and above.** Written top-down from CASTLE.md, one stratum of ten at a time
-  (§2), and not listed in `pack.kdl` until the floors below them are calibrated. The plan is
-  [CAMPAIGN-ASCENT-CONTENT.md](CAMPAIGN-ASCENT-CONTENT.md).
+- **Frontier pack inclusion.** The [ascent campaign](CAMPAIGN-ASCENT-CONTENT.md) writes
+  floors 11 to 100 from CASTLE.md, one stratum at a time (§2). They remain outside
+  `pack.kdl` while calibration and content checks are open.

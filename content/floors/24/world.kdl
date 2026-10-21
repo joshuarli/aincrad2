@@ -94,45 +94,6 @@ location "The Reed Hall" {
     respawn-per-hour 0
 }
 
-// A pillar of pale reed-stone, light and drilled through with the round holes of stems, that dropped a hand's breadth into the soft bed one night and has leaned over the water since; the first hall is the Wet Stair, flooded to the knee, with three flights climbing out of it, two of them ending at landings bricked with reed-stone.
-location "The Leaning Stack" {
-    kind "labyrinth"
-    safe #false
-    level-min 26
-    level-max 27
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Leaning Stack"
-}
-
-// Rings of landing stacked round an open well, every step whitewashed with grebe droppings and the whole stair tilted toward the lake, with the water standing in the lowest ring and the wet shining on the walls above it.
-location "The Landings" {
-    kind "labyrinth"
-    safe #false
-    level-min 26
-    level-max 27
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Landings"
-}
-
-// The top landings under the Reed Hall, where the floor is strewn with black six-sided stone, the broken ends of columns, and a hum comes out of the walls that is wind in stone with no wind in the tower; a lamb the size of a calf stands on the stair eating the moss on the column ends, with its left ear notched in a pattern that is not the island's.
-location "The Column Stair" {
-    kind "labyrinth"
-    safe #false
-    level-min 26
-    level-max 27
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 24
-    respawn-per-hour 6
-    encounter-table "The Column Stair"
-}
-
 edge "floor-24-route-0" {
     from "Panareze"
     to "The Outer Bay"
@@ -213,30 +174,6 @@ edge "floor-24-labyrinth-door" {
     encounter-rate 0
 }
 
-edge "floor-24-level-1-stair" {
-    from "The Landings"
-    to "The Leaning Stack"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-24-level-2-stair" {
-    from "The Column Stair"
-    to "The Landings"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
-edge "floor-24-level-3-stair" {
-    from "The Column Stair"
-    to "The Reed Hall"
-    minutes 30
-    hidden #true
-    encounter-rate 0
-}
-
 encounter-table "The Outer Bay" {
     group "Lake Diver" count=1 weight=20
     group "Lake Diver" count=2 weight=10
@@ -289,30 +226,5 @@ encounter-table "Flood Boat" {
     group "Reed Constrictor" count=1 weight=20
     group "Tongue Frog" count=1 weight=10
     group "Tongue Frog" count=2 weight=5
-}
-
-encounter-table "The Leaning Stack" {
-    group "Spiny Shoal" count=1 weight=26
-    group "Spiny Shoal" count=2 weight=13
-    group "Rootcutter Crab" count=1 weight=30
-    group "Tongue Frog" count=1 weight=20
-    group "Tongue Frog" count=2 weight=10
-}
-
-encounter-table "The Landings" {
-    group "Lake Grebe" count=1 weight=26
-    group "Lake Grebe" count=2 weight=13
-    group "Reed Constrictor" count=1 weight=25
-    group "Net Cormorant" count=1 weight=20
-    group "Shore Caracara" count=2 weight=15
-}
-
-encounter-table "The Column Stair" {
-    group "Tongue Frog" count=1 weight=20
-    group "Tongue Frog" count=2 weight=10
-    group "Rootcutter Crab" count=1 weight=20
-    group "Rootcutter Crab" count=2 weight=10
-    group "Lake Grebe" count=1 weight=20
-    group "Reed Constrictor" count=1 weight=20
 }
 

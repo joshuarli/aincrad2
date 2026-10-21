@@ -152,7 +152,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "cane-knife" slot="main-hand" integrity=352 encumbrance=4 tags="able-to-parry" mirrors-item="Cane Knife" {
+    equipment "cane-knife" slot="main-hand" integrity=352 encumbrance=4 mirrors-item="Cane Knife" {
         weapon family="billhook" power=30 channel="slash" penetration=170 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=2
     }
@@ -162,7 +162,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "fibre-strung-bamboo-bow" slot="main-hand" integrity=350 encumbrance=6 tags="able-to-parry" mirrors-item="Fibre-Strung Bamboo Bow" {
+    equipment "fibre-strung-bamboo-bow" slot="main-hand" integrity=350 encumbrance=6 mirrors-item="Fibre-Strung Bamboo Bow" {
         weapon family="bow" power=33 channel="pierce" penetration=180 reach=1 hands=2 block=5
     }
 
@@ -171,7 +171,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "tufa-fish-harpoon" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Tufa Fish-Harpoon" {
+    equipment "tufa-fish-harpoon" slot="main-hand" integrity=358 encumbrance=6 mirrors-item="Tufa Fish-Harpoon" {
         weapon family="harpoon" power=32 channel="pierce" penetration=150 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }

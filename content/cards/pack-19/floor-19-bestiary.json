@@ -365,7 +365,7 @@
       "breakable": [
         {
           "part": "right-arm",
-          "drop": null,
+          "drop": "bearer-s-cross-arm",
           "disables": []
         }
       ],
@@ -455,7 +455,7 @@
       "breakable": [
         {
           "part": "right-hand",
-          "drop": null,
+          "drop": "digger-s-spade",
           "disables": []
         }
       ],

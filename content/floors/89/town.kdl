@@ -75,9 +75,7 @@ vendor "streamfoot-general" {
     smith #false
     stock "Grub-Cast Grit" price=230000
     stock "Wind-Faceted Whetstone" price=350000
-    stock "Coney Dumplings" price=235000
     stock "Fulmar Oil" price=9600
-    stock "Floor-Baked Flatbread" price=91500
     stock "Streamfoot's Cook-Stone" price=180000
 }
 

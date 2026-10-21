@@ -139,7 +139,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "plumb-flail" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Plumb Flail" {
+    equipment "plumb-flail" slot="main-hand" integrity=352 encumbrance=5 mirrors-item="Plumb Flail" {
         weapon family="flail" power=33 channel="blunt" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=1
     }

@@ -6,9 +6,9 @@ and the figures that stand with their backs to you, before it is of anything tha
 stray, and neither boss goes out to meet a party. Each keeps one post, and what the floor takes from a party is blows,
 time, and a count kept in the wrong place.
 
-This book comes before the floor's content: there is no directory for floor 97 in the tree and `content/pack.kdl` does not
-list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md); the
-words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's words, cards and KDL live in `content/floors/97/` and `content/cards/pack-97/`. Runtime `content/pack.kdl` leaves
+floor 97 unlisted. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [91-100-stratum.md](91-100-stratum.md);
+this page keeps the design reasons they do not state.
 
 ## The country
 
@@ -314,7 +314,7 @@ Design reasons the content does not state:
   than any trade wears them, comes up twenty-five from Dukhmalt on 72, in bars, shaped by whoever holds the file. Whetstones and
   the grit for the frame-saws come up eight from Streamfoot on 89. Block salt and the fine fleece cloth for veils come up nine
   from Lipside and the Wool Camp on 88. Lamp oil and hair rope for the sheer legs come up sixteen from Ropehead on 81, and
-  stockfish fourteen from Haulout on 83. Charcoal for the brazier and the filing comes up eleven from Drywood on 86 and is dear.
+  Hung Stockfish thirty-nine from Stockfish Sound on 58. Charcoal for the brazier and the filing comes up eleven from Drywood on 86 and is dear.
   Leather for aprons and gloves comes up forty from Marten on 57. Oak for mallet heads, wedges and scaffold comes up three from
   the Potting Shed on 94, from the windfall. Apple cheese, cider and goose down for the quilts come up six from Byre End on 91,
   and honey two from the Stove-House on 95. Hair comes down one from the Feeding House on 98 when the wind does not bring it.
@@ -397,6 +397,15 @@ floor, and the company's count here is one, as told.
 - **Against the spine.** None. The water comes through the roof from the moats of 98 and goes down the Tomb Stair to the ice house
   of 96, hair falls from 98, dust goes over the rim to 96, the tower shows straw, a bent bar and a musk, the sound is the statues,
   the edge is the Balustrade at dusk, the day is the opening and the trace is the plinth.
+- **In the content model.** The three unsafe zones collapse the named rim, middle and core places into the stratum's three-zone map. The Mould Cellar and Waiting Room remain hidden rooms. The Basket Cobra remains a Lantern Stair stray in this book and encounter prose; Floor 98 owns its species card.
+- **In the battle cards.** The Roughed Keeper does not grow as each blow finishes it, and ordinary Heir Dead encounters do not advance through stronger heirs or improved swords. A statue-head hit cannot wake the full Murmur Bat row; the loudest-voice target rule for the Basket Cobra is prose only. The Pointing Frame cuts its measured place by a fixed move and cannot track a fighter who moves after the count. The Tomb-Warden's coat-of-keys is represented by its right hand for the breakable part because the skeletal body plan has no keys part; the key still blocks the Roll phase when that part breaks.
+- **In the card rewards.** The two bosses yield the Pointing Frame Needle and Tomb-Warden Key as keys for gear; the book names no separate trophy weapon or armor, so none is added.
+- **In the dish schema.** The importer has no white-meat savour, so pigeon uses the nearest supported meat savour, `red-meat`.
+- **In the moment schema.** The importer has no `unease` flavour or `morning` occasion; uneasy moments use supported `wonder`, while the first-light gate is a `vista`.
+- **In the find schema.** Foraged ingredients require an effect rule, which the book does not specify; Floor 97 uses zero extra servings to preserve a neutral result.
+- **In material stock.** The engine has no stone stock, so Yard Marble Chip uses its metal stock category.
+- **In the food model.** Stockfish is the existing Hung Stockfish from Stockfish Sound on 58; Haulout on 83 does not list it among the goods it sells.
+- **In the card labels.** The required remedy card calls the flower's seed "Flower Seed Pinch" because the content format needs an item name; the book leaves the flower unnamed. The dust veil is called "Cutters' Dust Veil" to distinguish it from Floor 5's Dust Veil. The Moulding Loft remains the town inn with its three named beds; the book gives no separate rent, lease or deed offer, so it has no dwelling card. The field-tool cards map the slit-mask and dust veil to the available smoke-pot and net effects; those effects do not model glare reduction or dust protection literally.
 - **Against the neighbours.** The Armoury of 96 shows 97 a hand and white dust, and its stray is a Murmur Bat: the Murmur Bat here
   is a colony in a statue, and the Armoury's stray is one of these come down the stair. The book asks 96 to buy whiting for its Burnishing Shed and
   to treat the dust that falls on its ice-house roof as coarse sweepings. It asks 98's Feeding House to buy slab stone, and 91 and

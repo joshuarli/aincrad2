@@ -60,7 +60,7 @@
       "breakable": [
         {
           "part": "horns",
-          "drop": null,
+          "drop": "gum-goat-s-horn-gum",
           "disables": []
         }
       ],
@@ -149,7 +149,7 @@
       "breakable": [
         {
           "part": "body",
-          "drop": null,
+          "drop": "crown-goat-s-rib",
           "disables": []
         }
       ],
@@ -239,7 +239,7 @@
       "breakable": [
         {
           "part": "forelegs",
-          "drop": null,
+          "drop": "fog-gecko-s-pad",
           "disables": []
         }
       ],
@@ -329,7 +329,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "litter-skink-s-tail",
           "disables": []
         }
       ],
@@ -419,7 +419,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "cut-scorpion-s-sting",
           "disables": []
         }
       ],
@@ -509,7 +509,7 @@
       "breakable": [
         {
           "part": "abdomen",
-          "drop": null,
+          "drop": "tear-beetle-s-red-shell",
           "disables": []
         }
       ],
@@ -599,7 +599,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "gap-hawk-s-pinion",
           "disables": []
         }
       ],
@@ -687,7 +687,7 @@
       "breakable": [
         {
           "part": "neck",
-          "drop": null,
+          "drop": "stair-boomer-s-feather",
           "disables": []
         }
       ],

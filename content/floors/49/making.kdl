@@ -1,7 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// How the remedies, field tools and plain gear that floor 49 gained are made, and the
+// How the shelf tools and plain gear that floor 49 gained are made, and the
 // pages that put each recipe in the floor's book of its craft.
 
 recipe "wax-cape-dressing" {
@@ -13,7 +13,6 @@ recipe "wax-cape-dressing" {
     minutes 45
     fuel "fibre" 8
     fuel "hide" 2
-    in-book "Waxed Hemp and Slat"
 }
 
 recipe "sick-bed-rice-water" {
@@ -26,7 +25,6 @@ recipe "sick-bed-rice-water" {
     ingredient "Rice" 1
     ingredient-of "greens" 1
     fuel "bone" 2
-    in-book "Cups of the Four Mists"
 }
 
 recipe "orange-peel-antidote" {
@@ -39,7 +37,6 @@ recipe "orange-peel-antidote" {
     ingredient-of "fruit" 1
     ingredient-of "spice" 1
     fuel "bone" 1
-    in-book "Cups of the Four Mists"
 }
 
 recipe "steeped-flush-tonic" {
@@ -52,7 +49,6 @@ recipe "steeped-flush-tonic" {
     ingredient-of "spice" 1
     ingredient-of "fruit" 1
     fuel "bone" 1
-    in-book "Cups of the Four Mists"
 }
 
 recipe "charcoal-smudge-jar" {
@@ -64,7 +60,6 @@ recipe "charcoal-smudge-jar" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
-    in-book "Cups of the Four Mists"
 }
 
 recipe "pole-charcoal-pot" {
@@ -76,154 +71,5 @@ recipe "pole-charcoal-pot" {
     minutes 60
     fuel "metal" 6
     part "pot" 1
-    in-book "Pans and Pruning"
-}
-
-recipe "make-lindarth-bamboo-stave" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Lindarth Bamboo Stave" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Pole Bamboo Work"
-}
-
-recipe "make-lindarth-picking-knife" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Lindarth Picking Knife" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Pole Bamboo Work"
-}
-
-recipe "make-lindarth-pruning-hook" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Lindarth Pruning Hook" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Pole Bamboo Work"
-}
-
-recipe "make-brass-head-pole-spear" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Brass-Head Pole Spear" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Pole Bamboo Work"
-}
-
-recipe "make-re-tinning-hammer" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Re-Tinning Hammer" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Pole Bamboo Work"
-}
-
-recipe "make-winter-cut-hand-axe" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Winter-Cut Hand Axe" qty=1
-    difficulty 460
-    minutes 110
-    fuel "wood" 649
-    fuel "hide" 107
-    part "haft" 1
-    part "grip" 1
-    in-book "Pole Bamboo Work"
-}
-
-recipe "make-ashgreen-beater" {
-    craft "carpentry"
-    station "bench"
-    tier "common"
-    makes "Ashgreen Beater" qty=1
-    difficulty 460
-    minutes 110
-    fuel "bone" 640
-    fuel "fibre" 107
-    part "grip" 1
-    in-book "Pole Bamboo Work"
-}
-
-recipe "make-waxed-hemp-bracers" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Waxed Hemp Bracers" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Waxed Hemp and Slat"
-}
-
-recipe "make-hemp-gaiters-on-wooden-soles" {
-    craft "tailoring"
-    station "curing-rack"
-    tier "common"
-    makes "Hemp Gaiters on Wooden Soles" qty=1
-    difficulty 460
-    minutes 110
-    fuel "hide" 740
-    fuel "fibre" 120
-    part "fittings" 1
-    in-book "Waxed Hemp and Slat"
-}
-
-pages "Cups of the Four Mists" {
-    teaches "sick-bed-rice-water"
-    teaches "orange-peel-antidote"
-    teaches "steeped-flush-tonic"
-    teaches "charcoal-smudge-jar"
-}
-
-pages "Pans and Pruning" {
-    teaches "pole-charcoal-pot"
-}
-
-pages "Pole Bamboo Work" {
-    teaches "make-lindarth-bamboo-stave"
-    teaches "make-lindarth-picking-knife"
-    teaches "make-lindarth-pruning-hook"
-    teaches "make-brass-head-pole-spear"
-    teaches "make-re-tinning-hammer"
-    teaches "make-winter-cut-hand-axe"
-    teaches "make-ashgreen-beater"
-}
-
-pages "Waxed Hemp and Slat" {
-    teaches "wax-cape-dressing"
-    teaches "make-waxed-hemp-bracers"
-    teaches "make-hemp-gaiters-on-wooden-soles"
 }
 

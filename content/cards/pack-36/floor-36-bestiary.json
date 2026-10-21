@@ -232,7 +232,7 @@
       "breakable": [
         {
           "part": "left-wing",
-          "drop": null,
+          "drop": "tunnel-bat-s-wing-hook",
           "disables": []
         }
       ],
@@ -401,7 +401,7 @@
       "breakable": [
         {
           "part": "spinnerets",
-          "drop": null,
+          "drop": "sheet-spider-s-spinneret",
           "disables": []
         }
       ],
@@ -764,7 +764,7 @@
       "breakable": [
         {
           "part": "head",
-          "drop": null,
+          "drop": "heat-viper-s-pit-scale",
           "disables": []
         }
       ],
@@ -853,7 +853,7 @@
       "breakable": [
         {
           "part": "tail",
-          "drop": null,
+          "drop": "thicket-coil-s-tail-ring",
           "disables": []
         }
       ],

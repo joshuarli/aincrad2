@@ -165,7 +165,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "burners-vent-hook" slot="main-hand" integrity=358 encumbrance=4 tags="able-to-parry" mirrors-item="Burner's Vent Hook" {
+    equipment "burners-vent-hook" slot="main-hand" integrity=358 encumbrance=4 mirrors-item="Burner's Vent Hook" {
         weapon family="billhook" power=30 channel="slash" penetration=100 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=3
     }
@@ -175,7 +175,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "birch-stave-bow" slot="main-hand" integrity=340 encumbrance=3 tags="able-to-parry" mirrors-item="Birch Stave Bow" {
+    equipment "birch-stave-bow" slot="main-hand" integrity=340 encumbrance=3 mirrors-item="Birch Stave Bow" {
         weapon family="bow" power=33 channel="pierce" penetration=140 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }
@@ -194,7 +194,7 @@ battle {
         weapon family="mace" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=4
     }
 
-    equipment "old-bull-bow" slot="main-hand" integrity=372 encumbrance=3 tags="able-to-parry" mirrors-item="Old Bull Bow" {
+    equipment "old-bull-bow" slot="main-hand" integrity=372 encumbrance=3 mirrors-item="Old Bull Bow" {
         weapon family="bow" power=35 channel="pierce" penetration=220 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=6
     }

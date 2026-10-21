@@ -131,17 +131,17 @@ battle {
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "rattan-parang" slot="main-hand" integrity=348 encumbrance=5 tags="able-to-parry" mirrors-item="Rattan Parang" {
+    equipment "rattan-parang" slot="main-hand" integrity=348 encumbrance=5 mirrors-item="Rattan Parang" {
         weapon family="billhook" power=30 channel="slash" penetration=130 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "pit-splitting-maul" slot="main-hand" integrity=376 encumbrance=11 tags="able-to-parry" mirrors-item="Pit Splitting Maul" {
+    equipment "pit-splitting-maul" slot="main-hand" integrity=376 encumbrance=11 mirrors-item="Pit Splitting Maul" {
         weapon family="maul" power=33 channel="blunt" penetration=90 reach=0 hands=2 block=4
         modifier stat="accuracy" kind="flat" amount=-2
     }
 
-    equipment "snake-loop-pole" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Snake-Loop Pole" {
+    equipment "snake-loop-pole" slot="main-hand" integrity=372 encumbrance=8 mirrors-item="Snake-Loop Pole" {
         weapon family="loop-pole" power=34 channel="blunt" penetration=180 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=4
     }
