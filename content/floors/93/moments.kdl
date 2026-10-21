@@ -1,1 +1,13 @@
 pack "world"
+
+moment "The rustless lantern hook" {
+    title "The rustless lantern hook"
+    describe "A squared black-oak post stands a pace from the hinge side of the Park Gate. An iron lantern hook is set at raised-hand height; it is dark and smooth, with no rust."
+    location "The Park Pale"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 440
+}
