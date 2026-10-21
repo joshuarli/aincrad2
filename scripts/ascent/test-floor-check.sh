@@ -8,6 +8,10 @@ fixture=$test_root/repo
 output=$test_root/output
 wrapper=$test_root/bin
 bin=${A2_BIN:-$root/.work/bin}
+case $bin in
+  /*) ;;
+  *) bin=$root/$bin ;;
+esac
 real_cardinal=$bin/a2-cardinal
 real_cards=$bin/a2-cards
 mkdir -p "$test_root" || exit 2
