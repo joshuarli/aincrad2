@@ -1,0 +1,117 @@
+pack "world"
+
+item "Steam Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 42000
+    sell-price 42000
+}
+
+fish "Steam Carp" {
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+
+item "Steam Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 36000
+    sell-price 36000
+}
+
+fish "Steam Loach" {
+}
+
+item "Bank Trout" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 38000
+    sell-price 38000
+}
+
+fish "Bank Trout" {
+}
+
+item "Bank Dace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 32000
+    sell-price 32000
+}
+
+fish "Bank Dace" {
+}
+
+item "Lodge Char" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 42000
+    sell-price 42000
+}
+
+fish "Lodge Char" {
+}
+
+item "Lodge Grayling" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 38000
+    sell-price 38000
+}
+
+fish "Lodge Grayling" {
+}
+
+item "The Vein Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2668000
+    sell-price 2668000
+}
+
+fish "The Vein Carp" {
+    named #true
+    strength 900
+    lore "The Lodge says the carp came down the Fall with the sorts and has never fed from the water. Its forearm-long scales bear veins like a leaf; nobody has landed it."
+}
+
+item "The Dusk Char" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2668000
+    sell-price 2668000
+}
+
+fish "The Dusk Char" {
+    named #true
+    strength 900
+    lore "The Lodge says the white char rises only in the blue of dusk, when the snow behind the deer is blue. Nobody has landed it."
+}
+
+water "The Steam Pool" {
+    location "The Park Pale"
+    describe "The Brook's warm pool lies beside the Steam Cress beds. Fishers work from its stone lip with a line and scoop-net for the golden carp and the small loaches on the gravel."
+    stock-per-day 70
+    named-fish "The Vein Carp"
+    catch "Steam Carp" weight=500 min-proficiency=0
+    catch "Steam Loach" weight=499 min-proficiency=0
+    catch "The Vein Carp" weight=1 min-proficiency=950
+}
+
+water "The Warm Reach" {
+    location "The Middle"
+    describe "Across the lawns the Brook runs a stride wide and knee deep between green banks. The cress beds feed trout and dace, taken with a hand-net and thorn hook."
+    stock-per-day 70
+    catch "Bank Trout" weight=500 min-proficiency=0
+    catch "Bank Dace" weight=500 min-proficiency=0
+}
+
+water "The Lodge Pool" {
+    location "Park Lodge"
+    describe "The Brook's cold end holds a skin of ice at the edge. Fishers work through it for char and grayling; the Brook Otter takes the same fish."
+    stock-per-day 70
+    named-fish "The Dusk Char"
+    catch "Lodge Char" weight=500 min-proficiency=0
+    catch "Lodge Grayling" weight=499 min-proficiency=0
+    catch "The Dusk Char" weight=1 min-proficiency=950 from-hour=18 to-hour=20
+}

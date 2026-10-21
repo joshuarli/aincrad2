@@ -9,12 +9,12 @@
     "./protocol": "./src/raw/generated.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsrs --noEmit",
     "test": "bun test",
     "protocol:check": "../../tools/protocol-export/run.sh --check"
   },
   "devDependencies": {
-    "typescript": "7.0.2",
-    "@types/bun": "1.4.3"
+    "@types/bun": "1.4.3",
+    "tsrs": "0.18.0-ts7.1.0-dev.20260929"
   }
 }

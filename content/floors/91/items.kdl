@@ -1,0 +1,105 @@
+pack "world"
+
+world {
+    item "Rope" {
+        rarity "common"
+        kind "tool"
+        buy-price 4500
+        sell-price 1125
+    }
+
+    item "Sluice Crocodile Gap-Scute" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 294000
+    }
+    item "Plough Team Yoke Pin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 301000
+    }
+    item "Bell Hound Collar Buckle" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 308000
+    }
+    item "Hurdle Kobold Hurdle Withy" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 315000
+    }
+
+    item "Sluice Crocodile's Gap-Scute" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Plough Team's Yoke Pin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Bell Hound's Collar Buckle" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Hurdle Kobold's Hurdle Withy" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Goad Drover's Goad Shoe" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "Granary Keeper's Cord" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "The Pen Boar's Capped Tusk" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+    item "The Head Drover's Keys" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Oatcake with Apple Cheese" {
+        rarity "common"
+        kind "food"
+        buy-price 67000
+        sell-price 16750
+    }
+    dish "Oatcake with Apple Cheese" {
+        savour "grain"
+        price 67000
+    }
+    item "Cider" {
+        rarity "common"
+        kind "drink"
+        buy-price 9400
+        sell-price 2350
+    }
+    drink "Cider" {
+        kind "wine"
+        strength 180
+    }
+}

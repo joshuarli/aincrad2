@@ -1,0 +1,107 @@
+pack "world"
+
+item "Eye Pupfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+fish "Eye Pupfish" {
+}
+
+item "Eye Topminnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+fish "Eye Topminnow" {
+}
+
+item "Seep Catfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+fish "Seep Catfish" {
+}
+
+item "Seep Gudgeon" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+fish "Seep Gudgeon" {
+}
+
+item "Fringe Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+fish "Fringe Tench" {
+}
+
+item "Fringe Dace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 0
+    sell-price 0
+}
+
+fish "Fringe Dace" {
+}
+
+fish "The Mirror Fish" {
+    named #true
+    strength 950
+    lore "Said to be seen only at noon in the Rain-Lake, swimming in the sky's reflection and not in the water; no one has landed it."
+}
+
+fish "The Blue Eye" {
+    named #true
+    strength 950
+    lore "Said to live in the Eye whose bottom no pole has found, a blue shadow crossing the brine without breaking its surface; no one has landed it."
+}
+
+water "The Eyes" {
+    location "The Fields"
+    describe "Round blue holes in the south pan, each ringed with the Soft where crust has gone rotten over the brine. A fisher lies on felt at the edge and lowers a bone hook on llama gut; the pupfish and topminnow take the fly larvae among the Pan Bloom, and a line in the deep hole has never found its bottom."
+    stock-per-day 65
+    named-fish "The Blue Eye"
+    catch "Eye Pupfish" weight=520 min-proficiency=0
+    catch "Eye Topminnow" weight=479 min-proficiency=350
+    catch "The Blue Eye" weight=1 min-proficiency=950 from-hour=11 to-hour=13 weather="clear" bait="Cut Midge Bait"
+}
+
+water "The Isle Seeps" {
+    location "The Isle"
+    describe "Cold fresh water emerges from holes in the rock at the foot of the cushion slope. Camp children fish between the stones with bone hooks and flies, for catfish lying under them and gudgeons turning the grit."
+    stock-per-day 40
+    catch "Seep Catfish" weight=550 min-proficiency=0
+    catch "Seep Gudgeon" weight=450 min-proficiency=300
+}
+
+water "The Fringe Pools" {
+    location "The Isle"
+    describe "Black still pools in the salt-grass peat, rimmed by frozen tussock and sweet enough to drink. A net woven from vicuña thread takes the tench and dace by the handful."
+    stock-per-day 50
+    catch "Fringe Tench" weight=520 min-proficiency=0
+    catch "Fringe Dace" weight=480 min-proficiency=350
+}
+
+water "The Rain-Lake" {
+    location "The Fields"
+    describe "For a few wet weeks the western pan stands under a shallow lake, white with the cloud and roof reflected together. The water drains at the Corner through the Drain, while the Mirror Fish is said to cross its surface at noon."
+    stock-per-day 35
+    named-fish "The Mirror Fish"
+    catch "The Mirror Fish" weight=1 min-proficiency=950 from-hour=11 to-hour=13 weather="rain" bait="Tarn Shrimp Bait"
+}

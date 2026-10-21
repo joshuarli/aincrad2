@@ -1,0 +1,20 @@
+pack "world"
+
+world {
+    material "Sluice Crocodile Gap-Scute" {
+        stock "bone"
+        worth 470
+    }
+    material "Plough Team Yoke Pin" {
+        stock "metal"
+        worth 480
+    }
+    material "Bell Hound Collar Buckle" {
+        stock "leather"
+        worth 490
+    }
+    material "Hurdle Kobold Hurdle Withy" {
+        stock "wood"
+        worth 500
+    }
+}

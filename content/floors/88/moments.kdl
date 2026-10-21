@@ -1,0 +1,353 @@
+pack "world"
+
+moment "Blue Lines Across the Pan" {
+    title "Blue Lines Across the Pan"
+    describe "Morning light enters low over the Salt Lip, and every ridge lays a long blue line across the white crust. The lines meet at the Isle and move apart as the sun climbs."
+    location "The Fields"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Threes in the Salt" {
+    title "Threes in the Salt"
+    describe "Three dark facets interrupt the clean white of the bank: a pebble cut on every side by wind from the valley above. A child carries it to the Gauge-keeper, who adds it to the basket kept for new doorways."
+    location "The Fields"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 18
+    days 0 65535
+    notice 450
+    keepsake "Three at the Door"
+}
+
+item "Three at the Door" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The Market Opens" {
+    title "The Market Opens"
+    describe "The last walker returns with a bone mallet and lays it on the ledge of the Gauge. Only then do the sellers uncover their sixths, felt and lamp oil."
+    location "Lipside"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 8
+    days 0 65535
+    notice 400
+}
+
+moment "A Plate in the Gauge" {
+    title "A Plate in the Gauge"
+    describe "A disputed sixth lies flat inside the llama-shin frame, its cracked edge brushing the gut lashings. The keeper names a price by the sixth, and neither seller nor buyer asks for a second measure."
+    location "Lipside"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 0 65535
+    notice 400
+}
+
+moment "The Salt Wall in Morning Shade" {
+    title "The Salt Wall in Morning Shade"
+    describe "The Wall's plates stand on edge above the Market, their narrow shadows drawn across the bank. A porter counts the spaces between them by the length of a household's share."
+    location "Lipside"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 10
+    days 0 65535
+    notice 400
+}
+
+moment "The Staff Before the Cut" {
+    title "The Staff Before the Cut"
+    describe "Cutters gather at the grey staff with lamps in hand, and the collar of grown salt shines around its foot. Behind them the lanes stretch out in white stakes toward the Fields."
+    location "The Fields"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 4 7
+    days 0 65535
+    notice 450
+}
+
+moment "The First Plate Rings" {
+    title "The First Plate Rings"
+    describe "At the first light a bar finds a seam and the loose crust answers with a clear ring. The sound carries over the quiet Fields, and the line of cutters starts after it."
+    location "The Fields"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 5 8
+    days 0 0
+    notice 500
+    keepsake "Salt-Lifting Sixth"
+}
+
+item "Salt-Lifting Sixth" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Six Pieces to a Plate" {
+    title "Six Pieces to a Plate"
+    describe "A bar-man lays the plate on the crust and splits its middle with three measured strokes. Sixths are set two to a side on a llama, and the next cutter has room at the seam."
+    location "The Fields"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 11
+    days 0 65535
+    notice 500
+}
+
+moment "Noon Without Shadows" {
+    title "Noon Without Shadows"
+    describe "The sun reaches the roof's middle and the ridges lose their shadows. The cutters stand on the open Fields beside their loads, each person marked on the crust by only the dark patch under a foot."
+    location "The Fields"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "A Llama Ring at Rest" {
+    title "A Llama Ring at Rest"
+    describe "The carriers stop in rings among the open Fields, their loads still tied along both sides. A keeper passes flatbread from the saddle bags, and the animals lower their heads to the crust's edge."
+    location "The Fields"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 11 13
+    days 0 65535
+    notice 400
+}
+
+moment "A Stake Lifts in Frost" {
+    title "A Stake Lifts in Frost"
+    describe "Rime stands on the windward side of a lane stake, and the cold has raised its foot from the crust. A walker sets it firm again with a bone mallet before the Market opens."
+    location "The Fields"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 8
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "The Heave Whines" {
+    title "The Heave Whines"
+    describe "Wind crosses a row of ridges edge-on and draws a thin note from each one. The pitches collect into a single line of sound that grows louder without changing its place."
+    location "The Fields"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 0 65535
+    notice 450
+    weather "wind"
+}
+
+moment "The Crystal Room" {
+    title "The Crystal Room"
+    describe "Behind the crack beneath a Heave ridge, clear crystals climb from the floor to the plate roof. Their points catch a lantern from every side, and none of the walkers speaks while inside."
+    location "The Fields"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 14 21
+    days 0 65535
+    notice 500
+    keepsake "Crystal Splinter"
+}
+
+item "Crystal Splinter" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A Thread of Clear Rime" {
+    title "A Thread of Clear Rime"
+    describe "The one glass-clear crack in the Rime Gallery yields a narrow line of ice. It bends without clouding before the cold closes the seam again."
+    location "The Rime Gallery"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 4 7
+    days 0 65535
+    notice 500
+    keepsake "Rime Thread"
+}
+
+item "Rime Thread" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The Cat's Missing Shadow" {
+    title "The Cat's Missing Shadow"
+    describe "At noon the Salt Cat's shape is lost among the white ridges. One patch of the crust beside the Isle has no shadow at all, though the line of hair-fine seams stops there."
+    location "The Fields"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 11 13
+    days 0 65535
+    notice 500
+    weather "clear"
+}
+
+moment "The Ring around the Herd" {
+    title "The Ring around the Herd"
+    describe "A stud whistles and trots a wide circle along the Fringe, keeping the line of walkers between him and the vicuñas. The herd breaks across the grass before the ring closes."
+    location "The Isle"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 0 65535
+    notice 450
+}
+
+moment "Thread of the Fine Fleece" {
+    title "Thread of the Fine Fleece"
+    describe "A spinner draws vicuña fleece through her fingers and turns it to thread on a bone spindle. The line is so fine that it nearly vanishes against the pale rock behind her."
+    location "The Isle"
+    occasion "evening"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 0 65535
+    notice 400
+}
+
+moment "The Old Stud Apart" {
+    title "The Old Stud Apart"
+    describe "The oldest stud stands beyond the herd at the fringe of the grass, looking toward the open crust. The Camp's line passes without closing on him, and he does not turn to follow it."
+    location "The Isle"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 7 16
+    days 0 65535
+    notice 450
+}
+
+moment "A Cushion Holds Rime" {
+    title "A Cushion Holds Rime"
+    describe "The living cushion on the Isle's sheltered slope holds tiny beads of rime across its green surface. The oldest mat has a grey centre and a narrow ring of new growth around it."
+    location "The Isle"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 9
+    days 0 65535
+    notice 450
+}
+
+moment "The First Fresh Water" {
+    title "The First Fresh Water"
+    describe "A child cups water from the black Fringe Pool and carries it toward the Camp without spilling a drop. Behind the child the frozen tussock rings the pool in a dark green collar."
+    location "The Isle"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 10
+    days 0 65535
+    notice 400
+}
+
+moment "Cloud Held in the Rain-Lake" {
+    title "Cloud Held in the Rain-Lake"
+    describe "The western pan lies under shallow water, and the cloud at the rim stands whole in its surface. A walker sees the white roof below as clearly as the one above and keeps to the stakes."
+    location "The Fields"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 14 65535
+    notice 500
+    weather "rain"
+}
+
+moment "Ice Lifted Before Dawn" {
+    title "Ice Lifted Before Dawn"
+    describe "Skimmers raise the first thin sheet from an Ice Pan while the bank is still dark. They melt it in the Thaw Room, then pour it into the second pans to freeze again."
+    location "Lipside"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 3 6
+    days 0 65535
+    notice 450
+}
+
+moment "Light at the Cord" {
+    title "Light at the Cord"
+    describe "A walker reaches the hide line at the edge of the Salt Lip and faces the white horizon through felt. Beyond the stakes, cloud and crust meet without a boundary."
+    location "The Fields"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 0 65535
+    notice 500
+}
+
+moment "The Lip Condor Opens Its Wings" {
+    title "The Lip Condor Opens Its Wings"
+    describe "A taut hide-sound comes from the ledge above the Open Stair. The wings open under the roof before their shadow crosses the steps."
+    location "The Isle"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 17
+    days 0 65535
+    notice 500
+}
+
+moment "Pebbles on the Open Stair" {
+    title "Pebbles on the Open Stair"
+    describe "One three-faced pebble lies in the lee of each riser. The wind has placed them in a line up the open flight, all turned to the same narrow side."
+    location "The Isle"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 14 17
+    days 0 65535
+    notice 450
+    keepsake "Three at the Door"
+}
+
+moment "Water at the Drain" {
+    title "Water at the Drain"
+    describe "The Rain-Lake narrows into the Corner, and a brown thread of water circles the open mouth in the crust. The last of it vanishes through the Drain without a splash."
+    location "The Fields"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 15 19
+    days 14 65535
+    notice 450
+    weather "rain"
+}

@@ -2205,3 +2205,162 @@ Beck Minnow	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond 
 Beck Bullhead	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Rain Carp	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Cleft Burbot	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Basin Catfish	fish	87	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Basin Eel	fish	87	dangerous-unless-prepared	violent-sickness		cook-through	Raw eel blood holds a toxin that cooking breaks down.
+Doline Sculpin	fish	87	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Doline Taro	grain	87	dangerous-unless-prepared	food-poisoned		boil	Raw Doline Taro burns the mouth and must be boiled.
+Doline Trout	fish	87	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Guano Cap	mushroom	87	dangerous-unless-prepared	food-poisoned		cook-through	Raw Guano Cap can irritate the gut and must be cooked through.
+Hall Cricket Meat	fish	87	dangerous-unless-prepared	food-poisoned		cook-through	Raw arthropod flesh can hold gut germs and is cooked through.
+Plunge Fern	greens	87	dangerous-unless-prepared	food-poisoned		boil	Raw Plunge Fern fronds gripe the gut and must be boiled.
+Shelf Chub	fish	87	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Shelf Loach	fish	87	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Slope Cap	mushroom	87	poisonous-raw	poisoning		none	Slope Cap poison survives cooking, so it is never eaten.
+Spray Fig	fruit	87	safe-raw				The soft purple fig of wet rock; eaten from the cracks by the hamlet.
+The Dumb Pike	fish	87	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Salt Eel	fish	87	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Tile Salt	spice	87	safe-raw				Salt from the plates that fall on the Doorstep.
+Cold Flower	greens	88	safe-raw				Safe raw; the Camp herders chew it against a cold headache
+Dried Llama	red-meat	88	safe-raw				Safe raw; analogue: dried meat
+Eye Pupfish	fish	88	safe-raw				Safe raw; the general parasite caution only
+Eye Shrimp	fish	88	safe-raw				Safe raw; analogue: small freshwater shrimp
+Eye Topminnow	fish	88	safe-raw				Safe raw; the general parasite caution only
+Fringe Aconite	grain	88	poisonous-raw	poisoning		none	the potato's double: a finger-long tuber of the same wet peat, marked by its blue hooded flower
+Fringe Dace	fish	88	safe-raw				Safe raw; the general parasite caution only
+Fringe Quinoa	grain	88	dangerous-unless-prepared	food-poisoned		soak	the seed's bitter coat gripes unless it is washed
+Fringe Tench	fish	88	safe-raw				Safe raw; the general parasite caution only
+Frost Potato	grain	88	dangerous-unless-prepared	food-poisoned		boil	the small bitter tuber of the frozen peat, left out through the frost and boiled
+Isle Cushion Resin	spice	88	safe-raw				Safe raw; medicinal resin used on a cut
+Isle Lichen	greens	88	safe-raw				Safe raw; analogue: rock lichen
+Isle Viscacha Meat	game	88	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild rodents carry gut parasites that cause violent-sickness, and the meat must be cooked through.
+Lake Flamingo Meat	game	88	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild birds carry salmonella and campylobacter in the gut, and the meat must be cooked through.
+Llama Fat	spice	88	safe-raw				Safe raw; rendered fat used in cooking
+Pan Bloom	greens	88	safe-raw				Safe raw; small edible flowering green
+Seep Catfish	fish	88	safe-raw				Safe raw; the general parasite caution only
+Seep Gudgeon	fish	88	safe-raw				Safe raw; the general parasite caution only
+The Blue Eye	fish	88	safe-raw				Safe raw; the general parasite caution only
+The Mirror Fish	fish	88	safe-raw				Safe raw; the general parasite caution only
+Wall Plum	fruit	92	safe-raw				the fruit of the walls and the orchard
+Windfall Plum	fruit	92	safe-raw				the fruit of the walls and the orchard
+Wall Morello	fruit	92	safe-raw				the fruit of the walls and the orchard
+Espalier Pear	fruit	92	safe-raw				the fruit of the walls and the orchard
+Cordon Apple	fruit	92	safe-raw				the fruit of the walls and the orchard
+Quarter Gooseberry	fruit	92	safe-raw				the fruit of the walls and the orchard
+Quarter Leek	greens	92	safe-raw				the produce of the beds, the rhubarb stalk only
+Quarter Beet	greens	92	safe-raw				the produce of the beds, the rhubarb stalk only
+Quarter Kale	greens	92	safe-raw				the produce of the beds, the rhubarb stalk only
+Quarter Marrow	greens	92	safe-raw				the produce of the beds, the rhubarb stalk only
+Frame Cucumber	greens	92	safe-raw				the produce of the beds, the rhubarb stalk only
+Forced Rhubarb	greens	92	safe-raw				the produce of the beds, the rhubarb stalk only
+Rope Onion	greens	92	safe-raw				the plaited bulbs of the Onion Quarter
+Rope Garlic	greens	92	safe-raw				the plaited bulbs of the Onion Quarter
+Rill Mint	spice	92	safe-raw				the herbs of the rills
+Still Balm	spice	92	safe-raw				the herbs of the rills
+Pole Bean	grain	92	dangerous-unless-prepared	food-poisoned		boil	the runner bean holds a lectin that upsets the gut raw
+Spotted Bean	grain	92	poisonous-raw	poisoning		none	the mottled seed of the border plant, whose poison survives any cooking
+Head Orfe	fish	92	safe-raw				the general parasite caution only
+Head Bleak	fish	92	safe-raw				the general parasite caution only
+Tank Stickleback	fish	92	safe-raw				the general parasite caution only
+Tank Bitterling	fish	92	safe-raw				the general parasite caution only
+Ditch Ruffe	fish	92	safe-raw				the general parasite caution only
+The Pipe Sturgeon	fish	92	safe-raw				the general parasite caution only
+The Drain Pike	fish	92	safe-raw				the general parasite caution only
+Ditch Weatherfish	fish	92	dangerous-unless-prepared	food-poisoned		cook-through	a mud feeder that holds the ditch's gut germs
+Stove Peach	fruit	95	safe-raw				The peach of the heated wall, eaten off the tree.
+Stove Grape	fruit	95	safe-raw				The black hothouse grape.
+Tub Lemon	fruit	95	safe-raw				The thin-skinned lemon of the tubs.
+Stove Pineapple	fruit	95	safe-raw				The pineapple of the Pit Frames.
+Sash Cucumber	greens	95	safe-raw				The long cucumber of the frames.
+Forcing Rhubarb	greens	95	safe-raw				The pale stem forced in the dark; the leaf is not taken.
+Tank Lily Seed	grain	95	safe-raw				The round seed of the Tank Lily, parched or raw.
+Lemon Pane Honey	sweet	95	safe-raw				The honey of a pane, tasting of its flowers.
+Peach Pane Honey	sweet	95	safe-raw				The honey of a pane, tasting of its flowers.
+Mimosa Pane Honey	sweet	95	safe-raw				The honey of a pane, tasting of its flowers.
+Heliotrope Pane Honey	sweet	95	safe-raw				The honey of a pane, tasting of its flowers.
+Azalea Pane Honey	sweet	95	poisonous-raw	poisoning			The honey of the Azalea Pane, which looks as the Mimosa Pane's does.
+Tank Rudd	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
+Lily Tench	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
+Butt Minnow	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
+Butt Loach	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
+Melt Char	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
+Melt Vendace	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
+The Red Rudd	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
+The Glass Eel	fish	95	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook).
+Garth Rye	grain	96	safe-raw				the self-sown rye of the Straw Plot, ground for flat-bread
+Walk Pea	greens	96	safe-raw				the small green pod of the wild pea on the Walk Gable
+Walk Chain Pod	greens	96	poisonous-raw	violent-sickness			the long pod of the gable tree taken for the pea, whose poison no cooking removes
+Butt Bramble	fruit	96	safe-raw				the black berry of the Butts' banks
+Shed Kale	greens	96	safe-raw				the hardy leaf of the Shed's tubs
+Trough Carp	fish	96	dangerous-unless-prepared	food-poisoned		soak	warm-water carp, muddy until soaked
+Cutting Tench	fish	96	safe-raw				the general parasite caution only
+Cutting Roach	fish	96	safe-raw				the general parasite caution only
+Trough Goldfish	fish	96	safe-raw				the general parasite caution only
+Melt Eel	fish	96	safe-raw				the general parasite caution only
+Sump Blindfish	fish	96	safe-raw				the general parasite caution only
+The Sealed Pike	fish	96	safe-raw				the general parasite caution only
+The Blued Carp	fish	96	safe-raw				the general parasite caution only
+Heap Orach	greens	98	dangerous-unless-prepared	food-poisoned		boil	the mealy grey leaf of the heaps, which carries the yard unless boiled
+Heap Nightshade	greens	98	poisonous-raw	poisoning		none	the grey leaf taken for the orach on the same heap; boiling leaves the harm in
+Walk Walnut	nut	98	safe-raw				the walnut of the Ape Walk
+Walk Medlar	fruit	98	safe-raw				the brown bletted fruit of the Walk, which puckers if taken hard but harms nothing
+Moat Rudd	fish	98	safe-raw				the general parasite caution only
+Moat Tench	fish	98	safe-raw				the general parasite caution only
+Feeder Carp	fish	98	safe-raw				the general parasite caution only
+Feeder Bream	fish	98	safe-raw				the general parasite caution only
+Vault Loach	fish	98	safe-raw				the general parasite caution only
+The Ringed Carp	fish	98	safe-raw				the general parasite caution only
+The Vault Pike	fish	98	safe-raw				the general parasite caution only
+Roof Stonecrop	greens	99	safe-raw				the tart blue-green rosette of the drips
+Lead Spurge	greens	99	poisonous-raw	poisoning	1000		the blue-green milky plant taken for the stonecrop; it blisters the mouth and gut, and cooking does not take it out
+Silt Mustard	greens	99	safe-raw				the peppery rosette of the gutter silt
+Bath Tench	fish	99	dangerous-unless-prepared	food-poisoned	500	soak	the pool fish of the silt, muddy until soaked
+Pipe Perch	fish	99	dangerous-unless-prepared	food-poisoned	500	soak	deep-pool fish of the lead-lined water, tasting of metal until soaked in the Tank's water
+Pipe Bream	fish	99	dangerous-unless-prepared	food-poisoned	500	soak	deep-pool fish of the lead-lined water, tasting of metal until soaked in the Tank's water
+Spout Rudd	fish	99	safe-raw				the general parasite caution only
+Spout Gudgeon	fish	99	safe-raw				the general parasite caution only
+Bath Roach	fish	99	safe-raw				the general parasite caution only
+The Peeling Carp	fish	99	safe-raw				the general parasite caution only
+The Pipe Carp	fish	99	safe-raw				the general parasite caution only
+Bank Red	fruit	91	safe-raw				the small hard tart red apple of the Outer Bank orchard
+Headland Oats	grain	91	safe-raw				the small bearded wild oat of the headlands
+Fold Sloe	fruit	91	safe-raw				the dusty-blue blackthorn plum, astringent until the frost
+Fold Privet	fruit	91	poisonous-raw	violent-sickness		none	the black cluster berry of the privet in the Fold Hedge, taken for the sloe
+Ditch Eel	fish	91	dangerous-unless-prepared	violent-sickness	400	cook-through	raw eel blood holds a toxin that cooking breaks down
+Willow Rudd	fish	91	safe-raw				the general parasite caution only
+Willow Tench	fish	91	safe-raw				the general parasite caution only
+Drain Gudgeon	fish	91	safe-raw				the general parasite caution only
+Drain Loach	fish	91	safe-raw				the general parasite caution only
+Ditch Roach	fish	91	safe-raw				the general parasite caution only
+The Sluice Pike	fish	91	safe-raw				the general parasite caution only
+The Drain Trout	fish	91	safe-raw				the general parasite caution only
+Steam Cress	greens	93	safe-raw				the peppery cress of the warm brook; no sheep graze above it
+Brook Crowfoot	greens	93	poisonous-raw	poisoning		none	the glossy cut-leaved water plant taken for the cress; blisters mouth and gut, and cooking does not take it out
+Bank Mallow	greens	93	safe-raw				the soft round-leaved mallow of the Bank
+Bank Hip	fruit	93	dangerous-unless-prepared	food-poisoned		boil	the red hip, whose hairy seeds gripe the gut unless boiled and strained
+Belt Juniper Berry	spice	93	safe-raw				the blue juniper berry of the belts
+Belt Milkcap	mushroom	93	dangerous-unless-prepared	food-poisoned		cook-through	the orange milkcap of the pine mould, griping raw
+Pine Hotcap	mushroom	93	poisonous-raw	violent-sickness		none	the acrid hotcap taken for the milkcap; cooking leaves the harm in
+Steam Carp	fish	93	dangerous-unless-prepared	food-poisoned		soak	warm-pool fish, muddy until soaked
+Steam Loach	fish	93	safe-raw				the general parasite caution only
+Bank Trout	fish	93	safe-raw				the general parasite caution only
+Bank Dace	fish	93	safe-raw				the general parasite caution only
+Lodge Char	fish	93	safe-raw				the general parasite caution only
+Lodge Grayling	fish	93	safe-raw				the general parasite caution only
+The Vein Carp	fish	93	safe-raw				the general parasite caution only
+The Dusk Char	fish	93	safe-raw				the general parasite caution only
+Walk Chestnut	grain	94	safe-raw				The sweet nut of the sweet chestnut, eaten raw or roasted.
+Walk Conker	grain	94	poisonous-raw	violent-sickness		none	The bitter seed of the horse chestnut taken for the chestnut; roasting leaves the harm in.
+Arch Fig	fruit	94	safe-raw				The small purple fig of the strangler fig of the hall.
+Pool Rice	grain	94	dangerous-unless-prepared	food-poisoned		boil	The wild rice of the cypress shallows, gripe-making raw.
+Bed Orach	greens	94	safe-raw				The soft arrow-leaved green of the Shed's beds.
+Bed Purslane	greens	94	safe-raw				The fat-leaved succulent of the Shed's beds.
+Stump Oyster	mushroom	94	dangerous-unless-prepared	food-poisoned		boil	The grey shelf on the cut stumps, gut-irritating raw.
+Stump Flame	mushroom	94	poisonous-raw	violent-sickness		none	The orange shelf taken for the oyster; cooking leaves the harm in.
+Pool Bowfin	fish	94	dangerous-unless-prepared	food-poisoned		soak	Cypress-pool fish, muddy until soaked.
+Head Bream	fish	94	safe-raw				The general parasite caution only.
+Head Roach	fish	94	safe-raw				The general parasite caution only.
+Brook Gudgeon	fish	94	safe-raw				The general parasite caution only.
+Brook Stickleback	fish	94	safe-raw				The general parasite caution only.
+Pool Sunfish	fish	94	safe-raw				The general parasite caution only.
+The Overflow Sturgeon	fish	94	safe-raw				The general parasite caution only.
+The Knee Gar	fish	94	safe-raw				The general parasite caution only.

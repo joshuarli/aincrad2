@@ -1,0 +1,70 @@
+pack "world"
+
+moment "The calls go round" {
+    title "The calls go round"
+    describe "A rasp rises from the Long Cages, followed by the ape's whoop, the Basking Court's low drum and a long moan from the Gallery. The first rasp begins again just as the last voice dies, and the calls keep their circuit while the party crosses the Outer Way."
+    location "Outer Way"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 420
+}
+
+moment "The light on the moats" {
+    title "The light on the moats"
+    describe "Low light crosses the thatch and catches on the lead sheets overhead. Ripples in the moats throw a moving net of silver across the roof's underside, while the Key Yard stays dim beneath the Pipe Pier's shadow."
+    location "Key Yard"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 9
+    days 0 65535
+    notice 420
+    weather "clear"
+}
+
+moment "The feather on the setts" {
+    title "The feather on the setts"
+    describe "A blue-green feather with an eye in it comes down from the roof and skims over the straw on the Outer Way. It turns once in the air, lands beside a bridge-head post and begins to drift toward the moat."
+    location "Outer Way"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 18
+    days 0 65535
+    notice 420
+    keepsake "Blue-green feather"
+}
+
+item "Blue-green feather" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Walnuts in the ape walk" {
+    title "Walnuts in the ape walk"
+    describe "A walnut drops from the six old trees and strikes the climbing frame's rope. It bounces off the net of poles into the grass, where the ape takes it without looking away from the ring of keys on his coat."
+    location "Key Yard"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 17
+    days 0 65535
+    notice 400
+}
+
+moment "The clean tread" {
+    title "The clean tread"
+    describe "Grain dust and rat runs cover the Bin Floor, then stop at the stair. A hand-wide strip runs up its middle, dark with tallow and clean of every print. Above it, a husk turns once in the draught from the Winch Loft."
+    location "Bin Floor"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 420
+}

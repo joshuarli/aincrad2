@@ -61,7 +61,7 @@ battle {
         }
     }
 
-    // Its held bite leaves a fighter bleeding and the return bite follows almost at once, with only a short pause between them, so a party that gets the wounded out of its reach after the first has taken only one bite.
+    // Its held bite leaves a fighter bleeding and the return bite follows almost at once, with only a short pause between them.
     species "leat-mink" body="tailed-quadruped" doctrine="harry" bulk=90 tags="beast tailed-quadruped skirmisher" mirrors-monster="Leat Mink" {
         attribute "might" 9
         attribute "agility" 18
@@ -79,8 +79,8 @@ battle {
 text {
     term "cue" "leat-mink-head-low-along-the-bank-edge" "the head held low along the edge of the bank"
     term "cue" "leat-mink-haunches-gathered-under" "the haunches gathered under the body"
-    term "ability" "leat-mink-held-bite" "held bite"
-    term "ability" "leat-mink-return-bite" "return bite"
+    term "ability" "leat-mink-held-bite" "throat hold"
+    term "ability" "leat-mink-return-bite" "return nip"
     term "equipment" "leat-mink-teeth" "teeth"
     term "species" "leat-mink" "leat mink" plural="leat minks"
 }

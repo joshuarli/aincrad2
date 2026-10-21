@@ -1,0 +1,54 @@
+pack "world"
+
+plot "The Straw Plot" {
+    location "The Rack Walk"
+    rent 4
+    area 4
+    soil "stony"
+}
+
+plot "The Shed Tubs" {
+    location "Burnishing Shed"
+    rent 3
+    area 2
+    soil "loam"
+}
+
+item "Garth Rye Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 300
+    sell-price 75
+}
+
+crop "Garth Rye" {
+    seed "Garth Rye Seed"
+    days 100
+    yield 5
+    season "spring" yield=850
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 3
+    blight 4
+}
+
+item "Shed Kale Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 500
+    sell-price 125
+}
+
+crop "Shed Kale" {
+    seed "Shed Kale Sets"
+    days 80
+    yield 4
+    season "spring" yield=900
+    season "summer" yield=700
+    season "autumn" yield=1000
+    season "winter" yield=800
+    hardy #true
+    thirst 2
+    blight 3
+}

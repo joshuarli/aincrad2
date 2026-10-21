@@ -378,9 +378,7 @@ pub fn import_with(parts: &[PackPart], frontier: &[crate::frontier::Part], rewri
 /// boss, creatures and levels are to be written all the same.
 ///
 /// The cards are read against the tree without what an earlier arsenal import wrote
-/// into it: that is the pack's own, to be written again. A frontier pack names the
-/// life of the floors it rewrites (their books, their plain recipes), so with one the
-/// tree is read with every floor it holds built.
+/// into it: that is the pack's own, to be written again.
 pub fn into(tree: &std::path::Path, parts: &[PackPart], frontier: &[crate::frontier::Part], deepen: &[u8], dry_run: bool) -> crate::Result<(Imported, Vec<String>)> {
     let saying = crate::frontier::saying_resistance(frontier);
     if !saying.is_empty() { return Err(format!("{}:\n{}", crate::frontier::NO_RESISTANCE, saying.join("\n")).into()); }
@@ -388,10 +386,11 @@ pub fn into(tree: &std::path::Path, parts: &[PackPart], frontier: &[crate::front
         let (inventory, engine) = authored(tree, owns)?;
         import(parts, &inventory, &engine)
     } else {
-        let reading = Reading::whole(tree)?;
-        let (inventory, engine) = authored(reading.path(), owns)?;
+        let reading = Reading::of(tree, &manifest_floors(tree)?)?;
+        let (mut inventory, engine) = authored(reading.path(), owns)?;
+        add_unbuilt_names(tree, owns, &mut inventory)?;
         let world = a2_cardinal::compile(reading.path())?;
-        let rewrites = crate::import_frontier::Rewrites { floors: crate::frontier::by_floor(frontier), deepen: deepen.iter().copied().collect(), world: Some(&world), ways: a2_cardinal::ways(reading.path())? };
+        let rewrites = crate::import_frontier::Rewrites { floors: crate::frontier::by_floor(frontier), deepen: deepen.iter().copied().collect(), world: Some(&world), ways: a2_cardinal::ways(tree)? };
         import_with(parts, frontier, &rewrites, &inventory, &engine)
     };
     let kept = if dry_run { Vec::new() } else { apply(tree, &imported, owns)? };
@@ -401,6 +400,36 @@ pub fn into(tree: &std::path::Path, parts: &[PackPart], frontier: &[crate::front
 /// Whether a file of the tree, by its path from the root, is one an arsenal pack
 /// writes: any imported file that is not a life pack's.
 pub fn owns(path: &str) -> bool { !crate::import_life::owns(path) }
+
+fn manifest_floors(tree: &std::path::Path) -> crate::Result<BTreeSet<u8>> {
+    let manifest = match std::fs::read_to_string(tree.join("pack.kdl")) {
+        Ok(manifest) => manifest,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(BTreeSet::new()),
+        Err(error) => return Err(error.into()),
+    };
+    Ok(manifest.lines().filter(|line| says(line) == Some("floors")).flat_map(str::split_whitespace).filter_map(|word| word.parse().ok()).collect())
+}
+
+fn add_unbuilt_names(tree: &std::path::Path, owns: fn(&str) -> bool, inventory: &mut Inventory) -> crate::Result<()> {
+    let reading = if tree.join("pack.kdl").is_file() { Some(Reading::copy(tree, &floors_held(tree)?)?) } else { None };
+    let source = reading.as_ref().map_or(tree, Reading::path);
+    for declaration in a2_cardinal::declarations(source)? {
+        if declaration.facet != "world" || owns(&declaration.path) && marked(&tree.join(&declaration.path)) { continue; }
+        let kind = match declaration.category.as_str() {
+            "location" => Kind::Zone,
+            "monster" => Kind::Monster,
+            "boss" => Kind::Boss,
+            "item" => Kind::Item,
+            "vendor" => Kind::Vendor,
+            "quest" => Kind::Quest,
+            _ => continue,
+        };
+        let id = crate::cards::slug(&declaration.name);
+        let entries = inventory.entries.entry(kind).or_default();
+        if !entries.iter().any(|(known, _)| known == &id) { entries.push((id, declaration.name)); }
+    }
+    Ok(())
+}
 
 /// Whether a file still carries the import's mark: it was written by an import and
 /// nobody has taken it over since.
@@ -477,25 +506,29 @@ pub struct Reading {
 impl Reading {
     /// The tree with those of `floors` built that it holds a directory for and does not build.
     pub fn of(tree: &std::path::Path, floors: &BTreeSet<u8>) -> crate::Result<Reading> {
-        static COPIES: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
         let as_it_is = || Reading { path: tree.to_owned(), scratch: None };
         // A directory with no manifest is one pack's files, and builds whatever it holds.
         let Ok(manifest) = std::fs::read_to_string(tree.join("pack.kdl")) else { return Ok(as_it_is()); };
         let built: BTreeSet<u8> = manifest.lines().filter(|line| says(line) == Some("floors")).flat_map(str::split_whitespace).filter_map(|word| word.parse().ok()).collect();
-        let more: Vec<u8> = floors.iter().copied().filter(|floor| !built.contains(floor) && tree.join(format!("floors/{floor}")).is_dir()).collect();
+        let more: BTreeSet<u8> = floors.iter().copied().filter(|floor| !built.contains(floor) && tree.join(format!("floors/{floor}")).is_dir()).collect();
         if more.is_empty() { return Ok(as_it_is()); }
-        let scratch = std::env::temp_dir().join(format!("a2-reading-{}-{}", std::process::id(), COPIES.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
-        // Made before anything is copied, so that a copy that fails half way is still removed.
-        let reading = Reading { path: scratch.join("content"), scratch: Some(scratch) };
-        copy_sources(tree, &reading.path)?;
-        let listed = built.iter().chain(&more).map(u8::to_string).collect::<Vec<_>>().join(" ");
-        let rewritten: String = manifest.lines().map(|line| if says(line) == Some("floors") { format!("floors {listed}\n") } else { format!("{line}\n") }).collect();
-        std::fs::write(reading.path.join("pack.kdl"), rewritten)?;
-        Ok(reading)
+        Ok(Reading::copy(tree, &built.union(&more).copied().collect())?)
     }
 
     /// The tree with every floor built that it holds a directory for.
     pub fn whole(tree: &std::path::Path) -> crate::Result<Reading> { Reading::of(tree, &floors_held(tree)?) }
+
+    fn copy(tree: &std::path::Path, floors: &BTreeSet<u8>) -> crate::Result<Reading> {
+        static COPIES: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let manifest = std::fs::read_to_string(tree.join("pack.kdl"))?;
+        let scratch = std::env::temp_dir().join(format!("a2-reading-{}-{}", std::process::id(), COPIES.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+        let reading = Reading { path: scratch.join("content"), scratch: Some(scratch) };
+        copy_sources(tree, &reading.path)?;
+        let listed = floors.iter().map(u8::to_string).collect::<Vec<_>>().join(" ");
+        let rewritten: String = manifest.lines().map(|line| if says(line) == Some("floors") { format!("floors {listed}\n") } else { format!("{line}\n") }).collect();
+        std::fs::write(reading.path.join("pack.kdl"), rewritten)?;
+        Ok(reading)
+    }
 
     pub fn path(&self) -> &std::path::Path { &self.path }
 
@@ -681,6 +714,34 @@ pub(crate) mod tests {
         files.push(("shared.json".to_owned(), std::fs::read_to_string(root().join("docs/content/prompt-example/shared.json")).unwrap()));
         let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::parse(&files).unwrap() else { panic!("the shipped packs are an arsenal pack") };
         (dir, parts, frontier)
+    }
+
+    #[test]
+    fn frontier_import_builds_hand_references_to_generated_country_zones() {
+        let (dir, parts, frontier) = alone("frontier-country-zone");
+        let dungeon = dir.join("floors/11/dungeon.kdl");
+        let edge = |from: &str| format!("pack \"world\"\n\nedge \"hand-country-road\" {{\n    from {from:?}\n    to \"Quillmere\"\n    minutes 60\n    hidden #false\n    encounter-rate 0\n}}\n");
+        std::fs::write(&dungeon, edge("Tallow Heath")).unwrap();
+        let (mut inventory, _) = authored(&dir, owns).unwrap();
+        add_unbuilt_names(&dir, owns, &mut inventory).unwrap();
+        assert!(inventory.entries.get(&Kind::Item).is_some_and(|entries| entries.iter().any(|(_, name)| name == "Elk Antler")));
+        let preview = match into(&dir, &parts, &frontier, &[], true) { Ok((imported, _)) => imported, Err(error) => panic!("dry-run reads the manifest before country zones are generated: {error}") };
+        let elk = preview.files.iter().find(|file| file.path == "floors/11/bestiary/trembling-elk.kdl").unwrap();
+        assert!(elk.text.contains("drop \"Elk Antler\""), "{}", elk.text);
+        into(&dir, &parts, &frontier, &[], false).unwrap();
+        let reading = Reading::whole(&dir).unwrap();
+        let world = a2_cardinal::compile(reading.path()).unwrap();
+        assert!(world.locations.iter().any(|location| location.name == "Tallow Heath"));
+        let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+
+        let (dir, parts, frontier) = alone("frontier-missing-country-zone");
+        let dungeon = dir.join("floors/11/dungeon.kdl");
+        std::fs::write(&dungeon, edge("Unwritten Heath")).unwrap();
+        let before = sources(&dir);
+        let error = match into(&dir, &parts, &frontier, &[], false) { Ok(_) => panic!("the whole-tree validation rejects an unresolved held-floor reference"), Err(error) => error.to_string() };
+        assert!(error.contains("unknown location Unwritten Heath"), "{error}");
+        assert_eq!(sources(&dir), before, "a failed whole-tree validation leaves the live source unchanged");
+        let _ = std::fs::remove_dir_all(dir.parent().unwrap());
     }
 
     /// A scratch tree whose upper-floor encounters and rewards are still owned by the

@@ -1,0 +1,136 @@
+{
+  "part": "floor-100-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-parting-flight",
+      "name": "The Parting Flight",
+      "floor": 100,
+      "labyrinth": "ruby-stair",
+      "order": 1,
+      "level_min": 100,
+      "level_max": 101,
+      "stair_difficulty": 800,
+      "barred_by": null,
+      "describe": "The broad first flight rises from the Stair Hall to a half-landing, where two flights turn back along the wall. One climbs on; the other ends at a door that opens on solid stone. The guards face down the true flight and up the blind one, turning only when a foot reaches the step below.",
+      "ground": [
+        "narrow",
+        "high"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-guard",
+          "count_min": 1,
+          "count_max": 4,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 1,
+      "chests": [],
+      "holds": "At the half-landing the true flight is the one the Stair Guard face down; the other guard turns toward the stone door only when a climber reaches the step below."
+    },
+    {
+      "card": "level",
+      "id": "the-wall-stairs",
+      "name": "The Wall Stairs",
+      "floor": 100,
+      "labyrinth": "ruby-stair",
+      "order": 2,
+      "level_min": 100,
+      "level_max": 101,
+      "stair_difficulty": 850,
+      "barred_by": null,
+      "describe": "Narrow flights in the thickness of the core walls turn on small landings and cross above and below one another. Five ways leave the top of the Parting Flight; one continues upward. The wind’s note grows louder along the way that opens into the room at the stair-head and fades along the blind ways.",
+      "ground": [
+        "narrow",
+        "high"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-guard",
+          "count_min": 1,
+          "count_max": 4,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 1,
+      "chests": [],
+      "holds": "Follow the flights where the low wind note grows louder at each turn; it fades in every blind way."
+    },
+    {
+      "card": "level",
+      "id": "the-lit-flight",
+      "name": "The Lit Flight",
+      "floor": 100,
+      "labyrinth": "ruby-stair",
+      "order": 3,
+      "level_min": 100,
+      "level_max": 101,
+      "stair_difficulty": 900,
+      "barred_by": null,
+      "describe": "Three flights rise side by side from the Wall Stairs, each lit through slits in the wall. Daylight falls straight down the true flight from the roofless room, and its red stone treads glow where the other two show only grey. It ends at the stair-head and the Usher’s open doors.",
+      "ground": [
+        "narrow",
+        "high"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-guard",
+          "count_min": 1,
+          "count_max": 4,
+          "weight": 100
+        }
+      ],
+      "encounters_per_hour": 1,
+      "chests": [],
+      "holds": "Take the flight lit from above: the sky reaches it directly and turns its polished treads red."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-red-hall",
+      "ground": [
+        "narrow"
+      ],
+      "note": "The pillars leave the middle aisle narrow between each pair of Hall Guard, while the clear wall aisles let a person cross the hall without entering their reach."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-terrace",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The coping has no rail and the channels cut ankle-deep across the walking line; a shove toward the lip has nothing to catch it."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 100,
+      "of": [
+        {
+          "creature": "door-guard",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "stair-guard",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "hall-guard",
+          "kinds": [
+            "statue"
+          ]
+        },
+        {
+          "creature": "the-usher",
+          "kinds": [
+            "statue"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1331 @@
+{
+  "part": "floor-94-bestiary",
+  "cards": [
+    {
+      "card": "move",
+      "id": "label-conk-pore-jet",
+      "name": "pore jet",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 1,
+      "recovery": 32,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "label-conk-pore-jet-early",
+          "looks_like": "The label-shaped cap draws tight before it vents a cone of pale dust.",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "label-conk-pore-jet-late",
+          "looks_like": "The label-shaped cap draws tight before it vents a cone of pale dust.",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spat at",
+        "clouded",
+        "dusted"
+      ],
+      "description": "The Conk sends a cone of spore into the nearest fighter. Its spores choke the breath."
+    },
+    {
+      "card": "move",
+      "id": "label-conk-rot-spit",
+      "name": "rot spatter",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 850,
+      "accuracy": 1,
+      "startup": 12,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 7,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "label-conk-rot-spit-early",
+          "looks_like": "A dark bead gathers at the end of a pore before the cap spits.",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "label-conk-rot-spit-late",
+          "looks_like": "A dark bead gathers at the end of a pore before the cap spits.",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spattered",
+        "cracked",
+        "pitted"
+      ],
+      "description": "A hard spore strikes like a splinter and leaves rot in the wound."
+    },
+    {
+      "card": "move",
+      "id": "seed-ape-hook-burr",
+      "name": "hooked burr volley",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 1,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "seed-ape-hook-burr-early",
+          "looks_like": "A fork full of hooked burrs shakes above the path.",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "seed-ape-hook-burr-late",
+          "looks_like": "A fork full of hooked burrs shakes above the path.",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw",
+        "hooked",
+        "pinned"
+      ],
+      "description": "The ape throws hooked burrs that cling to a fighter's clothes and slow the next step."
+    },
+    {
+      "card": "move",
+      "id": "seed-ape-wing-seed",
+      "name": "wing-seed throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 950,
+      "accuracy": 3,
+      "startup": 13,
+      "active": 1,
+      "recovery": 25,
+      "stamina": 7,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "seed-ape-wing-seed-early",
+          "looks_like": "A pale wing turns as it drops from the bough.",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "seed-ape-wing-seed-late",
+          "looks_like": "A pale wing turns as it drops from the bough.",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hurled",
+        "curved toward",
+        "struck"
+      ],
+      "description": "The winged seed curves through the air toward the fighter who turns away."
+    },
+    {
+      "card": "move",
+      "id": "lawn-ring-cap-breath",
+      "name": "cap breath",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 1250,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lawn-ring-cap-breath-early",
+          "looks_like": "The pale caps bow in one line around the ring.",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "lawn-ring-cap-breath-late",
+          "looks_like": "The pale caps bow in one line around the ring.",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "breathed over",
+        "clouded",
+        "choked"
+      ],
+      "description": "The caps breathe spore across the ground within the ring and choke the breath."
+    },
+    {
+      "card": "move",
+      "id": "lawn-ring-cap-burst",
+      "name": "cap burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 900,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lawn-ring-cap-burst-early",
+          "looks_like": "One pale cap swells and splits along its crown.",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "lawn-ring-cap-burst-late",
+          "looks_like": "One pale cap swells and splits along its crown.",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst",
+        "dusted",
+        "clouded"
+      ],
+      "description": "A cap bursts when struck and throws a short cloud of spore around itself."
+    },
+    {
+      "card": "move",
+      "id": "walk-spider-anchor-thread",
+      "name": "anchor-thread cast",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 1150,
+      "accuracy": 3,
+      "startup": 18,
+      "active": 1,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 170,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "walk-spider-anchor-thread-early",
+          "looks_like": "A pale thread pulls taut from the foot of a numbered stake.",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "walk-spider-anchor-thread-late",
+          "looks_like": "A pale thread pulls taut from the foot of a numbered stake.",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "caught",
+        "bound",
+        "tripped"
+      ],
+      "description": "The spider draws its anchor thread across the path and catches a fighter's legs."
+    },
+    {
+      "card": "move",
+      "id": "treetop-ape-store-volley",
+      "name": "store volley",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 1,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 210,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "treetop-ape-store-volley-early",
+          "looks_like": "The seed store tips in the fork and burrs spill over the bough.",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "treetop-ape-store-volley-late",
+          "looks_like": "The seed store tips in the fork and burrs spill over the bough.",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "volleyed",
+        "showered",
+        "pelted"
+      ],
+      "description": "The old ape throws a volley of hooked and winged seeds from its store."
+    },
+    {
+      "card": "move",
+      "id": "treetop-ape-canopy-drop",
+      "name": "top drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1250,
+      "accuracy": 1,
+      "startup": 18,
+      "active": 1,
+      "recovery": 28,
+      "stamina": 9,
+      "cooldown": 150,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "treetop-ape-canopy-drop-early",
+          "looks_like": "The Lookout Tree shakes, then a shadow drops behind the raid.",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "treetop-ape-canopy-drop-late",
+          "looks_like": "The Lookout Tree shakes, then a shadow drops behind the raid.",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "landed behind",
+        "struck"
+      ],
+      "description": "The ape crosses the touching crowns and drops behind the raid."
+    },
+    {
+      "card": "move",
+      "id": "scion-tree-stock-step",
+      "name": "stock step",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 1450,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "scion-tree-stock-step-early",
+          "looks_like": "The stock moves a pace when no fighter watches it.",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "scion-tree-stock-step-late",
+          "looks_like": "The stock moves a pace when no fighter watches it.",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stepped toward",
+        "struck",
+        "swept"
+      ],
+      "description": "The Scion Tree advances when the raid looks away and strikes the one who turned."
+    },
+    {
+      "card": "move",
+      "id": "scion-tree-thorn-vine",
+      "name": "thorned vine",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 2,
+      "startup": 19,
+      "active": 1,
+      "recovery": 32,
+      "stamina": 11,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "scion-tree-thorn-vine-early",
+          "looks_like": "A green limb splits its bark and lifts a thorned vine.",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "scion-tree-thorn-vine-late",
+          "looks_like": "A green limb splits its bark and lifts a thorned vine.",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cast across",
+        "pierced",
+        "raked"
+      ],
+      "description": "The Mist limb casts a thorned vine across the tallest fighter."
+    },
+    {
+      "card": "move",
+      "id": "scion-tree-root-coil",
+      "name": "root coil",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 1,
+      "startup": 17,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "scion-tree-root-coil-early",
+          "looks_like": "A pale limb tightens at the scar where it joins the stock.",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "scion-tree-root-coil-late",
+          "looks_like": "A pale limb tightens at the scar where it joins the stock.",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "coiled around",
+        "caught",
+        "dragged"
+      ],
+      "description": "A living graft drops a coil around one fighter's legs."
+    },
+    {
+      "card": "move",
+      "id": "scion-tree-head-flood",
+      "name": "Head flood",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 2,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "scion-tree-head-flood-early",
+          "looks_like": "The Head sinks inside its curb as the yard flags heave.",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "scion-tree-head-flood-late",
+          "looks_like": "The Head sinks inside its curb as the yard flags heave.",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flooded",
+        "rooted",
+        "dragged"
+      ],
+      "description": "The stock settles and the yard floods around its roots, taking fighters who remain in the water."
+    },
+    {
+      "card": "move",
+      "id": "walk-spider-fang-bite",
+      "name": "fang bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1050,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 1,
+      "recovery": 26,
+      "stamina": 8,
+      "cooldown": 130,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "walk-spider-fang-bite-early",
+          "looks_like": "The spider's front legs lift as it draws back from the web.",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "walk-spider-fang-bite-late",
+          "looks_like": "The spider's front legs lift as it draws back from the web.",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "pierced",
+        "struck"
+      ],
+      "description": "The spider bites a fighter caught in its changing web."
+    },
+    {
+      "card": "body-plan",
+      "id": "scion-tree",
+      "name": "Scion Tree",
+      "parts": [
+        {
+          "id": "stock",
+          "parent": null,
+          "weight": 40,
+          "integrity": 180,
+          "tags": ["vital", "torso"],
+          "vital_share": 1000,
+          "severable": false
+        },
+        {
+          "id": "collar",
+          "parent": "stock",
+          "weight": 10,
+          "integrity": 100,
+          "tags": ["torso"],
+          "vital_share": 0,
+          "severable": false
+        },
+        {
+          "id": "mist-limb",
+          "parent": "collar",
+          "weight": 6,
+          "integrity": 80,
+          "tags": ["limb"],
+          "vital_share": 0,
+          "severable": true
+        },
+        {
+          "id": "fern-limb",
+          "parent": "collar",
+          "weight": 6,
+          "integrity": 80,
+          "tags": ["limb"],
+          "vital_share": 0,
+          "severable": true
+        },
+        {
+          "id": "cedar-limb",
+          "parent": "collar",
+          "weight": 6,
+          "integrity": 80,
+          "tags": ["limb"],
+          "vital_share": 0,
+          "severable": true
+        },
+        {
+          "id": "thicket-limb",
+          "parent": "collar",
+          "weight": 6,
+          "integrity": 80,
+          "tags": ["limb"],
+          "vital_share": 0,
+          "severable": true
+        },
+        {
+          "id": "cypress-limb",
+          "parent": "collar",
+          "weight": 6,
+          "integrity": 80,
+          "tags": ["limb"],
+          "vital_share": 0,
+          "severable": true
+        },
+        {
+          "id": "pollard-limb",
+          "parent": "collar",
+          "weight": 6,
+          "integrity": 80,
+          "tags": ["limb"],
+          "vital_share": 0,
+          "severable": true
+        },
+        {
+          "id": "lopped-limb",
+          "parent": "collar",
+          "weight": 6,
+          "integrity": 80,
+          "tags": ["limb"],
+          "vital_share": 0,
+          "severable": true
+        },
+        {
+          "id": "fig-limb",
+          "parent": "collar",
+          "weight": 6,
+          "integrity": 80,
+          "tags": ["limb"],
+          "vital_share": 0,
+          "severable": true
+        },
+        {
+          "id": "bristle-limb",
+          "parent": "collar",
+          "weight": 6,
+          "integrity": 80,
+          "tags": ["limb"],
+          "vital_share": 0,
+          "severable": true
+        }
+      ],
+      "notes": "One stock carries the tarred raffia and iron collar from which nine named grafted limbs spring."
+    },
+    {
+      "card": "monster",
+      "id": "label-conk",
+      "name": "Label Conk",
+      "plural": "Label Conks",
+      "floor": 94,
+      "zones": [
+        "walk-of-nine-woods"
+      ],
+      "level": 97,
+      "role": "guardian",
+      "body": "fungus",
+      "bulk": 1400,
+      "attributes": {
+        "might": 15,
+        "agility": 12,
+        "endurance": 16,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "label-conk-natural-weapon",
+          "name": "pores",
+          "type": "fungus-puff",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "moves": [
+        "label-conk-pore-jet",
+        "label-conk-rot-spit"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Waits on the dead stake until someone steps close to read its false label, then spits at the reader."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "cap",
+          "drop": "label-conk-pore-plate",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "label-conk-pore-plate",
+          "chance": 350,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1090000,
+      "col_max": 1094200,
+      "world": {
+        "hp": 4800,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale bracket fungus grows flat on a dead stake and makes lines like writing. It spits a choking cone of spores at anyone who stops to read it.",
+      "tell": "The lines never end where a word would. A real zinc label has four screws, while the soft bracket has none.",
+      "verbs": [
+        "spat at",
+        "clouded",
+        "dusted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "seed-ape",
+      "name": "Seed Ape",
+      "plural": "Seed Apes",
+      "floor": 94,
+      "zones": [
+        "walk-of-nine-woods"
+      ],
+      "level": 97,
+      "role": "skirmisher",
+      "body": "giant",
+      "bulk": 1250,
+      "attributes": {
+        "might": 15,
+        "agility": 12,
+        "endurance": 16,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "seed-ape-natural-weapon",
+          "name": "thrown seeds",
+          "type": "thrown-limb",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "moves": [
+        "seed-ape-hook-burr",
+        "seed-ape-wing-seed"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 600,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Keeps to the crowns and throws the seeds it has gathered from the glasshouse above."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "seed-ape-hook",
+          "chance": 300,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1091000,
+      "col_max": 1095000,
+      "world": {
+        "hp": 5100,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey gibbon stores hooked burrs and winged seeds in a fork among the touching crowns. It throws from the branches and does not come down.",
+      "tell": "A fork piled with burrs and lower leaves threaded with torn cloth mark a Seed Ape's store.",
+      "verbs": [
+        "threw",
+        "hooked",
+        "pelted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lawn-ring",
+      "name": "Lawn Ring",
+      "plural": "Lawn Rings",
+      "floor": 94,
+      "zones": [
+        "the-frame-lawn"
+      ],
+      "level": 97,
+      "role": "ambusher",
+      "body": "fungus",
+      "bulk": 2100,
+      "attributes": {
+        "might": 15,
+        "agility": 12,
+        "endurance": 16,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lawn-ring-natural-weapon",
+          "name": "caps",
+          "type": "fungus-puff",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "moves": [
+        "lawn-ring-cap-breath",
+        "lawn-ring-cap-burst"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Waits inside a pale ring of caps and breathes spore across anyone inside it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "cap",
+          "drop": "lawn-ring-cap",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "lawn-ring-cap",
+          "chance": 280,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1092000,
+      "col_max": 1096000,
+      "world": {
+        "hp": 5200,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Pale caps form a ring in the mown grass, ten paces wide at first. The dark grass within it lies over dead roots and the ring spreads into the lawn.",
+      "tell": "White stones placed at dusk mark the ring's edge. If a stone lies inside the caps at dawn, the ring has grown.",
+      "verbs": [
+        "clouded",
+        "choked",
+        "burst"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "walk-spider",
+      "name": "Walk Spider",
+      "plural": "Walk Spiders",
+      "floor": 94,
+      "zones": [
+        "walk-of-nine-woods"
+      ],
+      "level": 97,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 900,
+      "attributes": {
+        "might": 15,
+        "agility": 12,
+        "endurance": 16,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "walk-spider-natural-weapon",
+          "name": "fangs",
+          "type": "spider-fangs",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "moves": [
+        "walk-spider-anchor-thread",
+        "walk-spider-fang-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 550,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Lays a thread across the Walk from stake to stake and closes on a fighter caught in it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": "walk-spider-anchor-thread",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "walk-spider-anchor-thread",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1093000,
+      "col_max": 1097000,
+      "world": {
+        "hp": 5300,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A broad-bodied spider strings webs between the numbered stakes along the Walk. Every three rounds it changes the web to match another wood's pattern.",
+      "tell": "Dew shows its threads at first and last light. A pale strand tied to a stake's foot marks the spider's anchor.",
+      "verbs": [
+        "bit",
+        "caught",
+        "wrapped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "treetop-ape",
+      "name": "The Treetop Ape",
+      "plural": "Treetop Apes",
+      "floor": 94,
+      "zones": [
+        "the-burr-ground"
+      ],
+      "level": 97,
+      "role": "field-boss",
+      "body": "giant",
+      "bulk": 18000,
+      "attributes": {
+        "might": 15,
+        "agility": 12,
+        "endurance": 16,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "treetop-ape-natural-weapon",
+          "name": "thrown seeds",
+          "type": "thrown-limb",
+          "power": 10,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 1
+      },
+      "moves": [
+        "seed-ape-hook-burr",
+        "seed-ape-wing-seed",
+        "treetop-ape-store-volley",
+        "treetop-ape-canopy-drop"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Keeps the Lookout Tree's crown, throws from its store, and drops behind the raid after crossing the touching crowns."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": "treetop-ape-seed-store",
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "treetop-ape-seed-store",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1095000,
+      "col_max": 1100000,
+      "world": {
+        "hp": 24000,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The oldest gibbon lives in the Lookout Tree's crown and has the run of the touching woods. Its store of hooked and winged seeds hangs in a high fork above the ladder.",
+      "tell": "The hooks caught in its fur mark the thrown seeds. When the next tree shakes, the ape is about to drop behind the raid.",
+      "verbs": [
+        "dropped on",
+        "threw at",
+        "struck"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "scion-tree",
+      "title": "The Scion Tree",
+      "floor": 94,
+      "room": "the-herbarium-yard",
+      "creature": {
+        "verbs": [
+          "struck",
+          "coiled",
+          "rooted"
+        ],
+        "id": "scion-tree",
+        "name": "The Scion Tree",
+        "plural": "Scion Trees",
+        "floor": 94,
+        "zones": [
+          "the-herbarium-yard"
+        ],
+        "level": 98,
+        "role": "field-boss",
+        "body": "scion-tree",
+        "bulk": 28000,
+        "attributes": {
+          "might": 15,
+          "agility": 12,
+          "endurance": 16,
+          "perception": 13,
+          "will": 12,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "scion-tree-natural-weapon",
+            "name": "grafted limbs",
+            "type": "treant-limbs",
+            "power": 12,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 100
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 3,
+          "pierce": 3,
+          "blunt": 3,
+          "fire": 1
+        },
+        "moves": [
+          "scion-tree-stock-step",
+          "scion-tree-thorn-vine",
+          "scion-tree-root-coil",
+          "scion-tree-head-flood"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 950,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "The stock moves when unobserved; its nine limbs wake in stake order, then the yard floods with roots."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "collar",
+            "drop": "scion-collar",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 1096000,
+        "col_max": 1100000,
+        "world": {
+          "hp": 42000,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "One stock carries nine limbs grafted from the woods below, and each limb fights as its forest's kin. When the Head sinks in its curb, the stock settles and the yard floods around its roots.",
+        "tell": "A limb changes colour a breath before it acts. The Head sinking inside its curb warns that the roots are taking the yard."
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Stock",
+          "moves": [
+            "scion-tree-stock-step"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The trunk stands while watched and steps toward the fighter who turns away.",
+          "ground": null
+        },
+        {
+          "below": 660,
+          "pattern": "The Scions",
+          "moves": [
+            "scion-tree-thorn-vine",
+            "scion-tree-root-coil"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The grafts wake in stake order, no more than three together. A limb cut at its scar walks on as its forest kin.",
+          "ground": null
+        },
+        {
+          "below": 330,
+          "pattern": "The Roots",
+          "moves": [
+            "scion-tree-head-flood"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The stock settles into the yard, the Head overflows, and roots take anyone standing in the warm flood.",
+          "ground": null
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Graft Line",
+        "moves": [
+          "scion-tree-thorn-vine",
+          "scion-tree-root-coil"
+        ]
+      },
+      "reward": "scion-collar",
+      "recommended_party": 6,
+      "recommended_level": 98
+    }
+  ]
+}
