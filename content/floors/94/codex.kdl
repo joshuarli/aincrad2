@@ -90,3 +90,15 @@ creature "Walk Spider" {
     sign "Dew shows its threads at first and last light; a pale strand tied to a stake's foot marks its anchor."
     eats "Walk Moth" "Mast Pigeon" "Young Ape"
 }
+
+creature "The Treetop Ape" {
+    says "The oldest gibbon keeps the Lookout Tree's crown and throws hooked and winged seed together at fighters beneath its fork. It crosses the touching crowns and drops behind a raid when it comes down. Breaking its store takes the seed from its first phase."
+    sign "Hooks held up to the light mark the thrown seed; the next tree shaking marks the drop."
+    eats "Arch Fig" "Walk Chestnut" "Mast Pigeon Eggs" "Lookout Tree Buds"
+}
+
+creature "The Scion Tree" {
+    says "One stock bears nine grafted limbs from the castle's woods. The limbs wake in stake order and fight as their woods' kin; a limb cut at its scar walks away and keeps fighting. In its last phase the stock settles into the yard and roots take anyone standing in the ankle-deep flood."
+    sign "A limb changes colour a breath before it acts. The Head sinking in its curb marks the flood."
+    eats "The Head Water"
+}

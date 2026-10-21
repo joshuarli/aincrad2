@@ -2266,6 +2266,22 @@ Ditch Ruffe	fish	92	safe-raw				the general parasite caution only
 The Pipe Sturgeon	fish	92	safe-raw				the general parasite caution only
 The Drain Pike	fish	92	safe-raw				the general parasite caution only
 Ditch Weatherfish	fish	92	dangerous-unless-prepared	food-poisoned		cook-through	a mud feeder that holds the ditch's gut germs
+Walk Chestnut	grain	94	safe-raw				The sweet nut of the sweet chestnut, eaten raw or roasted.
+Walk Conker	grain	94	poisonous-raw	violent-sickness		none	The bitter seed of the horse chestnut taken for the chestnut; roasting leaves the harm in.
+Arch Fig	fruit	94	safe-raw				The small purple fig of the strangler fig of the hall.
+Pool Rice	grain	94	dangerous-unless-prepared	food-poisoned		boil	The wild rice of the cypress shallows, gripe-making raw.
+Bed Orach	greens	94	safe-raw				The soft arrow-leaved green of the Shed's beds.
+Bed Purslane	greens	94	safe-raw				The fat-leaved succulent of the Shed's beds.
+Stump Oyster	mushroom	94	dangerous-unless-prepared	food-poisoned		boil	The grey shelf on the cut stumps, gut-irritating raw.
+Stump Flame	mushroom	94	poisonous-raw	violent-sickness		none	The orange shelf taken for the oyster; cooking leaves the harm in.
+Pool Bowfin	fish	94	dangerous-unless-prepared	food-poisoned		soak	Cypress-pool fish, muddy until soaked.
+Head Bream	fish	94	safe-raw				The general parasite caution only.
+Head Roach	fish	94	safe-raw				The general parasite caution only.
+Brook Gudgeon	fish	94	safe-raw				The general parasite caution only.
+Brook Stickleback	fish	94	safe-raw				The general parasite caution only.
+Pool Sunfish	fish	94	safe-raw				The general parasite caution only.
+The Overflow Sturgeon	fish	94	safe-raw				The general parasite caution only.
+The Knee Gar	fish	94	safe-raw				The general parasite caution only.
 Stove Peach	fruit	95	safe-raw				The peach of the heated wall, eaten off the tree.
 Stove Grape	fruit	95	safe-raw				The black hothouse grape.
 Tub Lemon	fruit	95	safe-raw				The thin-skinned lemon of the tubs.

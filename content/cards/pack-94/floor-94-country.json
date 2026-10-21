@@ -14,6 +14,10 @@
       "description": "The brick path winds through the nine labelled woods and the mown lawns between them, from the gate of the Potting Shed to the Lookout Tree at the rim. Walk Hare live on the lawns, Mast Pigeons roost in the cedars, and the four residents move among the woods: Label Conks on dead stakes, Seed Apes in the boughs, Lawn Rings in the grass, and the Walk Spider along the path. The Head and warm Brook feed the trees; the cypress pool, fig hall, pollards, and bristle pavement are sections of this same Walk.",
       "connects": [
         {
+          "to": "herbarium",
+          "minutes": 15
+        },
+        {
           "to": "the-potting-shed",
           "minutes": 5
         },
@@ -40,16 +44,28 @@
       ],
       "encounters": [
         {
+          "monster": "label-conk",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "seed-ape",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
           "monster": "lawn-ring",
           "count_min": 1,
           "count_max": 1,
-          "weight": 60
+          "weight": 30
         },
         {
           "monster": "walk-spider",
           "count_min": 1,
           "count_max": 1,
-          "weight": 40
+          "weight": 30
         }
       ],
       "encounters_per_hour": 2,
@@ -258,18 +274,18 @@
       "id": "woodward-apron",
       "name": "Woodward's Apron",
       "slot": "torso",
-      "class": "leather",
+      "class": "cloth",
       "floor": 94,
       "rarity": "common",
       "protection": {
         "slash": 4,
-        "pierce": 3,
-        "blunt": 3,
+        "pierce": 4,
+        "blunt": 4,
         "fire": 0
       },
       "durability": 400,
       "encumbrance": 5,
-      "coverage": 900,
+      "coverage": 850,
       "buy_price": 2100000,
       "sell_price": 700000,
       "sources": [
@@ -285,13 +301,13 @@
       "id": "woodward-gaiters",
       "name": "Woodward's Gaiters",
       "slot": "legs",
-      "class": "leather",
+      "class": "cloth",
       "floor": 94,
       "rarity": "common",
       "protection": {
-        "slash": 3,
-        "pierce": 2,
-        "blunt": 2,
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 4,
         "fire": 0
       },
       "durability": 400,
@@ -321,8 +337,8 @@
       "durability": 360,
       "encumbrance": 5,
       "upgrade_cap": 5,
-      "buy_price": 610000,
-      "sell_price": 203333,
+      "buy_price": 630000,
+      "sell_price": 210000,
       "sources": [
         {
           "how": "shop",
@@ -338,7 +354,7 @@
       "type": "war-pick",
       "floor": 94,
       "rarity": "common",
-      "power": 12,
+      "power": 11,
       "channel": "blunt",
       "accuracy": -1,
       "penetration": 175,
