@@ -80,7 +80,7 @@ labyrinth "Hook Hall" {
         holds "The clean strip up the tallow-dark stair is the only way onward."
     }
     level "Winch Loft" stair="floor-98-level-3-stair" difficulty=700 {
-        describe "The great four-hand windlass stands under the roof. Six scored hatches send meat lines to the courts, and the boots have worn a separate path to the door of the Winch Walk."
+        describe "The great four-hand windlass stands under the roof. Feathers and seed husks lie along the boot-worn path, each feather different, and a thin high whistle runs along the rafters from above. Six scored hatches send meat lines to the courts."
         holds "The boot-worn door leads onto the Winch Walk, which meets the Keeper's Gallery inside the Tiger Gate."
     }
 }
