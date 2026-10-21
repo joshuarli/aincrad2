@@ -223,6 +223,41 @@ The deliberately empty modules are limited to these book-justified cases. Every 
 
 ### Reproducibility and test evidence
 
+Run these commands from the repository root after building `a2-cards` with the `iteration-test` profile. They generate two copies under `.work/tmp` and compare each output tree.
+
+```sh
+set -eu
+mkdir -p .work/tmp
+BIN=target/iteration-test/a2-cards
+ICON_TEMPLATE=docs/content/icon-prompt.template.md
+OST_TEMPLATE=docs/content/ost-prompt.template.md
+TRACKS=docs/content/ost
+DENY=docs/content/ost/denied-names.txt
+A=$(mktemp -d .work/tmp/ascent-a.XXXXXX)
+B=$(mktemp -d .work/tmp/ascent-b.XXXXXX)
+for OUT in "$A" "$B"; do
+  ICONS="$OUT/icons"
+  OST="$OUT/ost"
+  mkdir -p "$ICONS" "$OST"
+  for STRATUM in 2 3 4 5 6 7 8 9 10; do
+    "$BIN" icon-prompts \
+      --world content --stratum "$STRATUM" \
+      --template "$ICON_TEMPLATE" --out "$ICONS/$STRATUM"
+  done
+  "$BIN" ost-prompt \
+    --template "$OST_TEMPLATE" --tracks "$TRACKS" --deny "$DENY" \
+    --out "$OST/OST-MEGA-PROMPT.md" --require-all
+  "$BIN" ost-prompt \
+    --template "$OST_TEMPLATE" --tracks "$TRACKS" --deny "$DENY" \
+    --out "$OST/OST-SPLIT-PROMPT.md" --split stratum --require-all
+done
+diff -rq "$A/icons" "$B/icons"
+diff -rq "$A/ost" "$B/ost"
+if rg -n '\{\{[^}]*\}\}' "$A/icons" "$A/ost"; then
+  exit 1
+fi
+```
+
 - Icon prompts were generated twice for strata 2–10 with `a2-cards icon-prompts`; recursive byte comparison passed and found no `{{...}}` placeholders. Board counts are Marches 16, Lakes and North 16, Deep Woods 15, Bloom 15, Iron and Ice 15, Old Works 15, Last Charted 13, Islands 8 and Crown 5: 118 total. The writer removes only stale generated `board-NNN.md` files, preserves unrelated output, and restores the old set after a failed generation; its tests cover 3-to-2, zero-board, render-error and install-error cases.
 - OST generation used `a2-cards ost-prompt --require-all` with the checked-in template, all CSVs and denied-name list. It validated 848 rows (48 global and 80 per floor), generated the 654,340-character mega-prompt and 11 stratum-split files twice, and byte comparison passed. The reviewed Marches exclusions, repeated Crown instructions, duplicated Lowlands motif lines and Floor 86 sentence have targeted corrections; a regression test guards the known boilerplate without rejecting repeated musical motifs.
 - `cargo test --profile iteration-test -p a2-content -p a2-cardinal -p a2-cards -p a2-release`, `make check`, `make quick`, `make test`, `make determinism`, `scripts/ascent/test-floor-check.sh` and the final `scripts/floor-check.sh 100 --all-held` all passed. The all-held check and floor-check fixtures were rerun after the food-source reconciliation. The fixture runner resolves a relative `A2_BIN` before changing into its temporary repository. The gateway uses the published `h12tiny` 0.4.0 and its published subcrates; its check and six unit tests passed, with two database-backed tests ignored. An isolated archive passed offline Cargo metadata resolution without the sibling checkout. The focused OST regression passed after its addition. The modified campaign and floor books passed `mdtool check` with 0 findings. PostgreSQL integration tests without a configured database and seven release-artifact tests requiring `A2_RELEASE_FIXTURE` were ignored by their harnesses.
