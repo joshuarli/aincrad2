@@ -4,10 +4,8 @@ The grain plain and its mills: wheat from rim to rim, one river, and a hundred s
 on it. The rich floor of the Marches, the granary of the castle, and a town larger than a
 plain should hold.
 
-Built in `content/floors/16/` and `content/cards/pack-16/`, and not yet listed in `content/pack.kdl`.
-Its words, cards and KDL follow this book, which keeps the design the content will not state.
-The interfaces are in [SPINE.md](SPINE.md) and the roster in
-[11-20-stratum.md](11-20-stratum.md).
+The floor's interfaces are in [SPINE.md](SPINE.md), and its roster is in
+[11-20-stratum.md](11-20-stratum.md). This book keeps the design the content does not state.
 
 ## The country
 

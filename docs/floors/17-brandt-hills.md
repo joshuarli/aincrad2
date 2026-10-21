@@ -3,10 +3,8 @@
 Vineyard hills over limestone caves, with sinkholes where the streams go down. Plain country,
 sunlit and walled, and all of its danger under the vines.
 
-Built in `content/floors/17/` and `content/cards/pack-17/`, and not yet listed in
-`content/pack.kdl`. Its words, cards and KDL follow this book, which keeps the design the
-content will not state. The floor's interfaces are in [SPINE.md](SPINE.md) and its roster in
-[11-20-stratum.md](11-20-stratum.md).
+The floor's interfaces are in [SPINE.md](SPINE.md), and its roster is in
+[11-20-stratum.md](11-20-stratum.md). This book keeps the design the content does not state.
 
 ## The country
 

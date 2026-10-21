@@ -3,9 +3,8 @@
 Autumn beechwood and burial hills under a roof that lets the sun in only at the rim. The feared
 floor of the Marches.
 
-Built in `content/floors/19/` and `content/cards/pack-19/`; `content/pack.kdl` does not list it.
-Its interfaces are in [SPINE.md](SPINE.md) and its roster in [11-20-stratum.md](11-20-stratum.md);
-words, cards and KDL follow this book, which keeps the design they will not state.
+The floor's interfaces are in [SPINE.md](SPINE.md), and its roster is in
+[11-20-stratum.md](11-20-stratum.md). This book keeps the design the content does not state.
 
 ## The country
 
