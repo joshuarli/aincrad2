@@ -1,25 +1,11 @@
 pack "world"
 
 world {
-    item "Nest Swiftlet Dark Down" {
-        rarity "common"
-        kind "material"
-        buy-price 0
-        sell-price 92000
-    }
-
     item "Nest Swiftlet Wing-Claw" {
         rarity "uncommon"
         kind "key"
         buy-price 0
         sell-price 0
-    }
-
-    item "Ledge Spider Pale Silk" {
-        rarity "common"
-        kind "material"
-        buy-price 0
-        sell-price 96000
     }
 
     item "Ledge Spider Thread-Gland" {
@@ -33,7 +19,7 @@ world {
         rarity "uncommon"
         kind "key"
         buy-price 0
-        sell-price 114000
+        sell-price 0
     }
 
     item "Bell Frog's Bell" {

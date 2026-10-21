@@ -16,10 +16,6 @@
         {
           "to": "the-nest-hall",
           "minutes": 20
-        },
-        {
-          "to": "the-stone-nests",
-          "minutes": 90
         }
       ],
       "encounters": [],

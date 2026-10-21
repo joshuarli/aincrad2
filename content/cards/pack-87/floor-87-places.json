@@ -9,7 +9,7 @@
       "labyrinth": "the-chimney-labyrinth",
       "order": 1,
       "level_min": 93,
-      "level_max": 93,
+      "level_max": 94,
       "stair_difficulty": 560,
       "barred_by": "the-bell-frog",
       "describe": "The open east wall of the Doline rises from the Plunge Basin ledge to the Chimney mouth. Two bristlecone peg lines end at the swiftlet ledges; the clean iron line continues into the shaft.",
@@ -51,9 +51,9 @@
       "floor": 87,
       "labyrinth": "the-chimney-labyrinth",
       "order": 3,
-      "level_min": 94,
+      "level_min": 93,
       "level_max": 94,
-      "stair_difficulty": 660,
+      "stair_difficulty": 650,
       "barred_by": null,
       "describe": "Sixty steps cut into the shaft split into three flights. A thin white salt skin lies on the true treads, while the other two are wet and black; the stair ends at the Chimney Head.",
       "ground": [
@@ -75,6 +75,25 @@
         "loose-footing"
       ],
       "note": "The gravel Road narrows to a stride above the cold river, the ledges of flowstone slope toward the edge, and lamps cannot light the roof."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "lampmouth",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "Broken slabs on the Doorstep cross the river below the Shelf, whose limestone rooms face the Nest Hall."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-stone-nests",
+      "ground": [
+        "narrow",
+        "dark",
+        "loose-footing"
+      ],
+      "note": "The side gallery behind the First Basin is lined with hard flowstone blisters where no living swiftlet nests."
     },
     {
       "card": "creature-kinds",
