@@ -221,7 +221,7 @@ pool water drunk fresh, and the Lead Spurge taken for the stonecrop.
 ## What lives here
 
 Each family below is a lineage already in the castle ([CASTLE.md](../CASTLE.md) section 5), finished. A household took the last
-and finest branch of each and kept it for one use, and then the tending stopped, and what is left is the use. No people holds the
+and finest branch of each and kept it for one use, and then the tending stopped, and what is left is the use. No household keeps the
 roof. A veteran of the Islands looks for the bird too heavy to rise, the animal with no fear and the colony on a ledge, and finds
 all three here, with the harm moved onto whoever moves.
 
