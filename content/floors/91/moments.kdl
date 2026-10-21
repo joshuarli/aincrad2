@@ -7,7 +7,6 @@ moment "A Hand on the Figure" {
     occasion "walk"
     flavour "stillness"
     condition "inspired-stillness"
-    hours 0 23
     days 0 65535
     notice 400
 }
@@ -19,7 +18,6 @@ moment "Polished Plum Stones" {
     occasion "vista"
     flavour "wonder"
     condition "inspired-wonder"
-    hours 0 23
     days 0 65535
     notice 400
 }

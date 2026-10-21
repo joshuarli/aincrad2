@@ -1,6 +1,39 @@
 pack "world"
 
 world {
+    key "Sluice Crocodile's Gap-Scute" {
+        from how="drop" id="Sluice Crocodile"
+        chance 300
+    }
+    key "Plough Team's Yoke Pin" {
+        from how="drop" id="Plough Team"
+        chance 300
+    }
+    key "Bell Hound's Collar Buckle" {
+        from how="drop" id="Bell Hound"
+        chance 300
+    }
+    key "Hurdle Kobold's Hurdle Withy" {
+        from how="drop" id="Hurdle Kobold"
+        chance 300
+    }
+    key "Goad Drover's Goad Shoe" {
+        from how="drop" id="Goad Drover"
+        chance 300
+    }
+    key "Granary Keeper's Cord" {
+        from how="drop" id="Granary Keeper"
+        chance 300
+    }
+    key "The Pen Boar's Capped Tusk" {
+        from how="boss-part" id="The Pen Boar"
+        chance 1000
+    }
+    key "The Head Drover's Keys" {
+        from how="boss-part" id="The Head Drover"
+        chance 1000
+    }
+
     material "Sluice Crocodile Gap-Scute" {
         stock "bone"
         worth 470

@@ -12,13 +12,18 @@ place "The Nesting Tiers" "Three galleries of pigeon boxes wrap the potence. One
 place "The Lantern" "A plank spiral follows the inside of the Dovecote dome beneath its louvred lantern. Lime closes three sides; the flight with bars of light leads on."
 
 fodder "Ley Grass" "Grass covers the headlands, moat bank and Orchard. The Headland Hare grazes it on the fields; Moat Geese crop it along the bank."
+fodder "Headland Oats" "Small bearded oats grow thick on the Ploughland's headlands and thin along the ridges. The Plough Team crops them, and the hare and pigeon take seedlings and grain."
+fodder "Turnips" "Wild turnips grow in the old root fields and keep in the Root Clamp. The hare takes their tops; the Hurdle Kobold carries them over the Pen wall."
 fodder "Bank Red Windfalls" "Small, hard, tart apples fall beneath the old Orchard trees. The Pressers crush the windfalls for cider and apple cheese."
+fodder "Fold Sloe" "The blackthorn in the Fold Hedge bears dusty-blue fruit, astringent before frost. The Cote Pigeon and Hurdle Kobold eat the sloes."
 fodder "Moat Weed" "A green stringy water plant grows in the moat shallows. The Moat Geese and Willow Rudd eat it."
 fodder "Midges" "Midges over the moat feed the Willow Rudd."
 fodder "Moat Snails" "Snails on the moat floor are taken by Willow Tench."
 fodder "Bridge Scraps" "Food scraps thrown from the Feeding Gap fall into the Sluice. The Sluice Crocodile waits beneath the middle arch for them."
 fodder "Moat Goose" "The geese roost on the far bank, away from the Sluice sill. The crocodile takes one that sleeps there."
 fodder "Dead Ox" "An ox that dies on the farm is eaten by the Bell Hounds."
+fodder "Field Hare" "Headland Hares live on oat seedlings, turnip tops and Ley Grass. The Bell Hounds hunt them at night."
+fodder "Game Bird" "Cote Pigeons nest among the Dovecote boxes and feed on Headland Oats, Fold Sloe and the pips of windfalls. The Bell Hounds hunt them."
 fodder "Seed Granary Rats" "Rats climb the Seed Granary's outside stair and live on its seed sacks. The Granary Keeper hunts them."
 fodder "Pigeon Eggs" "Eggs in the Dovecote boxes are taken by the Granary Keeper, Hurdle Kobold and Pruner Hob."
 fodder "Barn Grain" "The Hurdle Kobold steals grain from the Barn."
@@ -28,6 +33,7 @@ fodder "Garden Runoff" "Leaves, drowned insects and the odd stone fruit wash dow
 fodder "Drain Gudgeon Eggs" "Drain Loach eat the eggs of Drain Gudgeon."
 fodder "Washed Apple Flesh" "Apple flesh washed from the Orchard bank feeds Ditch Roach."
 fodder "Frogs" "Frogs in the Outer Ditch are eaten by Ditch Eel."
+fodder "Ditch Roach" "Ditch Eel eats Ditch Roach."
 
 creature "Sluice Crocodile" {
     says "A crocodile lies in the Sluice mouth beneath the Moat Bridge's middle arch. It clamps the leg of anyone who stops on the span and rolls the fighter toward the moat; a party that keeps walking is left alone."
@@ -47,7 +53,6 @@ creature "Bell Hound" {
 creature "Goad Drover" {
     says "A bull-man in a leather apron points an iron-shod goad at a fighter, and the nearest beast goes for that target. A broken goad leaves him with a stick and the beasts milling."
     sign "The goad lifts from the cobbles and tips before he points."
-    eats "Headland Oats" "Turnips" "Field Hare" "Dead Ox"
 }
 creature "Granary Keeper" {
     says "A snake-woman with a rat-catcher's cord belt holds the Seed Granary's door. She lays her spear across the sill and fights the first fighter to cross it; the bout lasts until one falls."
@@ -59,11 +64,21 @@ creature "Hurdle Kobold" {
     sign "Withies creak as the kobold unslings a hurdle."
     eats "Fold Sloe" "Pigeon Eggs" "Barn Grain" "Turnips"
 }
-creature "Dovecote Pruner" {
+creature "Pruner Hob" {
     says "A small grey figure loose from its garden wall carries a pruning hook on a long pole. It hooks at the longest weapon in the party and leaves short blades alone; it can be drawn off down the Dovecote flight."
     sign "Polished plum stones, a rusted pruning knife and fan-bent twigs lie on the Lantern sill."
     eats "Pigeon Eggs"
 }
+creature "The Pen Boar" {
+    says "The breeding boar bars the Dovecote stair from its dry brick pen. Iron caps cover its uncut tusks; once a cap is broken, the exposed tusk hooks and sweeps."
+    sign "The boar snorts across the dry floor and dust lifts before it drives."
+    eats "Turnips" "Pen Worms" "Pigeon Squabs"
+}
+creature "The Head Drover" {
+    says "The grey-muzzled bull-man stands in the Granary Yard with the farm's keys and a long iron-shod goad. In the yard he points the team, hounds and hurdle kobold at a fighter; later he drives the yoke-bar down the cart rut, and the open stalls call what the yard still holds."
+    sign "The goad points before the beasts move; the keys ring when he walks."
+}
+
 item "Bank Red" "The Orchard's old standard apple ripens deep red as the days shorten. Its fruit is small, hard, tart and sound; windfalls go to cider and apple cheese."
 item "Headland Oats" "Small-eared and bearded oats grow thick on the headlands and thin along the ridges. They are the floor's one grain."
 item "Fold Sloe" "The blackthorn bears a small dusty-blue plum in the Fold Hedge. It is astringent before frost."
