@@ -93,7 +93,7 @@ impl World {
         if state.equipment_kept {combatants[party.len()].doctrine=mapping.phases[current].doctrine;combatants[party.len()].start_statuses=mapping.phases.iter().take(current+1).filter_map(|phase|phase.status.map(|status|(status,1))).collect();}
         for (index,guard) in state.guards.iter().enumerate() {let mut guard=guard.clone();for injury in &mut guard.injuries {injury.bled=injury.bled.saturating_add(upkeeps);}guard.stabilized_ticks=guard.stabilized_ticks.saturating_sub(elapsed.saturating_mul(pack.rules.nerve_ticks_per_minute));guard.origins.clear();guard.id=ActorId(lord.0+1+index as u16);combatants.push(guard);}
         let mut next=lord.0+1+state.guards.len() as u16;
-        if current==0 {combatants.extend(mapping.phases[0].arrivals(pack,MONSTERS,&mut next,party.len()));}
+        if current==0&&!state.equipment_kept {combatants.extend(mapping.phases[0].arrivals(pack,MONSTERS,&mut next,party.len()));}
         let mut script=mapping.script(pack,lord,MONSTERS,next,party.len());
         // Previous phase transitions and reinforcements persist; corpses do not start new forms.
         let threshold=|predicate:&a2_battle::expr::Predicate|match predicate {
@@ -449,6 +449,23 @@ pub(crate) mod tests {
         assert_eq!(setup.combatants[2..].iter().map(|actor|actor.species).collect::<Vec<_>>(),species);
         assert!(setup.script.iter().all(|step|!matches!(&step.action,a2_battle::setup::ScriptAction::Spawn(_))));
         setup.validate(&world.battle).unwrap();
+    }
+
+    #[test]
+    fn restored_opening_phase_guards_are_not_spawned_again() {
+        let mut world=chamber(1);
+        let bridge=world.links.bosses[LORD.index()].expect("the lord has a battle bridge");
+        let species=world.links.monster(MonsterId(1));
+        std::sync::Arc::make_mut(&mut world.battle).bridge.as_mut().unwrap().bosses[usize::from(bridge)].phases[0].reinforcements=vec![a2_battle::pack::BossReinforcement {species,count:1,per_raiders:0}];
+        let guard=world.monster_combatant(MonsterId(1),ActorId(2));
+        world.bosses[0].equipment_kept=true;
+        world.bosses[0].blood=Some(if world.battle.core.blood.is_some() {1} else {0});
+        world.bosses[0].guards.push(guard);
+        world.battle_fp=world.battle.fingerprint();
+        let restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();
+        let setup=restored.boss_setup(&[PlayerId(0)],LORD,EpisodeId(1),0);
+        assert_eq!(setup.combatants[1..].iter().map(|actor|actor.species).collect::<Vec<_>>(),[restored.boss_mapping(LORD).species,species]);
+        setup.validate(&restored.battle).unwrap();
     }
 
     #[test]
