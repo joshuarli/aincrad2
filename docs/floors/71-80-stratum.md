@@ -5,7 +5,8 @@ weather made of each lineage, which creature fills which role, and what the stra
 shared arsenal and rules before any floor is written. [SPINE.md](SPINE.md) is law for the water,
 what falls, the sound, the edge, the day of the year, the traces and the tower rows; this page
 repeats them only where a roster or a trade depends on them. A floor book that departs from either
-says so at its end. Nothing here is built, and floors 71 to 80 stay out of `content/pack.kdl`.
+says so at its end. The floors have books and authored content, but remain unlisted in
+`content/pack.kdl`.
 Levels are those of [LADDER.md](../LADDER.md): new creatures at 83 to 84 on floor 71, rising to 90
 to 91 on floor 80, the field boss at the lower of a floor's two levels and the lord at the higher.
 
