@@ -68,3 +68,15 @@ moment "The clean tread" {
     days 0 65535
     notice 420
 }
+
+moment "The open Receiving Cage" {
+    title "The open Receiving Cage"
+    describe "In the north-east corner of the Receiving Yard, the Receiving Cage stands empty, its barred door wide against the wall. The bolt is drawn and unrusted; the straw behind the bars is clean beside the brown straw in the yard."
+    location "Receiving Yard"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 440
+}

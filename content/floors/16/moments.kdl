@@ -331,9 +331,9 @@ moment "A rake at the grating" {
     notice 350
 }
 
-moment "Seven holes in the oven-house board" {
-    title "Seven holes in the oven-house board"
-    describe "In the kitchen of the Head Mill's oven house, set in the wall at the height of a hand, an oak board as long as a forearm has seven holes bored through it in a line, each a thumb's breadth from the next. A peg stands in each, newer than the board."
+moment "Seven marks on the first loaf" {
+    title "Seven marks on the first loaf"
+    describe "At the Head Mill, seven round impressions cross the crust of the first loaf. In the oven-house kitchen, an oak board as long as a forearm hangs at hand height, with seven holes in a line, each a thumb's breadth from the next."
     location "Kemble"
     occasion "walk"
     flavour "resolve"

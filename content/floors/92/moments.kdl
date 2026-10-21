@@ -36,3 +36,15 @@ moment "The starlings at the Pear Wall" {
     days 0 65535
     notice 430
 }
+
+moment "The oak bench under the Pear Wall" {
+    title "The oak bench under the Pear Wall"
+    describe "A single oak bench stands under the Pear Wall at the end nearest the Walk Stair. Its plank seat is worn smooth along the front edge and at that end, down to the grain."
+    location "The Wall Walk"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 18
+    days 0 65535
+    notice 440
+}

@@ -41,7 +41,7 @@ moment "A Salt Plate Breaks" {
 
 moment "The Iron Pegs" {
     title "The Iron Pegs"
-    describe "A line of red-brown iron pegs climbs the east wall from the Plunge Basin ledge toward the Skylight. Each top is worn hollow like a spoon, beside the pale bristlecone pegs the gatherers drive for nests. Lampmouth says a climber set the iron line and went on."
+    describe "A line of red-brown iron pegs climbs the east wall from the Plunge Basin ledge toward the Skylight. Each top is worn hollow like a spoon, beside pale bristlecone pegs."
     location "The Pegged Wall"
     occasion "vista"
     flavour "wonder"

@@ -1,5 +1,17 @@
 pack "world"
 
+moment "The unlabelled sapling" {
+    title "The unlabelled sapling"
+    describe "A sapling stands in a round bed of bare earth by the Herbarium's north range. It has no stake or label. A dull metal plaque set in a flat stone at its foot bears small joined marks cut with a point."
+    location "The Potting Shed"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 440
+}
+
 moment "The leaves return" {
     title "The leaves return"
     describe "At the turning, the Walk's leaves fall in the afternoon and return to every branch by dawn. The Shed's leaf-pressers carry a sheet of each new leaf to the drawers."
