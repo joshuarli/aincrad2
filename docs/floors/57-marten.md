@@ -208,8 +208,8 @@ The **Cellar Rat** eats cheese, tallow and the cords that hold them. The **Rind 
 wheel it lies in, from the heart outward, and keeps the rind. The **Barn Marten** eats the rat, the
 egg, the hen and the cheese it can reach, and the **Cave Marten** eats the rat and the cheese in the
 dark. The **Alp Wolf** hunts in pairs and eats goat, kid, calf, hare and roe. Nothing hunts the
-Queen Cow, the Dairy Bull or Old Horn. In the tower the **Sound Gull** eats the rinds of the Hay
-Gallery and the **Skerry Seal** eats what the rats leave.
+Queen Cow, the Dairy Bull or Old Horn. In the tower the **Rind Gull** eats the rinds of the Hay
+Gallery and the **Pool Seal** eats what the rats leave.
 
 In the water the **Churn Char** eats the drift the Pail brings and the **Pail Whitefish** the char's
 eggs and the midges; the **Run Trout** takes the mayfly and the **Run Grayling** the drift of the
@@ -295,13 +295,12 @@ fighter to the shelf or the wall (netted), at whoever is nearest and again at th
 its armour, and the cut face, where a wheel has been tasted, is its soft side. The cellarers rap
 each wheel before they turn it, and in the Old Cellar they rap every one.
 
-**Strays of the tower.** The **Sound Gull** and the **Skerry Seal** are creatures of the floor above
-that came down the stair and live badly here. The gull has found the rinds of the Hay Gallery and
-sits in the beams over a fight, screaming, so that each round a few more come; they take what is on
-top of a pack and nothing else. The seal is young and thin, in the rock pool at the turn of the
-Walk: ashore it is slow and goes down quickly, and at the pool's edge it strikes at whoever stands
-on the dry stone and slides back. Neither follows a party off its landing. Their fights are floor
-58's.
+**Strays of the tower.** The **Rind Gull** and the **Pool Seal** are creatures of the floor above
+that came down the stair and live badly here. The Rind Gull has found the rinds of the Hay Gallery
+and sits in the beams over a fight, screaming; it takes what is on top of a pack and nothing else.
+The Pool Seal is young and thin, in the rock pool at the turn of the Walk: ashore it is slow and
+goes down quickly, and at the pool's edge it strikes at whoever stands on the dry stone and slides
+back. Neither follows a party off its landing. Their fights are floor 58's.
 
 ### The field boss
 

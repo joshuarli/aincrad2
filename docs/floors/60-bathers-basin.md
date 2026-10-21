@@ -195,8 +195,9 @@ and above it is white because the whole city is.
 The floor grows from heat. The **Pool Mat** is the ground of the web, yellow, orange, green or brown by the warmth of the water;
 it lives on the heat and the minerals the water carries, and nothing on the floor does not stand on it somewhere. In the Green
 Runs grows **Run Sedge**, a coarse sedge that stays green in snow and is the elk's winter feed and the hare's bed, and the
-warm banks bring up **Sinter Horsetail** in spring, whose young shoots are eaten, and beside it **Spring Horsetail**, which is
-the same shoot and not the same plant. On the cold turf of the Cold Ring grows **Ring Grass**, the elk's summer feed, and the
+warm banks bring up **Sinter Horsetail** in spring, whose young shoots are eaten. At the colder seeps among those banks,
+**Spring Horsetail** comes up beside it, looking like the same shoot but belonging to a different plant. On the cold turf
+of the Cold Ring grows **Ring Grass**, the elk's summer feed, and the
 ring grows **Rim Pine** in stands, with **Rim Pine Nut** in the cone and **Rim Bilberry** under the trees. In the settling
 pans floats **Pool Duckweed**, and in the warm beds the dyers dig by the Steps grows **Bath Radish**. The dead pines that stand
 in the hot ground, killed by the water and left white and hard, are **Pale Snags**. The one flower grows only in the sulphur
@@ -356,14 +357,14 @@ Design reasons the content does not state:
 about all day and all year, in the Run Sedge of the Green Runs; the **Basin Roe** (Venison), about all day and all year, in the clearings of
 the Cold Ring near the Spray Flat; and the **Rim Grouse** (Game Bird), in the snow months only, on the Green Runs. Fish of the three waters:
 Spill Char and Cut Dace; Pool Pupfish and Terrace Rudd; Dye Tench; and the legends The Kettle Carp and The Downgoer. The look-alike is
-Spring Horsetail for Sinter Horsetail, growing in the same warm banks. The scarce wood is Rim Pine. Gardens: Bath Radish, in the warm beds by
+Spring Horsetail for Sinter Horsetail, growing at the colder seeps among the warm banks. The scarce wood is Rim Pine. Gardens: Bath Radish, in the warm beds by
 the Steps. Fodder entries: Pool Mat, Run Sedge, Ring Grass and Pool Duckweed. Rows for `docs/ingredient-judgement.tsv`, floor 60 (Field
 Hare, Game Bird and Venison take 60 in their floors column):
 
 | Name | Group | Verdict | Why |
 |---|---|---|---|
 | Sinter Horsetail | greens | dangerous-unless-prepared, food-poisoned, boil | spring shoots of the warm banks, which hold a ferment that wastes the body and that boiling destroys |
-| Spring Horsetail | greens | poisonous-raw, violent-sickness, no preparation | the same shoot from the cold seeps, bitter, with an alkaloid that boiling does not break |
+| Spring Horsetail | greens | poisonous-raw, violent-sickness, no preparation | the Sinter Horsetail's double at the colder seeps among the warm banks, bitter, with an alkaloid that boiling does not break |
 | Rim Pine Nut | grain | safe-raw | the seed of the cone of the Cold Ring's pine |
 | Rim Bilberry | fruit | safe-raw | the blue berry of the low shrub under the Rim Pine |
 | Bath Radish | greens | safe-raw | the white root of the warm beds |
@@ -440,9 +441,8 @@ Built: the hand files, the cards, the import and the words are in `content/floor
   have. The compiler cannot say the hare's and the roe's hours, so none is written; the grouse keeps the winter.
 - **The flower of the sulphur ring is not an item.** The book leaves it without a name, so it is in no find, crop or
   recipe; the dyers' house with a vent of its own (the Yellow Ring House) is the only trace of it in the cards.
-- **Gardens grow Bath Radish only**, as the book commits; the look-alike pair is the horsetail pair, found on the Green
-  Runs. The book says the Spring Horsetail grows in the same warm banks and also that it comes from the cold seeps; the
-  judgement row and the codex say it comes up from the seeps among the warm banks.
+- **Gardens grow Bath Radish only**, as the book commits; the look-alike pair grows on the Green Runs, with Spring
+  Horsetail at the colder seeps among the warm banks. The judgement row and the codex distinguish the plants by habitat.
 - **The Cut Duck's eggs are sold, not kept.** The kept animal is an ingredient (Cut Duck Egg) at the Basin's grocer; no
   creature or plot keeps it.
 - **Keys beyond the book's eight.** The Lower Flue's and the Court Stair's chests hold a key each (Bare Tread Chip,
