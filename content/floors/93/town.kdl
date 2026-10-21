@@ -1,0 +1,53 @@
+pack "world"
+
+floor-life "93" {
+    weather "wind" 520
+    weather "clear" 280
+    weather "overcast" 200
+    weather-note "The wind off the open rim carries the cold across the park and keeps the Brook's warmth down to its banks. Steam freezes on the roof and falls as fine snow, thickest over the core; on the one day the wind drops, the thaw bares the rides and lawns until evening."
+    scarce "wood"
+}
+
+location "Park Lodge" {
+    kind "town"
+    safe #true
+    level-min 96
+    level-max 96
+    inn-price 160000
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 450 540
+    tavern-session 1050 1230
+}
+
+edge "floor-93-stair" {
+    from "The Store Hall"
+    to "Park Lodge"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+town "Park Lodge" {
+    tavern "Dog Kitchen"
+    describe "Inside the Gate, the Lodge stands beside the Dog Yard on the Brook's last reach. The Track Room keeps the Book of Tracks on its lectern; the Dog Kitchen heats the broth, the Beaters' Loft holds the inn beds, and the Tack Room sells what the park still provides."
+    house-dish "Steam Cress Soup"
+    house-drink "Hot Plum Cordial"
+    kitchen-fee 8
+}
+
+vendor "park-lodge-dog-kitchen" {
+    location "Park Lodge"
+    smith #false
+    stock "Hot Plum Cordial" price=24000
+    stock "Steam Cress Soup" price=36000
+    stock "Roe Broth" price=52000
+    stock "Stockfish and Cheese" price=58000
+}
+
+vendor "park-lodge-tack-room" {
+    location "Park Lodge"
+    smith #true
+    stock "Hunting Bow" price=140
+}

@@ -1,0 +1,64 @@
+pack "world"
+
+item "Steam Cress Soup" {
+    rarity "common"
+    kind "food"
+    buy-price 36000
+    sell-price 9000
+}
+
+dish "Steam Cress Soup" {
+    savour "greens"
+    price 36000
+}
+
+item "Roe Broth" {
+    rarity "common"
+    kind "food"
+    buy-price 52000
+    sell-price 13000
+}
+
+dish "Roe Broth" {
+    savour "red-meat"
+    price 52000
+}
+
+item "Stockfish and Cheese" {
+    rarity "common"
+    kind "food"
+    buy-price 58000
+    sell-price 14500
+}
+
+dish "Stockfish and Cheese" {
+    savour "fish"
+    price 58000
+    keeps #true
+}
+
+item "Hot Plum Cordial" {
+    rarity "common"
+    kind "drink"
+    buy-price 24000
+    sell-price 6000
+}
+
+drink "Hot Plum Cordial" {
+    kind "soft"
+    strength 0
+}
+
+item "Head Parker Notch-End" {
+    rarity "uncommon"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
+
+item "Unhunted Stag Tine" {
+    rarity "rare"
+    kind "key"
+    buy-price 0
+    sell-price 0
+}
