@@ -3,14 +3,14 @@
   "cards": [
     {
       "card": "level",
-      "id": "the-hollows",
+      "id": "the-salar-tower",
       "name": "The Hollows",
       "floor": 88,
       "labyrinth": "the-salar-tower",
       "order": 1,
       "level_min": 94,
       "level_max": 95,
-      "stair_difficulty": 800,
+      "stair_difficulty": 500,
       "barred_by": "salt-puma",
       "describe": "A round hall in the Isle's base, full of holes and five passages. Fine ripples in the salt dust point up the one passage beside the stair.",
       "ground": [
@@ -31,11 +31,12 @@
       "order": 2,
       "level_min": 94,
       "level_max": 95,
-      "stair_difficulty": 840,
+      "stair_difficulty": 540,
       "barred_by": null,
       "describe": "A long gallery across a fault, with roof-high cracks full of finger-thick ice. One crack is clear as glass, beside the stair.",
       "ground": [
-        "narrow"
+        "narrow",
+        "slick"
       ],
       "encounters": [],
       "encounters_per_hour": 0,
@@ -49,9 +50,9 @@
       "floor": 88,
       "labyrinth": "the-salar-tower",
       "order": 3,
-      "level_min": 95,
+      "level_min": 94,
       "level_max": 95,
-      "stair_difficulty": 880,
+      "stair_difficulty": 580,
       "barred_by": null,
       "describe": "A broad flight cut in the Isle's windward face, open over a drop. A dark pebble lies in the lee of each riser; the last marks the way toward the Collar.",
       "ground": [
@@ -65,10 +66,10 @@
     },
     {
       "card": "zone-ground",
-      "zone": "the-salt-fields",
+      "zone": "the-fields",
       "ground": [
-        "loose-footing",
-        "heights"
+        "broken",
+        "overlooked"
       ],
       "note": "The Heave's plates stand in chest-high broken ridges; the high crests overlook a lane of hollow crust."
     },
@@ -131,16 +132,17 @@
       "making": {
         "craft": "mixing",
         "station": "kitchen",
-        "difficulty": 500,
+        "difficulty": 480,
         "minutes": 50,
         "makes_qty": 2,
-        "ingredients": [],
-        "fuel": [
+        "ingredients": [
           {
-            "stock": "fibre",
-            "amount": 4
+            "id": "isle-cushion-resin",
+            "qty": 1,
+            "group": null
           }
         ],
+        "fuel": [],
         "parts": []
       }
     },
@@ -164,14 +166,14 @@
       "making": {
         "craft": "mixing",
         "station": "kitchen",
-        "difficulty": 520,
+        "difficulty": 480,
         "minutes": 60,
         "makes_qty": 2,
         "ingredients": [
           {
-            "id": "Llama Fat",
-            "group": null,
-            "qty": 2
+            "id": "llama-fat",
+            "qty": 1,
+            "group": null
           }
         ],
         "fuel": [],
@@ -198,7 +200,7 @@
       "making": {
         "craft": "tailoring",
         "station": "loom",
-        "difficulty": 520,
+        "difficulty": 480,
         "minutes": 45,
         "makes_qty": 1,
         "ingredients": [],
@@ -219,7 +221,7 @@
       "rarity": "common",
       "kind": "slow-draught",
       "describe": "A hot brine soak restores health gradually.",
-      "heals": 4200,
+      "heals": 4000,
       "over_ticks": 1800,
       "treats": null,
       "gives": null,
@@ -231,13 +233,13 @@
       "making": {
         "craft": "mixing",
         "station": "kitchen",
-        "difficulty": 540,
+        "difficulty": 500,
         "minutes": 75,
         "makes_qty": 2,
         "ingredients": [],
         "fuel": [
           {
-            "stock": "wood",
+            "stock": "fibre",
             "amount": 3
           }
         ],
@@ -251,10 +253,15 @@
     },
     {
       "card": "utility-tool",
-      "id": "llama-wool-eye-veil",
-      "name": "Llama-Wool Eye Veil",
+      "id": "felt-eye-veil",
+      "name": "Felt Eye Veil",
       "floor": 88,
       "rarity": "common",
+      "describe": "A close woven strip of pressed felt with slits for the eyes, worn against salt glare.",
+      "price": 162000,
+      "sold_by": [
+        "lipside-apothecary"
+      ],
       "making": {
         "craft": "tailoring",
         "station": "loom",
@@ -269,19 +276,19 @@
           }
         ],
         "parts": []
-      },
-      "describe": "A close woven strip of llama wool worn against salt glare.",
-      "sold_by": [
-        "lipside-apothecary"
-      ],
-      "price": 162000
+      }
     },
     {
       "card": "utility-tool",
-      "id": "eye-ring-probe",
-      "name": "Eye-Ring Probe",
+      "id": "bone-eye-hook",
+      "name": "Bone Eye Hook",
       "floor": 88,
       "rarity": "common",
+      "describe": "A bone hook on llama gut, lowered from felt at the edge of an Eye.",
+      "price": 175000,
+      "sold_by": [
+        "lipside-apothecary"
+      ],
       "making": {
         "craft": "carpentry",
         "station": "bench",
@@ -296,12 +303,7 @@
           }
         ],
         "parts": []
-      },
-      "describe": "A hooked bone probe tests whether an Eye ring is sound or soft over brine.",
-      "sold_by": [
-        "lipside-apothecary"
-      ],
-      "price": 175000
+      }
     },
     {
       "card": "dwelling",
@@ -383,9 +385,9 @@
       "floor": 88,
       "zone": "lipside",
       "rung": "lease",
-      "rent_weekly": 2277340,
+      "rent_weekly": 3500000,
       "price": null,
-      "beds": 4,
+      "beds": 6,
       "comfort": 4,
       "features": [
         "kitchen",
@@ -405,7 +407,7 @@
       "rung": "lease",
       "rent_weekly": 7413990,
       "price": null,
-      "beds": 3,
+      "beds": 1,
       "comfort": 4,
       "features": [
         "kitchen",

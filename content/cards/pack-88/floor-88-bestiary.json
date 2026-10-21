@@ -142,7 +142,7 @@
       "breakable": [
         {
           "part": "left-hindleg",
-          "drop": null,
+          "drop": "vicu-a-stud-s-hoof",
           "disables": []
         }
       ],
@@ -283,7 +283,7 @@
       },
       "reward": "salt-puma-s-haunch-sinew",
       "recommended_party": 8,
-      "recommended_level": 94
+      "recommended_level": 95
     },
     {
       "card": "boss",
@@ -297,7 +297,7 @@
         "plural": "Lip Condors",
         "floor": 88,
         "zones": [
-          "the-open-stair"
+          "lip-condor-ledge"
         ],
         "level": 95,
         "role": "field-boss",
@@ -433,7 +433,7 @@
         ]
       },
       "reward": "lip-condor-quill-mantle",
-      "recommended_party": 8,
+      "recommended_party": 18,
       "recommended_level": 95
     },
     {
@@ -481,7 +481,8 @@
       "lookalike_of": null,
       "verbs": [
         "leapt onto",
-        "struck down"
+        "struck down",
+        "landed"
       ],
       "description": "The Salt Cat crosses open crust at noon, when the sun leaves its shadow no wider than a foot, and lands on the nearest fighter."
     },
@@ -516,7 +517,8 @@
       "lookalike_of": null,
       "verbs": [
         "raked",
-        "clawed"
+        "clawed",
+        "scratched"
       ],
       "description": "A short rake with the pale claws, struck while the cat is beside a ridge."
     },
@@ -565,7 +567,8 @@
       "lookalike_of": null,
       "verbs": [
         "kicked",
-        "drove back"
+        "drove back",
+        "stamped"
       ],
       "description": "The stud finishes his ring and strikes backward at the fighter following behind him."
     },
@@ -600,7 +603,8 @@
       "lookalike_of": null,
       "verbs": [
         "stamped",
-        "charged"
+        "charged",
+        "drove"
       ],
       "description": "A short charge and stamp when the herd is approached."
     },
@@ -649,7 +653,8 @@
       "lookalike_of": null,
       "verbs": [
         "dropped onto",
-        "struck down"
+        "struck down",
+        "bounded"
       ],
       "description": "The puma drops from the ridge crest onto a fighter on the crust."
     },
@@ -684,7 +689,8 @@
       "lookalike_of": null,
       "verbs": [
         "swept",
-        "raked"
+        "raked",
+        "clawed"
       ],
       "description": "A low claw sweep across the line of fighters as the puma circles the ridge."
     },
@@ -730,7 +736,8 @@
       "lookalike_of": null,
       "verbs": [
         "drove through",
-        "scattered"
+        "scattered",
+        "rushed"
       ],
       "description": "The puma rushes across the Main Lane, scattering whoever stands in the gap."
     },
@@ -765,7 +772,8 @@
       "lookalike_of": null,
       "verbs": [
         "bounded back",
-        "raked"
+        "raked",
+        "circled"
       ],
       "description": "The puma bounds back up the ridge face and strikes at the last fighter still on the lane."
     },
@@ -814,7 +822,8 @@
       "lookalike_of": "salt-puma-ridge-drop",
       "verbs": [
         "came from behind",
-        "struck down"
+        "struck down",
+        "pounced"
       ],
       "description": "The false story says the wall blocks a cat from coming at a party's back; this blow comes over the top of the ridge instead."
     },
@@ -863,7 +872,8 @@
       "lookalike_of": null,
       "verbs": [
         "stooped",
-        "cracked"
+        "cracked",
+        "climbed"
       ],
       "description": "The condor falls from its ledge onto a single fighter, then climbs back on the wind off the Isle's face."
     },
@@ -898,7 +908,8 @@
       "lookalike_of": null,
       "verbs": [
         "clapped",
-        "swept"
+        "swept",
+        "buffeted"
       ],
       "description": "A beat of the condor's wings catches the fighters at the front of the stair."
     },
@@ -933,7 +944,8 @@
       "lookalike_of": null,
       "verbs": [
         "pecked",
-        "pierced"
+        "pierced",
+        "jabbed"
       ],
       "description": "A quick jab of the hooked beak at a fighter within reach."
     },
@@ -961,7 +973,8 @@
       "lookalike_of": null,
       "verbs": [
         "stepped into",
-        "buffeted"
+        "buffeted",
+        "drove"
       ],
       "description": "The condor takes one step down the stair, wings mantled, and drives its weight into the fighter ahead."
     },
@@ -1002,7 +1015,8 @@
       "lookalike_of": null,
       "verbs": [
         "hammered",
-        "pierced"
+        "pierced",
+        "struck"
       ],
       "description": "A full downward blow of the hooked beak at a fighter on the steps."
     },
@@ -1048,7 +1062,8 @@
       "lookalike_of": null,
       "verbs": [
         "swept",
-        "drove off"
+        "drove off",
+        "pushed"
       ],
       "description": "The condor sweeps both wings across the narrow stair and pushes the front rank back."
     },
@@ -1097,7 +1112,8 @@
       "lookalike_of": null,
       "verbs": [
         "lunged",
-        "struck"
+        "struck",
+        "bore"
       ],
       "description": "The condor thrusts forward with its full crop and bears its weight into the nearest fighter."
     },
@@ -1146,7 +1162,8 @@
       "lookalike_of": "lip-condor-stoop",
       "verbs": [
         "fell onto",
-        "struck down"
+        "struck down",
+        "fell"
       ],
       "description": "The old story says a fed condor cannot rise and must be baited below; this blow is a falling strike instead."
     },
@@ -1181,7 +1198,8 @@
       "lookalike_of": null,
       "verbs": [
         "raked",
-        "scratched"
+        "scratched",
+        "cut"
       ],
       "description": "A rake of the long outer quills across the steps."
     },

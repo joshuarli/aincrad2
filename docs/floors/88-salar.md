@@ -321,7 +321,7 @@ It has no name.
 **The Mirror Fish** is the fish of legend of the Rain-Lake: a fish said to be seen in the lake only at noon, swimming in the
 picture of the sky and not in the water, so that a person looking at the mirror sees it and looking at the lake does not.
 **The Blue Eye** is the fish of legend of the Eyes: a fish as blue as the brine, said to live in the one hole whose bottom
-nobody has found, and to be seen as a shadow that crosses the blue and does not break it. Nobody in Lipside has landed either; the first catch leaves a scale that can temper good gear.
+nobody has found, and to be seen as a shadow that crosses the blue and does not break it. Nobody has landed either.
 
 ## What people make of it
 
@@ -369,7 +369,7 @@ Design reasons the content does not state:
   Medicine is cushion resin on a cut, llama fat on cracked skin, wet felt over the eyes after glare, a hot brine soak for
   chilblains and the flower chewed for the headache.
 - The keys that finish good gear come from fights read rightly: a Salt Cat's ear tuft, a Vicuña Stud's hoof, the Salt Puma's
-  haunch sinew, the Lip Condor's wing quill and a scale from each fish of legend.
+  haunch sinew, the Lip Condor's wing quill and the two fish of legend.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Isle Viscacha**
 (Field Hare), about all day and all year on the Isle's sun-side rocks round the Wool Camp; and the **Lake Flamingo** (Game
@@ -427,7 +427,6 @@ where the road was. That is all Lipside holds of it.
   the llamas are carried up and never wild, that the Lip is a bank at the rim, and that salt is cut in one day because the
   crust lifts for one morning.
 - **Canon.** Nothing: floor 88 has no place in the source, and Lipside, the Wool Camp and the Isle are the stratum's names.
-- **Tools.** The Veil and Eye-Ring Probe are world-only utility-tool cards: they create ordinary tool items, recipes and shop stock without battle actions.
 - **Against the stratum sketch.** The roster, the bosses and their false stories are as it gives them. The book adds the Heave,
   the Main Lane, the Staff's place on it, the Eyes and the Soft, the Isle Seeps, the Fringe and its pools, the Cap, the Frame, the
   Gauge and the sixths, the Ice Pans and the two freezes, the walkers, the three levels of the tower, the Isle Viscacha and Lake
@@ -448,4 +447,3 @@ where the road was. That is all Lipside holds of it.
   roof of 87, the threes fall at the rim, the plates go over it, the tower shows pebbles, ice and a dry cold, the day is the
   lifting, the sound is the wind on the salt and the trace is the Staff, as told.
 - **In the runtime.** The encounter table has no hour gate, so the Salt Cat can appear outside noon even though the book places its hunt at noon. The water model cannot restrict the Rain-Lake to its three wet weeks once or twice per year; its water and ordinary fish remain available year round. Lake Flamingo hunting uses rainy spring and autumn hours as the closest schedule. The Salt Puma's second phase uses threat focus, so it cannot guarantee an attack on the last fighter on the Main Lane. The Lip Condor card divides On Foot into two phases to meet the floor-boss three-phase requirement.
-- **The shop weapons.** The cards list the Salt Seam Pry-Pick, Plate-Splitting Axe, Camp Herding Staff and Wool-Sling, as the book requires.
