@@ -15,7 +15,7 @@
       "active": 2,
       "recovery": 20,
       "stamina": 8,
-      "cooldown": 180,
+      "cooldown": 200,
       "aimable": false,
       "area": true,
       "min_proficiency": 0,
@@ -111,18 +111,7 @@
           "disables": []
         }
       ],
-      "drops": [
-        {
-          "item": "nest-swiftlet-dark-down",
-          "chance": 500,
-          "quantity": 1
-        },
-        {
-          "item": "nest-swiftlet-wing-claw",
-          "chance": 100,
-          "quantity": 1
-        }
-      ],
+      "drops": [],
       "col_min": 741299,
       "col_max": 818148,
       "world": {
@@ -146,7 +135,7 @@
       "user": "natural",
       "kind": "heavy",
       "channel": "blunt",
-      "damage": 2200,
+      "damage": 2400,
       "accuracy": 0,
       "startup": 24,
       "active": 2,
@@ -286,18 +275,7 @@
           "disables": []
         }
       ],
-      "drops": [
-        {
-          "item": "ledge-spider-pale-silk",
-          "chance": 600,
-          "quantity": 1
-        },
-        {
-          "item": "ledge-spider-thread-gland",
-          "chance": 100,
-          "quantity": 1
-        }
-      ],
+      "drops": [],
       "col_min": 741299,
       "col_max": 818148,
       "world": {
@@ -460,13 +438,7 @@
           "disables": []
         }
       ],
-      "drops": [
-        {
-          "item": "hall-frog-drum-skin",
-          "chance": 350,
-          "quantity": 1
-        }
-      ],
+      "drops": [],
       "col_min": 741299,
       "col_max": 818148,
       "world": {
@@ -687,7 +659,7 @@
         "level": 93,
         "role": "field-boss",
         "body": "amphibian",
-        "bulk": 9000,
+        "bulk": 5500,
         "attributes": {
           "might": 18,
           "agility": 10,
@@ -698,7 +670,7 @@
         },
         "natural_weapons": [
           {
-            "id": "bell-frog-tongue",
+            "id": "the-bell-frog-tongue",
             "name": "tongue and jaw",
             "type": "tongue",
             "power": 8,
@@ -707,7 +679,7 @@
             "penetration": 100
           },
           {
-            "id": "bell-frog-body-slam",
+            "id": "the-bell-frog-body-slam",
             "name": "body",
             "type": "slam",
             "power": 5,
@@ -743,13 +715,13 @@
         "breakable": [
           {
             "part": "head",
-            "drop": "bell-frogs-bell",
+            "drop": "bell-frog-s-bell",
             "disables": []
           }
         ],
         "drops": [],
-        "col_min": 741299,
-        "col_max": 818148,
+        "col_min": 0,
+        "col_max": 0,
         "world": {
           "hp": 15000,
           "attack": 0,
@@ -791,9 +763,9 @@
           "bell-frog-croak-at-the-wall"
         ]
       },
-      "reward": "bell-frogs-bell",
+      "reward": "bell-frog-s-bell",
       "recommended_party": 8,
-      "recommended_level": 93
+      "recommended_level": 94
     },
     {
       "card": "move",
@@ -945,7 +917,7 @@
       "active": 2,
       "recovery": 24,
       "stamina": 8,
-      "cooldown": 150,
+      "cooldown": 200,
       "aimable": false,
       "area": true,
       "min_proficiency": 0,
@@ -995,7 +967,7 @@
         },
         "natural_weapons": [
           {
-            "id": "roof-centipede-mandibles",
+            "id": "the-roof-centipede-mandibles",
             "name": "mandibles",
             "type": "mandible",
             "power": 8,
@@ -1031,13 +1003,13 @@
         "breakable": [
           {
             "part": "hindlegs",
-            "drop": "roof-centipedes-hook",
+            "drop": "roof-centipede-s-hook",
             "disables": []
           }
         ],
         "drops": [],
-        "col_min": 741299,
-        "col_max": 818148,
+        "col_min": 0,
+        "col_max": 0,
         "world": {
           "hp": 42000,
           "attack": 0,
@@ -1097,8 +1069,8 @@
           "roof-centipede-forelegs-rake"
         ]
       },
-      "reward": "roof-centipedes-hook",
-      "recommended_party": 6,
+      "reward": "roof-centipede-s-hook",
+      "recommended_party": 18,
       "recommended_level": 94
     }
   ]
