@@ -3,10 +3,8 @@
 Blanket bog and old peat cuttings, cotton-grass, black pools and bog oak. Plain country, soft
 underfoot, that keeps whatever it takes.
 
-Built in `content/floors/14/` and `content/cards/pack-14/`, and not yet listed in
-`content/pack.kdl`. Its words, cards and KDL follow this book, which keeps the design the
-content will not state. [SPINE.md](SPINE.md) holds its interfaces and
-[11-20-stratum.md](11-20-stratum.md) its roster.
+The floor's interfaces are in [SPINE.md](SPINE.md), and its roster is in
+[11-20-stratum.md](11-20-stratum.md). This book keeps the design the content does not state.
 
 ## The country
 

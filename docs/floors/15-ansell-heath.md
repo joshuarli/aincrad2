@@ -3,10 +3,8 @@
 Heath and standing stones, heather, gorse, juniper and straw hives. Plain country, open to the
 eye, and burnt on a round.
 
-The floor's data is in `content/floors/15/` and `content/cards/pack-15/`, and the floor is not
-listed in `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[11-20-stratum.md](11-20-stratum.md). Words, cards and KDL follow this book, which keeps the
-design they will not state.
+The floor's interfaces are in [SPINE.md](SPINE.md), and its roster is in
+[11-20-stratum.md](11-20-stratum.md). This book keeps the design the content does not state.
 
 ## The country
 

@@ -3,10 +3,8 @@
 Orchards on stone terraces gone to wood: fig, olive and almond, hornets, fruit bats and boar.
 Plain country, shaded and sweet, and kept by nobody.
 
-Written ahead of its content: no directory for floor 13 exists in the tree yet and
-`content/pack.kdl` does not list it. Words, cards and KDL follow this book. Its interfaces are
-in [SPINE.md](SPINE.md) and its roster in [11-20-stratum.md](11-20-stratum.md); the book keeps
-the design the content will not state.
+The floor's interfaces are in [SPINE.md](SPINE.md), and its roster is in
+[11-20-stratum.md](11-20-stratum.md). This book keeps the design the content does not state.
 
 ## The country
 

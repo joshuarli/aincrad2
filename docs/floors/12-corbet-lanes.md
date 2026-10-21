@@ -3,10 +3,8 @@
 Sunken lanes, hawthorn hedge-banks, small fields, elm lines and cider orchards. Plain country,
 and nothing in it can be seen across.
 
-This book was written ahead of the floor's content, which follows it: the floor's directory is
-in the tree and is not yet listed in `content/pack.kdl`. [SPINE.md](SPINE.md)
-fixes the floor's interfaces and [11-20-stratum.md](11-20-stratum.md) its roster; what follows
-is the design the content will not say.
+The floor's interfaces are in [SPINE.md](SPINE.md), and its roster is in
+[11-20-stratum.md](11-20-stratum.md). This book keeps the design the content does not state.
 
 ## The country
 

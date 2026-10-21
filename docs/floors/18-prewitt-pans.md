@@ -3,10 +3,8 @@
 Salt flats cut into pans round a dead lake, a clay dyke on the rim and one pipe of sweet
 water. The quiet floor of the Marches.
 
-This book was written ahead of the floor's content, which follows it: the floor's directory is
-in the tree and is not yet listed in `content/pack.kdl`. Its interfaces are in
-[SPINE.md](SPINE.md) and its roster in [11-20-stratum.md](11-20-stratum.md); the design the
-content does not state is here.
+The floor's interfaces are in [SPINE.md](SPINE.md), and its roster is in
+[11-20-stratum.md](11-20-stratum.md). This book keeps the design the content does not state.
 
 ## The country
 

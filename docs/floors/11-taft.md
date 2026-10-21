@@ -3,10 +3,8 @@
 Chalk downs, sheepwalks, dew ponds, standing stones and barrows. Plain country, open to the
 eye and kept by nobody.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
-`content/pack.kdl`. Words, cards and KDL follow this book. The floor's interfaces are in
-[SPINE.md](SPINE.md) and its roster in [11-20-stratum.md](11-20-stratum.md); this book keeps
-the design the content will not state.
+The floor's interfaces are in [SPINE.md](SPINE.md), and its roster is in
+[11-20-stratum.md](11-20-stratum.md). This book keeps the design the content does not state.
 
 ## The country
 
