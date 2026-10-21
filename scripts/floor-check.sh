@@ -27,6 +27,8 @@ export TMPDIR
 
 if [ -n "${A2_BIN:-}" ]; then
   bin=$A2_BIN
+elif [ -x target/iteration/a2-cardinal ] && [ -x target/iteration/a2-cards ]; then
+  bin=target/iteration
 elif [ -x .work/bin/a2-cardinal ]; then
   bin=.work/bin
 else
@@ -46,20 +48,33 @@ is_book_justified_empty_module() {
   88/dungeon|88/dwellings|88/quests|\
   89/dungeon|89/quests|89/whimsy-codex|\
   90/library|90/quests|90/whimsy-codex|\
-  91/dungeon|91/dwellings|91/library|91/lodgings|91/making|91/quests|\
+  91/dungeon|91/dwellings|91/library|91/lodgings|91/making|91/quests|91/shelf|\
   92/dungeon|92/dwellings|92/lodgings|92/quests|\
-  93/dungeon|93/dwellings|93/lodgings|93/making|93/quests|\
-  94/dungeon|94/dwellings|94/lodgings|94/making|94/quests|94/whimsy-codex|94/whimsy-larder|\
+  93/dungeon|93/dwellings|93/lodgings|93/making|93/quests|93/shelf|\
+  94/dungeon|94/dwellings|94/lodgings|94/making|94/quests|94/shelf|94/whimsy-codex|94/whimsy-larder|\
   95/dungeon|95/dwellings|95/library|95/lodgings|95/quests|95/whimsy-larder|\
   96/dwellings|96/lodgings|96/quests|96/whimsy-larder|\
   97/dwellings|97/library|97/lodgings|97/quests|97/whimsy-codex|\
   98/dwellings|98/lodgings|98/quests|98/whimsy-codex|98/whimsy-larder|\
   99/dwellings|99/lodgings|99/whimsy-codex|\
-  100/dungeon|100/dwellings|100/game|100/gardens|100/larder|100/library|100/lodgings|100/making|100/quests|100/waters|100/whimsy-codex|100/whimsy-larder)
+  100/dungeon|100/dwellings|100/field-boss|100/game|100/gardens|100/larder|100/library|100/lodgings|100/making|100/quests|100/shelf|100/waters|100/whimsy-codex|100/whimsy-larder)
     return 0
     ;;
   *) return 1 ;;
   esac
+}
+has_kdl_declaration() {
+  awk '
+    {
+      line = $0
+      sub(/^[[:space:]]+/, "", line)
+      sub(/[[:space:]]+$/, "", line)
+      if (line == "" || substr(line, 1, 2) == "//" || line ~ /^pack[[:space:]]/) next
+      if (line == "world {}" || line == "battle {}" || line == "world {" || line == "battle {" || line == "}") next
+      found = 1
+    }
+    END { exit !found }
+  ' "$1"
 }
 
 if [ -n "$all_held" ]; then
@@ -85,8 +100,8 @@ for checked in $(seq "$check_first" "$check_last"); do
 
   for file in world boss field-boss labyrinth dungeon codex whimsy-codex whimsy-larder moments larder items town dwellings lodgings workshop making shelf waters game gardens library quests; do
     [ -f "$dir/$file.kdl" ] || problem "$dir/$file.kdl is missing"
-    if [ -f "$dir/$file.kdl" ] && ! rg -qv '^\s*(pack\s|$|//)' "$dir/$file.kdl"; then
-      is_book_justified_empty_module "$checked" "$file" || problem "$dir/$file.kdl contains only its pack declaration and has no book-justified empty-module exception"
+    if [ -f "$dir/$file.kdl" ] && ! has_kdl_declaration "$dir/$file.kdl"; then
+      is_book_justified_empty_module "$checked" "$file" || problem "$dir/$file.kdl contains no KDL declarations and has no book-justified empty-module exception"
     fi
   done
   if ! rg -q '^moment "' "$dir/moments.kdl" 2>/dev/null; then

@@ -25,19 +25,6 @@ moment "The listener at the back wall" {
     notice 460
 }
 
-moment "The rain on the first hollow" {
-    title "The rain on the first hollow"
-    describe "The first rain runs over the crust and gathers in the long hollow in the lee of the Old Ridge. Children come with cups and drink from its clear surface. The doors' length of clay around it stays bare, with the potters' sweepings tipped beyond the cleared ground."
-    location "The Three Ridges"
-    occasion "vista"
-    flavour "wonder"
-    condition "inspired-wonder"
-    hours 6 9
-    days 0 65535
-    notice 500
-    weather "overcast"
-}
-
 moment "A pot left on the shelf" {
     title "A pot left on the shelf"
     describe "A plain fired pot stands alone on the Pot Shelf, its clay still grey and its foot clean of ash. The households pass it on their way between the Kiln Flat and the Down Stair. No one lifts it, prices it, or sets another beside it."

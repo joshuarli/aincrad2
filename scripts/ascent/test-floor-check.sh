@@ -57,7 +57,15 @@ expect_failure "moments.kdl has no moment declaration" "$fixture/scripts/floor-c
 cp "$test_root/moments.kdl" "$fixture/content/floors/11/moments.kdl"
 
 printf 'pack "world"\n' > "$fixture/content/floors/11/larder.kdl"
-expect_failure "larder.kdl contains only its pack declaration" "$fixture/scripts/floor-check.sh" 11
+expect_failure "larder.kdl contains no KDL declarations" "$fixture/scripts/floor-check.sh" 11
+cp "$test_root/larder.kdl" "$fixture/content/floors/11/larder.kdl"
+
+printf 'world {}\nbattle {}\n' > "$fixture/content/floors/11/larder.kdl"
+expect_failure "larder.kdl contains no KDL declarations" "$fixture/scripts/floor-check.sh" 11
+cp "$test_root/larder.kdl" "$fixture/content/floors/11/larder.kdl"
+
+printf 'world {\n}\nbattle {\n}\n' > "$fixture/content/floors/11/larder.kdl"
+expect_failure "larder.kdl contains no KDL declarations" "$fixture/scripts/floor-check.sh" 11
 cp "$test_root/larder.kdl" "$fixture/content/floors/11/larder.kdl"
 
 rm "$fixture/content/floors/11/shelf.kdl"

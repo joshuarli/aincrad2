@@ -24,18 +24,6 @@ moment "The herd drinks" {
     notice 450
 }
 
-moment "Nest Day's passage" {
-    title "Nest Day's passage"
-    describe "The females walk the lanes toward the Nests while the households sit on the first shelf and eat cold Nest Bread. Children count the diggers aloud as they pass below."
-    location "The Nests"
-    occasion "walk"
-    flavour "wonder"
-    condition "inspired-wonder"
-    hours 5 8
-    days 0 65535
-    notice 480
-}
-
 moment "The Dry Rim at noon" {
     title "The Dry Rim at noon"
     describe "The row of Brown Monitors lies chin-down along the bare red lip, their tongues moving together in the cool air rising from the cloud. The children count them from the grass thirty paces back."

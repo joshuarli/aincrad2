@@ -434,3 +434,6 @@ confirms nothing. Floor 91 is not a stopper's floor, and the spine's count here 
   omits dusk. Forage has no frost gate, so Fold Sloe is available year-round even though it is astringent before frost. The book
   names Cote Pigeon Pie, Oatcake with Apple Cheese and Cider but gives no complete recipes. The content keeps the named items
   without recipe records.
+  The Root Clamp and Windlass Room are hidden country and labyrinth places; neither has a chest reward. Byre End carries the inn
+  price, while `lodgings.kdl` has no separate tenure offer. The last-sheaf harvest-home remains in the book because moments cannot
+  recur on a day of the year.
