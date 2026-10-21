@@ -5,9 +5,8 @@ ropes on the grass above. The plain floor of the Islands: its ledges are crowded
 because what holds a ledge holds only the ledge. The danger is the drop and the oil underfoot, and what the floor
 shows of the one above is a skin, a blade of dry grass and a warm draught.
 
-This book comes before the floor's content: there is no directory for floor 81 in the tree and `content/pack.kdl` does
-not list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [81-90-stratum.md](81-90-stratum.md);
-the words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's interfaces follow [SPINE.md](SPINE.md), and its roster follows [81-90-stratum.md](81-90-stratum.md). This
+book fixes the places, words and content choices for floor 81.
 
 ## The country
 

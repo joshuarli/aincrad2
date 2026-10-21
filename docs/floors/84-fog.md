@@ -6,9 +6,8 @@ the air with nets and count. A plain floor of the Islands: little on it hunts an
 loses here it loses to the weather, to the week the nets give nothing, and to a snake the length of a boat that lies in
 the road to the rim.
 
-This book comes before the floor's content: there is no directory for floor 84 in the tree and `content/pack.kdl` does
-not list it. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in [81-90-stratum.md](81-90-stratum.md);
-the words, cards and KDL are written from here, and this page keeps the design reasons they will not state.
+The floor's interfaces follow [SPINE.md](SPINE.md), and its roster follows [81-90-stratum.md](81-90-stratum.md). This
+book fixes the places, words and content choices for floor 84.
 
 ## The country
 

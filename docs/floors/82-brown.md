@@ -5,9 +5,8 @@ boat. Plain country, crossed in the cold of the morning and left by noon, and he
 wound and walk after it. Nothing on it hunts by speed or by sight, so a party is followed for bleeding and not for being
 seen, and carries out of the Brown whatever it did not bind.
 
-This book comes before the floor's content. Its interfaces are fixed in [SPINE.md](SPINE.md) and its roster in
-[81-90-stratum.md](81-90-stratum.md); the words, cards and KDL are written from here, and this page keeps the design
-reasons they will not state.
+The floor's interfaces follow [SPINE.md](SPINE.md), and its roster follows [81-90-stratum.md](81-90-stratum.md). This
+book fixes the places, words and content choices for floor 82.
 
 ## The country
 
